@@ -28,7 +28,7 @@ documentos, PB-01 a PB-09, y el tope del chat del portal, PC-22) publicada
 el 24/11/2026 (PR #12) y cerrada el 9/12/2026: plan de pruebas 59/59 OK, la
 web publicada incluida. Lo siguiente es la **Fase 6** (recordatorios): spec
 escrito en la rama `fase-6-spec` (`_specs/fase-6-recordatorios.md`), con
-sus propuestas PN-01 a PN-10 (PN-04 y PN-05 decididas; las demás por confirmar). Un negocio nuevo se da de alta **hablando con un
+sus propuestas PN-01 a PN-10 (PN-04, PN-05, PN-07 y PN-08 decididas; las demás por confirmar). Un negocio nuevo se da de alta **hablando con un
 chat**: Mariana le genera su enlace de invitación desde su panel (PC-02), él
 crea su cuenta con el código que le llega al email (PC-11), el chat le
 pregunta una cosa cada vez siguiendo el guion que dictó ella y, al terminar,
@@ -700,7 +700,7 @@ tests siguen en Aurora.
 | SMS (apagado desde PW-18) | 6, para los recordatorios, o si un negocio lo pide (PW-07) |
 | Retención y borrado de conversaciones | con PD-11 |
 | Documentos del negocio y búsqueda (base de conocimiento, PB-01 a PB-09) y tope del chat del portal (PC-22) | 5: publicada y cerrada (PR #12, 9/12/2026) |
-| Recordatorios (y el proveedor de email real, PC-15) | 6: spec escrito, propuestas PN-01 a PN-10, dos ya decididas (rama `fase-6-spec`) |
+| Recordatorios (y el proveedor de email real, PC-15) | 6: spec escrito, propuestas PN-01 a PN-10, cuatro ya decididas (rama `fase-6-spec`) |
 | `GoogleCalendarAdapter` | 7 |
 
 ### Email y código (antes de la Fase 9)
