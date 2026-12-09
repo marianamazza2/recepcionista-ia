@@ -47,7 +47,7 @@ const CAPTURAS = process.env.PANEL_CAPTURAS ?? join(tmpdir(), 'recepcionista-pan
 
 const modelo = new ModeloSimulado([
   texto('El martes 15 tengo a las 10:00 con Nora. ¿Te la reservo? Dime tu nombre y tu email.'),
-  herramientas({ name: 'identificar_cliente', input: { email: null, telefono, nombre: 'Clienta Panel' } }),
+  herramientas({ name: 'identificar_cliente', input: { email: 'clienta.panel@example.com', telefono, nombre: 'Clienta Panel' } }),
   herramientas({ name: 'crear_reserva', input: { servicio: 'Corte', fecha: '2030-10-15', hora: '10:00', profesional: 'Nora' } }),
   texto('¡Hecho! Tienes cita el martes 15 de octubre a las 10:00 con Nora.'),
 ]);
@@ -212,6 +212,24 @@ describe('el panel en el navegador', () => {
     await panel.screenshot({ path: join(CAPTURAS, '1-ficha.png'), fullPage: true });
   });
 
+  it('Fase 6: los recordatorios se ajustan en la ficha (con el dominio propio, que solo ve el panel)', async () => {
+    const rec = seccion('recordatorios');
+    await rec.scrollIntoViewIfNeeded();
+    expect(await rec.getByLabel('Mandar recordatorios a sus clientas').isChecked()).toBe(true);
+    expect(await rec.getByLabel('Cuántas horas antes').inputValue()).toBe('24');
+    await rec.getByLabel('Cuántas horas antes').fill('48');
+    await rec.getByLabel('Email del negocio').fill('Hola@Panel-E2E.test');
+    await rec.getByLabel('Dominio propio del remitente').fill('panel-e2e.test');
+    await rec.getByRole('button', { name: 'Guardar' }).click();
+    await expect.poll(() => rec.getByRole('status').textContent(), ESPERA).toBe('Guardado.');
+    const [b] = await sql<{ h: number; e: string; d: string }[]>`
+      select recordatorio_horas as h, email_negocio as e, dominio_remitente as d from public.businesses where id = ${negocioId}`;
+    expect(b).toEqual({ h: 48, e: 'hola@panel-e2e.test', d: 'panel-e2e.test' });
+    await rec.screenshot({ path: join(CAPTURAS, '1-recordatorios.png') });
+    // Se deja como de serie para el resto del recorrido.
+    await sql`update public.businesses set recordatorio_horas = 24, email_negocio = null, dominio_remitente = null where id = ${negocioId}`;
+  });
+
   it('rechaza un archivo pequeño renombrado como imagen y conserva el logo (caso 15)', async () => {
     const [antes] = await sql<{ logo: string }[]>`select widget_logo as logo from public.businesses where id = ${negocioId}`;
     const falso = join(CAPTURAS, 'archivo-que-no-es-imagen.png');
@@ -276,7 +294,7 @@ describe('el panel en el navegador', () => {
     const dialogo = panel.getByRole('dialog', { name: 'Cargar una cita a mano' });
     await dialogo.waitFor(ESPERA);
     await dialogo.getByLabel('Hora').fill('12:15');
-    await dialogo.getByLabel('Email (opcional)').fill('clienta.local@example.com');
+    await dialogo.getByLabel('Email', { exact: true }).fill('clienta.local@example.com');
     await dialogo.getByLabel('Teléfono de la clienta').fill(telefonoDeTest());
     await dialogo.getByLabel('Nombre').fill('Clienta en el local');
     await dialogo.getByRole('button', { name: 'Cargar cita' }).click();

@@ -436,6 +436,31 @@ describe('el chat del portal después del alta (PC-04, PC-10, PC-06)', () => {
     return { id };
   }
 
+  it('Fase 6: «que salgan 48 horas antes y las respuestas a hola@…» cambia los recordatorios, con resumen antes (PC-03)', async () => {
+    const { id } = await listo(`Portal Recordatorios ${randomUUID().slice(0, 6)}`);
+    await sql`update public.businesses set dominio_remitente = 'propio.test' where id = ${id}`;
+    // Sin resumen no guarda.
+    await hablar(id, new ModeloSimulado([herramientas({ name: 'cambiar_recordatorios', input: { horas_antes: 48 } }), texto('Vale.')]), 'Que salgan 48 h antes');
+    expect((await leerNegocio(sql, id))!.recordatorios.horasAntes).toBe(24);
+
+    await hablar(id, new ModeloSimulado([resumen('cambio'), texto('Recordatorios 48 h antes. ¿Está todo bien?')]), 'Que salgan 48 horas antes y las respuestas a Hola@Portal.test');
+    await hablar(
+      id,
+      new ModeloSimulado([
+        herramientas({ name: 'cambiar_recordatorios', input: { activos: null, horas_antes: 48, email_negocio: 'Hola@Portal.test', quitar_email_negocio: null } }),
+        herramientas({ name: 'cambiar_recordatorios', input: { horas_antes: 500 } }),
+        herramientas({ name: 'cambiar_recordatorios', input: { email_negocio: 'hola@' } }),
+        texto('Hecho.'),
+      ]),
+      'Sí',
+    );
+    // Lo válido se guarda; lo que no vale (500 h, un email roto) no pisa nada; el dominio propio no se toca.
+    expect((await leerNegocio(sql, id))!.recordatorios).toEqual({ activos: true, horasAntes: 48, emailNegocio: 'hola@portal.test', dominioRemitente: 'propio.test' });
+
+    await hablar(id, new ModeloSimulado([herramientas({ name: 'cambiar_recordatorios', input: { activos: false, quitar_email_negocio: true } }), texto('Apagados.')]), 'Mejor no mandes recordatorios');
+    expect((await leerNegocio(sql, id))!.recordatorios).toEqual({ activos: false, horasAntes: 48, emailNegocio: null, dominioRemitente: 'propio.test' });
+  });
+
   it('«Núria no viene el jueves» deja de trabajar los jueves', async () => {
     const { id } = await listo(`Portal Jueves ${randomUUID().slice(0, 6)}`);
     await hablar(id, new ModeloSimulado([resumen('cambio'), texto('Entonces Núria no trabaja ningún jueves. ¿Está todo bien?')]), 'Núria no viene el jueves');
@@ -456,7 +481,7 @@ describe('el chat del portal después del alta (PC-04, PC-10, PC-06)', () => {
     await cargarCitaManual(
       { sql, email, baseUrl: 'http://api.test' },
       id,
-      { serviceId: n.servicios[0]!.id, staffId: n.profesionales[0]!.id, fecha: '2030-10-16', hora: '11:00', telefono: '+34999200200', nombre: 'Ana', email: null, notas: null },
+      { serviceId: n.servicios[0]!.id, staffId: n.profesionales[0]!.id, fecha: '2030-10-16', hora: '11:00', telefono: '+34999200200', nombre: 'Ana', email: 'ana.festivo@example.com', notas: null },
     );
 
     await hablar(id, new ModeloSimulado([resumen('cambio'), texto('Cierro el miércoles 16. ¿Está todo bien?')]), 'El miércoles 16 cerramos');

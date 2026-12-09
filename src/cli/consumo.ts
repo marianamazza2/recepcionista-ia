@@ -48,6 +48,8 @@ async function main(): Promise<number> {
         `  Pruebas del panel ${n(r.pruebas.conversaciones)} conversaciones, ${n(r.pruebas.mensajes)} mensajes, ${n(r.pruebas.costeUsd, 4)} US$ (aparte de lo de arriba; cuentan para el tope)`,
       );
     }
+    // PN-10 (Fase 6): aparte, fuera del tope.
+    console.log(`  Emails enviados   ${n(r.emails.enviados)} (recordatorios: ${n(r.emails.recordatorios)}; fuera del tope)`);
     if (r.conversaciones > 0) console.log(`  Coste por conversación  ${n(r.costeUsd / r.conversaciones, 4)} US$`);
     if (r.modelosSinPrecio.length) console.log(`\n  ⚠️  Modelos sin precio en core/costes.ts (contados a 0): ${r.modelosSinPrecio.join(', ')}`);
     if (r.fraccionTope !== null && r.fraccionTope >= 1) {

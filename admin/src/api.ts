@@ -221,6 +221,8 @@ export interface Negocio {
   };
   /** PC-09: `topeMensualUsd` solo llega en el panel; en el portal no viene. */
   chat: { dominios: string[]; color: string; logo: string | null; privacidadUrl: string | null; topeMensualUsd?: number; topePortalUsd?: number };
+  /** Fase 6 (PN-01, PN-02, PN-09). `dominioRemitente` solo llega en el panel. */
+  recordatorios: { activos: boolean; horasAntes: number; emailNegocio: string | null; dominioRemitente?: string | null };
   servicios: Servicio[];
   profesionales: Profesional[];
   horario: Tramo[];
@@ -236,6 +238,7 @@ export interface Negocio {
     datos: string;
     reglas: string;
     chat: string;
+    recordatorios: string;
     servicios: Record<string, string>;
     profesionales: Record<string, string>;
     preguntas: Record<string, string>;
@@ -366,6 +369,8 @@ export interface InformeConsumo {
   portal: { mensajes: number; conversaciones: number; costeUsd: number; topeUsd: number; fraccionTope: number | null; aviso: boolean };
   /** PB-07: preparar documentos al subirlos (lo paga MAZZMKT, fuera de los topes). */
   documentos: { leidos: number; costeUsd: number };
+  /** PN-10: emails del mes (de ellos, recordatorios). Fuera del tope. */
+  emails: { enviados: number; recordatorios: number };
   topeUsd: number;
   fraccionTope: number | null;
   aviso: boolean;

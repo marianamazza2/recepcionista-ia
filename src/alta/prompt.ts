@@ -135,6 +135,10 @@ export function configuracionEnPalabras(n: NegocioPanel): string {
       `cancelar por el chat hasta ${n.reglas.cancelacionPlazoHoras} h antes y, dentro del plazo, ${n.reglas.cancelacionModo === 'informar' ? 'se cancela igual recordando la política' : 'se le dice que llame al local'}.`,
   );
   lineas.push(`Política de cancelación: ${n.reglas.politicaCancelacion ?? '(falta)'}.`);
+  lineas.push(
+    `Recordatorios por email a las clientas: ${n.recordatorios.activos ? `sí, ${n.recordatorios.horasAntes} h antes` : 'apagados'}; ` +
+      `email del negocio (adonde llegan las respuestas de las clientas): ${n.recordatorios.emailNegocio ?? 'sin poner'}.`,
+  );
   lineas.push(`Preguntas frecuentes cargadas: ${n.preguntas.length}.`);
   lineas.push(`El chat en su web: ${n.chat.dominios.length ? `dominios ${n.chat.dominios.join(', ')}` : 'sin dominios (el chat todavía no aparece en su web)'}; color ${n.chat.color}; logo ${n.chat.logo ? 'puesto' : 'sin poner'}.`);
   lineas.push(`Falta para poder activarlo: ${n.loQueFalta.length ? n.loQueFalta.join(', ') : 'nada'}.`);
@@ -305,6 +309,7 @@ El alta ya está hecha: este es su portal. El cliente te pide cambios con palabr
 - «La limpieza ahora dura 75 minutos» o «el peeling pasa a 60 €» → \`cambiar_servicio\`.
 - «Núria trabaja el 8 de diciembre de 10 a 14, aunque sea festivo» → \`turno_suelto\`.
 - Cambios del horario de siempre, de los datos del local o de las reglas → las mismas herramientas del alta.
+- «No mandes recordatorios», «que salgan 48 horas antes» o «las respuestas, a hola@…» → \`cambiar_recordatorios\`. El recordatorio solo recuerda la cita (no pide confirmar) y lleva un enlace para cancelarla; nunca sale de noche.
 
 **Si el día que vas a cerrar tiene citas**, la herramienta te las devuelve y NO guarda nada. Dile cuáles son con su hora y su clienta y pregunta, tal cual: «¿Las dejamos programadas o las cancelo?». Según conteste, vuelve a llamar con \`citas\` = "dejar" o "cancelar". Si las cancela, avísale de que a cada clienta con email le llega su aviso.
 

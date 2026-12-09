@@ -8,8 +8,9 @@
 // ("la última vez te atendió Lucía") sí, porque eso no cuenta nada útil.
 //
 // PA-17: el email se comprueba aquí (formato) y el agente lo repite antes de
-// llamar. Sin email, la clienta reserva igual con su teléfono, pero no puede
-// gestionar sus citas por el chat.
+// llamar. PN-07 (Mariana, 09/12/2026): sin email no se reserva. Antes la
+// clienta reservaba igual con su teléfono; ahora el email es obligatorio,
+// aquí y en crear_reserva (el código lo impide, no solo el prompt).
 
 import { findCustomer, findOrCreateCustomer } from '../../db/customers.js';
 import { setConversationCustomer } from '../../db/conversations.js';
@@ -27,16 +28,16 @@ export const identificarCliente: AgentTool = {
       name: 'identificar_cliente',
       description:
         'Identifica a la persona que viene a la cita por su email (ya repetido y confirmado con ella), su nombre y un móvil: la ' +
-        'busca y, si es nueva, la registra. Si no quiere dar email, pasa email null: reserva igual, pero no podrá cambiar sus ' +
-        'citas por el chat. Hace falta antes de reservar, cancelar, mover o ver citas. Devuelve si es nueva y, si ya vino ' +
+        'busca y, si es nueva, la registra. El email es obligatorio: sin él no se puede reservar. Hace falta antes de ' +
+        'reservar, cancelar, mover o ver citas. Devuelve si es nueva y, si ya vino ' +
         'antes, quién la atendió la última vez (ultima_profesional).',
       strict: true,
       input_schema: {
         type: 'object',
         properties: {
           email: {
-            type: ['string', 'null'],
-            description: 'Email de la persona que viene a la cita, tal como lo confirmó; null si no quiere darlo',
+            type: 'string',
+            description: 'Email de la persona que viene a la cita, tal como lo confirmó',
           },
           telefono: { type: 'string', description: 'Móvil de la persona que viene a la cita, tal como lo dio' },
           nombre: { type: 'string', description: 'Nombre de la persona que viene a la cita' },
@@ -49,8 +50,17 @@ export const identificarCliente: AgentTool = {
 
   async run(input, ctx) {
     const emailDado = texto(input, 'email');
-    const email = emailDado ? normalizarEmail(emailDado) : null;
-    if (emailDado && !email) {
+    // PN-07: sin email no se reserva.
+    if (!emailDado) {
+      return fallo({
+        motivo: 'falta_email',
+        mensaje:
+          'Sin email no se puede reservar por este chat: es adonde le llegan la confirmación, el recordatorio y el enlace para ' +
+        'cancelar. Pídeselo con naturalidad; si no quiere darlo, no reserves: dale el teléfono del local para que reserve llamando.',
+      });
+    }
+    const email = normalizarEmail(emailDado);
+    if (!email) {
       return fallo({
         motivo: 'email_no_valido',
         mensaje: 'Ese email no parece válido. Pídeselo de nuevo y repíteselo para que lo confirme.',
@@ -97,12 +107,6 @@ export const identificarCliente: AgentTool = {
       email: customer.email,
       clienta_nueva: nueva,
       ultima_profesional: ultima ? nombreProfesional(ctx.config, ultima) : null,
-      ...(customer.email
-        ? {}
-        : {
-            sin_email:
-              'Reserva sin email: no le llegará la confirmación y, para cambiar o cancelar, tendrá que llamar al local. Díselo al cerrar la cita, sin insistir.',
-          }),
     });
   },
 };

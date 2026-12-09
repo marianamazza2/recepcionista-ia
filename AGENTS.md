@@ -53,7 +53,7 @@ Consecuencias que se aplican siempre:
 - **Lo que no se puede romper va en la base o en el código, nunca solo en el
   prompt.** El solape de citas lo impide Postgres (`no_overlap`,
   `no_overlap_cliente`); que una clienta solo toque sus citas (PA-08) y solo
-  con el código de su email (PA-16) lo impiden las herramientas. El prompt explica; el código y la base garantizan.
+  con el código de su email (PA-16) lo impiden las herramientas; que sin email no se reserve (PN-07), también; y que no salgan dos recordatorios por cita, un índice único de la base. El prompt explica; el código y la base garantizan.
 
 El panel valida el formato del teléfono del local con la normalización común
 (`src/core/phone.ts`). Los tramos de horario del mismo día y del mismo local o
@@ -164,6 +164,7 @@ npm run alta:eval           # el chat del alta y del portal con el modelo real (
 npm run dev                 # demo del widget (:4310 web, :4311 servidor), panel (:4312/panel/) y portal del cliente (:4312/portal/), con la API real
 npm run consumo -- --negocio estetica-aurora  # consumo del mes y % del tope
 npm run borrado             # qué texto de chat caduca (PD-13); con --si lo borra
+npm run recordatorios -- --ensayo   # Fase 6: qué recordatorios saldrían ahora; sin --ensayo, una pasada; --programar, la tarea en la nube (con visto bueno)
 npm run panel:cuenta -- --email …              # crear una cuenta del panel (pide la contraseña en la Terminal)
 npm run build:widget        # genera widget/dist/widget.js
 npm run build:panel         # compila el panel en admin/dist (lo hacen solos npm run dev y build:vercel)

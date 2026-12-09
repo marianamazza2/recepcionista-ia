@@ -8,7 +8,8 @@ igual en el servidor local (`src/dev/server.ts`) y en la función de Vercel (`sr
 |---|---|
 | `app.ts` | El router: ruta + método → handler. 404/405 para lo demás |
 | `widget.ts` | `widgetConfig`, `chat`, `historial` |
-| `cita.ts` | La página HTML del enlace del email (ver y cancelar) |
+| `cita.ts` | La página HTML del enlace del email (ver y cancelar; desde la Fase 6, también «No quiero recibir recordatorios» y deshacerlo, PN-08) |
+| `tareas.ts` | Fase 6: `POST /api/tareas/recordatorios`, la pasada de recordatorios que dispara la nube cada 15 min. Exige `Authorization: Bearer TAREAS_SECRET` (sin secreto configurado, 503; equivocado, 401). Idempotente. Devuelve `{negocios, enviados, fallidos, saltados}` |
 | `http.ts` | Piezas comunes: `json`, `leerJson` (con tope de tamaño), origen y CORS, preflight, IP, `escaparHtml` |
 | `admin/rutas.ts` | El panel interno (Fase 4): `/api/admin/…` |
 | `admin/auth.ts` | Cuentas del panel: `AuthPanel` y Supabase Auth (PI-01) |
@@ -102,7 +103,7 @@ activar incompleto, además `falta: [códigos]`; en una cita, `motivo`.
 | `GET negocios/:id/conversaciones/:cid` | Una conversación: líneas (clienta, asistente, herramienta con entrada y resultado), derivaciones, coste | detalle |
 | `GET negocios/:id/derivaciones` · `POST …/derivaciones/:eid/resolver` | Pendientes y marcar resuelta (PI-07) | lista de pendientes |
 | `GET negocios/:id/agenda?fecha=AAAA-MM-DD` | Las citas del día (de serie, hoy en la zona del negocio) | `{fecha, citas}` |
-| `POST negocios/:id/citas` `{serviceId, staffId, fecha, hora, email?, telefono, nombre, notas?}` | Cita a mano (PR-04, PI-14), con su email si lo tiene (PW-18, PA-17) | `201 {id, email}` (`email`: estado del envío, o `null` sin email) |
+| `POST negocios/:id/citas` `{serviceId, staffId, fecha, hora, email, telefono, nombre, notas?}` | Cita a mano (PR-04, PI-14). El email es obligatorio (PN-07): sin él, 400 | `201 {id, email}` (`email`: estado del envío de la confirmación) |
 | `POST negocios/:id/citas/:aid/cancelar` | Cancelar desde la agenda, con su email de aviso (PW-10) | `{cancelada}` |
 | `POST negocios/:id/probar` `{sessionToken?, clientMessageId?, texto}` | Probar el chat (PI-13): como `POST /api/chat`, marcado como prueba | como `/api/chat` |
 | `GET consumo?mes=AAAA-MM` | El mes de todos los negocios, con las pruebas aparte (PI-11), el chat del portal con su tope y su aviso (`portal`, PC-22) y lo que costó leer documentos (`documentos`, PB-07) | lista de informes |

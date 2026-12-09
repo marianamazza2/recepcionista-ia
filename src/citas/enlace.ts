@@ -8,6 +8,10 @@
 // Cancelar aplica PR-07 exactamente como la herramienta cancelar_reserva
 // (mismo cálculo de plazo, core/tools/reservas.ts → plazo): en modo
 // `bloquear`, dentro del plazo no se cancela y se da el teléfono del local.
+//
+// Fase 6 (PN-08): desde la misma página, «No quiero recibir recordatorios»
+// (y deshacerlo). Vale para todas sus citas de ESE negocio: la ficha de la
+// clienta ya es de un solo negocio. Las confirmaciones le siguen llegando.
 // =============================================================================
 
 import type { Sql } from 'postgres';
@@ -32,6 +36,11 @@ export interface CitaDelEnlace {
   dia: string; // 'lunes 19 de octubre de 2026'
   hora: string;
   horaFin: string;
+  customerId: string;
+  /** PN-08: pidió no recibir recordatorios de este negocio. */
+  sinRecordatorios: boolean;
+  /** PN-02: el negocio manda recordatorios (si no, no se ofrece el botón). */
+  recordatoriosActivos: boolean;
 }
 
 /** La cita de ese enlace, o null si el token no vale (inventado, caducado o de una cita borrada). */
@@ -52,9 +61,15 @@ export async function citaPorEnlace(sql: Sql, token: string): Promise<CitaDelEnl
   const [a] = await inTenant(
     sql,
     config.id,
-    (tx) => tx<{ estado: CitaDelEnlace['estado']; start_at: Date; end_at: Date; service_id: string; staff_id: string }[]>`
-      select estado, start_at, end_at, service_id, staff_id from public.appointments
-       where business_id = ${config.id}::uuid and id = ${link.appointment_id}::uuid`,
+    (tx) => tx<
+      { estado: CitaDelEnlace['estado']; start_at: Date; end_at: Date; service_id: string; staff_id: string; customer_id: string; sin: boolean; activos: boolean }[]
+    >`
+      select a.estado, a.start_at, a.end_at, a.service_id, a.staff_id, a.customer_id,
+             c.sin_recordatorios_en is not null as sin, b.recordatorios_activos as activos
+        from public.appointments a
+        join public.customers c on c.business_id = a.business_id and c.id = a.customer_id
+        join public.businesses b on b.id = a.business_id
+       where a.business_id = ${config.id}::uuid and a.id = ${link.appointment_id}::uuid`,
   );
   if (!a) return null;
   const l = utcToLocal(a.start_at, config.timezone);
@@ -68,7 +83,23 @@ export async function citaPorEnlace(sql: Sql, token: string): Promise<CitaDelEnl
     dia: fechaLarga(l.fecha),
     hora: l.hora,
     horaFin: utcToLocal(a.end_at, config.timezone).hora,
+    customerId: a.customer_id,
+    sinRecordatorios: a.sin,
+    recordatoriosActivos: a.activos,
   };
+}
+
+/** PN-08: «No quiero recibir recordatorios» (quiere = false) o deshacerlo (quiere = true). */
+export async function cambiarRecordatorios(sql: Sql, cita: CitaDelEnlace, quiere: boolean): Promise<CitaDelEnlace> {
+  await inTenant(
+    sql,
+    cita.config.id,
+    (tx) => tx`
+      update public.customers
+         set sin_recordatorios_en = case when ${quiere}::boolean then null else coalesce(sin_recordatorios_en, now()) end
+       where business_id = ${cita.config.id}::uuid and id = ${cita.customerId}::uuid`,
+  );
+  return { ...cita, sinRecordatorios: !quiere };
 }
 
 export type ResultadoCancelacion =

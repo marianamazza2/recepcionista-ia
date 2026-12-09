@@ -23,6 +23,7 @@
     "panel:cuenta": "tsx src/cli/panel-cuenta.ts",
     "build:panel": "vite build --config admin/vite.config.ts",
     "borrado": "tsx src/cli/borrado.ts",
+    "recordatorios": "tsx src/cli/recordatorios.ts",
     "build:portal": "vite build --config admin/vite.portal.config.ts"
   },
   "dependencies": {

@@ -9,12 +9,12 @@
 //     del portal y del panel dibuja las columnas y sombrea lo cerrado sin
 //     repetir ninguna regla de horario en el navegador.
 //   · cargarCitaManual: servicio, profesional, día y CUALQUIER hora, y la
-//     clienta por su email (PA-17) o, sin email, por su teléfono (si no
-//     existe, se crea). Va por el mismo BookingAdapter que el agente con
+//     clienta por su email (PA-17; si no existe, se crea). PN-07 (Fase 6):
+//     el email es obligatorio, también a mano. Va por el mismo BookingAdapter que el agente con
 //     `manual: true`: la base se salta la rejilla (PR-01) y la antelación
 //     (PD-05) y sigue impidiendo salir del horario, los festivos, los solapes
 //     y el margen. Le llega el mismo email de confirmación que si reservara el
-//     agente (PW-18, PI-14), si tiene email.
+//     agente (PW-18, PI-14).
 //   · cancelarCitaManual: recepción puede cancelar siempre (PR-07); el email
 //     de cancelación sale igual que por el chat (PW-10), solo si estaba
 //     confirmada.
@@ -159,6 +159,14 @@ export class TelefonoNoValido extends Error {
   }
 }
 
+/** PN-07: sin email no se carga la cita. */
+export class EmailObligatorio extends Error {
+  constructor() {
+    super('Falta el email');
+    this.name = 'EmailObligatorio';
+  }
+}
+
 /** El email no se entiende (PA-17): el panel lo dice con palabras. */
 export class EmailNoValido extends Error {
   constructor() {
@@ -174,7 +182,7 @@ export interface CitaManual {
   hora: string; // 'HH:MM' local, cualquiera (PR-04)
   telefono: string;
   nombre: string;
-  /** PA-17: opcional; sin él no le llega la confirmación. */
+  /** PN-07: obligatorio (null o vacío → EmailObligatorio). */
   email: string | null;
   notas: string | null;
 }
@@ -186,8 +194,9 @@ export async function cargarCitaManual(
 ): Promise<{ cita: Booking; email: ResultadoConfirmacion | null }> {
   const telefono = normalizarTelefono(c.telefono);
   if (!telefono) throw new TelefonoNoValido();
-  const email = c.email?.trim() ? normalizarEmail(c.email) : null;
-  if (c.email?.trim() && !email) throw new EmailNoValido();
+  if (!c.email?.trim()) throw new EmailObligatorio();
+  const email = normalizarEmail(c.email);
+  if (!email) throw new EmailNoValido();
   const config = await loadBusinessConfig(deps.sql, { id: businessId });
   const inicio = localToUtc(c.fecha, c.hora, config.timezone);
   const { customer } = await findOrCreateCustomer(deps.sql, businessId, { telefono, nombre: c.nombre, email });

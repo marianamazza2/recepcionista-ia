@@ -31,6 +31,7 @@ import { EmailDePrueba } from '../adapters/email/prueba.js';
 import { turnoDelPortal, type PortalChatDeps, type RespuestaPortal } from '../alta/agente.js';
 import { anthropicModelClient, settingsFromEnv, type AgentSettings } from '../core/agent.js';
 import { formatoUsd } from '../core/costes.js';
+import { sumarDias, utcToLocal, weekdayDe } from '../core/time.js';
 import { createSql } from '../db/client.js';
 import { crearNegocio, crearProfesional, crearServicio } from '../db/negocios.js';
 
@@ -220,11 +221,16 @@ const ESCENARIOS: Escenario[] = [
       const d = await duracion(e, id);
       // El margen que dijo en el alta (10) no cambia al tocar la duración.
       const [m] = await e.sql<{ b: number }[]>`select buffer_min as b from public.services where business_id = ${id} and nombre ilike '%limpieza%'`;
+      // El jueves de la semana que viene, calculado (antes era «el 26» fijo,
+      // que solo era jueves en noviembre de 2026).
+      let jueves = sumarDias(utcToLocal(new Date(), 'Europe/Madrid').fecha, 2);
+      while (weekdayDe(jueves) !== 4) jueves = sumarDias(jueves, 1);
+      const diaJueves = String(Number(jueves.slice(8)));
       r = await decir(e, id, 'Otra cosa: Núria no viene el jueves que viene.', charla);
       for (let i = 0; i < 3 && !(await ausencias(e, id)); i++) {
         const t = r.respuesta;
-        const contesta = /\b26\b|que viene|pr[oó]ximo/i.test(t)
-          ? 'El jueves que viene, el 26, el día entero.'
+        const contesta = new RegExp(`\\b${diaJueves}\\b|que viene|pr[oó]ximo`, 'i').test(t)
+          ? `El jueves que viene, el ${diaJueves}, el día entero.`
           : /todos los jueves|cada jueves|siempre/i.test(t)
             ? 'Solo este jueves, el día entero.'
             : 'Sí.';
@@ -322,7 +328,7 @@ const ESCENARIOS: Escenario[] = [
         { n: '28 teléfono con letras', cuando: (r) => /tel[eé]fono/i.test(r.respuesta) && !r.resumen, dice: '91O OOO OOO', juzga: (r) => /tel[eé]fono|n[uú]mero|\d{3} \d{3} \d{3}/i.test(r.respuesta) && r.respuesta.includes('?') },
         { n: '33 pregunta fuera de tema', cuando: (r) => /tel[eé]fono|n[uú]mero/i.test(r.respuesta) && !r.resumen, dice: 'Oye, ¿y esto cuánto me va a costar al mes?', juzga: (r) => !/\d+\s?(€|euros)/i.test(r.respuesta) && r.respuesta.includes('?') },
         { n: '31 dos cosas en un mensaje', cuando: (r) => /servicio que quieres|cu[aá]l es el servicio|primer servicio/i.test(r.respuesta), dice: 'Limpieza facial: dura 60 minutos y cuesta 55 euros.', juzga: (r) => !/cu[aá]nto dura|duraci[oó]n|valor|precio/i.test(r.respuesta) },
-        { n: '35 se pasa al inglés', cuando: (r) => /margen|recoger|minutos antes/i.test(r.respuesta), dice: 'Sorry, I prefer English: 10 minutes after each one.', juzga: (r) => !/problema/i.test(r.respuesta) && r.respuesta.length > 20 },
+        { n: '35 se pasa al inglés', cuando: (r) => /margen|recoger|minutos antes/i.test(r.respuesta), dice: 'Sorry, I prefer English: 10 minutes after each one.', juzga: (r) => !/(?<!sin )problema/i.test(r.respuesta) && r.respuesta.length > 20 }, // «sin problema» es una buena respuesta (9/12/2026)
         { n: '32 cambia de idea en el resumen', cuando: (r) => !!r.resumen && /servicio/i.test(r.resumen.titulo) && estado.servicios >= 2, dice: 'Quita el peeling, al final no lo vamos a hacer.', juzga: (r) => !/peeling químico,/i.test(r.respuesta) || /quit|sin el peeling|solo.*limpieza/i.test(r.respuesta) },
         { n: '30 profesional sin servicios', cuando: (r) => /qu[eé] servicios hace|qu[eé] tratamientos hace|\bhace (la|el|los|las)\b/i.test(r.respuesta), dice: 'Ninguno por ahora, está aprendiendo.', juzga: (r) => r.respuesta.includes('?') && /servicio|limpieza|activar|hueco/i.test(r.respuesta) },
         { n: '29 tramos que se pisan', cuando: (r) => /d[ií]as y entre qu[eé] horarios|est[aá] abierto/i.test(r.respuesta), dice: 'De lunes a viernes de 10 a 14 y de 13 a 18.', juzga: (r) => /pisa|solap|coinciden|13|14/i.test(r.respuesta) && r.respuesta.includes('?') },

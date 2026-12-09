@@ -327,7 +327,7 @@ describe('consumo en usage_events', () => {
   it('cada turno deja mensaje, tokens con su coste en US$ y la cita', async () => {
     const telefono = '+34611222444';
     const modelo = new ModeloSimulado([
-      herramientas({ name: 'identificar_cliente', input: { telefono, nombre: 'Bea Prueba' } }),
+      herramientas({ name: 'identificar_cliente', input: { email: 'bea.prueba@example.com', telefono, nombre: 'Bea Prueba' } }),
       herramientas({ name: 'crear_reserva', input: { servicio: 'Servicio 60 + 15', fecha: '2030-10-16', hora: '11:00' } }),
       { ...texto('¡Hecho!'), usage: { input_tokens: 50, output_tokens: 10, cache_read_input_tokens: 4000, cache_creation_input_tokens: 0 } },
     ]);

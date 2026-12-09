@@ -119,7 +119,7 @@ const modelo = new ModeloSimulado([
 
   // --- El widget: una clienta pide cita --------------------------------------
   texto('El martes 15 tengo a las 10:00 con Núria Puig. ¿Te la reservo? Dime tu nombre y tu email.'),
-  herramientas({ name: 'identificar_cliente', input: { email: null, telefono, nombre: 'Clienta del Portal' } }),
+  herramientas({ name: 'identificar_cliente', input: { email: 'clienta.portal@example.com', telefono, nombre: 'Clienta del Portal' } }),
   herramientas({ name: 'crear_reserva', input: { servicio: 'Limpieza facial', fecha: '2030-10-15', hora: '10:00', profesional: 'Núria Puig' } }),
   texto('¡Hecho! Tienes cita el martes 15 de octubre a las 10:00 con Núria Puig.'),
 
@@ -396,6 +396,8 @@ describe('de la invitación a la primera cita', () => {
     const dialogo = portal.getByRole('dialog', { name: 'Cargar una cita a mano' });
     await dialogo.waitFor(ESPERA);
     await dialogo.getByLabel('Hora').fill('12:15');
+    // PN-07: sin email no se carga.
+    await dialogo.getByLabel('Email', { exact: true }).fill('clienta.local@example.com');
     await dialogo.getByLabel('Teléfono de la clienta').fill(telefonoDeTest());
     await dialogo.getByLabel('Nombre').fill('Clienta en el local');
     await dialogo.getByRole('button', { name: 'Cargar cita' }).click();

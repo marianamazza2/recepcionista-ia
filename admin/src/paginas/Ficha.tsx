@@ -52,6 +52,7 @@ export function Ficha(p: Props) {
     ['turnos', 'Turnos sueltos'],
     ['festivos', 'Festivos y ausencias'],
     ['reglas', 'Reservas y cancelación'],
+    ['recordatorios', 'Recordatorios'],
     ['preguntas', 'Preguntas frecuentes'],
     ['documentos', 'Documentos'],
     ['chat', ver === 'panel' ? 'El chat en su web' : 'El chat en tu web'],
@@ -76,6 +77,7 @@ export function Ficha(p: Props) {
         <TurnosSueltos {...p} />
         <Festivos {...p} />
         <Reglas {...p} />
+        <Recordatorios {...p} />
         <Preguntas {...p} />
         <Documentos {...p} />
         <Chat {...p} />
@@ -817,6 +819,72 @@ function Reglas({ negocio: n, poner }: Props) {
         </div>
       </div>
       <button type="button" className="boton mt-4" disabled={a.ocupado} onClick={() => void a.hacer(async () => guardado(setVersion, (r) => r.versiones.reglas, poner, await pedir('PUT', 'reglas', { ...f, politicaCancelacion: nada(f.politicaCancelacion), version })))}>Guardar</button>
+      <Aviso error={a.error} ok={a.ok} />
+    </Bloque>
+  );
+}
+
+// -----------------------------------------------------------------------------
+// Recordatorios y remitente de los emails (Fase 6: PN-01, PN-02, PN-09)
+// -----------------------------------------------------------------------------
+
+function Recordatorios({ negocio: n, poner }: Props) {
+  const { pedir, ver } = useApiNegocio();
+  const r = n.recordatorios;
+  const [f, setF] = useState({ activos: r.activos, horasAntes: r.horasAntes, emailNegocio: r.emailNegocio ?? '', dominioRemitente: r.dominioRemitente ?? '' });
+  const [version, setVersion] = useState(n.versiones.recordatorios); // PI-22
+  const a = useAccion();
+  const su = ver === 'panel' ? 'sus' : 'tus';
+  return (
+    <Bloque
+      id="recordatorios"
+      titulo="Recordatorios"
+      ayuda={`Un email antes de cada cita, con un enlace para cancelarla si no puede venir. Solo recuerda: la cita ya está confirmada. Nunca sale de noche (de 21:00 a 9:00 se adelanta a las 20:00) y siempre a tiempo de cancelar según el plazo de cancelación.`}
+    >
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="flex items-center gap-2 self-end pb-2 text-sm">
+          <input type="checkbox" checked={f.activos} onChange={(e) => setF({ ...f, activos: e.target.checked })} />
+          Mandar recordatorios a {su} clientas
+        </label>
+        <Campo etiqueta="Cuántas horas antes" ayuda="De serie, 24. Si el plazo de cancelación es mayor, sale 2 horas antes de que se cierre.">
+          <input className="campo" type="number" min={1} max={168} value={f.horasAntes} disabled={!f.activos} onChange={(e) => setF({ ...f, horasAntes: Number(e.target.value) })} />
+        </Campo>
+        <Campo
+          etiqueta={ver === 'panel' ? 'Email del negocio' : 'Email de tu negocio'}
+          ayuda={`Si una clienta contesta a un email (confirmación, recordatorio o cancelación), la respuesta llega aquí. Vacío = no se puede contestar.`}
+        >
+          <input className="campo" type="email" placeholder="hola@sunegocio.es" value={f.emailNegocio} onChange={(e) => setF({ ...f, emailNegocio: e.target.value })} />
+        </Campo>
+        {/* PN-09 (B): solo Mariana, después de verificar el dominio en el proveedor. */}
+        {ver === 'panel' ? (
+          <Campo etiqueta="Dominio propio del remitente" ayuda="Solo si el negocio lo pidió y su dominio ya está verificado en Resend. Vacío = salen del dominio de MAZZMKT, con el nombre del negocio.">
+            <input className="campo font-mono" placeholder="esteticaaurora.com" value={f.dominioRemitente} onChange={(e) => setF({ ...f, dominioRemitente: e.target.value })} />
+          </Campo>
+        ) : null}
+      </div>
+      <button
+        type="button"
+        className="boton mt-4"
+        disabled={a.ocupado}
+        onClick={() =>
+          void a.hacer(async () =>
+            guardado(
+              setVersion,
+              (x) => x.versiones.recordatorios,
+              poner,
+              await pedir('PUT', 'recordatorios', {
+                activos: f.activos,
+                horasAntes: f.horasAntes,
+                emailNegocio: nada(f.emailNegocio),
+                ...(ver === 'panel' ? { dominioRemitente: nada(f.dominioRemitente) } : {}),
+                version,
+              }),
+            ),
+          )
+        }
+      >
+        Guardar
+      </button>
       <Aviso error={a.error} ok={a.ok} />
     </Bloque>
   );

@@ -9,7 +9,7 @@ Funciones pequeñas y explícitas sobre la librería `postgres`. Sin ORM, sin
 | `tenant.ts` | `inTenant(sql, businessId, fn)`: transacción con el tenant declarado |
 | `customers.ts` | Clientas: buscar y crear por teléfono (D-51) |
 | `conversations.ts` | Conversaciones, mensajes (historial solo-añadir) y derivaciones |
-| `usage.ts` | `usage_events`, coste del mes, tope e informe de consumo (US$) |
+| `usage.ts` | `usage_events`, coste del mes, tope e informe de consumo (US$); desde la Fase 6 (PN-10) también los emails del mes, contados de `email_messages` y fuera del tope |
 | `widget.ts` | Negocio por clave del widget (y por id para "Probar el chat", PI-13), sesiones por hash (las de prueba aparte), lock por conversación, límites |
 | `negocios.ts` | Fase 4: alta y edición de un negocio por bloques (con los días que cada profesional no trabaja, PI-19), lo que falta (PI-03), activar/pausar, cambiar la clave (PI-09), citas afectadas por un festivo o un horario nuevo (PI-21) |
 | `visor.ts` | Fase 4: lista y detalle de conversaciones con sus herramientas (PI-06), derivaciones pendientes y resolverlas (PI-07) |

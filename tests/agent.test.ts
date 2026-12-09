@@ -157,7 +157,7 @@ describe('el loop', () => {
     const conv = await nuevaConversacion();
     const telefono = telefonoDeTest();
     const modelo = new ModeloSimulado([
-      herramientas({ name: 'identificar_cliente', input: { telefono, nombre: 'Clienta de test' } }),
+      herramientas({ name: 'identificar_cliente', input: { email: `t${telefono.replace(/\D/g, '')}@test.example`, telefono, nombre: 'Clienta de test' } }),
       texto('Gracias, ya te tengo.'),
       texto('¿Qué necesitas?'),
     ]);
@@ -166,7 +166,7 @@ describe('el loop', () => {
     const aviso = modelo.peticiones[2]!.messages.at(-1)!;
     expect(aviso).toEqual({
       role: 'system',
-      content: `Ahora en el local: lunes 14 de octubre de 2030, 10:00. Clienta: identificada (Clienta de test, sin email, ${telefono}). No le pidas nombre, email ni móvil.`,
+      content: `Ahora en el local: lunes 14 de octubre de 2030, 10:00. Clienta: identificada (Clienta de test, t${telefono.replace(/\D/g, '')}@test.example, ${telefono}). No le pidas nombre, email ni móvil.`,
     });
   });
 
@@ -200,7 +200,7 @@ describe('el loop', () => {
     const conv = await nuevaConversacion();
     const telefono = telefonoDeTest();
     const modelo = new ModeloSimulado([
-      herramientas({ name: 'identificar_cliente', input: { telefono, nombre: 'Clienta de test' } }),
+      herramientas({ name: 'identificar_cliente', input: { email: `t${telefono.replace(/\D/g, '')}@test.example`, telefono, nombre: 'Clienta de test' } }),
       herramientas({ name: 'crear_reserva', input: { servicio: 'Limpieza facial profunda', fecha: '2030-10-23', hora: '16:00', profesional: 'Lucía' } }),
       (p) => {
         const res = JSON.parse((p.messages.at(-1)!.content as Array<{ content: string }>)[0]!.content);
@@ -221,7 +221,7 @@ describe('derivar y límites', () => {
     const conv = await nuevaConversacion();
     const telefono = telefonoDeTest();
     const modelo = new ModeloSimulado([
-      herramientas({ name: 'identificar_cliente', input: { telefono, nombre: 'Clienta de test' } }),
+      herramientas({ name: 'identificar_cliente', input: { email: `t${telefono.replace(/\D/g, '')}@test.example`, telefono, nombre: 'Clienta de test' } }),
       herramientas({ name: 'derivar_a_humano', input: { motivo: 'la_clienta_lo_pide', resumen: 'Quiere hablar con alguien' } }),
       herramientas({ name: 'crear_reserva', input: { servicio: 'Limpieza facial profunda', fecha: '2030-10-22', hora: '12:00' } }),
       texto(`Te paso con el equipo. Puedes llamar al ${config.telefonoHumano}.`),
@@ -293,7 +293,7 @@ describe('texto para la clienta', () => {
     const conv = await nuevaConversacion();
     const telefono = telefonoDeTest();
     const modelo = new ModeloSimulado([
-      herramientas({ name: 'identificar_cliente', input: { telefono, nombre: 'Clienta de test' } }),
+      herramientas({ name: 'identificar_cliente', input: { email: `t${telefono.replace(/\D/g, '')}@test.example`, telefono, nombre: 'Clienta de test' } }),
       herramientas({ name: 'derivar_a_humano', input: { motivo: 'la_clienta_lo_pide', resumen: 'Pide una persona' } }),
       texto('antml:handle_stop_reason'),
     ]);

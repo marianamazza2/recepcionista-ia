@@ -13,9 +13,12 @@
 //   SUPABASE_PROJECT_REF, SUPABASE_ANON_KEY  las cuentas del panel (Fase 4,
 //                      PI-01). Sin ellas, /api/admin responde 503.
 //   AGENT_*            opcionales, como en local
+//   RESEND_API_KEY, EMAIL_DOMINIO  Fase 6 (PN-09): el proveedor de email real.
+//                      Sin ellas, el de prueba (el email sale en los logs).
+//   TAREAS_SECRET      Fase 6: el secreto de /api/tareas/recordatorios (lo
+//                      llama pg_cron cada 15 minutos). Sin él, la ruta da 503.
 //
-// Email: el proveedor de prueba (PW-18). El email sale en los logs de la función
-// en Vercel; no se envía a nadie.
+// Email: emailDesdeEnv (src/adapters/email/index.ts) elige Resend o el de prueba.
 //
 // La IP sale de x-forwarded-for, que en Vercel pone la plataforma.
 // La conexión y el cliente se crean en la primera petición y se reutilizan
@@ -24,7 +27,7 @@
 
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
-import { EmailDePrueba } from '../adapters/email/prueba.js';
+import { emailDesdeEnv } from '../adapters/email/index.js';
 import { authPanelDesdeEnv } from '../api/admin/auth.js';
 import { createApi } from '../api/app.js';
 import { aRequest, enviar } from '../api/node.js';
@@ -55,8 +58,9 @@ function crearApi(): ReturnType<typeof createApi> {
     // Fase 5: leer documentos al subirlos, con más tiempo de espera.
     lector: lectorDesdeEnv(settings),
     settings,
-    // PW-18: hasta que Mariana elija proveedor, el email de prueba (va al log).
-    email: new EmailDePrueba(),
+    // PN-09: Resend si están sus variables; si no, el de prueba (va al log).
+    email: emailDesdeEnv(),
+    ...(process.env.TAREAS_SECRET?.trim() ? { tareasSecret: process.env.TAREAS_SECRET.trim() } : {}),
     baseUrl: publicUrl(),
     auth: authPanelDesdeEnv(),
     onError: (e) => console.error(`[error] ${e instanceof Error ? `${e.name}: ${e.message}` : String(e)}`),

@@ -28,7 +28,10 @@ documentos, PB-01 a PB-09, y el tope del chat del portal, PC-22) publicada
 el 24/11/2026 (PR #12) y cerrada el 9/12/2026: plan de pruebas 59/59 OK, la
 web publicada incluida. Lo siguiente es la **Fase 6** (recordatorios): spec
 escrito en la rama `fase-6-spec` (`_specs/fase-6-recordatorios.md`), con
-sus propuestas PN-01 a PN-10 (todas decididas el 9/12; falta construirla). Un negocio nuevo se da de alta **hablando con un
+sus propuestas PN-01 a PN-10 (todas decididas el 9/12) y **construida en
+local** en esa misma rama: ver [Recordatorios (Fase 6)](#recordatorios-fase-6).
+Falta, con el visto bueno de Mariana, conectar Resend, la migración en la
+nube y programar la tarea. Un negocio nuevo se da de alta **hablando con un
 chat**: Mariana le genera su enlace de invitación desde su panel (PC-02), él
 crea su cuenta con el código que le llega al email (PC-11), el chat le
 pregunta una cosa cada vez siguiendo el guion que dictó ella y, al terminar,
@@ -86,9 +89,9 @@ src/
 ├── adapters/
 │   ├── booking/         BookingAdapter (maestro §7), SupabaseAdapter y errores tipados
 │   ├── channels/        web-widget.ts: sesión, idempotencia, límites, tope, consumo, emails
-│   ├── email/           EmailProvider y el proveedor de prueba (PW-18)
+│   ├── email/           EmailProvider, el de prueba (PW-18) y Resend (Fase 6, PN-09)
 │   └── sms/             SmsProvider y el proveedor de prueba (apagado desde PW-18)
-├── citas/               emails de confirmación, cancelación y código (.ics incluido), página del enlace, agenda y citas a mano (PI-14)
+├── citas/               emails de confirmación, cancelación, código y recordatorio (Fase 6), página del enlace, agenda y citas a mano (PI-14)
 ├── config/business.ts   lo que el agente sabe de un negocio, leído de la base
 ├── core/                EL NÚCLEO (Fase 2). No se toca por cliente
 │   ├── agent.ts         el loop: tool use, historial, límites, derivar
@@ -524,6 +527,48 @@ aparte y se ve aparte en `npm run consumo` y en el panel (PC-14).
 
 ---
 
+## Recordatorios (Fase 6)
+
+Decididos por Mariana el 9/12/2026 (PN-01 a PN-10,
+`_specs/decisiones-producto.md`):
+
+- **Uno por cita, por email**, 24 h antes de serie (cada negocio lo cambia:
+  de 1 a 168 h). Si así no le da tiempo a cancelar sin coste, sale antes
+  (plazo de cancelación + 2 h); nunca de noche: lo que caería entre las 21:00
+  y las 9:00 sale a las 20:00 de la víspera. La regla vive en la base
+  (`app.recordatorio_envio`, `app.recordatorios_pendientes`).
+- **Solo recuerda**: la cita ya está confirmada; no se pide «confirmo que
+  voy». Lleva día, hora, con quién, dirección, teléfono, la política de
+  cancelación y el enlace a la página de la cita para **cancelar** (PR-07).
+  Para cambiarla, el chat o el teléfono. Sin el tratamiento (PD-11).
+- **Sin email no se reserva** (PN-07), ni por el chat ni a mano. Las clientas
+  de antes sin email no reciben recordatorio.
+- **«No quiero recibir recordatorios»** desde la misma página del enlace: vale
+  para ese negocio y se puede deshacer (PN-08).
+- **Remitente** (PN-09): sale como «Nombre del negocio
+  <citas@dominio-de-MAZZMKT>» y las respuestas van al email del negocio; un
+  negocio con dominio propio verificado puede salir de él (lo pone Mariana en
+  el panel). Proveedor: Resend.
+- **Coste** (PN-10): lo paga MAZZMKT; los emails salen en Consumo, aparte del
+  tope de la IA.
+
+Dónde se cambia: la ficha del negocio (sección Recordatorios), el portal y su
+chat («que salgan 48 horas antes»). El dominio propio solo desde el panel.
+
+```bash
+npm run recordatorios -- --ensayo      # qué saldría ahora, sin mandar nada
+npm run recordatorios                  # una pasada (con el proveedor que diga .env)
+npm run recordatorios -- --programar   # en la nube: pg_cron llama a la ruta cada 15 min (necesita PUBLIC_API_URL y TAREAS_SECRET)
+npm run recordatorios -- --desprogramar
+```
+
+En producción la tarea la dispara la propia base de Supabase (pg_cron +
+pg_net) cada 15 minutos contra `POST /api/tareas/recordatorios`, con
+`TAREAS_SECRET`. Es idempotente: nunca salen dos recordatorios para la misma
+cita y hora (lo impide un índice único). Un envío fallido se reintenta hasta 3
+veces. Sin `RESEND_API_KEY` y `EMAIL_DOMINIO` no se envía nada de verdad (el
+email de prueba lo escribe en la consola).
+
 ## Ponerla en marcha
 
 ### Con Docker (la vía canónica)
@@ -619,6 +664,7 @@ día en que se corren; la antelación se mide contra `now()`.
 | `10_panel.sql` | Fase 4: `panel.personas` fuera de `public`, con RLS y sin política; preguntas frecuentes y su límite (RA007); conversación de prueba; derivación resuelta; lo que falta y no activar sin ello (RA008); citas a mano: sin rejilla ni antelación, pero nunca fuera de horario, en festivo, en una ausencia por horas, pisando otra cita o el margen |
 | `12_horarios_sin_solape.sql` | Solapes de tramos del local y de una profesional, INSERT y UPDATE; tramos contiguos, medianoche y aislamiento entre horarios, días y negocios |
 | `13_email_y_codigo.sql` | PA-17: email único por negocio, mismo móvil con dos emails, formato y minúsculas, sin email el teléfono sigue único; PA-16: el código solo como hash, 3 intentos, sin cruzar negocios; tipos de email; RLS |
+| `19_recordatorios.sql` | Fase 6: valores de serie y restricciones; la hora del recordatorio (PN-01: 24 h de serie, a tiempo de cancelar, nunca de noche, cambio de hora, otra zona); qué citas tocan (confirmadas, con email, sin baja PN-08, negocio con recordatorios encendidos, sin cruzar negocios); nunca dos por cita y hora; cita movida; reintentos y máximo 3 |
 | `14_borrado_y_avisos.sql` | PD-13: el texto vencido se borra y lo reciente no, la conversación y la ficha se quedan, el consumo no se toca, es idempotente; borrar a una clienta deja su ficha anónima y sus citas en pie, y una clienta de otro negocio se rechaza. PI-20: quien no trabaja ningún día no cuenta y el negocio no se activa; un tramo propio la devuelve a la cuenta |
 
 La aserción de cobertura de `04` es la que importa a futuro: **falla si alguien
@@ -638,6 +684,7 @@ crea una tabla nueva y se olvida de activarle RLS o de darle política.**
 | `tests/widget-api.test.ts` | El endpoint del widget: solo lo público en la config, dominio no permitido, sesión y token de otro negocio, PW-03 (2 h), idempotencia (también simultánea, con una sola cita y un solo SMS), orden de dos mensajes a la vez, límites PW-05, tope PW-04, consumo y errores |
 | `tests/cita-email.test.ts` | PW-18: el email de prueba al reservar (sin el tratamiento, enlace, `.ics`, sin token en la base), sin email no se manda nada, email fallido sin perder la cita; cancelar por el chat solo con el código (PA-16) y su aviso sin enlace (PW-10); la página del enlace (dos pasos, PR-07, token caducado) |
 | `tests/codigo.test.ts` | PA-17: identificar por email (mayúsculas, mismo móvil con dos emails, ficha antigua sin email, sin email, email mal escrito, no cambiar de persona); PA-16: sin código no se ve, cancela ni mueve (ni se describe la cita que choca), con el código sí; hash, 3 intentos, 10 minutos, 3 por hora, no vale en otra conversación, sin email hay que llamar |
+| `tests/recordatorios.test.ts` | Fase 6: el texto del recordatorio (sin «confirmar» ni tratamiento); la pasada (sale una vez y a su hora, remitente y «responder a» del negocio, enlace tapado en la base, canceladas, sin email, negocio apagado, fallidos y reintentos, cita movida); los emails en el consumo, fuera del tope (PN-10); la baja y el alta desde el enlace (PN-08); la ruta programada (503, 401, 405, idempotente); Resend con un fetch simulado (A, B con vuelta a A, errores) |
 | `tests/consumo.test.ts` | Eventos de consumo por turno y modelo, mes natural del tope, informe y aviso del 80 % |
 | `tests/borrado.test.ts` | PD-13: el texto vencido se borra y el reciente no, la conversación y la ficha se quedan, es idempotente, RA009 con menos de un mes; borrar a una clienta (por email o teléfono) deja su ficha anónima y sus citas en pie, y RA010 si es de otro negocio. PI-20: la cuenta que pinta el ámbar del panel |
 | `tests/vercel-build.test.ts` | La publicación de Vercel: la demo apunta a `PUBLIC_API_URL`, la función (Node 22, Frankfurt, 300 s) y sus rutas, y el archivo empaquetado respondiendo de verdad (dominio permitido y no permitido, 404) |
@@ -696,11 +743,11 @@ tests siguen en Aurora.
 
 | Pendiente | Fase |
 |---|---|
-| Proveedor real de email (hoy, uno de prueba que escribe en la consola y en los logs de Vercel) | cuando Mariana lo elija (PW-18) |
-| SMS (apagado desde PW-18) | 6, para los recordatorios, o si un negocio lo pide (PW-07) |
+| Conectar Resend de verdad (el código está; faltan la cuenta, el dominio verificado y las claves en Vercel) | 6, con el visto bueno de Mariana (PN-09) |
+| SMS (apagado desde PW-18; los recordatorios van por email, PN-02) | si un negocio lo pide (PW-07) |
 | Retención y borrado de conversaciones | con PD-11 |
 | Documentos del negocio y búsqueda (base de conocimiento, PB-01 a PB-09) y tope del chat del portal (PC-22) | 5: publicada y cerrada (PR #12, 9/12/2026) |
-| Recordatorios (y el proveedor de email real, PC-15) | 6: spec escrito, propuestas PN-01 a PN-10 decididas, por construir (rama `fase-6-spec`) |
+| Recordatorios (y el proveedor de email real, PC-15) | 6: construida en local (rama `fase-6-spec`); falta la nube (migración, `--programar`) y Resend |
 | `GoogleCalendarAdapter` | 7 |
 
 ### Email y código (antes de la Fase 9)
@@ -710,8 +757,9 @@ Decidido por Mariana el 13/11/2026 (PA-16, PA-17, PW-18), en la rama
 
 - **La clienta es su email.** El agente pide nombre y email, se lo repite para
   confirmarlo y pide un móvil "por si el centro necesita avisarte alguna
-  eventualidad y/o cambio de tu cita". Sin email reserva igual, pero para
-  cambiar o cancelar tiene que llamar al local.
+  eventualidad y/o cambio de tu cita". ~~Sin email reserva igual, pero para
+  cambiar o cancelar tiene que llamar al local.~~ Desde PN-07 (Fase 6,
+  9/12/2026), **sin email no se reserva**, ni por el chat ni a mano.
 - **La confirmación llega por email**, con el enlace a la página de la cita,
   la política de cancelación del negocio y un `.ics` para el calendario. Sin
   el tratamiento (⚠️ por confirmar). Cancelar por el chat o desde el panel
@@ -720,8 +768,8 @@ Decidido por Mariana el 13/11/2026 (PA-16, PA-17, PW-18), en la rama
   seis dígitos, 10 minutos, un solo uso, 3 intentos, como mucho 3 por hora y
   solo su hash en la base. Reservar no lo pide. Lo exigen las herramientas
   (`exigirCodigo`), no el prompt.
-- **El panel**: la cita a mano pide también el email (opcional) y la agenda lo
-  enseña.
+- **El panel**: la cita a mano pide también el email (obligatorio desde
+  PN-07) y la agenda lo enseña.
 - **Proveedor de email**: de momento el de prueba, también en Vercel (sale en
   los logs). Conectar uno real (Resend, Amazon SES…) espera la decisión de
   Mariana.

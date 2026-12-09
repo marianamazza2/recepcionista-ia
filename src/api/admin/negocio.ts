@@ -18,6 +18,9 @@
 //     la ficha no lo trae y, al guardar el chat de su web, se conserva el que
 //     puso Mariana.
 //   · PC-22 (Fase 5): lo mismo con el tope del chat del portal.
+//   · Fase 6 (PN-09): el dominio propio del remitente lo pone Mariana (tiene
+//     que estar verificado en el proveedor); el cliente no lo ve y, al guardar
+//     sus recordatorios, se conserva el que había.
 // Fase 5: las rutas de Documentos (subir, listar, renombrar, reemplazar,
 // borrar y «¿cuál es el correcto?») también están aquí, para los dos, y
 // llaman al único camino de src/conocimiento/documentos.ts.
@@ -27,6 +30,7 @@
 // =============================================================================
 
 import { cancelarCitaManual, cargarCitaManual, agendaDelRango } from '../../citas/manual.js';
+import { normalizarEmail } from '../../core/email.js';
 import { inicioDelDia, localToUtc, sumarDias, utcToLocal } from '../../core/time.js';
 import {
   borrarFestivo,
@@ -42,6 +46,7 @@ import {
   guardarHorario,
   guardarPregunta,
   guardarProfesional,
+  guardarRecordatorios,
   guardarReglas,
   guardarServicio,
   leerNegocio,
@@ -107,9 +112,11 @@ export async function detalleNegocio(deps: AdminDeps, id: string, ver: VistaNego
   const n = await leerNegocioO404(deps, id);
   // PC-09 / PC-22: el cliente no ve ninguno de sus dos topes.
   const { topeMensualUsd, topePortalUsd, ...chatSinTope } = n.chat;
+  const { dominioRemitente, ...recordatoriosSinDominio } = n.recordatorios;
   return json({
     ...n,
     chat: ver === 'panel' ? n.chat : chatSinTope,
+    recordatorios: ver === 'panel' ? n.recordatorios : recordatoriosSinDominio,
     festivos: n.festivos.map((f) => ({ ...f, ...festivoLocal(f.desde, f.hasta, n.timezone) })),
     loQueFalta: n.loQueFalta.map((codigo) => ({ codigo, texto: TEXTO_LO_QUE_FALTA[codigo] })),
     widgetJs: `${deps.baseUrl.replace(/\/+$/, '')}/widget.js`,
@@ -218,6 +225,34 @@ export function rutasDeNegocio(deps: AdminDeps, ver: VistaNegocio): RutaNegocio[
           // PC-22: el del chat del portal, igual (si el panel no lo manda, se queda el que había).
           topePortalUsd:
             ver === 'panel' && e.valor('topePortalUsd') !== undefined ? e.numero('topePortalUsd', 'el tope del chat del portal', 0, 100_000) : n.chat.topePortalUsd,
+        });
+        return detalle(businessId);
+      },
+    },
+
+    // --- Recordatorios y remitente (Fase 6: PN-01, PN-02, PN-09) ----------------------
+    {
+      metodo: 'PUT',
+      patron: /^recordatorios$/,
+      handler: async ({ req, businessId }) => {
+        const n = await leerNegocioO404(deps, businessId);
+        const e = await cuerpoDeNegocio(req);
+        comprobarVersion(e, versiones(n).recordatorios);
+        const emailNegocio = e.textoOpcional('emailNegocio', 'el email del negocio', 254)?.toLowerCase() ?? null;
+        if (emailNegocio && !normalizarEmail(emailNegocio)) {
+          throw new ErrorPanel(400, 'El email del negocio no es válido (por ejemplo, hola@esteticaaurora.es).');
+        }
+        let dominioRemitente = n.recordatorios.dominioRemitente;
+        if (ver === 'panel' && e.valor('dominioRemitente') !== undefined) {
+          const d = e.textoOpcional('dominioRemitente', 'el dominio del remitente', 253);
+          dominioRemitente = d ? normalizarDominio(d) : null;
+          if (d && !dominioRemitente) throw new ErrorPanel(400, `"${d}" no es un dominio (por ejemplo, esteticaaurora.com).`);
+        }
+        await guardarRecordatorios(deps.sql, businessId, {
+          activos: e.booleano('activos', 'si se mandan recordatorios'),
+          horasAntes: e.entero('horasAntes', 'cuántas horas antes sale el recordatorio', 1, 168),
+          emailNegocio: emailNegocio ? normalizarEmail(emailNegocio) : null,
+          dominioRemitente,
         });
         return detalle(businessId);
       },

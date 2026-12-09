@@ -9,7 +9,7 @@ src/
 ├── adapters/
 │   ├── channels/     CANAL          lo que pasa con un mensaje de cada canal (web-widget.ts)
 │   ├── booking/      ADAPTADORES    la agenda detrás de BookingAdapter (SupabaseAdapter)
-│   ├── email/        ADAPTADORES    el envío de emails detrás de EmailProvider (PW-18)
+│   ├── email/        ADAPTADORES    el envío de emails detrás de EmailProvider (PW-18): el de prueba y Resend (Fase 6, PN-09)
 │   └── sms/          ADAPTADORES    el envío de SMS detrás de SmsProvider (apagado desde PW-18)
 ├── core/             NÚCLEO         el loop del agente de las clientas, prompt, herramientas, guardrails. Igual para todos
 ├── alta/             NÚCLEO         el OTRO agente: el chat del portal (el alta por chat y los cambios), con su prompt y sus herramientas (Fase 9)
@@ -17,7 +17,7 @@ src/
 ├── portal/           cuentas        contraseña (scrypt), sesión y emails del portal del cliente (PC-02, PC-11)
 ├── config/           CONFIGURACIÓN  lo que el agente sabe de UN negocio, leído de la base
 ├── db/               datos          cliente Postgres, tenant, clientas, conversaciones, consumo, widget, borrado (PD-13), portal (Fase 9)
-├── citas/            emails de confirmación, cancelación y código (con su .ics), página del enlace, agenda y citas a mano (PW-18, PA-16, PW-10, PI-14)
+├── citas/            emails de confirmación, cancelación, código y recordatorio (Fase 6), página del enlace, agenda y citas a mano (PW-18, PA-16, PW-10, PI-14, PN-01 a PN-08)
 ├── cli/              comandos de npm (chat, eval, consumo, build del widget, cuenta del panel)
 ├── dev/              servidor local de la demo y del panel, y la compilación del widget y del panel
 └── vercel/           la publicación en Vercel: la función (handler.ts) y el build (build.ts)

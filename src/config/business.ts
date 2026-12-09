@@ -95,6 +95,10 @@ export interface BusinessConfig {
   preguntasFrecuentes: PreguntaFrecuente[];
   /** Fase 5 (PB-01): qué documentos tiene (solo título y de qué trata), por título. */
   documentos: DocumentoConfig[];
+  /** PN-09: el email del negocio («responder a» de sus emails). No va al prompt. */
+  emailNegocio?: string | null;
+  /** PN-09 (B): su dominio propio verificado, si lo pidió. No va al prompt. */
+  dominioRemitente?: string | null;
 }
 
 /** Fase 5: un documento del negocio, tal como lo nombra el prompt. */
@@ -127,6 +131,8 @@ interface BusinessRow {
   asignacion_profesional: AsignacionProfesional;
   antelacion_min_horas: number;
   intervalo_huecos_min: number;
+  email_negocio: string | null;
+  dominio_remitente: string | null;
 }
 
 export class BusinessNotFoundError extends Error {
@@ -225,6 +231,8 @@ export async function loadBusinessConfig(sql: Sql, ref: BusinessRef): Promise<Bu
       asignacionProfesional: b.asignacion_profesional,
       antelacionMinHoras: b.antelacion_min_horas,
       intervaloHuecosMin: b.intervalo_huecos_min,
+      emailNegocio: b.email_negocio,
+      dominioRemitente: b.dominio_remitente,
       servicios: reservables.map((s) => ({
         id: s.id,
         nombre: s.nombre,

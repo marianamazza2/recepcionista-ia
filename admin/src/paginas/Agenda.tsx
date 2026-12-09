@@ -452,7 +452,7 @@ function CitaAMano({ negocio: n, hueco, cerrar, onCreada }: { negocio: Negocio; 
         notas: f.notas || null,
       });
       onCreada();
-    }, f.email ? 'Cita cargada. Se ha mandado el email de confirmación.' : 'Cita cargada. Sin email, no le llega confirmación.');
+    }, 'Cita cargada. Se ha mandado el email de confirmación.');
   return (
     <div role="dialog" aria-label="Cargar una cita a mano" className="tarjeta">
       <div className="flex items-start">
@@ -476,7 +476,7 @@ function CitaAMano({ negocio: n, hueco, cerrar, onCreada }: { negocio: Negocio; 
         <label className="block"><span className="etiqueta">Hora</span><input className="campo" type="time" value={f.hora} onChange={(e) => setF({ ...f, hora: e.target.value })} /></label>
         <label className="block"><span className="etiqueta">Teléfono de la clienta</span><input className="campo" placeholder="+34 600 000 000" value={f.telefono} onChange={(e) => setF({ ...f, telefono: e.target.value })} /></label>
         <label className="block"><span className="etiqueta">Nombre</span><input className="campo" value={f.nombre} onChange={(e) => setF({ ...f, nombre: e.target.value })} /></label>
-        <label className="block"><span className="etiqueta">Email (opcional)</span><input className="campo" type="email" placeholder="nombre@gmail.com" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
+        <label className="block"><span className="etiqueta">Email</span><input className="campo" type="email" required placeholder="nombre@gmail.com" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></label>
         <div className="sm:col-span-2">
           <label className="block"><span className="etiqueta">Notas (opcional)</span><input className="campo" value={f.notas} onChange={(e) => setF({ ...f, notas: e.target.value })} /></label>
         </div>

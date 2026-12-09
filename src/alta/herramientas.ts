@@ -37,6 +37,7 @@ import { ErrorDocumento, resolverValor, subirDocumento, type DocumentosDeps } fr
 import { adjuntoDelChat, marcarAdjuntoGuardado } from '../db/adjuntos.js';
 import { borrarDocumento, leerDocumento, listarDocumentos, publicarBorrador } from '../db/conocimiento.js';
 import type { EmailProvider } from '../adapters/email/types.js';
+import { normalizarEmail } from '../core/email.js';
 import { normalizarTelefono } from '../core/phone.js';
 import { fechaLarga, inicioDelDia, localToUtc, sumarDias, utcToLocal } from '../core/time.js';
 import {
@@ -48,6 +49,7 @@ import {
   guardarDatos,
   guardarHorario,
   guardarProfesional,
+  guardarRecordatorios,
   guardarReglas,
   guardarServicio,
   leerNegocio,
@@ -192,6 +194,8 @@ const verConfiguracion: HerramientaPortal = {
         profesionales: n.profesionales.filter((p) => p.activo).map((p) => ({ nombre: p.nombre, servicios: p.servicioIds.map((id) => n.servicios.find((s) => s.id === id)?.nombre).filter(Boolean) })),
         horario_local: n.horario.filter((t) => t.staffId === null),
         reglas: n.reglas,
+        // Fase 6 (PN-09): el dominio propio es de MAZZMKT; aquí no se enseña.
+        recordatorios: { activos: n.recordatorios.activos, horas_antes: n.recordatorios.horasAntes, email_negocio: n.recordatorios.emailNegocio },
         falta_para_activar: n.loQueFalta,
       },
     };
@@ -564,6 +568,54 @@ const guardarReglasTool: HerramientaPortal = {
     });
     await recargar(ctx);
     return { ok: true, data: { guardado: true } };
+  },
+};
+
+// Fase 6 (PN-01, PN-02, PN-09): los recordatorios y el email del negocio,
+// con su resumen antes (PC-03). Mismo guardado que el portal y el panel
+// (guardarRecordatorios). El dominio propio del remitente no se toca: es de
+// MAZZMKT (lo pone Mariana después de verificarlo).
+const cambiarRecordatorios: HerramientaPortal = {
+  name: 'cambiar_recordatorios',
+  seccion: 'cambio',
+  definicion: {
+    name: 'cambiar_recordatorios',
+    description:
+      'Cambia los recordatorios por email a las clientas (encendidos o apagados, cuántas horas antes) o el email del negocio al que ' +
+      'llegan las respuestas de las clientas. Lo que no mandes no se toca.',
+    input_schema: {
+      type: 'object',
+      properties: {
+        activos: { type: ['boolean', 'null'], description: 'true para mandar recordatorios, false para no mandarlos.' },
+        horas_antes: { type: ['integer', 'null'], description: 'Cuántas horas antes de la cita sale (1 a 168).' },
+        email_negocio: { type: ['string', 'null'], description: 'El email del negocio al que llegan las respuestas de las clientas.' },
+        quitar_email_negocio: { type: ['boolean', 'null'], description: 'true para quitar el email del negocio.' },
+      },
+      required: [],
+      additionalProperties: false,
+    },
+    strict: true,
+  },
+  async run(i, ctx) {
+    const falta = await faltaConfirmacion(ctx, 'cambio');
+    if (falta) return falta;
+    const r = ctx.ficha.recordatorios;
+    const horas = i.horas_antes === null || i.horas_antes === undefined ? r.horasAntes : Number(i.horas_antes);
+    if (!Number.isInteger(horas) || horas < 1 || horas > 168) return mal('horas_no_validas', 'Las horas antes tienen que ser un número entre 1 y 168 (una semana).');
+    let email = r.emailNegocio;
+    if (i.quitar_email_negocio === true) email = null;
+    else if (texto(i.email_negocio)) {
+      email = normalizarEmail(texto(i.email_negocio));
+      if (!email) return mal('email_no_valido', 'Ese email no parece válido. Pídeselo otra vez (por ejemplo, hola@sunegocio.es).');
+    }
+    await guardarRecordatorios(ctx.sql, ctx.businessId, {
+      activos: typeof i.activos === 'boolean' ? i.activos : r.activos,
+      horasAntes: horas,
+      emailNegocio: email,
+      dominioRemitente: r.dominioRemitente,
+    });
+    await recargar(ctx);
+    return { ok: true, data: { guardado: true, activos: ctx.ficha.recordatorios.activos, horas_antes: ctx.ficha.recordatorios.horasAntes, email_negocio: ctx.ficha.recordatorios.emailNegocio } };
   },
 };
 
@@ -1027,6 +1079,7 @@ const NUMERO_DE_SECCION: Record<SeccionDelAlta, number> = { negocio: 1, servicio
 // al guardar (ejecutar(), abajo).
 export const HERRAMIENTAS_PORTAL: readonly HerramientaPortal[] = [
   borrarDocumentoTool,
+  cambiarRecordatorios,
   cambiarServicio,
   cerrarDia,
   guardarDocumentoTool,

@@ -114,7 +114,10 @@ describe('identificar_cliente por email (PA-17)', () => {
   it('una clienta de antes (solo teléfono) que da su email recibe el email en su ficha', async () => {
     const tel = movil();
     const a = await nuevoCtx();
-    await executeTool('identificar_cliente', { email: null, telefono: tel, nombre: 'Antigua' }, a.ctx);
+    // Una ficha de antes de PN-07: solo teléfono.
+    const [antigua] = await sql<{ id: string }[]>`
+      insert into public.customers (business_id, telefono, nombre) values (${N.businessId}, ${tel}, 'Antigua') returning id`;
+    a.ctx.state.customerId = antigua!.id;
     const email = correo();
     const b = await nuevoCtx();
     const r = datos(await executeTool('identificar_cliente', { email, telefono: tel, nombre: 'Antigua' }, b.ctx));
@@ -124,11 +127,13 @@ describe('identificar_cliente por email (PA-17)', () => {
     expect(c!.email).toBe(email);
   });
 
-  it('sin email reserva igual y avisa de que no le llegará nada', async () => {
+  it('PN-07: sin email no se identifica (no se puede reservar) y se dice que dé el teléfono del local', async () => {
     const { ctx } = await nuevoCtx();
-    const r = datos(await executeTool('identificar_cliente', { email: null, telefono: movil(), nombre: 'Sin Email' }, ctx));
-    expect(r.email).toBeNull();
-    expect(r.sin_email).toContain('tendrá que llamar al local');
+    const r = await executeTool('identificar_cliente', { email: null, telefono: movil(), nombre: 'Sin Email' }, ctx);
+    expect(r.isError).toBe(true);
+    expect(datos(r).motivo).toBe('falta_email');
+    expect(datos(r).mensaje).toContain('teléfono del local');
+    expect(ctx.state.customerId).toBeNull();
   });
 
   it('un email mal escrito se rechaza sin crear nada', async () => {
@@ -239,7 +244,10 @@ describe('ver, cancelar o mover exige el código (PA-16)', () => {
 
   it('sin email no hay código: tiene que llamar al local', async () => {
     const { ctx, buzon } = await nuevoCtx();
-    await executeTool('identificar_cliente', { email: null, telefono: movil(), nombre: 'Sin Email' }, ctx);
+    // Una clienta de antes de PN-07 (reservó sin email) ligada a la conversación.
+    const [antigua] = await sql<{ id: string }[]>`
+      insert into public.customers (business_id, telefono, nombre) values (${N.businessId}, ${movil()}, 'Sin Email') returning id`;
+    ctx.state.customerId = antigua!.id;
     for (const nombre of ['buscar_reservas_cliente', 'enviar_codigo']) {
       const r = datos(await executeTool(nombre, {}, ctx));
       expect(r.motivo, nombre).toBe('sin_email');

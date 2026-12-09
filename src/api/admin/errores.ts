@@ -13,7 +13,7 @@ import { BookingError } from '../../adapters/booking/errors.js';
 import { BusinessNotFoundError } from '../../config/business.js';
 import { InvalidLocalTimeError } from '../../core/time.js';
 import { CitasAfectadas, NoEncontrado, type LoQueFalta } from '../../db/negocios.js';
-import { EmailNoValido, TelefonoNoValido } from '../../citas/manual.js';
+import { EmailNoValido, EmailObligatorio, TelefonoNoValido } from '../../citas/manual.js';
 import { ErrorDocumento } from '../../conocimiento/documentos.js';
 
 /** Un error que el panel puede enseñar tal cual. */
@@ -101,7 +101,9 @@ export function aErrorPanel(e: unknown): ErrorPanel | null {
     return new ErrorPanel(409, `Hay ${n} cita${n > 1 ? 's' : ''} afectada${n > 1 ? 's' : ''}. De todos modos, ¿quieres que se dejen esas citas? ¿Las dejamos programadas o las cancelo?`, { error: 'citas_afectadas', citas: e.citas });
   }
   if (e instanceof TelefonoNoValido) return new ErrorPanel(400, 'El teléfono no es válido. Escríbelo con prefijo (+34…) o con sus 9 cifras.');
-  if (e instanceof EmailNoValido) return new ErrorPanel(400, 'El email no es válido. Revísalo (por ejemplo, nombre@gmail.com) o déjalo vacío.');
+  if (e instanceof EmailNoValido) return new ErrorPanel(400, 'El email no es válido. Revísalo (por ejemplo, nombre@gmail.com).');
+  // PN-07 (Fase 6): sin email no se reserva, tampoco a mano.
+  if (e instanceof EmailObligatorio) return new ErrorPanel(400, 'Falta el email de la clienta: sin él no le llegan la confirmación ni el recordatorio.');
   if (e instanceof InvalidLocalTimeError) return new ErrorPanel(400, 'Esa fecha u hora no es válida (o no existe ese día por el cambio de hora).');
   if (e instanceof BusinessNotFoundError) return new ErrorPanel(409, 'El negocio está pausado: actívalo para cargar o cancelar citas desde el panel.');
   if (e instanceof BookingError) {

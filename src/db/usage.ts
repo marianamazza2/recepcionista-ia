@@ -14,6 +14,10 @@
 // El mes del tope (PW-04) y del informe es el mes natural en la zona horaria
 // del negocio, medido con el reloj de la base.
 //
+// Fase 6 (PN-10, 09/12/2026): los emails que salieron en el mes (de ellos,
+// los recordatorios) van en el informe, aparte: los paga MAZZMKT y no cuentan
+// para el tope de la IA. Salen de email_messages (no de usage_events).
+//
 // Fase 4 (PI-11, PI-13): el informe separa las conversaciones de prueba del
 // panel ("Probar el chat") de las de clientas. El tope cuenta las dos: es
 // gasto real de la API (PI-15, decidida el 29/10/2026).
@@ -203,6 +207,8 @@ export interface InformeConsumo {
   portal: { mensajes: number; conversaciones: number; costeUsd: number; topeUsd: number; fraccionTope: number | null; aviso: boolean };
   /** PB-07: preparar documentos al subirlos. Lo paga MAZZMKT, fuera de los dos topes. */
   documentos: { leidos: number; costeUsd: number };
+  /** PN-10: emails que salieron este mes (los fallidos no) y, de ellos, recordatorios. Fuera del tope. */
+  emails: { enviados: number; recordatorios: number };
   topeUsd: number;
   /** (Coste de clientas + pruebas) / tope (0–1+): lo mismo que mira el tope. null si el tope es 0. */
   fraccionTope: number | null;
@@ -249,6 +255,14 @@ export async function informeConsumo(sql: Sql, businessId: string, mes: string):
                where e2.grupo = ev.grupo) as sin_precio
         from ev
        group by grupo`;
+    const [em] = await tx<{ enviados: number; recordatorios: number }[]>`
+      select count(*)::int as enviados,
+             count(*) filter (where tipo = 'recordatorio')::int as recordatorios
+        from public.email_messages
+       where business_id = ${businessId}::uuid
+         and estado in ('enviado', 'prueba')
+         and created_at >= (${mes + '-01'}::date::timestamp at time zone ${b.timezone})
+         and created_at <  ((${mes + '-01'}::date + interval '1 month')::timestamp at time zone ${b.timezone})`;
     const vacio = { grupo: 'clientas', mensajes: '0', llamadas: '0', conversaciones: '0', citas: '0', tokens: '0', coste: '0', sin_precio: null };
     const r = filas.find((f) => f.grupo === 'clientas') ?? vacio;
     const p = filas.find((f) => f.grupo === 'prueba') ?? { ...vacio, grupo: 'prueba' };
@@ -282,6 +296,7 @@ export async function informeConsumo(sql: Sql, businessId: string, mes: string):
         aviso: fraccionPortal === null ? costePortal > 0 : fraccionPortal >= AVISO_TOPE,
       },
       documentos: { leidos: Number(docs.llamadas), costeUsd: Number(docs.coste) },
+      emails: { enviados: em?.enviados ?? 0, recordatorios: em?.recordatorios ?? 0 },
       topeUsd: tope,
       fraccionTope: fraccion,
       aviso: fraccion === null ? coste + costePruebas > 0 : fraccion >= AVISO_TOPE,
