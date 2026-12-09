@@ -43,7 +43,7 @@ Las propuestas del panel interno (PI-01 a PI-14, Fase 4) están al final: todas 
 
 Las propuestas de la base de conocimiento (PB-01 a PB-09, Fase 5) están al final: todas ✅ decididas el 23/11/2026. Y **PC-22** (el tope del chat del portal), ✅ decidida el 23/11/2026.
 
-Las propuestas de los recordatorios (PN-01 a PN-10, Fase 6) están al final: ⚠️ **todas por confirmar** (09/12/2026).
+Las propuestas de los recordatorios (PN-01 a PN-10, Fase 6) están al final: ✅ PN-04 y PN-05 decididas (09/12/2026); ⚠️ las demás por confirmar.
 
 ---
 
@@ -2339,10 +2339,11 @@ va detrás de una pieza que se cambia sin tocar el agente.
 
 ## Los recordatorios (Fase 6) · ⚠️ POR CONFIRMAR (propuestas del 09/12/2026)
 
-Antes de cada cita, un **recordatorio por email** con un enlace a la página de
-la cita, desde donde la clienta **confirma que va** o **cancela**. El objetivo
+Antes de cada cita, un **recordatorio por email**: solo recuerda. La cita ya
+está confirmada desde que se reservó; el enlace a la página de la cita sirve
+para **cancelar** si no puede ir (PN-04, decidida). El objetivo
 es que falten menos: una ausencia es un hueco que el negocio ya no puede
-vender. Spec: `_specs/fase-6-recordatorios.md`. **Las diez están por
+vender. Spec: `_specs/fase-6-recordatorios.md`. **PN-04 y PN-05 las decidió Mariana el 09/12/2026; las demás están por
 confirmar**; la PN-09 (el proveedor de email) es además la decisión que pide
 PC-15 antes del primer cliente real.
 
@@ -2350,9 +2351,9 @@ PC-15 antes del primer cliente real.
 |---|---|---|---|---|
 | PN-01 | Cuándo sale | **Uno** por cita, de serie **24 h antes**, pero siempre **antes de que se cierre el plazo de cancelación** (PR-07): con plazo de 24 h sale **26 h antes**. **Nunca de noche** (de 21:00 a 9:00, hora del negocio): se adelanta a las 20:00. Si la cita se reservó cuando ya tocaba mandarlo, no sale | Sí: horas antes (de serie **24**) | ⚠️ por confirmar |
 | PN-02 | Por dónde | **Email** (PW-18). El SMS sigue apagado: se enciende para un negocio que lo pida, con su papeleo (PW-07) | Sí: recordatorios sí o no (de serie **sí**) | ⚠️ por confirmar |
-| PN-03 | Qué dice | Día, hora, con quién, dirección, teléfono, la política de cancelación del negocio y el enlace con **Confirmo que voy** y **Cancelar**. **Sin el tratamiento** (PD-11) | No | ⚠️ por confirmar |
-| PN-04 | Confirmar que va | «Confirmo que voy» en la página de la cita: queda **confirmada por la clienta** y se ve en la agenda | No | ⚠️ por confirmar |
-| PN-05 | Si no contesta | **No pasa nada solo**: la agenda marca «sin confirmar» para que recepción llame si quiere. Ni cancelación automática ni segundo aviso | No | ⚠️ por confirmar |
+| PN-03 | Qué dice | Día, hora, con quién, dirección, teléfono, la política de cancelación del negocio y el enlace para **cancelar** si no puede ir. **Sin el tratamiento** (PD-11) | No | ⚠️ por confirmar |
+| PN-04 | ¿Hay que confirmar? | **No.** El recordatorio solo recuerda: la cita está confirmada desde que se reservó. Sin botón «Confirmo que voy»; el enlace es para cancelar | No | ✅ decidida 09/12/2026 (Mariana) |
+| PN-05 | Si no hace nada | **Sigue confirmada.** No hay marca «sin confirmar» en la agenda, ni cancelación automática, ni segundo aviso | No | ✅ decidida 09/12/2026 (Mariana) |
 | PN-06 | Cancelar o cambiar | Cancelar en la misma página, con **PR-07 tal cual**. Cambiar, por el chat o llamando (PW-07) | No | ⚠️ por confirmar |
 | PN-07 | Citas sin email | Sin recordatorio; la agenda las marca para que recepción decida | No | ⚠️ por confirmar |
 | PN-08 | «No quiero recordatorios» | En la página de la cita y al pie del email; vale para todas sus citas de ese negocio; las confirmaciones siguen llegando. Se puede deshacer | No | ⚠️ por confirmar |
@@ -2405,7 +2406,7 @@ Cada negocio puede **apagar los recordatorios** (de serie, encendidos).
 >
 > Calle Mayor 12, 28013 Madrid · 910 000 000
 >
-> **¿Vienes?** Confírmalo o, si no puedes, cancélala aquí: [enlace]
+> ¿No puedes venir? Cancélala aquí: [enlace]
 >
 > Política de cancelación: *(la del negocio, tal cual)*
 >
@@ -2415,23 +2416,22 @@ Cada negocio puede **apagar los recordatorios** (de serie, encendidos).
 dato de salud, y el email lo pueden ver otros (PD-11). El remitente es el
 nombre del negocio.
 
-### PN-04 · «Confirmo que voy» · ⚠️ por confirmar
+### PN-04 · ¿Hay que confirmar? · ✅ decidida 09/12/2026 (Mariana)
 
-**Propuesta.** En la página de la cita (la del enlace, PW-07) aparece
-**«Confirmo que voy»** junto a «Cancelar». Al pulsarlo, la cita queda
-**confirmada por la clienta**, con su hora, y en la **agenda** (panel y
-portal) se ve una marca ✓. Se puede pulsar aunque el recordatorio no haya
-llegado todavía (por ejemplo, desde el email de confirmación).
+**No.** El recordatorio **solo recuerda**: la cita está confirmada desde que
+se reservó, y no se le pide a la clienta que vuelva a confirmar. No hay botón
+«Confirmo que voy». El enlace del email lleva a la página de su cita (PW-07),
+donde puede **cancelar** si no puede ir (PN-06).
 
-### PN-05 · Si no contesta · ⚠️ por confirmar
+*La propuesta era otra* (un botón «Confirmo que voy» con una ✓ en la
+agenda). Mariana: «es un recordatorio, solo debería cliquear si quiere
+cancelar o modificar su cita, no para confirmar».
 
-**Propuesta.** **No pasa nada solo**: la cita sigue en pie. En la agenda,
-las citas que ya recibieron su recordatorio y no se confirmaron se ven como
-**«sin confirmar»**, para que recepción llame si lo ve necesario. Ni se
-cancela sola ni se manda un segundo aviso.
+### PN-05 · Si no hace nada · ✅ decidida 09/12/2026 (Mariana)
 
-*Por qué:* cancelar sola una cita que la clienta simplemente no abrió
-enfadaría a quien sí iba a venir. Cada negocio decide si llama.
+**Sigue confirmada**, como cualquier cita. No hay marca «sin confirmar» en la
+agenda (no hay nada que confirmar, PN-04), ni se cancela sola, ni se manda un
+segundo aviso. La agenda no cambia en esta fase, salvo lo que diga PN-07.
 
 ### PN-06 · Cancelar o cambiar desde el recordatorio · ⚠️ por confirmar
 
