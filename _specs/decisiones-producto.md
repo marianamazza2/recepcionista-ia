@@ -43,7 +43,7 @@ Las propuestas del panel interno (PI-01 a PI-14, Fase 4) están al final: todas 
 
 Las propuestas de la base de conocimiento (PB-01 a PB-09, Fase 5) están al final: todas ✅ decididas el 23/11/2026. Y **PC-22** (el tope del chat del portal), ✅ decidida el 23/11/2026.
 
-Las propuestas de los recordatorios (PN-01 a PN-10, Fase 6) están al final: ✅ todas decididas el 09/12/2026 salvo ⚠️ PN-06 y PN-10.
+Las propuestas de los recordatorios (PN-01 a PN-10, Fase 6) están al final: ✅ **todas decididas** el 09/12/2026.
 
 ---
 
@@ -2339,14 +2339,13 @@ va detrás de una pieza que se cambia sin tocar el agente.
 
 ---
 
-## Los recordatorios (Fase 6) · ✅ decididas el 09/12/2026 (⚠️ PN-06 y PN-10 por confirmar)
+## Los recordatorios (Fase 6) · ✅ decididas el 09/12/2026
 
 Antes de cada cita, un **recordatorio por email**: solo recuerda. La cita ya
 está confirmada desde que se reservó; el enlace a la página de la cita sirve
 para **cancelar** si no puede ir (PN-04, decidida). El objetivo
 es que falten menos: una ausencia es un hueco que el negocio ya no puede
-vender. Spec: `_specs/fase-6-recordatorios.md`. **Las decidió Mariana el 09/12/2026, salvo PN-06 y PN-10, que siguen por
-confirmar**; la PN-09 (el proveedor de email) es además la decisión que pide
+vender. Spec: `_specs/fase-6-recordatorios.md`. **Las diez las decidió Mariana el 09/12/2026**; la PN-09 (el proveedor de email) es además la decisión que pide
 PC-15 antes del primer cliente real.
 
 | # | Tema | Propuesta | ¿Ajuste por negocio? | Decidido |
@@ -2356,11 +2355,11 @@ PC-15 antes del primer cliente real.
 | PN-03 | Qué dice | Día, hora, con quién, dirección, teléfono, la política de cancelación del negocio y el enlace para **cancelar** si no puede ir. **Sin el tratamiento** (PD-11) | No | ✅ decidida 09/12/2026 (Mariana) |
 | PN-04 | ¿Hay que confirmar? | **No.** El recordatorio solo recuerda: la cita está confirmada desde que se reservó. Sin botón «Confirmo que voy»; el enlace es para cancelar | No | ✅ decidida 09/12/2026 (Mariana) |
 | PN-05 | Si no hace nada | **Sigue confirmada.** No hay marca «sin confirmar» en la agenda, ni cancelación automática, ni segundo aviso | No | ✅ decidida 09/12/2026 (Mariana) |
-| PN-06 | Cancelar o cambiar | Cancelar en la misma página, con **PR-07 tal cual**. Cambiar, por el chat o llamando (PW-07) | No | ⚠️ por confirmar |
+| PN-06 | Cancelar o cambiar | Cancelar en la misma página, con **PR-07 tal cual**. Cambiar, por el chat o llamando (PW-07) | No | ✅ decidida 09/12/2026 (Mariana) |
 | PN-07 | Citas sin email | **No hay citas sin email**: el email pasa a ser obligatorio para reservar (por el chat y a mano). Cambia lo decidido el 13/11 (PA-17, PW-18) | No | ✅ decidida 09/12/2026 (Mariana) |
 | PN-08 | «No quiero recordatorios» | En la página de la cita y al pie del email; vale para todas sus citas de ese negocio; las confirmaciones siguen llegando. Se puede deshacer | No | ✅ decidida 09/12/2026 (Mariana) |
 | PN-09 | Proveedor de email y remitente | **Resend**, desde el Marketplace de Vercel. **De serie (A):** sale con el nombre del negocio desde un dominio de MAZZMKT y las respuestas van al email del negocio («responder a»). **Si el negocio lo pide y tiene dominio propio (B):** sale desde su dominio (citas@sunegocio.com), verificado una vez. Cumple PC-15 | Sí: dominio propio (solo si lo pide) | ✅ decidida 09/12/2026 (Mariana) |
-| PN-10 | Quién paga | MAZZMKT, dentro del precio (céntimos al mes). Cada email cuenta en el consumo del negocio, aparte de la IA, y no toca su tope | No | ⚠️ por confirmar |
+| PN-10 | Quién paga | MAZZMKT, dentro del precio (céntimos al mes). Cada email cuenta en el consumo del negocio, aparte de la IA, y no toca su tope | No | ✅ decidida 09/12/2026 (Mariana) |
 
 ### PN-01 · Cuándo sale el recordatorio · ✅ decidida 09/12/2026 (Mariana)
 
@@ -2435,7 +2434,7 @@ cancelar o modificar su cita, no para confirmar».
 agenda (no hay nada que confirmar, PN-04), ni se cancela sola, ni se manda un
 segundo aviso. La agenda no cambia en esta fase.
 
-### PN-06 · Cancelar o cambiar desde el recordatorio · ⚠️ por confirmar
+### PN-06 · Cancelar o cambiar desde el recordatorio · ✅ decidida 09/12/2026 (Mariana)
 
 **Propuesta.** **Cancelar**, en la misma página, con las reglas de siempre
 (PR-07): en modo «solo informar» se cancela recordando la política; en modo
@@ -2503,7 +2502,7 @@ Con esto también **llegan de verdad** las confirmaciones, las cancelaciones
 y los códigos del portal que hoy solo se escriben en los registros: se cumple
 PC-15.
 
-### PN-10 · Quién paga y cómo se cuenta · ⚠️ por confirmar
+### PN-10 · Quién paga y cómo se cuenta · ✅ decidida 09/12/2026 (Mariana)
 
 **Propuesta.** Lo paga **MAZZMKT** dentro del precio: con Resend gratis hasta
 3.000 emails al mes, un negocio con 300 citas al mes manda unos 600 emails

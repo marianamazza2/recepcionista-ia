@@ -2,7 +2,7 @@
 ### Spec de ejecución · Recepcionista IA
 **Depende de:** `mazzmkt-recepcionista-ia-spec.md` (maestro: §2.1 capacidad 7, §4 «Jobs / recordatorios», §11 la Fase 6), `decisiones-producto.md` (sobre todo **PN-01 a PN-10**, las propuestas de esta fase, y las que se cruzan: **PR-07** cancelar dentro del plazo, **PW-07** el SMS y la página de la cita (con el «¿Seguro?» de **PW-15**), **PW-18** confirmar por email, **PA-17** la clienta es su email, **PC-15** el proveedor de email, **PD-11** RGPD y **PD-13** qué se borra), `docs/DECISIONES.md` y el código de los emails de una cita (`src/citas/confirmacion.ts`, `src/citas/enlace.ts`). Leer todos antes de empezar.
 
-> **Estado de las decisiones (09/12/2026):** ✅ **Decididas por Mariana, salvo ⚠️ PN-06 y PN-10.** Están en `decisiones-producto.md` (sección *Los recordatorios (Fase 6)*) con una propuesta cada una. **No se construye nada hasta que Mariana las decida**, y la PN-09 (el proveedor de email) es además lo que pide PC-15 antes del primer cliente real.
+> **Estado de las decisiones (09/12/2026):** ✅ **Las diez, decididas por Mariana.** Están en `decisiones-producto.md` (sección *Los recordatorios (Fase 6)*) con una propuesta cada una. **No se construye nada hasta que Mariana las decida**, y la PN-09 (el proveedor de email) es además lo que pide PC-15 antes del primer cliente real.
 
 ---
 
@@ -35,7 +35,7 @@ Y, porque sin él no sale ningún email de verdad, **esta fase conecta el provee
 
 ## DECISIONES DE PRODUCTO DE ESTA FASE
 
-Todas en `decisiones-producto.md` (sección *Los recordatorios (Fase 6)*), con el detalle y un ejemplo de Estética Aurora. **✅ Decididas (Mariana, 09/12/2026), salvo ⚠️ PN-06 y PN-10.**
+Todas en `decisiones-producto.md` (sección *Los recordatorios (Fase 6)*), con el detalle y un ejemplo de Estética Aurora. **✅ Las diez, decididas (Mariana, 09/12/2026).**
 
 | # | Tema | Propuesta |
 |---|---|---|
@@ -44,11 +44,11 @@ Todas en `decisiones-producto.md` (sección *Los recordatorios (Fase 6)*), con e
 | PN-03 | ✅ Qué dice | Asunto «Recordatorio: tu cita del martes 15 a las 10:00». Día, hora, con quién, la dirección, el teléfono del local, la política de cancelación tal como la escribió el negocio y el enlace a su página para **cancelar** si no puede ir. **Sin el tratamiento** (PD-11). Remitente: el nombre del negocio |
 | PN-04 | ¿Hay que confirmar? | ✅ **No.** El recordatorio solo recuerda; la cita está confirmada desde que se reservó. Sin botón «Confirmo que voy» |
 | PN-05 | Si no hace nada | ✅ **Sigue confirmada.** Sin marca «sin confirmar», sin cancelación automática, sin segundo aviso |
-| PN-06 | Cancelar o cambiar desde el recordatorio | Cancelar, en la misma página y con **PR-07 tal cual**. Cambiar la cita, por el chat o llamando (como hoy, PW-07). Al cancelar no se manda otro email (ya lo está viendo, PW-10) |
+| PN-06 | ✅ Cancelar o cambiar desde el recordatorio | Cancelar, en la misma página y con **PR-07 tal cual**. Cambiar la cita, por el chat o llamando (como hoy, PW-07). Al cancelar no se manda otro email (ya lo está viendo, PW-10) |
 | PN-07 | Siempre con email | ✅ **Sin email no se reserva** (chat y a mano). Cambia PA-17 punto 3 y PW-18 |
 | PN-08 | No quiero recordatorios | ✅ En la página de la cita y al pie del email: «No quiero recibir recordatorios». Vale para **todas sus citas de ese negocio**; las confirmaciones de cita siguen llegando (son del servicio). Se puede deshacer desde la misma página |
 | PN-09 | El proveedor y el remitente | ✅ **Resend**, desde el **Marketplace de Vercel** (3.000 emails gratis al mes, 100 al día; luego 20 US$/mes por 50.000). **De serie:** «Nombre del negocio <citas@…>» desde un dominio de MAZZMKT, con «responder a» el email del negocio. **Si el negocio lo pide y tiene dominio propio:** desde su dominio, verificado una vez (tres registros DNS). Cumple PC-15 |
-| PN-10 | Quién paga y cómo se cuenta | Lo paga MAZZMKT dentro del precio (céntimos al mes por negocio). Cada email enviado se apunta en el consumo del negocio, aparte de la IA, para ver cuántos manda cada uno. No cuenta para el tope de la IA (PW-04) |
+| PN-10 | ✅ Quién paga y cómo se cuenta | Lo paga MAZZMKT dentro del precio (céntimos al mes por negocio). Cada email enviado se apunta en el consumo del negocio, aparte de la IA, para ver cuántos manda cada uno. No cuenta para el tope de la IA (PW-04) |
 
 ## CONTEXTO TÉCNICO
 
