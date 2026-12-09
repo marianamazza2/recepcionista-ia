@@ -43,6 +43,8 @@ Las propuestas del panel interno (PI-01 a PI-14, Fase 4) están al final: todas 
 
 Las propuestas de la base de conocimiento (PB-01 a PB-09, Fase 5) están al final: todas ✅ decididas el 23/11/2026. Y **PC-22** (el tope del chat del portal), ✅ decidida el 23/11/2026.
 
+Las propuestas de los recordatorios (PN-01 a PN-10, Fase 6) están al final: ⚠️ **todas por confirmar** (09/12/2026).
+
 ---
 
 ## PD-01 · Horarios del local y de cada profesional
@@ -2332,3 +2334,148 @@ propio).
 
 **Decidido: la A.** La B queda preparada como plan de reserva: la búsqueda
 va detrás de una pieza que se cambia sin tocar el agente.
+
+---
+
+## Los recordatorios (Fase 6) · ⚠️ POR CONFIRMAR (propuestas del 09/12/2026)
+
+Antes de cada cita, un **recordatorio por email** con un enlace a la página de
+la cita, desde donde la clienta **confirma que va** o **cancela**. El objetivo
+es que falten menos: una ausencia es un hueco que el negocio ya no puede
+vender. Spec: `_specs/fase-6-recordatorios.md`. **Las diez están por
+confirmar**; la PN-09 (el proveedor de email) es además la decisión que pide
+PC-15 antes del primer cliente real.
+
+| # | Tema | Propuesta | ¿Ajuste por negocio? | Decidido |
+|---|---|---|---|---|
+| PN-01 | Cuándo sale | **Uno** por cita, de serie **24 h antes**, pero siempre **antes de que se cierre el plazo de cancelación** (PR-07): con plazo de 24 h sale **26 h antes**. **Nunca de noche** (de 21:00 a 9:00, hora del negocio): se adelanta a las 20:00. Si la cita se reservó cuando ya tocaba mandarlo, no sale | Sí: horas antes (de serie **24**) | ⚠️ por confirmar |
+| PN-02 | Por dónde | **Email** (PW-18). El SMS sigue apagado: se enciende para un negocio que lo pida, con su papeleo (PW-07) | Sí: recordatorios sí o no (de serie **sí**) | ⚠️ por confirmar |
+| PN-03 | Qué dice | Día, hora, con quién, dirección, teléfono, la política de cancelación del negocio y el enlace con **Confirmo que voy** y **Cancelar**. **Sin el tratamiento** (PD-11) | No | ⚠️ por confirmar |
+| PN-04 | Confirmar que va | «Confirmo que voy» en la página de la cita: queda **confirmada por la clienta** y se ve en la agenda | No | ⚠️ por confirmar |
+| PN-05 | Si no contesta | **No pasa nada solo**: la agenda marca «sin confirmar» para que recepción llame si quiere. Ni cancelación automática ni segundo aviso | No | ⚠️ por confirmar |
+| PN-06 | Cancelar o cambiar | Cancelar en la misma página, con **PR-07 tal cual**. Cambiar, por el chat o llamando (PW-07) | No | ⚠️ por confirmar |
+| PN-07 | Citas sin email | Sin recordatorio; la agenda las marca para que recepción decida | No | ⚠️ por confirmar |
+| PN-08 | «No quiero recordatorios» | En la página de la cita y al pie del email; vale para todas sus citas de ese negocio; las confirmaciones siguen llegando. Se puede deshacer | No | ⚠️ por confirmar |
+| PN-09 | Proveedor de email | **Resend**, desde el Marketplace de Vercel; remitente «Nombre del negocio <citas@…>» desde un dominio de MAZZMKT verificado una vez. Cumple PC-15 | No | ⚠️ por confirmar |
+| PN-10 | Quién paga | MAZZMKT, dentro del precio (céntimos al mes). Cada email cuenta en el consumo del negocio, aparte de la IA, y no toca su tope | No | ⚠️ por confirmar |
+
+### PN-01 · Cuándo sale el recordatorio · ⚠️ por confirmar
+
+**Propuesta.** Un recordatorio por cita, **24 horas antes** de serie (lo
+cambia cada negocio: 12, 24, 48…). Con dos cuidados:
+
+- **Que se pueda cancelar desde él.** Si el negocio tiene plazo de
+  cancelación (PR-07) y el recordatorio saliera ya dentro del plazo, la
+  clienta lo leería cuando ya no puede cancelar por su cuenta. Por eso sale
+  **2 horas antes de que se cierre el plazo** si eso es antes: con el plazo de
+  serie (24 h) sale **26 h antes**.
+- **Nunca de noche.** Si toca entre las 21:00 y las 9:00 (hora del negocio),
+  sale a las **20:00** de la tarde anterior.
+
+Si la clienta reservó cuando ya tocaba mandarlo (reserva hoy para mañana),
+**no sale**: acaba de recibir la confirmación.
+
+*Ejemplo:* Estética Aurora (plazo de cancelación de 24 h). Cita el martes a
+las 10:00 → el recordatorio tocaría el lunes a las 8:00, que es de noche →
+sale el **domingo a las 20:00**. Cita el martes a las 17:00 → sale el
+**lunes a las 15:00**.
+
+*Por qué uno y no dos:* uno ya recupera la mayoría de los olvidos y cuesta
+nada; un segundo aviso «hoy a las 10» es lo siguiente si hace falta, cuando
+haya SMS.
+
+### PN-02 · Por dónde · ⚠️ por confirmar
+
+**Propuesta.** Por **email**, como ya decidiste para la confirmación
+(PW-18): cuesta casi nada, lleva el enlace y no tiene el papeleo del SMS. El
+SMS (que se lee antes) se enciende para el negocio que lo pida, con su
+proveedor y su registro de alias en la CNMC (PW-07); no entra en esta fase.
+Cada negocio puede **apagar los recordatorios** (de serie, encendidos).
+
+### PN-03 · Qué dice · ⚠️ por confirmar
+
+**Propuesta.** Corto y útil:
+
+> **Asunto:** Recordatorio: tu cita del martes 15 a las 10:00
+>
+> Hola, Lucía:
+>
+> Te recordamos tu cita en Estética Aurora el **martes 15 de diciembre a las
+> 10:00**, con Núria.
+>
+> Calle Mayor 12, 28013 Madrid · 910 000 000
+>
+> **¿Vienes?** Confírmalo o, si no puedes, cancélala aquí: [enlace]
+>
+> Política de cancelación: *(la del negocio, tal cual)*
+>
+> ¿No quieres recibir recordatorios? Dínoslo aquí: [enlace]
+
+**Sin el tratamiento**: «limpieza facial» o «toxina botulínica» puede ser un
+dato de salud, y el email lo pueden ver otros (PD-11). El remitente es el
+nombre del negocio.
+
+### PN-04 · «Confirmo que voy» · ⚠️ por confirmar
+
+**Propuesta.** En la página de la cita (la del enlace, PW-07) aparece
+**«Confirmo que voy»** junto a «Cancelar». Al pulsarlo, la cita queda
+**confirmada por la clienta**, con su hora, y en la **agenda** (panel y
+portal) se ve una marca ✓. Se puede pulsar aunque el recordatorio no haya
+llegado todavía (por ejemplo, desde el email de confirmación).
+
+### PN-05 · Si no contesta · ⚠️ por confirmar
+
+**Propuesta.** **No pasa nada solo**: la cita sigue en pie. En la agenda,
+las citas que ya recibieron su recordatorio y no se confirmaron se ven como
+**«sin confirmar»**, para que recepción llame si lo ve necesario. Ni se
+cancela sola ni se manda un segundo aviso.
+
+*Por qué:* cancelar sola una cita que la clienta simplemente no abrió
+enfadaría a quien sí iba a venir. Cada negocio decide si llama.
+
+### PN-06 · Cancelar o cambiar desde el recordatorio · ⚠️ por confirmar
+
+**Propuesta.** **Cancelar**, en la misma página, con las reglas de siempre
+(PR-07): en modo «solo informar» se cancela recordando la política; en modo
+«bloquear», dentro del plazo no se cancela y se da el teléfono del local.
+**Cambiar** la cita, por el chat de su web o llamando, como hoy (PW-07). Al
+cancelar desde la página no se manda otro email (ya lo está viendo, PW-10).
+
+### PN-07 · Citas sin email · ⚠️ por confirmar
+
+**Propuesta.** Una cita sin email (la clienta no lo quiso dar, PA-17, o se
+cargó a mano sin él) **no tiene recordatorio** mientras no haya SMS. En la
+agenda se marca «sin email: sin recordatorio» para que recepción decida si
+llama.
+
+### PN-08 · «No quiero recibir recordatorios» · ⚠️ por confirmar
+
+**Propuesta.** Al pie del recordatorio y en la página de la cita: «No quiero
+recibir recordatorios». Vale para **todas sus citas de ese negocio** (no de
+otros negocios). Las **confirmaciones** de cita siguen llegando: son parte
+del servicio que pidió. Se puede deshacer desde la misma página.
+
+### PN-09 · El proveedor de email · ⚠️ por confirmar (es la decisión de PC-15)
+
+**Propuesta: Resend**, instalado desde el **Marketplace de Vercel**
+(`resend/resend-email`): la clave se pone sola en el proyecto de Vercel y
+en `.env` la pones tú. Gratis hasta **3.000 emails al mes**; después, 20 US$
+por 50.000. Los emails salen como **«Estética Aurora <citas@…>»** desde un
+dominio de MAZZMKT que se verifica **una vez** para todos los negocios (tres
+registros DNS: SPF, DKIM y DMARC), para que no caigan en spam.
+
+La alternativa, **Amazon SES**, es aún más barata (0,10 US$ por mil) pero
+pide más configuración y salir del entorno sandbox con una solicitud a
+Amazon. Para nuestro volumen, Resend es más sencillo.
+
+Con esto también **llegan de verdad** las confirmaciones, las cancelaciones
+y los códigos del portal que hoy solo se escriben en los registros: se cumple
+PC-15.
+
+### PN-10 · Quién paga y cómo se cuenta · ⚠️ por confirmar
+
+**Propuesta.** Lo paga **MAZZMKT** dentro del precio: con Resend gratis hasta
+3.000 emails al mes, un negocio con 300 citas al mes manda unos 600 emails
+(confirmación y recordatorio). Cada email enviado se apunta en el
+**consumo** del negocio, aparte de la IA, para ver cuántos manda cada uno; no
+cuenta para el tope de la IA (PW-04).
