@@ -2,7 +2,7 @@
 ### Spec de ejecución · Recepcionista IA
 **Depende de:** `mazzmkt-recepcionista-ia-spec.md` (maestro: §2.1 capacidad 7, §4 «Jobs / recordatorios», §11 la Fase 6), `decisiones-producto.md` (sobre todo **PN-01 a PN-10**, las propuestas de esta fase, y las que se cruzan: **PR-07** cancelar dentro del plazo, **PW-07** el SMS y la página de la cita (con el «¿Seguro?» de **PW-15**), **PW-18** confirmar por email, **PA-17** la clienta es su email, **PC-15** el proveedor de email, **PD-11** RGPD y **PD-13** qué se borra), `docs/DECISIONES.md` y el código de los emails de una cita (`src/citas/confirmacion.ts`, `src/citas/enlace.ts`). Leer todos antes de empezar.
 
-> **Estado de las decisiones (09/12/2026):** ✅ **PN-04, PN-05, PN-07 y PN-08 decididas por Mariana** (el recordatorio solo recuerda; toda cita lleva email). ⚠️ **Las demás, por confirmar.** Están en `decisiones-producto.md` (sección *Los recordatorios (Fase 6)*) con una propuesta cada una. **No se construye nada hasta que Mariana las decida**, y la PN-09 (el proveedor de email) es además lo que pide PC-15 antes del primer cliente real.
+> **Estado de las decisiones (09/12/2026):** ✅ **Decididas por Mariana, salvo ⚠️ PN-06 y PN-10.** Están en `decisiones-producto.md` (sección *Los recordatorios (Fase 6)*) con una propuesta cada una. **No se construye nada hasta que Mariana las decida**, y la PN-09 (el proveedor de email) es además lo que pide PC-15 antes del primer cliente real.
 
 ---
 
@@ -24,7 +24,7 @@ Y, porque sin él no sale ningún email de verdad, **esta fase conecta el provee
 4. **Ajustes por negocio** en Configuración (PN-01, PN-02): recordatorios sí o no (de serie, **sí**) y cuántas horas antes; los mismos en el panel y en el portal; el chat del portal los puede cambiar con su resumen (PC-03).
 5. **Toda cita nueva lleva email** (PN-07): el agente no cierra una reserva sin él (da el teléfono del local) y la cita a mano (PI-14) lo pide como obligatorio. Las fichas antiguas sin email no reciben recordatorio; se les pide en la próxima reserva.
 6. **La clienta puede pedir no recibir más recordatorios** desde su página o el email (PN-08); se respeta en todas sus citas de ese negocio.
-7. **Proveedor de email real** conectado (PN-09): remitente con el nombre del negocio desde nuestro dominio, con SPF, DKIM y DMARC; las confirmaciones, cancelaciones y códigos que ya existen salen por él. La clave, solo en `.env` y en Vercel (la pone Mariana).
+7. **Proveedor de email real** conectado (PN-09): remitente con el nombre del negocio desde nuestro dominio, con SPF, DKIM y DMARC, y «responder a» el email del negocio; un negocio con dominio propio verificado manda desde el suyo; las confirmaciones, cancelaciones y códigos que ya existen salen por él. La clave, solo en `.env` y en Vercel (la pone Mariana).
 8. **La tarea que los manda** corre sola en la nube cada cierto tiempo (contexto técnico), sin depender de que alguien abra el panel. Si un envío falla, se reintenta y queda a la vista; si la tarea no corre un rato, al volver manda lo que quedó pendiente y no lo que ya no tiene sentido (una cita que ya pasó).
 9. **Lo que cuesta** se apunta (PN-10): cada email enviado cuenta en el consumo del negocio, aparte de la IA, y lo paga MAZZMKT dentro del precio.
 10. **Aislamiento**: un recordatorio, su enlace y su página solo enseñan la cita de esa clienta; la tarea trabaja negocio a negocio con `business_id` (T-03).
@@ -35,19 +35,19 @@ Y, porque sin él no sale ningún email de verdad, **esta fase conecta el provee
 
 ## DECISIONES DE PRODUCTO DE ESTA FASE
 
-Todas en `decisiones-producto.md` (sección *Los recordatorios (Fase 6)*), con el detalle y un ejemplo de Estética Aurora. **✅ PN-04, PN-05, PN-07 y PN-08 decididas (Mariana, 09/12/2026); ⚠️ las demás por confirmar.**
+Todas en `decisiones-producto.md` (sección *Los recordatorios (Fase 6)*), con el detalle y un ejemplo de Estética Aurora. **✅ Decididas (Mariana, 09/12/2026), salvo ⚠️ PN-06 y PN-10.**
 
 | # | Tema | Propuesta |
 |---|---|---|
-| PN-01 | Cuándo sale | **Uno** por cita. De serie, **24 h antes**, pero siempre **antes de que se cierre el plazo de cancelación** (PR-07): con plazo de 24 h, sale 26 h antes, para que se pueda cancelar desde él. **Nunca de noche**: entre las 21:00 y las 9:00 (hora del negocio) no sale; se adelanta a las 20:00. Si la cita se reservó cuando ya tocaba mandarlo, no sale (la confirmación acaba de llegar). Ajuste por negocio: las horas antes |
-| PN-02 | Por dónde | **Email** (lo decidido en PW-18). El SMS sigue apagado: se enciende para un negocio que lo pida, con su proveedor y su registro de alias (PW-07), en otra fase. Ajuste por negocio: recordatorios sí o no (de serie, **sí**) |
-| PN-03 | Qué dice | Asunto «Recordatorio: tu cita del martes 15 a las 10:00». Día, hora, con quién, la dirección, el teléfono del local, la política de cancelación tal como la escribió el negocio y el enlace a su página para **cancelar** si no puede ir. **Sin el tratamiento** (PD-11). Remitente: el nombre del negocio |
+| PN-01 | ✅ Cuándo sale | **Uno** por cita. De serie, **24 h antes**, pero siempre **antes de que se cierre el plazo de cancelación** (PR-07): con plazo de 24 h, sale 26 h antes, para que se pueda cancelar desde él. **Nunca de noche**: entre las 21:00 y las 9:00 (hora del negocio) no sale; se adelanta a las 20:00. Si la cita se reservó cuando ya tocaba mandarlo, no sale (la confirmación acaba de llegar). Ajuste por negocio: las horas antes |
+| PN-02 | ✅ Por dónde | **Email** (lo decidido en PW-18). El SMS sigue apagado: se enciende para un negocio que lo pida, con su proveedor y su registro de alias (PW-07), en otra fase. Ajuste por negocio: recordatorios sí o no (de serie, **sí**) |
+| PN-03 | ✅ Qué dice | Asunto «Recordatorio: tu cita del martes 15 a las 10:00». Día, hora, con quién, la dirección, el teléfono del local, la política de cancelación tal como la escribió el negocio y el enlace a su página para **cancelar** si no puede ir. **Sin el tratamiento** (PD-11). Remitente: el nombre del negocio |
 | PN-04 | ¿Hay que confirmar? | ✅ **No.** El recordatorio solo recuerda; la cita está confirmada desde que se reservó. Sin botón «Confirmo que voy» |
 | PN-05 | Si no hace nada | ✅ **Sigue confirmada.** Sin marca «sin confirmar», sin cancelación automática, sin segundo aviso |
 | PN-06 | Cancelar o cambiar desde el recordatorio | Cancelar, en la misma página y con **PR-07 tal cual**. Cambiar la cita, por el chat o llamando (como hoy, PW-07). Al cancelar no se manda otro email (ya lo está viendo, PW-10) |
 | PN-07 | Siempre con email | ✅ **Sin email no se reserva** (chat y a mano). Cambia PA-17 punto 3 y PW-18 |
 | PN-08 | No quiero recordatorios | ✅ En la página de la cita y al pie del email: «No quiero recibir recordatorios». Vale para **todas sus citas de ese negocio**; las confirmaciones de cita siguen llegando (son del servicio). Se puede deshacer desde la misma página |
-| PN-09 | El proveedor de email | **Resend**, conectado desde el **Marketplace de Vercel** (la clave se pone sola en Vercel; 3.000 emails gratis al mes y luego 20 US$ por 50.000). Remitente «Nombre del negocio <citas@…>» desde un dominio de MAZZMKT, que hay que verificar una vez (tres registros DNS). Es la decisión de PC-15: con esto se cumple |
+| PN-09 | El proveedor y el remitente | ✅ **Resend**, desde el **Marketplace de Vercel** (3.000 emails gratis al mes, 100 al día; luego 20 US$/mes por 50.000). **De serie:** «Nombre del negocio <citas@…>» desde un dominio de MAZZMKT, con «responder a» el email del negocio. **Si el negocio lo pide y tiene dominio propio:** desde su dominio, verificado una vez (tres registros DNS). Cumple PC-15 |
 | PN-10 | Quién paga y cómo se cuenta | Lo paga MAZZMKT dentro del precio (céntimos al mes por negocio). Cada email enviado se apunta en el consumo del negocio, aparte de la IA, para ver cuántos manda cada uno. No cuenta para el tope de la IA (PW-04) |
 
 ## CONTEXTO TÉCNICO
@@ -88,6 +88,8 @@ Todas en `decisiones-producto.md` (sección *Los recordatorios (Fase 6)*), con e
 ### 6.5 — El proveedor real (con Mariana)
 - `src/adapters/email/resend.ts` y su elección por entorno.
 - Guía para Mariana: instalar Resend desde el Marketplace de Vercel, verificar el dominio (tres registros DNS) y dónde va la clave en `.env`.
+- «Responder a» el email del negocio en todos los emails (confirmación, cancelación, recordatorio).
+- Dominio propio por negocio (PN-09 B): ajuste solo del panel; el remitente sale de ese dominio si está verificado en Resend, y si no, de serie. Guía para el negocio: los tres registros DNS.
 
 ### 6.6 — Tests
 **Sin coste:** qué cita toca y cuándo (zona horaria, cambio de hora, noche, plazo), nunca dos veces, movida y cancelada, sin email, «no quiero recordatorios», la página (cancelar con PR-07, «no quiero recordatorios» y deshacerlo; que no haya botón de confirmar), los ajustes en panel, portal y chat, aislamiento, la tarea sin secreto (401), reintentos.

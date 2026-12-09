@@ -43,7 +43,7 @@ Las propuestas del panel interno (PI-01 a PI-14, Fase 4) están al final: todas 
 
 Las propuestas de la base de conocimiento (PB-01 a PB-09, Fase 5) están al final: todas ✅ decididas el 23/11/2026. Y **PC-22** (el tope del chat del portal), ✅ decidida el 23/11/2026.
 
-Las propuestas de los recordatorios (PN-01 a PN-10, Fase 6) están al final: ✅ PN-04, PN-05, PN-07 y PN-08 decididas (09/12/2026); ⚠️ las demás por confirmar.
+Las propuestas de los recordatorios (PN-01 a PN-10, Fase 6) están al final: ✅ todas decididas el 09/12/2026 salvo ⚠️ PN-06 y PN-10.
 
 ---
 
@@ -2339,30 +2339,30 @@ va detrás de una pieza que se cambia sin tocar el agente.
 
 ---
 
-## Los recordatorios (Fase 6) · ⚠️ POR CONFIRMAR (propuestas del 09/12/2026)
+## Los recordatorios (Fase 6) · ✅ decididas el 09/12/2026 (⚠️ PN-06 y PN-10 por confirmar)
 
 Antes de cada cita, un **recordatorio por email**: solo recuerda. La cita ya
 está confirmada desde que se reservó; el enlace a la página de la cita sirve
 para **cancelar** si no puede ir (PN-04, decidida). El objetivo
 es que falten menos: una ausencia es un hueco que el negocio ya no puede
-vender. Spec: `_specs/fase-6-recordatorios.md`. **PN-04, PN-05, PN-07 y PN-08 las decidió Mariana el 09/12/2026; las demás están por
+vender. Spec: `_specs/fase-6-recordatorios.md`. **Las decidió Mariana el 09/12/2026, salvo PN-06 y PN-10, que siguen por
 confirmar**; la PN-09 (el proveedor de email) es además la decisión que pide
 PC-15 antes del primer cliente real.
 
 | # | Tema | Propuesta | ¿Ajuste por negocio? | Decidido |
 |---|---|---|---|---|
-| PN-01 | Cuándo sale | **Uno** por cita, de serie **24 h antes**, pero siempre **antes de que se cierre el plazo de cancelación** (PR-07): con plazo de 24 h sale **26 h antes**. **Nunca de noche** (de 21:00 a 9:00, hora del negocio): se adelanta a las 20:00. Si la cita se reservó cuando ya tocaba mandarlo, no sale | Sí: horas antes (de serie **24**) | ⚠️ por confirmar |
-| PN-02 | Por dónde | **Email** (PW-18). El SMS sigue apagado: se enciende para un negocio que lo pida, con su papeleo (PW-07) | Sí: recordatorios sí o no (de serie **sí**) | ⚠️ por confirmar |
-| PN-03 | Qué dice | Día, hora, con quién, dirección, teléfono, la política de cancelación del negocio y el enlace para **cancelar** si no puede ir. **Sin el tratamiento** (PD-11) | No | ⚠️ por confirmar |
+| PN-01 | Cuándo sale | **Uno** por cita, de serie **24 h antes**, pero siempre **antes de que se cierre el plazo de cancelación** (PR-07): con plazo de 24 h sale **26 h antes**. **Nunca de noche** (de 21:00 a 9:00, hora del negocio): se adelanta a las 20:00. Si la cita se reservó cuando ya tocaba mandarlo, no sale | Sí: horas antes (de serie **24**) | ✅ decidida 09/12/2026 (Mariana) |
+| PN-02 | Por dónde | **Email** (PW-18). El SMS sigue apagado: se enciende para un negocio que lo pida, con su papeleo (PW-07) | Sí: recordatorios sí o no (de serie **sí**) | ✅ decidida 09/12/2026 (Mariana) |
+| PN-03 | Qué dice | Día, hora, con quién, dirección, teléfono, la política de cancelación del negocio y el enlace para **cancelar** si no puede ir. **Sin el tratamiento** (PD-11) | No | ✅ decidida 09/12/2026 (Mariana) |
 | PN-04 | ¿Hay que confirmar? | **No.** El recordatorio solo recuerda: la cita está confirmada desde que se reservó. Sin botón «Confirmo que voy»; el enlace es para cancelar | No | ✅ decidida 09/12/2026 (Mariana) |
 | PN-05 | Si no hace nada | **Sigue confirmada.** No hay marca «sin confirmar» en la agenda, ni cancelación automática, ni segundo aviso | No | ✅ decidida 09/12/2026 (Mariana) |
 | PN-06 | Cancelar o cambiar | Cancelar en la misma página, con **PR-07 tal cual**. Cambiar, por el chat o llamando (PW-07) | No | ⚠️ por confirmar |
 | PN-07 | Citas sin email | **No hay citas sin email**: el email pasa a ser obligatorio para reservar (por el chat y a mano). Cambia lo decidido el 13/11 (PA-17, PW-18) | No | ✅ decidida 09/12/2026 (Mariana) |
 | PN-08 | «No quiero recordatorios» | En la página de la cita y al pie del email; vale para todas sus citas de ese negocio; las confirmaciones siguen llegando. Se puede deshacer | No | ✅ decidida 09/12/2026 (Mariana) |
-| PN-09 | Proveedor de email | **Resend**, desde el Marketplace de Vercel; remitente «Nombre del negocio <citas@…>» desde un dominio de MAZZMKT verificado una vez. Cumple PC-15 | No | ⚠️ por confirmar |
+| PN-09 | Proveedor de email y remitente | **Resend**, desde el Marketplace de Vercel. **De serie (A):** sale con el nombre del negocio desde un dominio de MAZZMKT y las respuestas van al email del negocio («responder a»). **Si el negocio lo pide y tiene dominio propio (B):** sale desde su dominio (citas@sunegocio.com), verificado una vez. Cumple PC-15 | Sí: dominio propio (solo si lo pide) | ✅ decidida 09/12/2026 (Mariana) |
 | PN-10 | Quién paga | MAZZMKT, dentro del precio (céntimos al mes). Cada email cuenta en el consumo del negocio, aparte de la IA, y no toca su tope | No | ⚠️ por confirmar |
 
-### PN-01 · Cuándo sale el recordatorio · ⚠️ por confirmar
+### PN-01 · Cuándo sale el recordatorio · ✅ decidida 09/12/2026 (Mariana)
 
 **Propuesta.** Un recordatorio por cita, **24 horas antes** de serie (lo
 cambia cada negocio: 12, 24, 48…). Con dos cuidados:
@@ -2387,7 +2387,7 @@ sale el **domingo a las 20:00**. Cita el martes a las 17:00 → sale el
 nada; un segundo aviso «hoy a las 10» es lo siguiente si hace falta, cuando
 haya SMS.
 
-### PN-02 · Por dónde · ⚠️ por confirmar
+### PN-02 · Por dónde · ✅ decidida 09/12/2026 (Mariana)
 
 **Propuesta.** Por **email**, como ya decidiste para la confirmación
 (PW-18): cuesta casi nada, lleva el enlace y no tiene el papeleo del SMS. El
@@ -2395,7 +2395,7 @@ SMS (que se lee antes) se enciende para el negocio que lo pida, con su
 proveedor y su registro de alias en la CNMC (PW-07); no entra en esta fase.
 Cada negocio puede **apagar los recordatorios** (de serie, encendidos).
 
-### PN-03 · Qué dice · ⚠️ por confirmar
+### PN-03 · Qué dice · ✅ decidida 09/12/2026 (Mariana)
 
 **Propuesta.** Corto y útil:
 
@@ -2464,7 +2464,7 @@ recibir recordatorios». Vale para **todas sus citas de ese negocio** (no de
 otros negocios). Las **confirmaciones** de cita siguen llegando: son parte
 del servicio que pidió. Se puede deshacer desde la misma página.
 
-### PN-09 · El proveedor de email · ⚠️ por confirmar (es la decisión de PC-15)
+### PN-09 · El proveedor de email y el remitente · ✅ decidida 09/12/2026 (Mariana) (es la decisión de PC-15)
 
 **Propuesta: Resend**, instalado desde el **Marketplace de Vercel**
 (`resend/resend-email`): la clave se pone sola en el proyecto de Vercel y
@@ -2489,8 +2489,11 @@ email de cada negocio** y no desde MAZZMKT? Opciones:
   pero frágil: límites de envío, permisos que caducan y riesgo de que su
   cuenta quede marcada. No se recomienda.
 
-Propuesta: **A de serie y B para el negocio que lo pida** y tenga dominio
-propio. ⚠️ Esperando a Mariana.
+**Decidido (Mariana, 09/12/2026): A de serie y B para el negocio que lo
+pida** y tenga dominio propio. Así nadie depende de configurar nada para
+empezar, y quien quiera su propio remitente lo tiene. Con varios negocios en
+B hace falta el plan Pro de Resend (20 US$/mes, 10 dominios): se avisa a
+Mariana antes de contratarlo.
 
 La alternativa, **Amazon SES**, es aún más barata (0,10 US$ por mil) pero
 pide más configuración y salir del entorno sandbox con una solicitud a
