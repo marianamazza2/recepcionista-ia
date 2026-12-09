@@ -40,8 +40,13 @@ manual se actualiza.
 2. **Leé el contenido actual** del documento antes de escribir: se edita
    sobre lo que hay, sin perder lo que Mariana haya cambiado a mano.
 3. Escribí con **`artifact.write-body`** la página entera (HTML completo, o el
-   Markdown entero en la nota de decisiones). Nunca edites a mano los
-   archivos de `~/Documents/research_desk/`.
+   Markdown entero en la nota de decisiones), con **`expectedRevision`**: la
+   `revision` que devolvió el `artifact.read` del paso 2. Sin ella, Research
+   Desk rechaza la escritura (`"status": "refused"`, `stale-revision`) y el
+   documento no cambia. **Comprobá que la respuesta dice `"status":
+   "written"`** (el 9/12/2026 se dio por publicado un mapa que no se había
+   guardado) y pasá el archivo con ruta absoluta (`@/ruta/completa.json`).
+   Nunca edites a mano los archivos de `~/Documents/research_desk/`.
 4. Mantené el estilo del documento: lenguaje de producto (no de base de
    datos), en el registro de Mariana, con ejemplos de Estética Aurora y los
    códigos de las reglas (PR-07, PW-04…).
