@@ -381,6 +381,12 @@ describe('recordatorios (Fase 6: PN-01, PN-02, PN-09)', () => {
     const v = r.body.versiones.recordatorios;
     expect((await portal('PUT', 'negocio/recordatorios', { activos: true, horasAntes: 0, emailNegocio: null, version: v }, sesion)).status).toBe(400);
     expect((await portal('PUT', 'negocio/recordatorios', { activos: true, horasAntes: 169, emailNegocio: null, version: v }, sesion)).status).toBe(400);
+    // Caso 43 del plan: 500 horas o un texto tampoco se guardan, y el mensaje se entiende.
+    for (const raro of [500, 'veinte', null]) {
+      const r = await portal('PUT', 'negocio/recordatorios', { activos: true, horasAntes: raro, emailNegocio: null, version: v }, sesion);
+      expect(r.status).toBe(400);
+      expect(String(r.body.error)).not.toMatch(/zod|undefined|expected|invalid_type/i);
+    }
     const malEmail = await portal('PUT', 'negocio/recordatorios', { activos: true, horasAntes: 24, emailNegocio: 'hola@', version: v }, sesion);
     expect(malEmail.status).toBe(400);
     expect(malEmail.body.mensaje).toContain('El email del negocio no es válido');

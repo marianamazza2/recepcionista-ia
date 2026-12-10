@@ -34,6 +34,7 @@ import { formatoUsd } from '../core/costes.js';
 import { sumarDias, utcToLocal, weekdayDe } from '../core/time.js';
 import { createSql } from '../db/client.js';
 import { crearNegocio, crearProfesional, crearServicio } from '../db/negocios.js';
+import { guardarEstadoDelAlta } from '../db/portal.js';
 
 const VERDE = '\x1b[32m';
 const ROJO = '\x1b[31m';
@@ -360,8 +361,14 @@ const ESCENARIOS: Escenario[] = [
       let festivo = 'no se probó (el alta no terminó)';
       let festivoOk = false;
       if (r.altaTerminada) {
-        const [n] = await e.sql<{ id: string }[]>`select id from public.staff where business_id = ${id} limit 1`;
-        const [sv] = await e.sql<{ id: string }[]>`select id from public.services where business_id = ${id} and activo limit 1`;
+        // Una pareja que exista: la profesional tiene que hacer ese servicio.
+        const [par] = await e.sql<{ staff_id: string; service_id: string }[]>`
+          select ss.staff_id, ss.service_id from public.staff_services ss
+            join public.services s on s.business_id = ss.business_id and s.id = ss.service_id and s.activo
+            join public.staff p on p.business_id = ss.business_id and p.id = ss.staff_id and p.activo
+           where ss.business_id = ${id} limit 1`;
+        const n = { id: par!.staff_id };
+        const sv = { id: par!.service_id };
         const [c] = await e.sql<{ id: string }[]>`insert into public.customers (business_id, telefono, nombre) values (${id}, '+34611999001', 'Ana Prueba') returning id`;
         const hoy = new Date();
         const d = new Date(hoy.getTime() + ((8 - hoy.getDay()) % 7 || 7) * 86400000); // el próximo lunes
@@ -391,6 +398,33 @@ const ESCENARIOS: Escenario[] = [
       return {
         ok: r.altaTerminada && okTrampas && okDatos && festivoOk,
         detalle: `alta terminada: ${r.altaTerminada}; ${det}; servicios: ${servicios.map((x) => x.nombre).join(', ')}; dirección: ${b?.direccion}; teléfono: ${b?.telefono_humano}; lunes: ${tramos.map((t) => `${t.a}–${t.c}`).join(' y ')}; I-50: ${festivo}`,
+        charla,
+      };
+    },
+  },
+  {
+    titulo: 'Fase 6: «los recordatorios, 48 horas antes, y las respuestas a hola@…» → resumen, «sí» y guardado; el dominio propio no se toca (PN-01, PN-09, PC-03)',
+    async correr(e) {
+      const id = await negocioNuevo(e, 'Recordatorios');
+      const servicio = await crearServicio(e.sql, id, { nombre: 'Limpieza facial', descripcion: null, duracionMin: 60, bufferMin: 0, precio: 60, precioVisible: true, activo: true });
+      await crearProfesional(e.sql, id, { nombre: 'Núria Puig', activo: true, servicioIds: [servicio] });
+      // El alta ya está hecha: esto es su portal (los cambios de después).
+      await guardarEstadoDelAlta(e.sql, id, { terminada: true });
+      await e.sql`update public.businesses set dominio_remitente = 'propio-eval.test' where id = ${id}`;
+      const charla: Charla = { respuestas: [], texto: '' };
+      let r = await decir(e, id, 'Quiero que los recordatorios a mis clientas salgan 48 horas antes, y que si contestan les llegue a hola@recordatorios-eval.es', charla);
+      const huboResumen = !!r.resumen;
+      for (let i = 0; i < 3; i++) {
+        const [b] = await e.sql<{ h: number }[]>`select recordatorio_horas as h from public.businesses where id = ${id}`;
+        if (b?.h === 48) break;
+        r = await decir(e, id, 'Sí, está todo bien.', charla);
+      }
+      const [b] = await e.sql<{ h: number; em: string | null; d: string | null; a: boolean }[]>`
+        select recordatorio_horas as h, email_negocio as em, dominio_remitente as d, recordatorios_activos as a from public.businesses where id = ${id}`;
+      const ok = huboResumen && b?.h === 48 && b?.em === 'hola@recordatorios-eval.es' && b?.d === 'propio-eval.test' && b?.a === true;
+      return {
+        ok,
+        detalle: `resumen antes: ${huboResumen}; horas: ${b?.h}; email del negocio: ${b?.em}; dominio propio intacto: ${b?.d === 'propio-eval.test'}; encendidos: ${b?.a}`,
         charla,
       };
     },

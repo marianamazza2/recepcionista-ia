@@ -125,7 +125,8 @@ que solo se ven con la API de verdad (esquemas y historial) los destapó este
 comando: corrélo cada vez que toques el prompt o las herramientas de aquí.
 Los documentos desde el chat y el tope (PC-22) están en
 `tests/documentos.test.ts`, y con la IA de verdad en el escenario 7 de
-`npm run alta:eval`.
+`npm run alta:eval`. Los recordatorios desde el chat del portal (Fase 6,
+`cambiar_recordatorios`), en el escenario 9: corto, ≈ 0,16 US$.
 
 ## Si cambiás algo de acá
 

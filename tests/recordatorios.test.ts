@@ -319,3 +319,121 @@ describe('Resend (PN-09)', () => {
     expect(emailDesdeEnv({ RESEND_API_KEY: 'k', EMAIL_DOMINIO: 'avisos.test' }).nombre).toBe('resend');
   });
 });
+
+describe('más casos del plan de pruebas · Fase 6', () => {
+  it('ni la cita completada ni la de «no vino» ni la de un negocio pausado reciben recordatorio; al reactivarlo salen las que siguen a tiempo (casos 12-14)', async () => {
+    const completada = await cita('2036-03-24', '10:00');
+    const noVino = await cita('2036-03-24', '12:00');
+    await sql`update public.appointments set estado = 'completada' where id = ${completada.citaId}`;
+    await sql`update public.appointments set estado = 'no_show' where id = ${noVino.citaId}`;
+    const pausada = await cita('2036-03-24', '16:00');
+    const buzon = new EmailDePrueba({ silencioso: true });
+    await sql`update public.businesses set estado = 'pausado' where id = ${N.businessId}`;
+    try {
+      await pasada(buzon, en('2036-03-23', '16:30'));
+      expect(await recordatorios(pausada.citaId)).toHaveLength(0);
+    } finally {
+      // Para reactivarlo, el panel exige un dominio del widget (PW-06).
+      await sql`update public.businesses set widget_dominios = array['localhost'] where id = ${N.businessId}`;
+      await sql`update public.businesses set estado = 'activo' where id = ${N.businessId}`;
+    }
+    await pasada(buzon, en('2036-03-23', '16:45'));
+    expect(await recordatorios(completada.citaId)).toHaveLength(0);
+    expect(await recordatorios(noVino.citaId)).toHaveLength(0);
+    // Vuelve a estar activo y la cita sigue a más de 2 h: sale ahora.
+    expect(await recordatorios(pausada.citaId)).toHaveLength(1);
+  });
+
+  it('sin política de cancelación no queda un hueco raro; tildes, eñes y emojis se ven bien (casos 18-19)', () => {
+    const { asunto, texto } = emailRecordatorio(
+      { nombre: 'Peluquería Ñandú', direccion: null, telefonoHumano: null, politicaCancelacion: null },
+      { nombre: 'María José 🌸', fecha: '2036-03-11', hora: '10:00', profesional: 'Begoña' },
+      'https://x.test/cita/abc',
+    );
+    expect(asunto).toBe('Recordatorio: tu cita del martes 11 a las 10:00');
+    expect(texto).toContain('Hola, María José 🌸:');
+    expect(texto).toContain('en Peluquería Ñandú el martes 11 de marzo a las 10:00, con Begoña.');
+    expect(texto).not.toMatch(/Política de cancelación/);
+    expect(texto).not.toMatch(/null|undefined/);
+    expect(texto).not.toMatch(/\n{3,}/);
+    expect(texto).not.toMatch(/ · \n|^ · /m);
+  });
+
+  it('cancelar desde la página del recordatorio deja el hueco libre y no manda otro email (casos 28, 32)', async () => {
+    const c = await cita('2036-03-26', '10:00');
+    const buzon = new EmailDePrueba({ silencioso: true });
+    await pasada(buzon, en('2036-03-25', '10:05'));
+    const token = tokenDe(buzon.enviados.find((e) => e.para === c.email)!.texto);
+    const antes = (await sql<{ n: number }[]>`select count(*)::int as n from public.email_messages where appointment_id = ${c.citaId}`)[0]!.n;
+    const html = await (await pagina(token, 'cancelar')).text();
+    expect(html).toMatch(/cancelada/i);
+    const [a] = await sql<{ estado: string }[]>`select estado from public.appointments where id = ${c.citaId}`;
+    expect(a!.estado).toBe('cancelada');
+    expect((await sql<{ n: number }[]>`select count(*)::int as n from public.email_messages where appointment_id = ${c.citaId}`)[0]!.n).toBe(antes);
+    // El hueco vuelve a estar libre: otra clienta lo puede reservar a la misma hora.
+    const otra = await cita('2036-03-26', '10:00');
+    expect(otra.citaId).toBeTruthy();
+  });
+
+  it('5 negocios y 200 citas: cada una recibe uno, con su negocio; si el proveedor cae a mitad, lo mandado queda y el resto sale en la pasada siguiente (casos 44, 55, 56)', async () => {
+    const negocios: TestBusiness[] = [];
+    try {
+      for (let i = 0; i < 5; i++) {
+        const t = await createTestBusiness(sql, `test-recordatorios-carga-${i}`);
+        negocios.push(t);
+        await sql`update public.businesses set nombre = ${'Centro Carga ' + i}, cancelacion_plazo_horas = 12, email_negocio = ${`hola@carga${i}.test`} where id = ${t.businessId}`;
+        // 40 citas de 10 min, de 10:00 a 16:30, con la clienta del negocio (que tiene email).
+        await sql`
+          insert into public.appointments (business_id, staff_id, service_id, customer_id, start_at, end_at, origen)
+          select ${t.businessId}, ${t.staffId}, ${t.serviceId}, ${t.customerId}, s, s + interval '10 minutes', 'manual'
+            from generate_series(${en('2036-04-10', '10:00')}::timestamptz, ${en('2036-04-10', '16:30')}::timestamptz, interval '10 minutes') s`;
+      }
+      const ids = negocios.map((t) => t.businessId);
+      const total = (await sql<{ n: number }[]>`select count(*)::int as n from public.appointments where business_id in ${sql(ids)}`)[0]!.n;
+      expect(total).toBe(200);
+
+      // El proveedor cae después del correo 70.
+      let mandados = 0;
+      const fragil = new EmailDePrueba({ silencioso: true });
+      const aMedias: EmailProvider = {
+        nombre: 'prueba',
+        enviar: async (m) => {
+          if (++mandados > 70) throw new Error('proveedor caído a mitad');
+          return fragil.enviar(m);
+        },
+      };
+      const ahora = en('2036-04-09', '17:00');
+      await pasada(aMedias, ahora);
+      const estados = async () =>
+        sql<{ estado: string; n: number }[]>`
+          select estado, count(*)::int as n from public.email_messages
+           where business_id in ${sql(ids)} and tipo = 'recordatorio' group by estado order by estado`;
+      expect(await estados()).toEqual([{ estado: 'fallido', n: 130 }, { estado: 'prueba', n: 70 }]);
+
+      // La pasada siguiente manda el resto; nada sale dos veces.
+      const buzon = new EmailDePrueba({ silencioso: true });
+      await pasada(buzon, en('2036-04-09', '17:15'));
+      expect(await estados()).toEqual([{ estado: 'prueba', n: 200 }]);
+      const porCita = await sql<{ n: number }[]>`
+        select count(*)::int as n from public.email_messages
+         where business_id in ${sql(ids)} and tipo = 'recordatorio' group by appointment_id having count(*) > 1`;
+      expect(porCita).toHaveLength(0);
+      expect(fragil.enviados.length + buzon.enviados.length).toBe(200);
+
+      // Cada email lleva su negocio: remitente y «responder a» de ese centro, nunca de otro.
+      const correos = await sql<{ business_id: string; asunto: string; texto: string }[]>`
+        select business_id, asunto, texto from public.email_messages where business_id in ${sql(ids)} and tipo = 'recordatorio'`;
+      for (const m of correos) {
+        const i = ids.indexOf(m.business_id);
+        expect(m.texto).toContain(`en Centro Carga ${i} el`);
+        for (let j = 0; j < 5; j++) if (j !== i) expect(m.texto).not.toContain(`Centro Carga ${j}`);
+      }
+      for (const e of [...fragil.enviados, ...buzon.enviados]) {
+        const i = Number(/Centro Carga (\d)/.exec(e.remitente)![1]);
+        expect(e.responderA).toBe(`hola@carga${i}.test`);
+      }
+    } finally {
+      for (const t of negocios) await deleteTestBusiness(sql, t.businessId);
+    }
+  }, 120_000);
+});
