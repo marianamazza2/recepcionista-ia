@@ -8,7 +8,7 @@ herramientas y su loop, y `core/` no se toca (Fase 9, PC-03).
 | Archivo | Qué tiene |
 |---|---|
 | `prompt.ts` | El system prompt. Incluye **el guion que dictó Mariana** el 18/11/2026 (nota «Guion del alta por chat» de Research Desk), sección por sección, y la configuración de ahora en palabras |
-| `herramientas.ts` | Lo que el chat puede hacer. Todas escriben llamando a `src/db/negocios.ts`, las mismas funciones que el panel |
+| `herramientas.ts` | Lo que el chat puede hacer. Todas escriben llamando a `src/db/negocios.ts`, las mismas funciones que el panel. Fase 6: `cambiar_recordatorios` (encendidos, horas antes y el email del negocio; el dominio propio no, es de MAZZMKT) |
 | `adjuntos.ts` | Las fotos y PDF del chat (PC-21) tal como los ve el modelo: la marca del historial y su expansión |
 | `agente.ts` | El loop (tool use manual, historial solo-añadir, lock e idempotencia) y `turnoDelPortal` |
 
@@ -125,7 +125,8 @@ que solo se ven con la API de verdad (esquemas y historial) los destapó este
 comando: corrélo cada vez que toques el prompt o las herramientas de aquí.
 Los documentos desde el chat y el tope (PC-22) están en
 `tests/documentos.test.ts`, y con la IA de verdad en el escenario 7 de
-`npm run alta:eval`.
+`npm run alta:eval`. Los recordatorios desde el chat del portal (Fase 6,
+`cambiar_recordatorios`), en el escenario 9: corto, ≈ 0,16 US$.
 
 ## Si cambiás algo de acá
 

@@ -252,7 +252,7 @@ describe('editar (PI-04, PI-08, PI-09, PI-10)', () => {
   it('desactivar un servicio con citas: no se borra, el agente deja de ofrecerlo y las citas siguen', async () => {
     const n = await alta('Desactivar Test');
     const h = api();
-    const cita = await pedir(h, 'POST', `negocios/${n.id}/citas`, { serviceId: n.servicioId, staffId: n.profesionalId, fecha: '2030-10-15', hora: '11:00', telefono: '+34999000111', nombre: 'Clienta Desactivar' });
+    const cita = await pedir(h, 'POST', `negocios/${n.id}/citas`, { serviceId: n.servicioId, staffId: n.profesionalId, fecha: '2030-10-15', hora: '11:00', email: 'desactivar@example.com', telefono: '+34999000111', nombre: 'Clienta Desactivar' });
     expect(cita.status).toBe(201);
     const antes = await pedir(h, 'GET', `negocios/${n.id}`);
     expect(antes.body.servicios[0].citasFuturas).toBe(1);
@@ -451,7 +451,7 @@ describe('editar (PI-04, PI-08, PI-09, PI-10)', () => {
 
     // Una cita nueva no cambia la huella del servicio (citasFuturas no cuenta).
     const antes = (await pedir(h, 'GET', `negocios/${n.id}`)).body.versiones.servicios[n.servicioId];
-    const c = await pedir(h, 'POST', `negocios/${n.id}/citas`, { serviceId: n.servicioId, staffId: n.profesionalId, fecha: '2030-10-21', hora: '11:00', telefono: '+34999000222', nombre: 'Clienta Huella' });
+    const c = await pedir(h, 'POST', `negocios/${n.id}/citas`, { serviceId: n.servicioId, staffId: n.profesionalId, fecha: '2030-10-21', hora: '11:00', email: 'huella@example.com', telefono: '+34999000222', nombre: 'Clienta Huella' });
     expect(c.status).toBe(201);
     expect((await pedir(h, 'GET', `negocios/${n.id}`)).body.versiones.servicios[n.servicioId]).toBe(antes);
   });
@@ -502,10 +502,10 @@ describe('PI-19: días que una profesional no trabaja', () => {
     expect(motivo).toBe('la_profesional_no_esta_esos_dias');
 
     // Ni a mano (PI-14): no se salta el horario.
-    const aMano = await pedir(h, 'POST', `negocios/${n.id}/citas`, { serviceId: n.servicioId, staffId: n.profesionalId, fecha: '2030-10-18', hora: '10:15', telefono: '+34999000777', nombre: 'Clienta Viernes' });
+    const aMano = await pedir(h, 'POST', `negocios/${n.id}/citas`, { serviceId: n.servicioId, staffId: n.profesionalId, fecha: '2030-10-18', hora: '10:15', email: 'viernes@example.com', telefono: '+34999000777', nombre: 'Clienta Viernes' });
     expect(aMano.body.motivo).toBe('outside_hours');
     // El lunes sigue como el local.
-    const lunes = await pedir(h, 'POST', `negocios/${n.id}/citas`, { serviceId: n.servicioId, staffId: n.profesionalId, fecha: '2030-10-21', hora: '10:15', telefono: '+34999000777', nombre: 'Clienta Lunes' });
+    const lunes = await pedir(h, 'POST', `negocios/${n.id}/citas`, { serviceId: n.servicioId, staffId: n.profesionalId, fecha: '2030-10-21', hora: '10:15', email: 'viernes@example.com', telefono: '+34999000777', nombre: 'Clienta Lunes' });
     expect(lunes.status).toBe(201);
 
     // Volver a "como el local" borra el día libre.
@@ -530,7 +530,7 @@ describe('citas a mano (PR-04, PI-14)', () => {
   it('a las 10:15 (fuera de la rejilla) y dentro de la antelación se crean, con su email; fuera de horario, en festivo o pisando otra, no', async () => {
     const n = await alta('Agenda Test');
     const h = api();
-    const cita = (fecha: string, hora: string, telefono = '+34999000222', correo: string | null = null) =>
+    const cita = (fecha: string, hora: string, telefono = '+34999000222', correo: string | null = `c${telefono.replace(/\D/g, '')}@example.com`) =>
       pedir(h, 'POST', `negocios/${n.id}/citas`, { serviceId: n.servicioId, staffId: n.profesionalId, fecha, hora, email: correo, telefono, nombre: 'Clienta Manual' });
 
     const r = await cita('2030-10-16', '10:15', '+34999000222', 'Manual@Example.com');
@@ -560,10 +560,11 @@ describe('citas a mano (PR-04, PI-14)', () => {
     expect(festivo.body).toMatchObject({ motivo: 'time_off', mensaje: 'Ese día u hora es festivo o la profesional está ausente.' });
     expect((await cita('2030-10-16', '11:30', 'no es un teléfono')).body.mensaje).toContain('El teléfono no es válido');
     expect((await cita('2030-10-16', '11:30', '+34999000555', 'sin-arroba')).body.mensaje).toContain('El email no es válido');
-    // PA-17: sin email la cita se crea y no se manda nada.
-    const sinEmail = await cita('2030-10-18', '10:15', '+34999000666');
-    expect(sinEmail.status).toBe(201);
-    expect(sinEmail.body.email).toBeNull();
+    // PN-07 (Fase 6): sin email no se carga la cita, tampoco a mano.
+    const sinEmail = await cita('2030-10-18', '10:15', '+34999000666', null);
+    expect(sinEmail.status).toBe(400);
+    expect(sinEmail.body.mensaje).toContain('Falta el email de la clienta');
+    expect((await cita('2030-10-18', '10:15', '+34999000666', '  ')).status).toBe(400);
 
     // PC-16: la agenda llega lista para dibujar (día o semana) con sus tramos.
     const agenda = await pedir(h, 'GET', `negocios/${n.id}/agenda?fecha=2030-10-16`);
@@ -583,7 +584,7 @@ describe('citas a mano (PR-04, PI-14)', () => {
 
   it('el agente, al mover una cita cargada a mano, sigue respetando la rejilla', async () => {
     const n = await alta('Mover Manual Test');
-    const r = await pedir(api(), 'POST', `negocios/${n.id}/citas`, { serviceId: n.servicioId, staffId: n.profesionalId, fecha: '2030-10-16', hora: '10:15', telefono: '+34999000666', nombre: 'Clienta Mover' });
+    const r = await pedir(api(), 'POST', `negocios/${n.id}/citas`, { serviceId: n.servicioId, staffId: n.profesionalId, fecha: '2030-10-16', hora: '10:15', email: 'mover@example.com', telefono: '+34999000666', nombre: 'Clienta Mover' });
     const agenda = new SupabaseAdapter({ sql, businessId: n.id });
     await expect(agenda.rescheduleBooking(r.body.id, localToUtc('2030-10-17', '10:15', 'Europe/Madrid'))).rejects.toBeInstanceOf(OutsideHoursError);
     const movida = await agenda.rescheduleBooking(r.body.id, localToUtc('2030-10-17', '10:00', 'Europe/Madrid'));
@@ -683,10 +684,10 @@ describe('probar el chat (PI-13), visor (PI-06, PI-07) y consumo (PI-11)', () =>
     expect((await pedir(h, 'GET', `negocios/${b.id}/conversaciones`)).body).toEqual([]);
     expect((await pedir(h, 'GET', `negocios/${b.id}/conversaciones/${deA.body[0].id}`)).status).toBe(404);
 
-    const cita = await pedir(h, 'POST', `negocios/${a.id}/citas`, { serviceId: a.servicioId, staffId: a.profesionalId, fecha: '2030-10-16', hora: '10:00', telefono: '+34999000555', nombre: 'De A' });
+    const cita = await pedir(h, 'POST', `negocios/${a.id}/citas`, { serviceId: a.servicioId, staffId: a.profesionalId, fecha: '2030-10-16', hora: '10:00', email: 'de-a@example.com', telefono: '+34999000555', nombre: 'De A' });
     expect((await pedir(h, 'POST', `negocios/${b.id}/citas/${cita.body.id}/cancelar`)).status).toBe(404);
     // Con el servicio de A en el negocio B: la base no lo deja.
-    const cruzada = await pedir(h, 'POST', `negocios/${b.id}/citas`, { serviceId: a.servicioId, staffId: b.profesionalId, fecha: '2030-10-16', hora: '11:00', telefono: '+34999000555', nombre: 'Cruzada' });
+    const cruzada = await pedir(h, 'POST', `negocios/${b.id}/citas`, { serviceId: a.servicioId, staffId: b.profesionalId, fecha: '2030-10-16', hora: '11:00', email: 'cruzada@example.com', telefono: '+34999000555', nombre: 'Cruzada' });
     expect(cruzada.status).toBe(409);
     expect((await pedir(h, 'PUT', `negocios/${b.id}/servicios/${a.servicioId}`, { nombre: 'X', descripcion: null, duracionMin: 30, bufferMin: 0, precio: null, precioVisible: true, activo: true })).status).toBe(404);
     const prof = await pedir(h, 'PUT', `negocios/${b.id}/profesionales/${b.profesionalId}`, { nombre: 'Nora', activo: true, servicioIds: [a.servicioId] });

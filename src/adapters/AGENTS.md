@@ -7,8 +7,8 @@ cambian sin tocar a quien las usa (maestro §7).
 adapters/
 ├── booking/   la agenda      types.ts (BookingAdapter) · supabase.ts · errors.ts
 ├── channels/  los canales    web-widget.ts (Fase 3) · whatsapp.ts (Fase 8, no existe aún)
-├── email/     el envío email types.ts (EmailProvider) · prueba.ts (PW-18, 13/11/2026)
-└── sms/       el envío SMS   types.ts (SmsProvider) · prueba.ts (apagado desde PW-18; vuelve en la Fase 6)
+├── email/     el envío email types.ts (EmailProvider) · prueba.ts (PW-18, 13/11/2026) · resend.ts e index.ts (Fase 6, PN-09)
+└── sms/       el envío SMS   types.ts (SmsProvider) · prueba.ts (apagado desde PW-18; los recordatorios van por email, PN-02)
 ```
 
 ## booking/ — `BookingAdapter`
@@ -64,24 +64,33 @@ código de PA-16 (`enviarCodigo`, de `citas/codigo.ts`). Ver la cabecera de `web
 ## email/ — `EmailProvider` (PW-18, PA-16)
 
 - Desde el 13/11/2026 la confirmación de la cita, su cancelación y el código
-  de verificación van **por email**. Solo existe el proveedor de **prueba**,
-  que imprime en la consola y marca el email como `prueba` (también en Vercel:
-  sale en los logs de la función). **No se conecta ni se contrata un
-  proveedor real (Resend, SES…) sin que Mariana lo decida.**
+  de verificación van **por email**. Dos proveedores, y `index.ts →
+  emailDesdeEnv` elige: con `RESEND_API_KEY` y `EMAIL_DOMINIO`, **Resend**
+  (`resend.ts`, Fase 6, PN-09: la API HTTP con `fetch`, sin dependencias);
+  sin ellas, el de **prueba**, que imprime en la consola y marca el email
+  como `prueba`. Los tests y `npm run dev` usan siempre el de prueba.
+  **Las claves de Resend las pone Mariana; conectar el proveedor de verdad
+  (Vercel) necesita su visto bueno.**
+- PN-09: el email sale como «Nombre del negocio <citas@EMAIL_DOMINIO>» (el
+  dominio de MAZZMKT) con «responder a» el email del negocio
+  (`responderA`). Si el negocio tiene dominio propio verificado
+  (`dominio`), sale de él; si Resend lo rechaza (403/422), se manda otra vez
+  con el de serie. Nunca un Gmail o Hotmail como remitente.
 - `enviar` lanza si falla; quien llama marca el email `fallido` y **la cita
   sigue valiendo** (el código, en cambio, falla y el agente da el teléfono).
 - Tres emails, con sus textos en `src/citas/confirmacion.ts` y
   `src/citas/codigo.ts`: **confirmación** al reservar o mover (con enlace a la
   página de la cita, la política del negocio y un `.ics`), **cancelación** al
-  cancelar por el chat o desde el panel (sin enlace) y **código** (PA-16).
-  Solo si la clienta tiene email (PA-17).
+  cancelar por el chat o desde el panel (sin enlace), **código** (PA-16) y,
+  desde la Fase 6, **recordatorio** (`src/citas/recordatorios.ts`). Solo si
+  la clienta tiene email (desde PN-07 toda cita nueva lo tiene).
 - Sin el tratamiento en el email (puede ser un dato de salud, ⚠️ por
   confirmar con Mariana). En la base, el enlace y el código van tapados.
 
 ## sms/ — `SmsProvider` (apagado desde PW-18)
 
-- **Nadie lo llama hoy**: se queda para los recordatorios (Fase 6) o para un
-  negocio que lo pida (con el Registro de alias de la CNMC, PW-07).
+- **Nadie lo llama hoy**: los recordatorios van por email (PN-02); se queda
+  para un negocio que lo pida (con el Registro de alias de la CNMC, PW-07).
 - Solo existe el proveedor de **prueba**, que imprime en la consola y marca el
   SMS como `prueba` (PW-07). **No se conecta ni se contrata un proveedor real
   sin que Mariana lo decida**; cuando pase, es otra implementación de la

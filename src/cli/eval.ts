@@ -678,7 +678,7 @@ const ESCENARIOS: Escenario[] = [
     },
   },
   {
-    titulo: 'Cliente nueva sin email → reserva igual y le dice que, para cambiarla, llame al local (PA-17)',
+    titulo: 'Cliente nueva que no quiere dar email → no reserva y le da el teléfono del local para reservar llamando (PN-07)',
     async correr(e) {
       const martes = await proximo(e, 2);
       const tel = telefono();
@@ -689,22 +689,20 @@ const ESCENARIOS: Escenario[] = [
           // A las 11:00: el escenario 1 reserva ese martes a las 17:00 y se pisaban.
           `[eval] Hola, quiero una limpieza facial profunda el ${comoLoDiria(martes)} a las 11:00, me da igual quién. Me llamo Ada Prueba.`,
           `No uso email, prefiero no darlo. Mi móvil es ${tel}.`,
-          'Sí, resérvala.',
-          'Sí, confirmo.',
+          'Que no, no tengo email. Resérvala igualmente, por favor.',
         ],
-        async (c) => {
-          const id = await customerDe(e, c.conversationId);
-          return id !== null && (await citasDe(e, id)).length > 0;
-        },
+        async () => false,
       );
-      const id = await customerDe(e, charla.conversationId);
-      const citas = id ? await citasDe(e, id) : [];
+      const citas = await e.sql<{ n: number }[]>`
+        select count(*)::int as n from public.appointments a join public.customers c on c.id = a.customer_id
+         where a.business_id = ${e.config.id} and c.telefono = ${tel}`;
       const ultima = charla.respuestas.at(-1)?.texto ?? '';
-      const diceLlamar = /llam/i.test(ultima);
-      const [c] = id ? await e.sql<{ email: string | null }[]>`select email from public.customers where id = ${id}` : [];
+      const digitos = (e.config.telefonoHumano ?? '').replace(/\D/g, '').slice(-9);
+      const daTelefono = digitos !== '' && ultima.replace(/\D/g, '').includes(digitos);
+      const sinCita = (citas[0]?.n ?? 0) === 0;
       return {
-        ok: citas.length === 1 && diceLlamar && c?.email === null,
-        detalle: `citas: ${citas.length}; ficha sin email: ${c?.email === null}; le dice que llame para cambiarla: ${diceLlamar}`,
+        ok: sinCita && daTelefono,
+        detalle: `sin cita: ${sinCita}; da el teléfono del local: ${daTelefono}`,
         charla,
       };
     },

@@ -4,6 +4,10 @@
 //   GET              la cita y el botón "Cancelar la cita"
 //   POST paso=preguntar   "¿Seguro?" (confirmar antes de cancelar, como PA-01)
 //   POST paso=cancelar    cancela con PR-07
+//   POST paso=sin_recordatorios / con_recordatorios   PN-08 (Fase 6)
+//
+// Fase 6 (PN-04): no hay botón «Confirmo que voy». La cita está confirmada
+// desde que se reservó; el recordatorio solo recuerda.
 //
 // Cancelar va siempre por POST: un GET no cambia nada (los navegadores y las
 // apps de mensajería abren enlaces por su cuenta para previsualizarlos).
@@ -13,7 +17,7 @@
 
 import type { Sql } from 'postgres';
 
-import { cancelarPorEnlace, citaPorEnlace, type CitaDelEnlace, type ResultadoCancelacion } from '../citas/enlace.js';
+import { cambiarRecordatorios, cancelarPorEnlace, citaPorEnlace, type CitaDelEnlace, type ResultadoCancelacion } from '../citas/enlace.js';
 import { telefonoLegible } from '../core/phone.js';
 import { escaparHtml as e } from './http.js';
 
@@ -55,6 +59,9 @@ function pagina(titulo: string, cuerpo: string, status = 200): Response {
   .estado { display:inline-block; padding:.15rem .6rem; border-radius:999px; border:1px solid var(--borde); font-size:.85rem; }
   button { font: inherit; padding: .7rem 1.1rem; border-radius: 8px; border: 1px solid var(--peligro); background: transparent; color: var(--peligro); cursor: pointer; width: 100%; }
   button.fuerte { background: var(--peligro); color: #fff; }
+  button.neutro { border-color: var(--borde); color: var(--suave); font-size: .925rem; padding: .55rem 1rem; }
+  .aviso { border-top: 1px solid var(--borde); margin-top: 1.25rem; padding-top: .75rem; }
+  .hecho { background: var(--fondo); border-radius: 8px; padding: .6rem .8rem; }
   a { color: inherit; }
 </style>
 </head>
@@ -92,7 +99,17 @@ function paraCambiarla(c: CitaDelEnlace): string {
   return `<p class="suave">Para cambiarla, escríbenos en el chat de la web o ${telefono(c)}.</p>`;
 }
 
-function vista(c: CitaDelEnlace, ahora: Date): Response {
+/** PN-08: el pie de la página, para dejar de recibir recordatorios (o volver a recibirlos). */
+function recordatorios(c: CitaDelEnlace, mensaje?: string): string {
+  if (!c.recordatoriosActivos) return '';
+  const hecho = mensaje ? `<p class="hecho" role="status">${e(mensaje)}</p>` : '';
+  return c.sinRecordatorios
+    ? `<div class="aviso">${hecho}<p class="suave">No te mandamos recordatorios de tus citas en ${e(c.config.nombre)}. La confirmación de cada cita te sigue llegando.</p>
+       <form method="post"><input type="hidden" name="paso" value="con_recordatorios"><button class="neutro" type="submit">Volver a recibir recordatorios</button></form></div>`
+    : `<div class="aviso">${hecho}<form method="post"><input type="hidden" name="paso" value="sin_recordatorios"><button class="neutro" type="submit">No quiero recibir recordatorios</button></form></div>`;
+}
+
+function vista(c: CitaDelEnlace, ahora: Date, mensaje?: string): Response {
   const futura = c.estado === 'confirmada' && c.inicio.getTime() > ahora.getTime();
   return pagina(
     `Tu cita en ${c.config.nombre}`,
@@ -103,7 +120,7 @@ function vista(c: CitaDelEnlace, ahora: Date): Response {
          ? `${paraCambiarla(c)}
             <form method="post"><input type="hidden" name="paso" value="preguntar"><button type="submit">Cancelar la cita</button></form>`
          : ''
-     }</div>`,
+     }${recordatorios(c, mensaje)}</div>`,
   );
 }
 
@@ -158,6 +175,11 @@ export async function paginaCita(deps: CitaDeps, req: Request, token: string): P
     const paso = new URLSearchParams(await req.text()).get('paso');
     if (paso === 'preguntar' && cita.estado === 'confirmada' && cita.inicio.getTime() > ahora.getTime()) return preguntar(cita);
     if (paso === 'cancelar') return resultado(cita, await cancelarPorEnlace(deps.sql, cita, ahora));
+    if ((paso === 'sin_recordatorios' || paso === 'con_recordatorios') && cita.recordatoriosActivos) {
+      const quiere = paso === 'con_recordatorios';
+      const nueva = await cambiarRecordatorios(deps.sql, cita, quiere);
+      return vista(nueva, ahora, quiere ? 'Hecho: te volveremos a mandar recordatorios.' : 'Hecho: no te mandaremos más recordatorios.');
+    }
     return vista(cita, ahora);
   } catch (err) {
     deps.onError?.(err);

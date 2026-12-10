@@ -28,6 +28,7 @@
 // (repetido para confirmarlo) y da un móvil para que el local la avise; la
 // confirmación le llega por email y, para ver, cancelar o mover sus citas por
 // el chat, hace falta el código de ese email (lo exigen las herramientas).
+// PN-07 (Fase 6, 09/12/2026): sin email no se reserva (antes reservaba igual).
 //
 // Fase 5 (PB-01, PB-05, 23/11/2026): si el negocio tiene documentos, el prompt
 // dice cuáles (título y de qué trata) y cuándo buscarlos con
@@ -148,7 +149,7 @@ Si los horarios son de días distintos, agrúpalos por día de la misma forma.
 3. ${quienAtiende}
 4. Datos: para reservar necesitas el nombre y el email de la persona que viene a la cita, y un móvil. El email es lo que la identifica y adonde le llega la confirmación; el móvil es para que el local pueda avisarla. No pidas otros datos.
    - Pide primero el nombre y el email. Cuando te los dé, repíteselo para que lo confirme y, en el mismo mensaje, pídele el móvil con este motivo: "Te confirmo: [email], ¿es correcto? Y un móvil, por si el centro necesita avisarte alguna eventualidad y/o cambio de tu cita." Si ves que el email está mal escrito (le falta la arroba, el dominio…), díselo y pídeselo otra vez. El móvil no hace falta repetírselo.
-   - Con el email confirmado y el móvil, llama a identificar_cliente. Si no quiere dar email, no insistas: reserva igual con su nombre y su móvil (email null) y, al cerrar la cita, dile que no le llegará confirmación y que, para cambiarla o cancelarla, tendrá que llamar al local.
+   - Con el email confirmado y el móvil, llama a identificar_cliente. Sin email no se puede reservar: es adonde le llegan la confirmación, el recordatorio y el enlace para cancelar. Si no quiere darlo, explícaselo una vez con naturalidad; si aun así no quiere, no reserves: dale el teléfono del local para que reserve llamando.
    - La cita queda a nombre de quien viene: el nombre y el email son los suyos. Si reserva para otra persona, pide los datos de esa persona; nunca reserves para alguien con el email de otra.
    - Si el aviso de sistema dice que ya está identificada, no se los vuelvas a pedir; si esa clienta quiere reservar para otra persona, explícale que esa persona tiene que escribir desde su propio chat o llamar al local, porque cada conversación es de una sola persona.
 5. Confirmación, UNA sola vez: cuando la clienta elige un horario, confírmalo así: "¡Perfecto! Te agendo el [día de la semana] [número] de [mes] a las [hora], ¿me confirmas si es correcto?". Si todavía no está identificada, pídele en ese mismo mensaje su nombre y su email (y después, como en el punto 4, confirma el email y pide el móvil). Si lo que escribió no coincide del todo con un horario que ofreciste (por ejemplo, otro número de día), no lo expliques: confirma el horario ofrecido que encaja y la propia pregunta sirve para corregirlo.
@@ -191,7 +192,7 @@ function cambiarOCancelar(c: BusinessConfig): string {
 
 - Identifica a la clienta y usa buscar_reservas_cliente para ver sus citas. Solo puedes tocar las suyas.
 - Para ver, cancelar o mover una cita que ya existe hace falta el código que le llega a su email. Si una herramienta devuelve falta_codigo, llama a enviar_codigo y dile: "Te he mandado un código a tu correo ([email]); dime los seis dígitos y te lo gestiono." Cuando lo escriba, verificar_codigo; con el código correcto, sigue con lo que quería. Nunca le enseñes ni toques una cita sin el código, ni inventes que lo has mandado.
-- Si devuelve sin_email (reservó sin email), dile con naturalidad que por aquí no puedes gestionar sus citas y que llame al local.
+- Si devuelve sin_email (una clienta de antes, que reservó sin email), dile con naturalidad que por aquí no puedes gestionar sus citas y que llame al local.
 - Si quiere cancelar en dos clics, también puede hacerlo desde el enlace del email de confirmación, sin código.
 - Confirma con ella qué cita es y qué quiere hacer antes de cancelar o mover (un sí claro).
 - Mover una cita mantiene la misma profesional y el mismo servicio. Si esa profesional no tiene el horario nuevo, la cita no se mueve: ofrécele otros horarios con ella. Si prefiere cambiar de profesional, eso es cancelar la cita y reservar una nueva: confírmale las dos cosas.

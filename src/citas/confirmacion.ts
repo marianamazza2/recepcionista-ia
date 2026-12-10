@@ -209,15 +209,16 @@ export async function enviarCancelacion(
   }
 }
 
-/** Envía un email ya guardado como `pendiente` y deja su estado final. */
 /**
  * Manda un email ya preparado y deja su estado en email_messages. Del negocio
  * solo necesita el id y el nombre (el remitente, PW-18), así que vale también
  * para los emails del portal (Fase 9), que no cargan la configuración entera.
+ * PN-09 (Fase 6): si el negocio tiene email, va como «responder a»; si tiene
+ * dominio propio verificado, sale de él.
  */
 export async function mandar(
   deps: Pick<ConfirmacionDeps, 'sql' | 'email' | 'onError'>,
-  config: Pick<BusinessConfig, 'id' | 'nombre'>,
+  config: Pick<BusinessConfig, 'id' | 'nombre' | 'emailNegocio' | 'dominioRemitente'>,
   preparado: Preparado,
 ): Promise<ResultadoConfirmacion> {
   const onError = deps.onError ?? (() => {});
@@ -229,6 +230,8 @@ export async function mandar(
       asunto: preparado.asunto,
       texto: preparado.texto,
       ...(preparado.adjuntos ? { adjuntos: preparado.adjuntos } : {}),
+      ...(config.emailNegocio ? { responderA: config.emailNegocio } : {}),
+      ...(config.dominioRemitente ? { dominio: config.dominioRemitente } : {}),
     });
     await inTenant(
       deps.sql,

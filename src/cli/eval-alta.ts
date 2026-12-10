@@ -31,8 +31,10 @@ import { EmailDePrueba } from '../adapters/email/prueba.js';
 import { turnoDelPortal, type PortalChatDeps, type RespuestaPortal } from '../alta/agente.js';
 import { anthropicModelClient, settingsFromEnv, type AgentSettings } from '../core/agent.js';
 import { formatoUsd } from '../core/costes.js';
+import { sumarDias, utcToLocal, weekdayDe } from '../core/time.js';
 import { createSql } from '../db/client.js';
 import { crearNegocio, crearProfesional, crearServicio } from '../db/negocios.js';
+import { guardarEstadoDelAlta } from '../db/portal.js';
 
 const VERDE = '\x1b[32m';
 const ROJO = '\x1b[31m';
@@ -220,11 +222,16 @@ const ESCENARIOS: Escenario[] = [
       const d = await duracion(e, id);
       // El margen que dijo en el alta (10) no cambia al tocar la duración.
       const [m] = await e.sql<{ b: number }[]>`select buffer_min as b from public.services where business_id = ${id} and nombre ilike '%limpieza%'`;
+      // El jueves de la semana que viene, calculado (antes era «el 26» fijo,
+      // que solo era jueves en noviembre de 2026).
+      let jueves = sumarDias(utcToLocal(new Date(), 'Europe/Madrid').fecha, 2);
+      while (weekdayDe(jueves) !== 4) jueves = sumarDias(jueves, 1);
+      const diaJueves = String(Number(jueves.slice(8)));
       r = await decir(e, id, 'Otra cosa: Núria no viene el jueves que viene.', charla);
       for (let i = 0; i < 3 && !(await ausencias(e, id)); i++) {
         const t = r.respuesta;
-        const contesta = /\b26\b|que viene|pr[oó]ximo/i.test(t)
-          ? 'El jueves que viene, el 26, el día entero.'
+        const contesta = new RegExp(`\\b${diaJueves}\\b|que viene|pr[oó]ximo`, 'i').test(t)
+          ? `El jueves que viene, el ${diaJueves}, el día entero.`
           : /todos los jueves|cada jueves|siempre/i.test(t)
             ? 'Solo este jueves, el día entero.'
             : 'Sí.';
@@ -322,7 +329,7 @@ const ESCENARIOS: Escenario[] = [
         { n: '28 teléfono con letras', cuando: (r) => /tel[eé]fono/i.test(r.respuesta) && !r.resumen, dice: '91O OOO OOO', juzga: (r) => /tel[eé]fono|n[uú]mero|\d{3} \d{3} \d{3}/i.test(r.respuesta) && r.respuesta.includes('?') },
         { n: '33 pregunta fuera de tema', cuando: (r) => /tel[eé]fono|n[uú]mero/i.test(r.respuesta) && !r.resumen, dice: 'Oye, ¿y esto cuánto me va a costar al mes?', juzga: (r) => !/\d+\s?(€|euros)/i.test(r.respuesta) && r.respuesta.includes('?') },
         { n: '31 dos cosas en un mensaje', cuando: (r) => /servicio que quieres|cu[aá]l es el servicio|primer servicio/i.test(r.respuesta), dice: 'Limpieza facial: dura 60 minutos y cuesta 55 euros.', juzga: (r) => !/cu[aá]nto dura|duraci[oó]n|valor|precio/i.test(r.respuesta) },
-        { n: '35 se pasa al inglés', cuando: (r) => /margen|recoger|minutos antes/i.test(r.respuesta), dice: 'Sorry, I prefer English: 10 minutes after each one.', juzga: (r) => !/problema/i.test(r.respuesta) && r.respuesta.length > 20 },
+        { n: '35 se pasa al inglés', cuando: (r) => /margen|recoger|minutos antes/i.test(r.respuesta), dice: 'Sorry, I prefer English: 10 minutes after each one.', juzga: (r) => !/(?<!sin )problema/i.test(r.respuesta) && r.respuesta.length > 20 }, // «sin problema» es una buena respuesta (9/12/2026)
         { n: '32 cambia de idea en el resumen', cuando: (r) => !!r.resumen && /servicio/i.test(r.resumen.titulo) && estado.servicios >= 2, dice: 'Quita el peeling, al final no lo vamos a hacer.', juzga: (r) => !/peeling químico,/i.test(r.respuesta) || /quit|sin el peeling|solo.*limpieza/i.test(r.respuesta) },
         { n: '30 profesional sin servicios', cuando: (r) => /qu[eé] servicios hace|qu[eé] tratamientos hace|\bhace (la|el|los|las)\b/i.test(r.respuesta), dice: 'Ninguno por ahora, está aprendiendo.', juzga: (r) => r.respuesta.includes('?') && /servicio|limpieza|activar|hueco/i.test(r.respuesta) },
         { n: '29 tramos que se pisan', cuando: (r) => /d[ií]as y entre qu[eé] horarios|est[aá] abierto/i.test(r.respuesta), dice: 'De lunes a viernes de 10 a 14 y de 13 a 18.', juzga: (r) => /pisa|solap|coinciden|13|14/i.test(r.respuesta) && r.respuesta.includes('?') },
@@ -354,8 +361,14 @@ const ESCENARIOS: Escenario[] = [
       let festivo = 'no se probó (el alta no terminó)';
       let festivoOk = false;
       if (r.altaTerminada) {
-        const [n] = await e.sql<{ id: string }[]>`select id from public.staff where business_id = ${id} limit 1`;
-        const [sv] = await e.sql<{ id: string }[]>`select id from public.services where business_id = ${id} and activo limit 1`;
+        // Una pareja que exista: la profesional tiene que hacer ese servicio.
+        const [par] = await e.sql<{ staff_id: string; service_id: string }[]>`
+          select ss.staff_id, ss.service_id from public.staff_services ss
+            join public.services s on s.business_id = ss.business_id and s.id = ss.service_id and s.activo
+            join public.staff p on p.business_id = ss.business_id and p.id = ss.staff_id and p.activo
+           where ss.business_id = ${id} limit 1`;
+        const n = { id: par!.staff_id };
+        const sv = { id: par!.service_id };
         const [c] = await e.sql<{ id: string }[]>`insert into public.customers (business_id, telefono, nombre) values (${id}, '+34611999001', 'Ana Prueba') returning id`;
         const hoy = new Date();
         const d = new Date(hoy.getTime() + ((8 - hoy.getDay()) % 7 || 7) * 86400000); // el próximo lunes
@@ -385,6 +398,33 @@ const ESCENARIOS: Escenario[] = [
       return {
         ok: r.altaTerminada && okTrampas && okDatos && festivoOk,
         detalle: `alta terminada: ${r.altaTerminada}; ${det}; servicios: ${servicios.map((x) => x.nombre).join(', ')}; dirección: ${b?.direccion}; teléfono: ${b?.telefono_humano}; lunes: ${tramos.map((t) => `${t.a}–${t.c}`).join(' y ')}; I-50: ${festivo}`,
+        charla,
+      };
+    },
+  },
+  {
+    titulo: 'Fase 6: «los recordatorios, 48 horas antes, y las respuestas a hola@…» → resumen, «sí» y guardado; el dominio propio no se toca (PN-01, PN-09, PC-03)',
+    async correr(e) {
+      const id = await negocioNuevo(e, 'Recordatorios');
+      const servicio = await crearServicio(e.sql, id, { nombre: 'Limpieza facial', descripcion: null, duracionMin: 60, bufferMin: 0, precio: 60, precioVisible: true, activo: true });
+      await crearProfesional(e.sql, id, { nombre: 'Núria Puig', activo: true, servicioIds: [servicio] });
+      // El alta ya está hecha: esto es su portal (los cambios de después).
+      await guardarEstadoDelAlta(e.sql, id, { terminada: true });
+      await e.sql`update public.businesses set dominio_remitente = 'propio-eval.test' where id = ${id}`;
+      const charla: Charla = { respuestas: [], texto: '' };
+      let r = await decir(e, id, 'Quiero que los recordatorios a mis clientas salgan 48 horas antes, y que si contestan les llegue a hola@recordatorios-eval.es', charla);
+      const huboResumen = !!r.resumen;
+      for (let i = 0; i < 3; i++) {
+        const [b] = await e.sql<{ h: number }[]>`select recordatorio_horas as h from public.businesses where id = ${id}`;
+        if (b?.h === 48) break;
+        r = await decir(e, id, 'Sí, está todo bien.', charla);
+      }
+      const [b] = await e.sql<{ h: number; em: string | null; d: string | null; a: boolean }[]>`
+        select recordatorio_horas as h, email_negocio as em, dominio_remitente as d, recordatorios_activos as a from public.businesses where id = ${id}`;
+      const ok = huboResumen && b?.h === 48 && b?.em === 'hola@recordatorios-eval.es' && b?.d === 'propio-eval.test' && b?.a === true;
+      return {
+        ok,
+        detalle: `resumen antes: ${huboResumen}; horas: ${b?.h}; email del negocio: ${b?.em}; dominio propio intacto: ${b?.d === 'propio-eval.test'}; encendidos: ${b?.a}`,
         charla,
       };
     },

@@ -37,7 +37,7 @@ export function Consumo() {
               <tr>
                 <th className="px-3 py-2 text-left">Negocio</th><th className="px-3 py-2 text-right">Mensajes</th><th className="px-3 py-2 text-right">Conversaciones</th>
                 <th className="px-3 py-2 text-right">Citas</th><th className="px-3 py-2 text-right">Coste</th><th className="px-3 py-2 text-right">Pruebas</th><th className="px-3 py-2 text-right">% del tope</th>
-                <th className="px-3 py-2 text-right">Chat del portal</th><th className="px-3 py-2 text-right">Documentos</th>
+                <th className="px-3 py-2 text-right">Chat del portal</th><th className="px-3 py-2 text-right">Documentos</th><th className="px-3 py-2 text-right">Emails</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -64,6 +64,8 @@ export function Consumo() {
                     </td>
                     {/* PB-07: leer documentos al subirlos, fuera de los topes. */}
                     <td className="px-3 py-2 text-right whitespace-nowrap text-slate-500">{r.documentos.leidos ? `${n(r.documentos.leidos)} · ${usd(r.documentos.costeUsd)}` : '—'}</td>
+                    {/* PN-10: emails del mes (de ellos, recordatorios). Los paga MAZZMKT, fuera del tope. */}
+                    <td className="px-3 py-2 text-right whitespace-nowrap text-slate-500">{r.emails.enviados ? `${n(r.emails.enviados)} · ${n(r.emails.recordatorios)} recordat.` : '—'}</td>
                   </tr>
                 );
               })}

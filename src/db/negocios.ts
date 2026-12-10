@@ -75,6 +75,18 @@ export interface ChatNegocio {
   topePortalUsd: number;
 }
 
+/**
+ * Fase 6: los recordatorios y el remitente de los emails (PN-01, PN-02, PN-09).
+ * `dominioRemitente` lo pone Mariana (después de verificarlo en el proveedor):
+ * el cliente no lo ve ni lo cambia (como los topes, PC-09).
+ */
+export interface RecordatoriosNegocio {
+  activos: boolean;
+  horasAntes: number;
+  emailNegocio: string | null;
+  dominioRemitente: string | null;
+}
+
 export interface ServicioPanel {
   nombre: string;
   descripcion: string | null;
@@ -126,6 +138,7 @@ export interface NegocioPanel extends DatosNegocio {
   widgetKey: string;
   reglas: ReglasNegocio;
   chat: ChatNegocio;
+  recordatorios: RecordatoriosNegocio;
   servicios: (ServicioPanel & { id: string; citasFuturas: number })[];
   profesionales: (ProfesionalPanel & { id: string; citasFuturas: number })[];
   horario: (TramoPanel & { staffId: string | null })[];
@@ -287,6 +300,10 @@ interface BusinessRow {
   privacidad_url: string | null;
   tope_mensual_usd: string;
   tope_portal_usd: string;
+  recordatorios_activos: boolean;
+  recordatorio_horas: number;
+  email_negocio: string | null;
+  dominio_remitente: string | null;
   falta: LoQueFalta[];
 }
 
@@ -379,6 +396,12 @@ export async function leerNegocio(sql: Sql, id: string): Promise<NegocioPanel | 
         topeMensualUsd: Number(b.tope_mensual_usd),
         topePortalUsd: Number(b.tope_portal_usd),
       },
+      recordatorios: {
+        activos: b.recordatorios_activos,
+        horasAntes: b.recordatorio_horas,
+        emailNegocio: b.email_negocio,
+        dominioRemitente: b.dominio_remitente,
+      },
       servicios: servicios.map((s) => ({
         id: s.id,
         nombre: s.nombre,
@@ -437,6 +460,16 @@ export async function guardarChat(sql: Sql, id: string, c: ChatNegocio): Promise
        set widget_dominios = ${c.dominios}::text[], widget_color = ${c.color}, widget_logo = ${c.logo},
            privacidad_url = ${c.privacidadUrl}, tope_mensual_usd = ${c.topeMensualUsd},
            tope_portal_usd = ${c.topePortalUsd}
+     where id = ${id}::uuid
+    returning id`);
+}
+
+/** Fase 6 (PN-01, PN-02, PN-09). */
+export async function guardarRecordatorios(sql: Sql, id: string, r: RecordatoriosNegocio): Promise<void> {
+  await enNegocio(sql, id, 'El negocio', (tx) => tx`
+    update public.businesses
+       set recordatorios_activos = ${r.activos}, recordatorio_horas = ${r.horasAntes},
+           email_negocio = ${r.emailNegocio}, dominio_remitente = ${r.dominioRemitente}
      where id = ${id}::uuid
     returning id`);
 }

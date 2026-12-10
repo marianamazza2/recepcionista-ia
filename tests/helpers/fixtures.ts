@@ -121,8 +121,8 @@ export async function createTestBusiness(sql: Sql, slug: string): Promise<TestBu
       insert into public.business_hours (business_id, weekday, hora_apertura, hora_cierre)
       select ${businessId}, d, '00:00', '24:00' from generate_series(0, 6) d`;
     await tx`
-      insert into public.customers (id, business_id, telefono, nombre)
-      values (${customerId}, ${businessId}, '+34611000000', 'Clienta del negocio de test')`;
+      insert into public.customers (id, business_id, telefono, nombre, email)
+      values (${customerId}, ${businessId}, '+34611000000', 'Clienta del negocio de test', 'clienta-del-negocio@test.example')`;
   });
 
   return { businessId, serviceId, staffId, customerId };

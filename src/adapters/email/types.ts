@@ -3,9 +3,12 @@
 // =============================================================================
 // Quien manda la confirmación o el código (src/citas/confirmacion.ts,
 // src/citas/codigo.ts) no sabe qué proveedor hay detrás. De momento solo
-// existe el de prueba (prueba.ts), que no envía nada. El proveedor real
-// (Resend, Amazon SES…) se elige y se conecta cuando Mariana lo decida: es
-// otra implementación de esta interfaz, sin tocar el resto.
+// había el de prueba (prueba.ts), que no envía nada. Fase 6 (PN-09): el real
+// es Resend (resend.ts); cuál se usa lo decide emailDesdeEnv (index.ts).
+//
+// PN-09: el remitente que se ve es el nombre del negocio; `responderA` es el
+// email del negocio (las respuestas le llegan a él) y `dominio`, su dominio
+// propio si lo pidió y está verificado (si no, el de MAZZMKT).
 //
 // `enviar` lanza si el envío falla; el llamador marca el email como `fallido`
 // y la cita sigue valiendo.
@@ -26,6 +29,10 @@ export interface EmailSaliente {
   asunto: string;
   texto: string;
   adjuntos?: Adjunto[];
+  /** PN-09: el email del negocio, para que las respuestas le lleguen a él. */
+  responderA?: string;
+  /** PN-09 (B): el dominio propio del negocio, si lo tiene verificado. */
+  dominio?: string;
 }
 
 export interface EmailEnviado {

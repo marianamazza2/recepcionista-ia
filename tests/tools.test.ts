@@ -49,10 +49,13 @@ async function nuevoCtx(opts: { now?: Date; config?: BusinessConfig; adapter?: B
   };
 }
 
+/** PN-07: toda clienta que reserva tiene email; en los tests, uno inventado a partir del teléfono. */
+const emailDe = (telefono: string) => `t${telefono.replace(/\D/g, '')}@test.example`;
+
 async function identificada(opts: Parameters<typeof nuevoCtx>[0] = {}): Promise<ToolContext & { telefono: string }> {
   const ctx = await nuevoCtx(opts);
   const telefono = telefonoDeTest();
-  const r = await executeTool('identificar_cliente', { telefono, nombre: 'Clienta de test' }, ctx);
+  const r = await executeTool('identificar_cliente', { email: emailDe(telefono), telefono, nombre: 'Clienta de test' }, ctx);
   expect(r.isError).toBe(false);
   // Estos tests son de la agenda: se da por escrito el código del email
   // (PA-16 tiene los suyos en codigo.test.ts).
@@ -339,14 +342,14 @@ describe('identificar_cliente', () => {
     const ctx = await nuevoCtx();
     const telefono = telefonoDeTest();
     const nacional = telefono.slice(3).replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3');
-    const r1 = await executeTool('identificar_cliente', { telefono: nacional, nombre: 'Nueva' }, ctx);
-    expect(datos(r1)).toMatchObject({ identificada: true, email: null, clienta_nueva: true, ultima_profesional: null });
+    const r1 = await executeTool('identificar_cliente', { email: emailDe(telefono), telefono: nacional, nombre: 'Nueva' }, ctx);
+    expect(datos(r1)).toMatchObject({ identificada: true, email: emailDe(telefono), clienta_nueva: true, ultima_profesional: null });
     expect(ctx.state.customerId).not.toBeNull();
     const [conv] = await sql`select customer_id from public.conversations where id = ${ctx.conversationId}`;
     expect(conv!.customer_id).toBe(ctx.state.customerId);
 
     const ctx2 = await nuevoCtx();
-    const r2 = await executeTool('identificar_cliente', { telefono, nombre: 'Otro nombre' }, ctx2);
+    const r2 = await executeTool('identificar_cliente', { email: emailDe(telefono), telefono, nombre: 'Otro nombre' }, ctx2);
     expect(datos(r2).clienta_nueva).toBe(false);
     expect(ctx2.state.customerId).toBe(ctx.state.customerId);
     // No se sobrescribe el nombre que ya tenía.
@@ -358,7 +361,7 @@ describe('identificar_cliente', () => {
     const ctx = await identificada();
     const antes = ctx.state.customerId;
     const otro = telefonoDeTest();
-    const r = await executeTool('identificar_cliente', { telefono: otro, nombre: 'Otra' }, ctx);
+    const r = await executeTool('identificar_cliente', { email: emailDe(otro), telefono: otro, nombre: 'Otra' }, ctx);
     expect(r.isError).toBe(true);
     expect(datos(r).motivo).toBe('conversacion_ya_identificada');
     expect(ctx.state.customerId).toBe(antes);
@@ -368,8 +371,34 @@ describe('identificar_cliente', () => {
 
   it('rechaza un teléfono que no lo es', async () => {
     const ctx = await nuevoCtx();
-    const r = await executeTool('identificar_cliente', { telefono: '123', nombre: 'X' }, ctx);
+    const r = await executeTool('identificar_cliente', { email: 'x@test.example', telefono: '123', nombre: 'X' }, ctx);
     expect(datos(r).motivo).toBe('telefono_no_valido');
+  });
+
+  it('PN-07: sin email no identifica (no se puede reservar) y no registra a nadie', async () => {
+    const ctx = await nuevoCtx();
+    const telefono = telefonoDeTest();
+    for (const email of [undefined, null, '', '  ']) {
+      const r = await executeTool('identificar_cliente', { email, telefono, nombre: 'Sin email' }, ctx);
+      expect(r.isError).toBe(true);
+      expect(datos(r).motivo).toBe('falta_email');
+    }
+    expect(ctx.state.customerId).toBeNull();
+    const existe = await sql`select 1 from public.customers where business_id = ${AURORA.businessId} and telefono = ${telefono}`;
+    expect(existe).toHaveLength(0);
+  });
+
+  it('PN-07: una ficha antigua sin email ligada a la conversación no puede reservar', async () => {
+    const ctx = await nuevoCtx();
+    const telefono = telefonoDeTest();
+    const [c] = await sql<{ id: string }[]>`
+      insert into public.customers (business_id, telefono, nombre) values (${AURORA.businessId}, ${telefono}, 'Antigua') returning id`;
+    ctx.state.customerId = c!.id;
+    const r = await executeTool('crear_reserva', { servicio: 'Limpieza facial profunda', fecha: '2030-10-25', hora: '10:00' }, ctx);
+    expect(r.isError).toBe(true);
+    expect(datos(r).motivo).toBe('falta_email');
+    const citas = await sql`select 1 from public.appointments where business_id = ${AURORA.businessId} and customer_id = ${c!.id}`;
+    expect(citas).toHaveLength(0);
   });
 });
 
@@ -597,7 +626,7 @@ describe('buscar_reservas_cliente', () => {
 
     // Y al volver a identificarse, ya sale como habitual.
     const otra = await nuevoCtx();
-    const id = datos(await executeTool('identificar_cliente', { telefono: ctx.telefono, nombre: 'X' }, otra));
+    const id = datos(await executeTool('identificar_cliente', { email: emailDe(ctx.telefono), telefono: ctx.telefono, nombre: 'X' }, otra));
     expect(id).toMatchObject({ clienta_nueva: false, ultima_profesional: 'Lucía' });
   });
 });

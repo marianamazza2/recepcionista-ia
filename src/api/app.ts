@@ -5,6 +5,8 @@
 // autenticación (PI-01). Fase 9: /api/portal/… es el portal del cliente
 // (portal/rutas.ts), con la suya (PC-11) y el negocio siempre de la sesión.
 // Las rutas del widget no cambian.
+// Fase 6: /api/tareas/recordatorios, la tarea que manda los recordatorios
+// (tareas.ts), protegida con su propio secreto.
 // (Request, contexto) => Promise<Response>. El servidor local la usa tal cual;
 // en Vercel, cada ruta será una función que llama al handler correspondiente
 // (ver docs/DECISIONES.md, Fase 3).
@@ -13,10 +15,14 @@
 import { createAdminApi, type AdminDeps } from './admin/rutas.js';
 import { createPortalApi } from './portal/rutas.js';
 import { paginaCita } from './cita.js';
+import { tareaRecordatorios } from './tareas.js';
 import { ipDeCabeceras, json, preflight } from './http.js';
 import { chat, historial, widgetConfig, type Contexto } from './widget.js';
 
-export type ApiDeps = AdminDeps;
+export interface ApiDeps extends AdminDeps {
+  /** Fase 6: el secreto de /api/tareas/… (TAREAS_SECRET). Sin él, esas rutas responden 503. */
+  tareasSecret?: string;
+}
 
 export function createApi(deps: ApiDeps): (req: Request, ctx?: Partial<Contexto>) => Promise<Response> {
   const admin = createAdminApi(deps);
@@ -36,6 +42,8 @@ export function createApi(deps: ApiDeps): (req: Request, ctx?: Partial<Contexto>
       if (pathname === '/api/chat/historial' && req.method === 'GET') return historial(deps, req);
       return json({ error: 'metodo_no_permitido' }, 405);
     }
+
+    if (pathname === '/api/tareas/recordatorios') return tareaRecordatorios(deps, req);
 
     const cita = /^\/cita\/([^/]+)\/?$/.exec(pathname);
     if (cita) {

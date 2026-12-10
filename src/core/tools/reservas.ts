@@ -7,8 +7,11 @@
 //   · PR-05: mover mantiene profesional y servicio (lo garantiza el adaptador);
 //     las alternativas que se ofrecen son con ella.
 //   · PD-03: sin profesional, reserva sin staffId y el motor asigna.
+//   · PN-07 (Fase 6): sin email no se reserva (una ficha antigua sin email,
+//     tampoco: se le pide y se vuelve a identificar).
 
 import type { BusinessConfig } from '../../config/business.js';
+import { getCustomer } from '../../db/customers.js';
 import { InvalidLocalTimeError, isFecha, isHora, localToUtc, utcToLocal } from '../time.js';
 import {
   buscarProfesional,
@@ -101,6 +104,15 @@ export const crearReserva: AgentTool = {
   async run(input, ctx) {
     const customerId = ctx.state.customerId;
     if (!customerId) return sinClienta();
+    const clienta = await getCustomer(ctx.sql, ctx.config.id, customerId);
+    if (!clienta?.email) {
+      return fallo({
+        motivo: 'falta_email',
+        mensaje:
+          'Sin email no se puede reservar: pídeselo, repíteselo para que lo confirme y vuelve a llamar a identificar_cliente con él. ' +
+          'Si no quiere darlo, no reserves: dale el teléfono del local.',
+      });
+    }
     const servicio = buscarServicio(ctx.config, texto(input, 'servicio'));
     if (!servicio) return servicioDesconocido(ctx.config);
     const nombreProf = texto(input, 'profesional');

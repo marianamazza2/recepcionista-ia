@@ -20,6 +20,7 @@ adapta a estos documentos, no al revés.
 | `PI-` | El panel interno (Fase 4) | PI-03 un negocio nuevo empieza en prueba |
 | `PC-` | El portal del cliente y el alta por chat (Fase 9) | PC-02 el enlace de invitación |
 | `PB-` | La base de conocimiento: los documentos del negocio (Fase 5) | PB-01 manda la ficha |
+| `PN-` | Los recordatorios y avisos a la clienta (Fase 6) | PN-01 cuándo sale el recordatorio |
 | `D-` / `T-` / `DT-` | Decisiones técnicas, trampas y deuda técnica | viven en `docs/DECISIONES.md` (local) |
 
 Cada regla distingue **regla del motor** (igual para todos) y **ajuste por

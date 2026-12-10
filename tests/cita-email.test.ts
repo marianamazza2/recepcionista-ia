@@ -181,13 +181,28 @@ describe('el email de confirmación (PW-18)', () => {
     expect(n!.n).toBe(0);
   });
 
-  it('PA-17: sin email la cita vale y no se manda nada', async () => {
+  it('PN-07: sin email no se reserva (ni se manda nada)', async () => {
     const email = new EmailDePrueba({ silencioso: true });
-    const { citaId } = await reservar('22:00', email, { conEmail: false });
-    expect(await estado(citaId)).toBe('confirmada');
+    const telefono = `+3461${aleatorio()}`;
+    const modelo = new ModeloSimulado([
+      herramientas({ name: 'identificar_cliente', input: { email: null, telefono, nombre: 'Clienta Sin Email' } }),
+      herramientas({ name: 'crear_reserva', input: { servicio: 'Servicio 60 + 15', fecha: '2030-10-15', hora: '22:00' } }),
+      texto('Sin email no puedo reservarte; llama al local.'),
+    ]);
+    const api = createApi({ sql, model: modelo, settings: ajustes, email, baseUrl: BASE, now: () => AHORA });
+    await api(
+      new Request(`${BASE}/api/chat`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', origin: ORIGEN },
+        body: JSON.stringify({ key: N.key, clientMessageId: randomUUID(), texto: 'Resérvamela sin email' }),
+      }),
+      { ip: `10.200.0.${++ip}` },
+    );
+    const citas = await sql`
+      select 1 from public.appointments a join public.customers c on c.id = a.customer_id
+       where a.business_id = ${N.businessId} and c.telefono = ${telefono}`;
+    expect(citas).toHaveLength(0);
     expect(email.enviados).toHaveLength(0);
-    const [n] = await sql<{ n: number }[]>`select count(*)::int as n from public.email_messages where appointment_id = ${citaId}`;
-    expect(n!.n).toBe(0);
   });
 
   it('si el envío falla, la reserva sigue valiendo y el email queda "fallido"', async () => {
@@ -254,7 +269,9 @@ describe('cancelar por el chat: código (PA-16) y email de cancelación (PW-10)'
   }, 60_000); // varios mensajes por el widget: contra la nube, en modo transacción, pasa de 20 s
 
   it('sin email, el chat no puede cancelar: hay que llamar', async () => {
-    const { telefono, citaId } = await reservar('06:00', new EmailDePrueba({ silencioso: true }), { conEmail: false });
+    // PN-07: ya no se reserva sin email; esto es una clienta de antes, con su cita.
+    const { telefono, citaId } = await reservar('06:00', new EmailDePrueba({ silencioso: true }));
+    await sql`update public.customers set email = null where business_id = ${N.businessId} and telefono = ${telefono}`;
     const email = new EmailDePrueba({ silencioso: true });
     let resultado = '';
     await chat(email, [
@@ -266,7 +283,8 @@ describe('cancelar por el chat: código (PA-16) y email de cancelación (PW-10)'
         return texto('Llama al local.');
       },
     ]);
-    expect(resultado).toContain('sin_email');
+    // Sin email no llega a identificarse (falta_email): no ve ni toca la cita.
+    expect(resultado).toContain('clienta_no_identificada');
     expect(email.enviados).toHaveLength(0);
     expect(await estado(citaId)).toBe('confirmada');
   });

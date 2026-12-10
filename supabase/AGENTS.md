@@ -125,6 +125,18 @@ un rechazo deshace toda la sustitución del horario.
 - Lo que necesita dos conexiones (concurrencia) va en `tests/*.test.ts`, no
   aquí.
 
+## Tareas programadas (Fase 6)
+
+Los recordatorios los dispara la nube con **pg_cron + pg_net** (llaman a
+`POST /api/tareas/recordatorios` cada 15 minutos). Eso **no va en una
+migración**: en el Postgres local no existen esas extensiones, y la URL y el
+secreto son de cada entorno. Lo instala `npm run recordatorios --
+--programar` (guarda el secreto en Vault) y lo quita `--desprogramar`;
+contra la nube, solo con el visto bueno de Mariana. Lo que sí está en la
+base, y se prueba en `19_recordatorios.sql`, es **qué** toca mandar
+(`app.recordatorios_pendientes`) y que nunca salgan dos para la misma cita y
+hora (el índice único `email_messages_un_recordatorio_por_hora`).
+
 ## Cómo se aplica (sin Docker)
 
 ```bash

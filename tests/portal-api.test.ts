@@ -355,6 +355,46 @@ describe('lo que el cliente no puede hacer (PC-09)', () => {
   });
 });
 
+describe('recordatorios (Fase 6: PN-01, PN-02, PN-09)', () => {
+  it('el cliente cambia sus recordatorios y su email; el dominio propio solo lo ve y lo pone el panel', async () => {
+    const n = await alta('Recordatorios Test');
+    const sesion = await cuentaDePrueba(n.id, `contacto-${randomUUID().slice(0, 6)}@ejemplo.test`);
+
+    const ficha = await portal('GET', 'negocio', undefined, sesion);
+    expect(ficha.body.recordatorios).toEqual({ activos: true, horasAntes: 24, emailNegocio: null });
+
+    // Mariana le pone el dominio propio desde el panel (PN-09 B).
+    const fp = (await panel('GET', `negocios/${n.id}`)).body;
+    const p = await panel('PUT', `negocios/${n.id}/recordatorios`, { ...fp.recordatorios, dominioRemitente: 'Recordatorios-Test.ES', version: fp.versiones.recordatorios });
+    expect(p.status).toBe(200);
+    expect(p.body.recordatorios.dominioRemitente).toBe('recordatorios-test.es');
+    expect((await panel('PUT', `negocios/${n.id}/recordatorios`, { ...p.body.recordatorios, dominioRemitente: 'no es dominio', version: p.body.versiones.recordatorios })).status).toBe(400);
+
+    // El portal guarda lo suyo y, aunque mande un dominio, no lo toca.
+    const f2 = (await portal('GET', 'negocio', undefined, sesion)).body;
+    const r = await portal('PUT', 'negocio/recordatorios', { activos: false, horasAntes: 48, emailNegocio: 'Hola@Recordatorios-Test.es', dominioRemitente: 'otro.es', version: f2.versiones.recordatorios }, sesion);
+    expect(r.status).toBe(200);
+    expect(r.body.recordatorios).toEqual({ activos: false, horasAntes: 48, emailNegocio: 'hola@recordatorios-test.es' });
+    expect((await panel('GET', `negocios/${n.id}`)).body.recordatorios).toEqual({ activos: false, horasAntes: 48, emailNegocio: 'hola@recordatorios-test.es', dominioRemitente: 'recordatorios-test.es' });
+
+    // Lo que no vale.
+    const v = r.body.versiones.recordatorios;
+    expect((await portal('PUT', 'negocio/recordatorios', { activos: true, horasAntes: 0, emailNegocio: null, version: v }, sesion)).status).toBe(400);
+    expect((await portal('PUT', 'negocio/recordatorios', { activos: true, horasAntes: 169, emailNegocio: null, version: v }, sesion)).status).toBe(400);
+    // Caso 43 del plan: 500 horas o un texto tampoco se guardan, y el mensaje se entiende.
+    for (const raro of [500, 'veinte', null]) {
+      const r = await portal('PUT', 'negocio/recordatorios', { activos: true, horasAntes: raro, emailNegocio: null, version: v }, sesion);
+      expect(r.status).toBe(400);
+      expect(String(r.body.error)).not.toMatch(/zod|undefined|expected|invalid_type/i);
+    }
+    const malEmail = await portal('PUT', 'negocio/recordatorios', { activos: true, horasAntes: 24, emailNegocio: 'hola@', version: v }, sesion);
+    expect(malEmail.status).toBe(400);
+    expect(malEmail.body.mensaje).toContain('El email del negocio no es válido');
+    // PI-22: con la versión de antes, no pisa.
+    expect((await portal('PUT', 'negocio/recordatorios', { activos: true, horasAntes: 24, emailNegocio: null, version: f2.versiones.recordatorios }, sesion)).status).toBe(409);
+  });
+});
+
 describe('la agenda del portal (PC-16)', () => {
   it('carga una cita a mano, la ve en su columna y la cancela; el panel ve lo mismo', async () => {
     const n = await alta('Agenda Portal');
@@ -383,7 +423,7 @@ describe('la agenda del portal (PC-16)', () => {
     expect(enElPanel.body.dias[0].citas[0].id).toBe(cita.body.id);
 
     // Fuera de horario no la carga y lo dice con palabras.
-    const fuera = await portal('POST', 'negocio/citas', { serviceId: n.servicioId, staffId: n.profesionalId, fecha: '2030-10-15', hora: '22:00', telefono: '+34999100101', nombre: 'Tarde', email: null, notas: null }, sesion);
+    const fuera = await portal('POST', 'negocio/citas', { serviceId: n.servicioId, staffId: n.profesionalId, fecha: '2030-10-15', hora: '22:00', telefono: '+34999100101', nombre: 'Tarde', email: 'tarde@example.com', notas: null }, sesion);
     expect(fuera.status).toBe(409);
     expect(fuera.body.mensaje).toContain('fuera del horario');
 
@@ -397,7 +437,7 @@ describe('la agenda del portal (PC-16)', () => {
     const mio = await alta('Agenda Mía');
     const otro = await alta('Agenda Otra');
     const sesion = await cuentaDePrueba(mio.id, `contacto-${randomUUID().slice(0, 6)}@ejemplo.test`);
-    const ajena = await panel('POST', `negocios/${otro.id}/citas`, { serviceId: otro.servicioId, staffId: otro.profesionalId, fecha: '2030-10-15', hora: '11:00', telefono: '+34999100200', nombre: 'Clienta Ajena' });
+    const ajena = await panel('POST', `negocios/${otro.id}/citas`, { serviceId: otro.servicioId, staffId: otro.profesionalId, fecha: '2030-10-15', hora: '11:00', email: 'ajena@example.com', telefono: '+34999100200', nombre: 'Clienta Ajena' });
     expect(ajena.status).toBe(201);
 
     const agenda = await portal('GET', 'negocio/agenda?fecha=2030-10-15', undefined, sesion);
@@ -422,7 +462,7 @@ describe('turnos sueltos (PC-06)', () => {
     expect(agenda.body.dias[0].tramos).toMatchObject([{ desde: '10:00', hasta: '14:00', suelto: true }]);
 
     // Y el agente de las clientas puede dar cita ese día (el motor, D-26).
-    const cita = await portal('POST', 'negocio/citas', { serviceId: n.servicioId, staffId: n.profesionalId, fecha: '2030-10-20', hora: '10:00', telefono: '+34999100300', nombre: 'Domingo', email: null, notas: null }, sesion);
+    const cita = await portal('POST', 'negocio/citas', { serviceId: n.servicioId, staffId: n.profesionalId, fecha: '2030-10-20', hora: '10:00', telefono: '+34999100300', nombre: 'Domingo', email: 'domingo@example.com', notas: null }, sesion);
     expect(cita.status).toBe(201);
 
     // Las horas y el día se validan.

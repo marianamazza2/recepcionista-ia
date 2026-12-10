@@ -32,7 +32,9 @@ elige según un ajuste.
    PA-08 (solo sus citas, `tools/common.ts → citaDeLaClienta`), PA-16 (ver,
    cancelar o mover solo con el código del email, `tools/common.ts →
    exigirCodigo`; el código, sus intentos y su caducidad en `db/codigos.ts`),
-   PA-17 (la clienta es su email, `tools/clientes.ts`), PR-07 bloquear, PA-06 (tras derivar no se escribe), PB-01 (la configuración manda sobre
+   PA-17 (la clienta es su email, `tools/clientes.ts`), PN-07 (sin email no
+   se reserva: `identificar_cliente` lo exige y `crear_reserva` lo vuelve a
+   mirar para una ficha antigua sin email, motivo `falta_email`), PR-07 bloquear, PA-06 (tras derivar no se escribe), PB-01 (la configuración manda sobre
    un documento: `buscar_en_conocimiento` recibe los trozos ya con sus precios, `src/conocimiento/buscar.ts`), precios ocultos (se descartan
    al cargar la configuración), límites de vueltas y tokens.
 5. **El modelo nunca ve UTC ni ids de base que no necesita.** Las herramientas

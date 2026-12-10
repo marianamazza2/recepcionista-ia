@@ -30,6 +30,8 @@ export interface Versiones {
   datos: string;
   reglas: string;
   chat: string;
+  /** Fase 6. */
+  recordatorios: string;
   /** Por id de servicio, de profesional y de pregunta. */
   servicios: Record<string, string>;
   profesionales: Record<string, string>;
@@ -62,6 +64,7 @@ export function versiones(n: NegocioPanel): Versiones {
     datos: huella([n.nombre, n.sector, n.timezone, n.direccion, n.telefonoHumano, n.tonoDeVoz, n.mensajeBienvenida]),
     reglas: huella(n.reglas),
     chat: huella(n.chat),
+    recordatorios: huella(n.recordatorios),
     servicios: Object.fromEntries(n.servicios.map((s) => [s.id, huella(sinCitas(s))])),
     profesionales: Object.fromEntries(n.profesionales.map((p) => [p.id, huella(sinCitas(p))])),
     preguntas: Object.fromEntries(n.preguntas.map((q) => [q.id, huella(q)])),

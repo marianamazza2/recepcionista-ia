@@ -123,6 +123,14 @@ pantalla.
     ninguno. En Consumo, el chat del portal va en su columna, con su % y el
     aviso del 80 % (ámbar, rojo al llegar), y lo que costó leer documentos,
     en otra (PB-07).
+16. **Recordatorios (Fase 6)**: una sección más de la ficha compartida
+    (`Recordatorios` en `Ficha.tsx`): encendidos o no, cuántas horas antes
+    (1–168) y el email del negocio (al que llegan las respuestas, PN-09). El
+    **dominio propio** del remitente solo se ve y se cambia en el panel: la
+    API no lo manda al portal ni lo acepta de él. En la agenda, el email de
+    la clienta es **obligatorio** al cargar una cita a mano (PN-07). En
+    Consumo, una columna «Emails» con los del mes y los recordatorios, fuera
+    del tope (PN-10).
 
 ## Tests
 
