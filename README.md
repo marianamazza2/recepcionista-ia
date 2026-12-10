@@ -14,24 +14,23 @@ configuraciones. Spec completo en [`_specs/`](_specs/).
 > esquema está como está y las trampas conocidas (zonas horarias, buffers,
 > `service_role` y RLS).
 
-**Estado: Fase 9 (portal del cliente y alta por chat) cerrada el
-20/11/2026**, en local y en la nube, con el portal publicado en
+**Estado: Fase 6 (recordatorios) cerrada el 10/12/2026.** Antes, **Fase 9**
+(portal del cliente y alta por chat) cerrada el 20/11/2026, en local y en la nube, con el portal publicado en
 https://recepcionista-ia-api.vercel.app/portal/ (solo con el enlace de
 invitación o con cuenta). Probada con los 76 casos del plan de aceptación,
 los 3 de la nube incluidos («Informe de pruebas · Fase 9», Research Desk).
-Antes del primer cliente real falta conectar un proveedor de email de verdad
-(PC-15): sin él, el código para crear la cuenta no le llega. **Fase 9b** (el
+El proveedor de email de verdad (PC-15) quedó conectado en la Fase 6
+(Resend). **Fase 9b** (el
 chat del portal como los chats de IA conocidos: historial de chats, alta por
 temas, portal siempre visible; PC-17 a PC-20) publicada el 21/11/2026 (PR #10
 y su migración en la nube). **Fase 5** (lo que sabe el negocio: sus
 documentos, PB-01 a PB-09, y el tope del chat del portal, PC-22) publicada
 el 24/11/2026 (PR #12) y cerrada el 9/12/2026: plan de pruebas 59/59 OK, la
-web publicada incluida. Lo siguiente es la **Fase 6** (recordatorios): spec
-escrito en la rama `fase-6-spec` (`_specs/fase-6-recordatorios.md`), con
-sus propuestas PN-01 a PN-10 (todas decididas el 9/12) y **construida en
-local** en esa misma rama: ver [Recordatorios (Fase 6)](#recordatorios-fase-6).
-Falta, con el visto bueno de Mariana, conectar Resend, la migración en la
-nube y programar la tarea. Un negocio nuevo se da de alta **hablando con un
+web publicada incluida. **Fase 6** (recordatorios por email, PN-01 a PN-10;
+email obligatorio para reservar, PN-07; Resend como proveedor real, PN-09)
+publicada y cerrada el 10/12/2026 (PR #14): plan de pruebas 61/61 OK, la web
+publicada incluida. La tarea que los manda corre en la nube cada 15 minutos
+(pg_cron): ver [Recordatorios (Fase 6)](#recordatorios-fase-6). Un negocio nuevo se da de alta **hablando con un
 chat**: Mariana le genera su enlace de invitación desde su panel (PC-02), él
 crea su cuenta con el código que le llega al email (PC-11), el chat le
 pregunta una cosa cada vez siguiendo el guion que dictó ella y, al terminar,
