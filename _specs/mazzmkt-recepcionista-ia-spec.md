@@ -427,7 +427,7 @@ Hay dos altas (PC-01): la **administrativa y legal** la hace Mariana en su panel
 
 ## 12. DECISIONES PENDIENTES 🔲
 
-1. **Nombre del producto.** Necesita uno propio, separado de MAZZMKT (que es el estudio "soluciones digitales"). El recepcionista es un producto bajo ese paraguas, con su propia página.
+1. ~~**Nombre del producto.** Necesita uno propio, separado de MAZZMKT (que es el estudio "soluciones digitales"). El recepcionista es un producto bajo ese paraguas, con su propia página.~~ ✅ **Tiqsi** (PD-07, 15/12/2026). Falta consultar las marcas registradas.
 2. **Negocio piloto real.** ¿Hay algún cliente actual o conocido del sector dental/estética que sirva de primer caso? Un piloto real (aunque sea gratis o a mitad de precio) vale más que cualquier demo, y da el testimonio para vender al resto.
 3. **Precio de lanzamiento definitivo.** Cerrar el número final del setup y la cuota, sabiendo que no negociás precios.
 4. **Alta de empresa (para facturar).** Aunque hoy factura tu pareja, conviene confirmar con un gestor cómo se factura este producto de forma limpia y sostenible. No bloquea el desarrollo ni la demo, pero sí el cobro al primer cliente. Nota: esto es también prerequisito de la Fase 8 (WhatsApp exige empresa verificable ante Meta).
