@@ -748,7 +748,7 @@ tests siguen en Aurora.
 | Retención y borrado de conversaciones | con PD-11 |
 | Documentos del negocio y búsqueda (base de conocimiento, PB-01 a PB-09) y tope del chat del portal (PC-22) | 5: publicada y cerrada (PR #12, 9/12/2026) |
 | Recordatorios (y el proveedor de email real, PC-15) | 6: publicada y cerrada (PR #14 y #15, 10/12/2026). Resend conectado desde `avisos.mazzmkt.com`; la tarea corre en la nube cada 15 minutos |
-| `GoogleCalendarAdapter` (las citas en el Google Calendar del negocio) | 7: la siguiente, sin spec todavía |
+| Las citas en el Google Calendar del negocio (PG-01 a PG-09; un espejo, no un `GoogleCalendarAdapter`) | 7: spec escrito (`_specs/fase-7-google-calendar.md`, rama `fase-7-spec`); PG-04 a PG-09 por confirmar |
 | RGPD de los datos de salud: contrato de encargado, aviso de privacidad, registro de accesos (PD-11) | después de la 7 |
 | WhatsApp (empresa dada de alta y verificación en Meta) | 8, después del RGPD |
 | Supabase Pro (el gratuito se pausa tras unos días sin uso) | antes del primer cliente real |
