@@ -2,7 +2,7 @@
 ### Spec de ejecución · Recepcionista IA (Tiqsi)
 **Depende de:** `mazzmkt-recepcionista-ia-spec.md` (maestro: §5.5 `integrations`, §7 la interfaz de adaptadores, §9 requisitos no funcionales, §11 la Fase 7), `decisiones-producto.md` (sobre todo **PG-01 a PG-10**, las de esta fase, y las que se cruzan: **PC-05** un solo sitio para los datos, **PC-16** la agenda visual, **PD-01** horarios, **PD-11** RGPD, **PD-13** qué se borra, **PN-01** los recordatorios, **PR-05** mover una cita, **PW-09** el email de «cita movida»), `docs/DECISIONES.md` (**D-15**, la estrategia de agenda: primero agenda propia, después conectar la del negocio) y el código de las citas (`src/citas/`, `src/adapters/`). Leer todos antes de empezar.
 
-> **Estado de las decisiones (15/12/2026):** ✅ **PG-01 a PG-10 decididas por Mariana**, con dos cambios sobre las propuestas: **borrar una cita en Google la cancela en Tiqsi** (PG-06) y **cambiar su duración en Google la cambia en Tiqsi** (PG-10). También la protección contra borrados en masa. Queda un detalle ⚠️ dentro de PG-10 (sin email a la clienta si solo cambia la duración). Además hacen falta **cosas que solo puede hacer Mariana** (la cuenta de Google Cloud y la revisión de Google, abajo).
+> **Estado de las decisiones (15/12/2026):** ✅ **PG-01 a PG-10 decididas por Mariana**, con dos cambios sobre las propuestas: **borrar una cita en Google la cancela en Tiqsi** (PG-06) y **cambiar su duración en Google la cambia en Tiqsi** (PG-10). También la protección contra borrados en masa, y que **la clienta se entera siempre** (si solo cambia la duración, un email de «tu cita ha cambiado» con el calendario actualizado). Además hacen falta **cosas que solo puede hacer Mariana** (la cuenta de Google Cloud y la revisión de Google, abajo).
 
 > **Se adelanta (Mariana, 15/12/2026).** El maestro la dejaba para «cuando un cliente que paga lo pida». Mariana la pone ahora, antes del RGPD y del trámite de Meta.
 
@@ -21,7 +21,7 @@ Que **las citas de Tiqsi aparezcan solas en el Google Calendar del negocio**, pa
 3. **Cada cita, una entrada** con el título «Tiqsi - Núria: Limpieza facial» (PG-02): sin el nombre de la clienta. La descripción, según PG-09 (avisa de que borrarla cancela la cita).
 4. **Reservar, mover y cancelar** una cita (por el chat, el portal o el panel) crea, cambia o borra su entrada en Google, normalmente en segundos. **Nunca dos entradas para la misma cita**, aunque se reintente.
 5. **Al conectar** se copian las citas futuras (PG-07). Al desconectar, se dejan de copiar; lo que ya está en Google se queda o se borra según PG-08.
-6. **Borrar la entrada de una cita en Google la cancela en Tiqsi**, con el email de cancelación a la clienta y la marca «cancelada desde Google Calendar» (PG-06). **Moverla o cambiarle la duración** la cambia si cabe (con el email de «cita movida» si cambió la hora), o la devuelve a como estaba y avisa (PG-10). Más de 5 borradas en pocos minutos se paran y se preguntan (PG-06). Borrar el calendario entero o desconectar **no** cancela nada. Normalmente en menos de un minuto.
+6. **Borrar la entrada de una cita en Google la cancela en Tiqsi**, con el email de cancelación a la clienta y la marca «cancelada desde Google Calendar» (PG-06). **Moverla o cambiarle la duración** la cambia si cabe, con un email a la clienta («cita movida», o «tu cita ha cambiado» si solo cambió la duración, con el archivo del calendario actualizado), o la devuelve a como estaba y avisa (PG-10). Más de 5 borradas en pocos minutos se paran y se preguntan (PG-06). Borrar el calendario entero o desconectar **no** cancela nada. Normalmente en menos de un minuto.
 7. **Si Google falla o se desconecta** (permiso retirado, contraseña cambiada), **las citas siguen funcionando igual** en Tiqsi; se reintenta, y el portal y tu panel avisan para volver a conectar (PG-08).
 8. **Bloquear huecos con lo ocupado en Google** (PG-05), si el negocio lo enciende: esas horas dejan de ofrecerse a las clientas y salen sombreadas en la agenda visual.
 9. **Aislamiento**: un negocio nunca escribe ni lee el calendario de otro; el `business_id` sale de la sesión, nunca de la URL ni del chat (PC-02). Los permisos de Google se guardan **cifrados** (`integrations.credenciales`).
@@ -46,7 +46,7 @@ Todas en `decisiones-producto.md` (sección *Google Calendar (Fase 7)*), con el 
 | PG-07 | Qué se copia al conectar | Las citas **futuras** confirmadas. Las pasadas, no | ✅ 15/12/2026 |
 | PG-08 | Si falla o se desconecta | Las citas siguen igual; se reintenta solo. Aviso en el portal y en tu panel para volver a conectar. Al desconectar a propósito, el calendario de Tiqsi **se queda** en su Google (con lo que tenía) y se deja de actualizar | ✅ 15/12/2026 |
 | PG-09 | Qué va en la descripción | El título de PG-02; en la descripción, la duración, «Reservada con Tiqsi», qué pasa si se borra o se mueve y el enlace a la agenda del portal. **Ningún dato de la clienta** | ✅ 15/12/2026 |
-| PG-10 | Si alguien mueve la cita o le cambia la duración en Google | **Cambia en Tiqsi** si cabe (con el email de «cita movida» si cambió la hora); si no, vuelve a como estaba en Google y el portal avisa por qué. El título no cambia la cita | ✅ 15/12/2026 |
+| PG-10 | Si alguien mueve la cita o le cambia la duración en Google | **Cambia en Tiqsi** si cabe, y la clienta recibe un email («cita movida» o «tu cita ha cambiado»); si no, vuelve a como estaba en Google y el portal avisa por qué. El título no cambia la cita | ✅ 15/12/2026 |
 
 ## LO QUE SOLO PUEDE HACER MARIANA
 
@@ -84,7 +84,7 @@ Sin esto no se puede probar con Google de verdad. Conviene empezarlo **pronto**:
 
 ### 7.3 — Copiar cada cambio
 - Crear, mover y cancelar → cola → Google, con reintentos (PG-08) e idempotencia.
-- De Google a Tiqsi: avisos de Google + *sync token*; borrar → cancelar, con la protección de más de 5 (PG-06); mover o cambiar la duración → cambiar si cabe o devolver y avisar (PG-10), por las funciones de siempre.
+- De Google a Tiqsi: avisos de Google + *sync token*; borrar → cancelar, con la protección de más de 5 (PG-06); mover o cambiar la duración → cambiar si cabe, con su email a la clienta, o devolver y avisar (PG-10), por las funciones de siempre. Un email nuevo, «tu cita ha cambiado», para cuando solo cambia la duración.
 - La tarea programada procesa la cola y refresca lo ocupado (PG-05).
 
 ### 7.4 — Portal y panel
@@ -117,7 +117,7 @@ Sin esto no se puede probar con Google de verdad. Conviene empezarlo **pronto**:
 
 ## ORDEN DE TRABAJO SUGERIDO PARA CLAUDE CODE
 
-1. Leer los documentos de "Depende de" y comprobar que **PG-01 a PG-10 están decididas** (lo están desde el 15/12/2026; si queda el detalle ⚠️ del email de PG-10, preguntar).
+1. Leer los documentos de "Depende de" y comprobar que **PG-01 a PG-10 están decididas** (lo están desde el 15/12/2026).
 2. Comprobar que Mariana tiene el proyecto de Google Cloud en modo de prueba, las claves en `.env` y un calendario de prueba. Si no, construir con el Google falso y dejar la prueba de verdad para cuando lo tenga.
 3. Anotar las decisiones técnicas (el espejo y su interfaz, la cola, el cifrado, los permisos mínimos) y contarlas en una línea cada una.
 4. Base, motor y tests SQL (7.1). Verde.

@@ -2549,7 +2549,7 @@ la duración de la cita**. **Todas decididas: se puede construir.**
 | PG-07 | Qué se copia al conectar | Las citas **futuras** confirmadas; las pasadas, no | No | ✅ decidida 15/12/2026 |
 | PG-08 | Si falla o se desconecta | Las citas siguen igual y se reintenta solo; aviso en el portal y en tu panel. Al desconectar, el calendario de Tiqsi **se queda** en su Google y deja de actualizarse | No | ✅ decidida 15/12/2026 |
 | PG-09 | Qué va en la descripción | El título es el de PG-02. En la descripción, la duración, «Reservada con Tiqsi», qué pasa si se borra o se mueve (PG-06, PG-10) y el enlace a la agenda del portal. **Ningún dato de la clienta** | No | ✅ decidida 15/12/2026 |
-| PG-10 | Si alguien mueve la cita o le cambia la duración en Google | **Cambia también en Tiqsi** si la hora o la duración nuevas caben (horario, festivos, otras citas). Si se movió la hora, la clienta recibe el email de «cita movida». Si no cabe, la entrada **vuelve a como estaba** y el portal avisa por qué. Cambiar el título no cambia la cita | No | ✅ decidida 15/12/2026 |
+| PG-10 | Si alguien mueve la cita o le cambia la duración en Google | **Cambia también en Tiqsi** si la hora o la duración nuevas caben (horario, festivos, otras citas). La clienta **siempre** recibe un email: «cita movida» si cambió la hora, «tu cita ha cambiado» si solo cambió la duración. Si no cabe, la entrada **vuelve a como estaba** y el portal avisa por qué. Cambiar el título no cambia la cita | No | ✅ decidida 15/12/2026 |
 
 ### PG-01 · En qué dirección va · ✅ decidida el 15/12/2026 (ampliada el mismo día)
 
@@ -2669,9 +2669,12 @@ Tiqsi, obvio».*
   con la siguiente cita de esa profesional ni pase del cierre). El servicio
   no cambia, ni su duración de serie: solo esa cita. La hora de la siguiente
   cita y los huecos libres se recalculan con la duración nueva.
-  ⚠️ *Detalle por confirmar:* si solo cambia la duración y la hora de
-  empezar es la misma, **no se manda email** a la clienta (para ella no
-  cambia nada). Si cambian las dos, sale el de «cita movida».
+- **La clienta se entera siempre** (Mariana, 15/12/2026: «se tiene que
+  avisar»). Si solo cambia la duración, recibe un email de **«tu cita ha
+  cambiado»** con la hora de fin nueva y el archivo del calendario
+  actualizado: para ella sí cambia (sale más tarde o antes) y, sin él, su
+  calendario seguiría con la hora de fin vieja. Si cambian la hora y la
+  duración, sale el de «cita movida» con las dos.
 - **Si no cabe** (Núria no trabaja esa tarde, ya tiene otra cita, se pasa
   del cierre), **la entrada vuelve a como estaba** en Google y el portal
   avisa por qué: «No se pudo alargar la cita de Núria del jueves 10:00 hasta
@@ -2705,7 +2708,8 @@ ajustada a PG-06:
 - la duración;
 - «Reservada con Tiqsi»;
 - «Si borras esta entrada, la cita se cancela y se avisa a la clienta» (PG-06)
-  y «Si la mueves o cambias su duración, la cita cambia si cabe» (PG-10);
+  y «Si la mueves o cambias su duración, la cita cambia si cabe y se avisa a
+  la clienta» (PG-10), para que el negocio sepa que no es solo su agenda;
 - el **enlace a la agenda del portal**, para ver la cita completa (allí sí
   está la clienta, con su cuenta del portal);
 - **ningún dato de la clienta**: ni nombre, ni email, ni teléfono (PG-02,
