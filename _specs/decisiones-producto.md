@@ -46,6 +46,8 @@ Las propuestas de la base de conocimiento (PB-01 a PB-09, Fase 5) están al fina
 
 Las propuestas de los recordatorios (PN-01 a PN-10, Fase 6) están al final: ✅ **todas decididas** el 09/12/2026.
 
+Las de Google Calendar (PG-01 a PG-11, Fase 7) están al final: ✅ **todas decididas** el 15/12/2026.
+
 ---
 
 ## PD-01 · Horarios del local y de cada profesional
@@ -2524,3 +2526,207 @@ PC-15.
 (confirmación y recordatorio). Cada email enviado se apunta en el
 **consumo** del negocio, aparte de la IA, para ver cuántos manda cada uno; no
 cuenta para el tope de la IA (PW-04).
+
+---
+
+## Google Calendar (Fase 7) · ✅ DECIDIDAS el 15/12/2026
+
+Spec del 15/12/2026 (`_specs/fase-7-google-calendar.md`). Mariana adelanta la
+fase (antes esperaba a que un cliente que paga la pidiera). El mismo día
+decide PG-01 a PG-09, y cambia una: **si se borra una cita en Google, se
+cancela en Tiqsi** (PG-06). De ahí sale PG-10 (mover una cita desde Google),
+que también decide, con su cambio: **si cambian la duración en Google, cambia
+la duración de la cita**. **Todas decididas: se puede construir.**
+
+| # | Tema | Decisión o propuesta | ¿Ajuste por negocio? | Decidido |
+|---|---|---|---|---|
+| PG-01 | En qué dirección va | **De Tiqsi a Google**: todo lo que pasa en Tiqsi se copia en Google. **De Google a Tiqsi, solo borrar (PG-06) y mover o cambiar la duración (PG-10)**: crear una entrada en Google no crea una cita. Con la opción de bloquear huecos con lo ocupado en Google (PG-05) | No | ✅ decidida 15/12/2026 (ampliada el mismo día con PG-06) |
+| PG-02 | Qué dice cada cita en Google | **«Tiqsi - Núria: Limpieza facial»**: la profesional y el servicio. **Sin el nombre de la clienta** | No | ✅ decidida 15/12/2026 |
+| PG-03 | Cuántos calendarios | **Uno para todo el local** | No | ✅ decidida 15/12/2026 |
+| PG-04 | Quién conecta y qué calendario | El negocio, desde su portal, con su cuenta de Google. Tiqsi **crea un calendario nuevo** («Citas · Estética Aurora») en esa cuenta. Tú ves el estado y puedes desconectar | No | ✅ decidida 15/12/2026 |
+| PG-05 | Bloquear huecos con lo ocupado en Google | Encendido, lo «ocupado» del calendario principal de la cuenta conectada **deja de ofrecerse** a las clientas, para todo el local. Lo «disponible» y lo de todo el día no bloquea | Sí (de serie: **apagado**) | ✅ decidida 15/12/2026 |
+| PG-06 | Si alguien borra la cita en Google | **Se cancela también en Tiqsi**, como si la cancelara el negocio desde su portal: la clienta recibe el email de cancelación y el hueco queda libre. Borrar el calendario entero o desconectar **no** cancela nada | No | ✅ decidida 15/12/2026 (Mariana cambió la propuesta) |
+| PG-07 | Qué se copia al conectar | Las citas **futuras** confirmadas; las pasadas, no | No | ✅ decidida 15/12/2026 |
+| PG-08 | Si falla o se desconecta | Las citas siguen igual y se reintenta solo; aviso en el portal y en tu panel. Al desconectar, el calendario de Tiqsi **se queda** en su Google y deja de actualizarse | No | ✅ decidida 15/12/2026 |
+| PG-09 | Qué va en la descripción | El título es el de PG-02. En la descripción, la duración, «Reservada con Tiqsi», qué pasa si se borra o se mueve (PG-06, PG-10) y el enlace a la agenda del portal. **Ningún dato de la clienta** | No | ✅ decidida 15/12/2026 |
+| PG-10 | Si alguien mueve la cita o le cambia la duración en Google | **Cambia también en Tiqsi** si la hora o la duración nuevas caben (horario, festivos, otras citas). La clienta **siempre** recibe un email: «cita movida» si cambió la hora, «tu cita ha cambiado» si solo cambió la duración. Si no cabe, la entrada **vuelve a como estaba** y el portal avisa por qué. Cambiar el título no cambia la cita | No | ✅ decidida 15/12/2026 |
+| PG-11 | El negocio sabe que cambiar en Google avisa a la clienta | Cada entrada de Google lo dice en su descripción: **«Si la borras, la cita se cancela; si la mueves o cambias su duración, cambia si cabe. En los dos casos se avisa a la clienta.»** Y el portal lo explica al conectar | No | ✅ decidida 15/12/2026 |
+
+### PG-01 · En qué dirección va · ✅ decidida el 15/12/2026 (ampliada el mismo día)
+
+**Ampliada (Mariana, 15/12/2026, al decidir PG-06):** *«si borran en Google
+debería borrarse también en Tiqsi; si me piden integración es porque ese
+calendar es el que suelen utilizar».* Queda así: **todo lo que pasa en Tiqsi
+se copia en Google**, y **de Google a Tiqsi vuelven dos cosas: borrar una
+cita (PG-06) y moverla (PG-10)**. Crear una entrada a mano en Google no crea
+ninguna cita: para eso está el portal (o el chat). Lo de abajo es la
+decisión de primera hora, que esto amplía.
+
+
+**Decisión (Mariana, 15/12/2026): «ok tu recomendación».** Las citas van **de
+Tiqsi a Google**. La agenda de verdad sigue siendo la de Tiqsi (los huecos,
+las reglas, que no se pisen dos citas); Google es un espejo para verlas en el
+móvil. **Lo que se mueva o se borre en Google no cambia la cita**: las citas
+se cambian en Tiqsi (chat, portal o panel). Queda la opción de que lo ocupado
+en Google bloquee huecos (PG-05).
+
+*Por qué:* si Google también pudiera cambiar citas, un toque sin querer en el
+móvil movería la cita de una clienta sin avisarla. Con el espejo, todo cambio
+pasa por las reglas y los emails de siempre.
+
+### PG-02 · Qué dice cada cita en Google · ✅ decidida el 15/12/2026
+
+**Decisión (Mariana, 15/12/2026):** el título es **«Tiqsi - [profesional]:
+[servicio]»**, por ejemplo **«Tiqsi - Núria: Limpieza facial»**. **Sin el
+nombre de la clienta.**
+
+*Por el RGPD (PD-11):* sin la clienta, la entrada no dice quién va a hacerse
+qué, así que en Google no quedan datos de salud de nadie. Quién es la clienta
+se ve en el portal (la descripción lleva el enlace, PG-09).
+
+### PG-03 · Cuántos calendarios · ✅ decidida el 15/12/2026
+
+**Decisión (Mariana, 15/12/2026): uno para todo el local.** Todas las citas
+de todas las profesionales en el mismo calendario; el título dice de quién es
+cada una (PG-02). Un calendario por profesional, más adelante si alguien lo
+pide.
+
+### PG-04 · Quién conecta y qué calendario · ✅ decidida el 15/12/2026
+
+**Decidido (Mariana, 15/12/2026): «el resto ok»**, tal como se proponía.
+
+- **Conecta el negocio**, en *Configuración → Google Calendar* del portal, con
+  su cuenta de Google y el botón «Conectar Google Calendar». Google le pide
+  permiso; nosotros pedimos **solo lo necesario**.
+- **Tiqsi crea un calendario nuevo** en esa cuenta, «Citas · Estética Aurora»,
+  en vez de escribir en el calendario personal de la dueña. Así no se mezcla
+  con lo suyo, se puede **compartir con el equipo** desde Google y, si un día
+  deja Tiqsi, lo borra de un clic.
+- **Tú**, en tu panel, ves si cada negocio está conectado, desde cuándo y el
+  último error, y puedes desconectarlo.
+
+### PG-05 · Bloquear huecos con lo ocupado en Google · ✅ decidida el 15/12/2026
+
+**Decidido (Mariana, 15/12/2026)**, tal como se proponía.
+
+Un ajuste de cada negocio, **de serie apagado**. Encendido:
+
+- Lo que la cuenta conectada tenga **ocupado** en su calendario principal
+  («Médico de 10 a 12») **deja de ofrecerse a las clientas**, para todo el
+  local (es un calendario del local, PG-03).
+- Lo marcado como **«disponible»** en Google y los eventos **de todo el día**
+  («Cumpleaños de Olga») **no bloquean**.
+- En la agenda visual del portal, esas horas salen **sombreadas** («ocupado
+  en Google»), sin el título (puede ser algo personal).
+- Una cita **ya reservada no se anula** si después aparece algo ocupado en
+  Google encima: se avisa en el portal.
+
+*Ejemplo:* Estética Aurora lo enciende. La dueña apunta en su Google «Médico
+· 10:00–12:00» el jueves. Una clienta pide el jueves por la mañana: el agente
+le ofrece a partir de las 12:00.
+
+### PG-06 · Si alguien borra la cita en Google · ✅ decidida el 15/12/2026
+
+*Mariana, 15/12/2026, al leer la propuesta («la cita no cambia»): «no sé cómo
+gestionar esto… yo creo que si borran en Google debería borrarse también en
+Tiqsi; si me piden integración es porque ese calendar es el que suelen
+utilizar».* La propuesta queda descartada; manda lo que ella dice.
+
+- **Borrar la entrada de una cita en Google la cancela en Tiqsi**, igual que
+  si el negocio la cancelara desde su portal: **la clienta recibe el email de
+  cancelación**, el hueco queda libre para otras y su recordatorio ya no
+  sale. El plazo de cancelación de la clienta (PR-07) no se aplica: cancela
+  el negocio.
+- En la agenda del portal y en tu panel, la cita queda marcada **«cancelada
+  desde Google Calendar»**, para saber de dónde vino.
+- **Borrar el calendario entero** «Citas · …» o **desconectar** Google **no
+  cancela nada**: es una desconexión (PG-08), no una cancelación en masa.
+- La descripción de cada entrada lo avisa (PG-09): «Si borras esta entrada,
+  la cita se cancela y se avisa a la clienta».
+- **Protección contra borrados en masa** (✅ Mariana, 15/12/2026: «ok»): si
+  se borran **más de 5 citas en pocos minutos** (por ejemplo, alguien vació
+  el calendario a mano), no se cancelan solas: se paran y el portal pregunta
+  «¿Cancelar estas 8 citas y avisar a las clientas?». Mientras no contesta,
+  las citas siguen en pie.
+
+*Ejemplo:* la dueña de Estética Aurora borra en su móvil «Tiqsi - Núria:
+Limpieza facial» del jueves a las 10:00. En menos de un minuto la cita está
+cancelada en Tiqsi, la clienta recibe el email y las 10:00 del jueves vuelven
+a ofrecerse.
+
+### PG-10 · Si alguien mueve la cita o le cambia la duración en Google · ✅ decidida el 15/12/2026
+
+Apareció al decidir PG-06 (15/12/2026): si borrar en Google vale, mover
+también. **Decidido (Mariana, 15/12/2026): «ok con PG-10», con un cambio:**
+*«si cambian la duración, se tiene que cambiar la duración de la cita en
+Tiqsi, obvio».*
+
+- **Mover** (arrastrar a otra hora u otro día): **la cita se mueve en Tiqsi**
+  siempre que la hora nueva sea **un hueco válido** para esa profesional (su
+  horario, festivos, ausencias, margen, que no se pise con otra cita). La
+  clienta recibe el email de **«cita movida»** (PW-09) con la hora nueva.
+- **Cambiar la duración** (estirar o acortar la entrada): **la cita pasa a
+  durar eso en Tiqsi**, siempre que la duración nueva quepa (que no se pise
+  con la siguiente cita de esa profesional ni pase del cierre). El servicio
+  no cambia, ni su duración de serie: solo esa cita. La hora de la siguiente
+  cita y los huecos libres se recalculan con la duración nueva.
+- **La clienta se entera siempre** (Mariana, 15/12/2026: «se tiene que
+  avisar»). Si solo cambia la duración, recibe un email de **«tu cita ha
+  cambiado»** con la hora de fin nueva y el archivo del calendario
+  actualizado: para ella sí cambia (sale más tarde o antes) y, sin él, su
+  calendario seguiría con la hora de fin vieja. Si cambian la hora y la
+  duración, sale el de «cita movida» con las dos.
+- **Si no cabe** (Núria no trabaja esa tarde, ya tiene otra cita, se pasa
+  del cierre), **la entrada vuelve a como estaba** en Google y el portal
+  avisa por qué: «No se pudo alargar la cita de Núria del jueves 10:00 hasta
+  las 11:30: a las 11:00 tiene otra cita».
+- Cambiar en Google el **título** o la **descripción** no cambia la cita: se
+  vuelve a escribir como estaba. Para cambiar de servicio o de profesional,
+  se hace en Tiqsi (PR-05).
+
+### PG-07 · Qué se copia al conectar · ✅ decidida el 15/12/2026
+
+Al conectar se copian las **citas futuras confirmadas**. Las pasadas no
+(solo llenarían el calendario). Las canceladas, nunca.
+
+### PG-08 · Si falla o se desconecta · ✅ decidida el 15/12/2026
+
+- Si Google no responde, **la cita se guarda igual** en Tiqsi y la copia se
+  **reintenta sola** (la tarea programada de cada 15 minutos).
+- Si el permiso deja de valer (lo retiró, cambió la contraseña de Google), se
+  marca **desconectado** y se avisa en el portal («Vuelve a conectar Google
+  Calendar») y en tu panel. Al reconectar se copian las futuras que faltan.
+- Si el negocio **desconecta a propósito**, el calendario «Citas · …» **se
+  queda** en su Google con lo que tenía y deja de actualizarse. Lo borra él
+  si quiere.
+
+### PG-09 · Qué va en la descripción de cada entrada · ✅ decidida el 15/12/2026
+
+**Decidido (Mariana, 15/12/2026):** el título es el que ya había dicho
+(PG-02, «Tiqsi - Núria: Limpieza facial») y la descripción, la propuesta,
+ajustada a PG-06:
+
+- la duración;
+- «Reservada con Tiqsi»;
+- «Si borras esta entrada, la cita se cancela y se avisa a la clienta» (PG-06)
+  y «Si la mueves o cambias su duración, la cita cambia si cabe y se avisa a
+  la clienta» (PG-10), para que el negocio sepa que no es solo su agenda;
+- el **enlace a la agenda del portal**, para ver la cita completa (allí sí
+  está la clienta, con su cuenta del portal);
+- **ningún dato de la clienta**: ni nombre, ni email, ni teléfono (PG-02,
+  PD-11).
+
+### PG-11 · El negocio sabe que cambiar en Google avisa a la clienta · ✅ decidida el 15/12/2026
+
+**Decisión (Mariana, 15/12/2026): «agrégalo como regla de negocio».** Como
+borrar, mover o cambiar la duración en Google cambia la cita de verdad y le
+llega un email a la clienta (PG-06, PG-10), **nadie del negocio puede tocar
+una entrada pensando que es solo su agenda**:
+
+- **En cada entrada de Google**, la descripción lo dice (PG-09): «Si la
+  borras, la cita se cancela; si la mueves o cambias su duración, cambia si
+  cabe. En los dos casos se avisa a la clienta.»
+- **Al conectar**, el portal lo explica antes del botón de Google, y lo
+  repite en *Configuración → Google Calendar* mientras está conectado.
+- Así el negocio decide a conciencia: si quiere apuntar algo suyo, lo hace en
+  su calendario personal, no en «Citas · …».
