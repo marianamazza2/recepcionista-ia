@@ -1,8 +1,8 @@
 # FASE 7 — LAS CITAS EN EL GOOGLE CALENDAR DEL NEGOCIO
 ### Spec de ejecución · Recepcionista IA (Tiqsi)
-**Depende de:** `mazzmkt-recepcionista-ia-spec.md` (maestro: §5.5 `integrations`, §7 la interfaz de adaptadores, §9 requisitos no funcionales, §11 la Fase 7), `decisiones-producto.md` (sobre todo **PG-01 a PG-09**, las de esta fase, y las que se cruzan: **PC-05** un solo sitio para los datos, **PC-16** la agenda visual, **PD-01** horarios, **PD-11** RGPD, **PD-13** qué se borra, **PN-01** los recordatorios), `docs/DECISIONES.md` (**D-15**, la estrategia de agenda: primero agenda propia, después conectar la del negocio) y el código de las citas (`src/citas/`, `src/adapters/`). Leer todos antes de empezar.
+**Depende de:** `mazzmkt-recepcionista-ia-spec.md` (maestro: §5.5 `integrations`, §7 la interfaz de adaptadores, §9 requisitos no funcionales, §11 la Fase 7), `decisiones-producto.md` (sobre todo **PG-01 a PG-10**, las de esta fase, y las que se cruzan: **PC-05** un solo sitio para los datos, **PC-16** la agenda visual, **PD-01** horarios, **PD-11** RGPD, **PD-13** qué se borra, **PN-01** los recordatorios, **PR-05** mover una cita, **PW-09** el email de «cita movida»), `docs/DECISIONES.md` (**D-15**, la estrategia de agenda: primero agenda propia, después conectar la del negocio) y el código de las citas (`src/citas/`, `src/adapters/`). Leer todos antes de empezar.
 
-> **Estado de las decisiones (15/12/2026):** ✅ **PG-01, PG-02 y PG-03 decididas por Mariana** (en qué dirección va, qué dice cada cita, un calendario para todo el local). ⚠️ **PG-04 a PG-09, propuestas por confirmar.** Además hacen falta **cosas que solo puede hacer Mariana** (la cuenta de Google Cloud y la revisión de Google, abajo). **No se construye hasta que estén las nueve decididas.**
+> **Estado de las decisiones (15/12/2026):** ✅ **PG-01 a PG-09 decididas por Mariana**, con un cambio importante: **borrar una cita en Google la cancela en Tiqsi** (PG-06). ⚠️ **PG-10 (mover una cita desde Google), por confirmar.** Además hacen falta **cosas que solo puede hacer Mariana** (la cuenta de Google Cloud y la revisión de Google, abajo). **No se construye hasta que PG-10 esté decidida.**
 
 > **Se adelanta (Mariana, 15/12/2026).** El maestro la dejaba para «cuando un cliente que paga lo pida». Mariana la pone ahora, antes del RGPD y del trámite de Meta.
 
@@ -12,16 +12,16 @@
 
 Que **las citas de Tiqsi aparezcan solas en el Google Calendar del negocio**, para que la dueña y su equipo las vean en el móvil como el resto de su vida, sin abrir el portal. El negocio lo conecta una vez desde su portal con un botón («Conectar Google Calendar») y su cuenta de Google. A partir de ahí, **cada cita que se reserva, se mueve o se cancela** —por el chat, por el portal o a mano desde tu panel— **se copia** en ese calendario en segundos.
 
-**La agenda sigue siendo la de Tiqsi** (D-15, PC-05): Google es **un espejo**. Lo que se toque en Google no cambia ninguna cita. Opcionalmente (PG-05), lo que el negocio tenga **ocupado** en su Google («médico de 10 a 12») deja de ofrecerse a las clientas.
+**La agenda sigue siendo la de Tiqsi** (D-15, PC-05): sus reglas deciden qué hueco vale. Pero como el negocio **trabaja con su Google** (Mariana, 15/12/2026), dos cosas vuelven de Google a Tiqsi: **borrar una cita la cancela** (PG-06) y, si se decide PG-10, **moverla la mueve** cuando la hora nueva es válida. Crear una entrada en Google no crea una cita. Opcionalmente (PG-05), lo que el negocio tenga **ocupado** en su Google («médico de 10 a 12») deja de ofrecerse a las clientas.
 
 ### Criterio de "terminada" (Definition of Done)
 
 1. **Conectar** desde el portal (Configuración → Google Calendar) con la cuenta de Google del negocio, pidiendo solo los permisos que hacen falta. Tú ves el estado de cada negocio en tu panel y puedes desconectarlo (PG-04).
 2. **Un calendario para todo el local** (PG-03), creado por Tiqsi en la cuenta del negocio (PG-04), que el negocio puede compartir con su equipo desde Google.
-3. **Cada cita, una entrada** con el título «Tiqsi - Núria: Limpieza facial» (PG-02): sin el nombre de la clienta. La descripción, según PG-09.
+3. **Cada cita, una entrada** con el título «Tiqsi - Núria: Limpieza facial» (PG-02): sin el nombre de la clienta. La descripción, según PG-09 (avisa de que borrarla cancela la cita).
 4. **Reservar, mover y cancelar** una cita (por el chat, el portal o el panel) crea, cambia o borra su entrada en Google, normalmente en segundos. **Nunca dos entradas para la misma cita**, aunque se reintente.
 5. **Al conectar** se copian las citas futuras (PG-07). Al desconectar, se dejan de copiar; lo que ya está en Google se queda o se borra según PG-08.
-6. **Lo que se toque en Google no cambia la cita** (PG-01, PG-06).
+6. **Borrar la entrada de una cita en Google la cancela en Tiqsi**, con el email de cancelación a la clienta y la marca «cancelada desde Google Calendar» (PG-06). **Moverla** la mueve si la hora es válida, con el email de «cita movida», o la devuelve a su hora y avisa (PG-10, si se decide). Borrar el calendario entero o desconectar **no** cancela nada. Normalmente en menos de un minuto.
 7. **Si Google falla o se desconecta** (permiso retirado, contraseña cambiada), **las citas siguen funcionando igual** en Tiqsi; se reintenta, y el portal y tu panel avisan para volver a conectar (PG-08).
 8. **Bloquear huecos con lo ocupado en Google** (PG-05), si el negocio lo enciende: esas horas dejan de ofrecerse a las clientas y salen sombreadas en la agenda visual.
 9. **Aislamiento**: un negocio nunca escribe ni lee el calendario de otro; el `business_id` sale de la sesión, nunca de la URL ni del chat (PC-02). Los permisos de Google se guardan **cifrados** (`integrations.credenciales`).
@@ -37,15 +37,16 @@ Todas en `decisiones-producto.md` (sección *Google Calendar (Fase 7)*), con el 
 
 | # | Tema | Decisión o propuesta | Estado |
 |---|---|---|---|
-| PG-01 | En qué dirección va | **De Tiqsi a Google**: Google es un espejo de la agenda. Lo que se cambie en Google no cambia la cita. Con la opción de bloquear huecos con lo ocupado en Google (PG-05) | ✅ 15/12/2026 |
+| PG-01 | En qué dirección va | **De Tiqsi a Google** todo; **de Google a Tiqsi, solo borrar (PG-06) y mover (PG-10)**. Crear en Google no crea citas. Con la opción de bloquear huecos con lo ocupado en Google (PG-05) | ✅ 15/12/2026 |
 | PG-02 | Qué dice cada cita en Google | **«Tiqsi - Núria: Limpieza facial»**: la profesional y el servicio. **Sin el nombre de la clienta** | ✅ 15/12/2026 |
 | PG-03 | Cuántos calendarios | **Uno para todo el local** | ✅ 15/12/2026 |
-| PG-04 | Quién conecta y qué calendario | El negocio, desde su portal, con su cuenta de Google. Tiqsi **crea un calendario nuevo** («Citas · Estética Aurora») en esa cuenta, en vez de escribir en el suyo personal. Tú ves el estado y puedes desconectar | ⚠️ |
-| PG-05 | Bloquear huecos con lo ocupado en Google | **Ajuste por negocio, de serie apagado.** Encendido, lo que esté «ocupado» en el calendario principal de la cuenta conectada bloquea esas horas **para todo el local**. Lo marcado «disponible» y lo de todo el día no bloquea | ⚠️ |
-| PG-06 | Si alguien mueve o borra la entrada en Google | La cita **no cambia**. Tiqsi vuelve a escribir la entrada solo cuando la cita cambia en Tiqsi. La descripción lo dice: «Los cambios se hacen en Tiqsi» | ⚠️ |
-| PG-07 | Qué se copia al conectar | Las citas **futuras** confirmadas. Las pasadas, no | ⚠️ |
-| PG-08 | Si falla o se desconecta | Las citas siguen igual; se reintenta solo. Aviso en el portal y en tu panel para volver a conectar. Al desconectar a propósito, el calendario de Tiqsi **se queda** en su Google (con lo que tenía) y se deja de actualizar | ⚠️ |
-| PG-09 | Qué va en la descripción | La duración, «Reservada con Tiqsi», «Los cambios se hacen en Tiqsi» y el enlace a la agenda del portal. **Ningún dato de la clienta** | ⚠️ |
+| PG-04 | Quién conecta y qué calendario | El negocio, desde su portal, con su cuenta de Google. Tiqsi **crea un calendario nuevo** («Citas · Estética Aurora») en esa cuenta, en vez de escribir en el suyo personal. Tú ves el estado y puedes desconectar | ✅ 15/12/2026 |
+| PG-05 | Bloquear huecos con lo ocupado en Google | **Ajuste por negocio, de serie apagado.** Encendido, lo que esté «ocupado» en el calendario principal de la cuenta conectada bloquea esas horas **para todo el local**. Lo marcado «disponible» y lo de todo el día no bloquea | ✅ 15/12/2026 |
+| PG-06 | Si alguien borra la cita en Google | **Se cancela en Tiqsi**, como si la cancelara el negocio: email de cancelación a la clienta. Borrar el calendario entero o desconectar no cancela nada | ✅ 15/12/2026 |
+| PG-07 | Qué se copia al conectar | Las citas **futuras** confirmadas. Las pasadas, no | ✅ 15/12/2026 |
+| PG-08 | Si falla o se desconecta | Las citas siguen igual; se reintenta solo. Aviso en el portal y en tu panel para volver a conectar. Al desconectar a propósito, el calendario de Tiqsi **se queda** en su Google (con lo que tenía) y se deja de actualizar | ✅ 15/12/2026 |
+| PG-09 | Qué va en la descripción | El título de PG-02; en la descripción, la duración, «Reservada con Tiqsi», qué pasa si se borra o se mueve y el enlace a la agenda del portal. **Ningún dato de la clienta** | ✅ 15/12/2026 |
+| PG-10 | Si alguien mueve la cita en Google | **Se mueve en Tiqsi** si la hora nueva es un hueco válido, con el email de «cita movida»; si no, vuelve a su hora en Google y el portal avisa por qué | ⚠️ |
 
 ## LO QUE SOLO PUEDE HACER MARIANA
 
@@ -61,6 +62,7 @@ Sin esto no se puede probar con Google de verdad. Conviene empezarlo **pronto**:
 
 - **No es un `BookingAdapter`.** El maestro (§7) pensaba en un `GoogleCalendarAdapter` donde Google fuera la agenda. **D-15 y PC-05 lo cambian**: la agenda sigue en nuestra base (huecos, reglas, solapes que impide Postgres) y Google es **un espejo**. ⚠️ **Decisión técnica a tomar al empezar (D-):** una interfaz propia, por ejemplo `CalendarioEspejo` (`crearEntrada`, `cambiarEntrada`, `borrarEntrada`, `ocupadoEntre`) en `src/adapters/calendario/`, con la implementación de Google y una falsa para los tests. El núcleo del agente (`src/core/`) **no cambia**: la copia ocurre al guardar la cita, pase por donde pase (chat, portal, panel).
 - **Dónde se guarda**: la tabla `integrations` ya existe desde la Fase 0 (tipo `google_calendar`, una por negocio, `credenciales` **siempre cifradas** en la aplicación, `config` para el id del calendario). La clave de cifrado va en `.env` y en Vercel. Cada cita guarda el id de su entrada en Google (columna o tabla aparte), para no duplicarla nunca.
+- **Leer lo que cambia en Google (PG-06, PG-10)**: Google avisa de los cambios del calendario «Citas · …» (notificaciones a una ruta pública) y Tiqsi pide solo lo cambiado desde la última vez (*sync token*); la tarea de cada 15 minutos hace lo mismo por si se pierde un aviso. Cada cambio que viene de Google pasa por **las mismas funciones** que cancelar o mover desde el portal (las reglas, el solape que impide Postgres, los emails a la clienta): nada de atajos. Lo que Tiqsi mismo escribió no vuelve como cambio (se reconoce por su versión). ⚠️ La protección de PG-06 contra borrados en masa (más de 5 en pocos minutos) se construye si Mariana la confirma.
 - **Copiar sin perder nada**: el cambio de la cita apunta «pendiente de copiar» **en la misma transacción** que la cita (una cola en la base). Un proceso lo manda a Google en seguida y, si falla, lo reintenta la tarea programada que ya corre cada 15 minutos (la de los recordatorios, `pg_cron`), con un máximo de intentos. Idempotente: la misma cita, la misma entrada.
 - **Bloquear huecos (PG-05)**: una tabla de «ocupado fuera de Tiqsi» por negocio, que se rellena preguntando a Google qué horas están ocupadas (*freebusy*) para las próximas semanas, en la tarea programada y al conectar. **El motor de huecos la tiene en cuenta** (`app.tramos_efectivos` / `app.slot_es_valido`): es la única parte que toca la regla de "hueco válido", con su migración y sus tests SQL. Una cita ya reservada no se anula si después aparece algo ocupado en Google: se avisa.
 - **Conectar (OAuth)**: rutas del portal para empezar y para volver de Google, con un `state` de un solo uso (solo su hash en la base) y PKCE. Los **permisos mínimos**: crear y escribir en un calendario propio de la app y, si PG-05 está encendido, leer lo ocupado. Comprobar al empezar cuál es el permiso más pequeño que sirve (Google tiene uno solo para calendarios creados por la app).
@@ -82,6 +84,7 @@ Sin esto no se puede probar con Google de verdad. Conviene empezarlo **pronto**:
 
 ### 7.3 — Copiar cada cambio
 - Crear, mover y cancelar → cola → Google, con reintentos (PG-08) e idempotencia.
+- De Google a Tiqsi: avisos de Google + *sync token*; borrar → cancelar (PG-06); mover → mover si vale o devolver y avisar (PG-10), por las funciones de siempre.
 - La tarea programada procesa la cola y refresca lo ocupado (PG-05).
 
 ### 7.4 — Portal y panel
@@ -89,7 +92,7 @@ Sin esto no se puede probar con Google de verdad. Conviene empezarlo **pronto**:
 - La agenda visual sombrea lo ocupado fuera de Tiqsi.
 
 ### 7.5 — Tests
-**Sin coste (`npm test`, `npm run test:sql`):** con un Google falso: crear, mover, cancelar (una entrada, sin duplicar), reintentos, desconexión, credenciales cifradas, aislamiento, motor con bloqueos.
+**Sin coste (`npm test`, `npm run test:sql`):** con un Google falso: crear, mover, cancelar (una entrada, sin duplicar), reintentos, desconexión, credenciales cifradas, aislamiento, motor con bloqueos; y de vuelta: borrar en Google cancela con su email, mover a una hora válida mueve y a una no válida devuelve, borrar el calendario no cancela, lo que escribió Tiqsi no vuelve como cambio.
 
 **Con el navegador (`npm run test:e2e`):** conectar (con Google simulado), ver el estado, encender PG-05 y ver un hueco desaparecer y sombreado.
 
@@ -104,7 +107,7 @@ Sin esto no se puede probar con Google de verdad. Conviene empezarlo **pronto**:
 
 ## FUERA DEL ALCANCE DE LA FASE 7
 
-- **Que lo que se cambie en Google cambie la cita** (de Google a Tiqsi): no (PG-01).
+- **Crear citas desde Google**: una entrada nueva en Google no es una cita (PG-01). Tampoco cambiar el servicio, la profesional o la duración desde Google (PG-10).
 - Un calendario por profesional (PG-03): más adelante, si alguien lo pide.
 - Outlook, Apple Calendar u otros programas de agenda (Flowww, Koibox…): cuando un cliente los traiga.
 - Usar Google como la agenda principal en vez de la de Tiqsi.
@@ -114,7 +117,7 @@ Sin esto no se puede probar con Google de verdad. Conviene empezarlo **pronto**:
 
 ## ORDEN DE TRABAJO SUGERIDO PARA CLAUDE CODE
 
-1. Leer los documentos de "Depende de" y comprobar que **PG-01 a PG-09 están decididas**. Si alguna sigue ⚠️, **parar y preguntar**.
+1. Leer los documentos de "Depende de" y comprobar que **PG-01 a PG-10 están decididas**. Si alguna sigue ⚠️, **parar y preguntar**.
 2. Comprobar que Mariana tiene el proyecto de Google Cloud en modo de prueba, las claves en `.env` y un calendario de prueba. Si no, construir con el Google falso y dejar la prueba de verdad para cuando lo tenga.
 3. Anotar las decisiones técnicas (el espejo y su interfaz, la cola, el cifrado, los permisos mínimos) y contarlas en una línea cada una.
 4. Base, motor y tests SQL (7.1). Verde.
@@ -131,7 +134,7 @@ Trabajar contra el Postgres local (`recepcionista_dev`). No apagar ni reiniciar 
 
 ## PROMPT DE ARRANQUE (para pegar en Claude Code, sesión fresca en el repo)
 
-> Leé `_specs/mazzmkt-recepcionista-ia-spec.md` (maestro, sobre todo §5.5, §7 y la Fase 7), `_specs/decisiones-producto.md` (sobre todo PG-01 a PG-09 y las que cita el spec), `_specs/fase-7-google-calendar.md` (esta fase) y `docs/DECISIONES.md` (D-15). Comprobá primero que PG-01 a PG-09 están decididas; si alguna sigue por confirmar, pará y preguntame. Implementá la Fase 7 completa siguiendo el spec, en el orden sugerido: Google es un espejo de la agenda de Tiqsi, no la agenda. Antes de programar, anotá las decisiones técnicas que pide el spec y contámelas en una línea cada una. Reutilizá las rutas y la pantalla de configuración compartida del panel y del portal (`Ficha.tsx`): no las dupliques. Las claves están en `.env`: no me las pidas ni las muestres; si faltan las de Google, construí con el Google falso y avisame. Trabajá contra el Postgres local `recepcionista_dev` y no lo apagues. Trabajá en la rama `fase-7-spec`: hacé push a esa rama y actualizá su PR al final (título y descripción en inglés, como los commits). No mergees ni publiques en Vercel sin preguntarme, y no toques la base de la nube sin mi visto bueno. Si aparece una decisión de producto que no está en `decisiones-producto.md`, no la inventes: anotala como propuesta por confirmar y avisame. Actualizá el manual «Cómo funciona el Recepcionista» y el Mapa de avance de Research Desk en cada paso. Las pruebas las hacés vos: ejecutá el plan de pruebas de la fase y publicá el informe. Explicame al final, en lenguaje simple, qué hiciste.
+> Leé `_specs/mazzmkt-recepcionista-ia-spec.md` (maestro, sobre todo §5.5, §7 y la Fase 7), `_specs/decisiones-producto.md` (sobre todo PG-01 a PG-10 y las que cita el spec), `_specs/fase-7-google-calendar.md` (esta fase) y `docs/DECISIONES.md` (D-15). Comprobá primero que PG-01 a PG-10 están decididas; si alguna sigue por confirmar, pará y preguntame. Implementá la Fase 7 completa siguiendo el spec, en el orden sugerido: la agenda es la de Tiqsi; Google la refleja, y desde Google solo vuelven borrar (cancela) y mover (PG-06, PG-10), siempre por las mismas funciones y reglas que el portal. Antes de programar, anotá las decisiones técnicas que pide el spec y contámelas en una línea cada una. Reutilizá las rutas y la pantalla de configuración compartida del panel y del portal (`Ficha.tsx`): no las dupliques. Las claves están en `.env`: no me las pidas ni las muestres; si faltan las de Google, construí con el Google falso y avisame. Trabajá contra el Postgres local `recepcionista_dev` y no lo apagues. Trabajá en la rama `fase-7-spec`: hacé push a esa rama y actualizá su PR al final (título y descripción en inglés, como los commits). No mergees ni publiques en Vercel sin preguntarme, y no toques la base de la nube sin mi visto bueno. Si aparece una decisión de producto que no está en `decisiones-producto.md`, no la inventes: anotala como propuesta por confirmar y avisame. Actualizá el manual «Cómo funciona el Recepcionista» y el Mapa de avance de Research Desk en cada paso. Las pruebas las hacés vos: ejecutá el plan de pruebas de la fase y publicá el informe. Explicame al final, en lenguaje simple, qué hiciste.
 
 ---
 
