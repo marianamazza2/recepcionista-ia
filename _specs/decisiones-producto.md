@@ -46,7 +46,7 @@ Las propuestas de la base de conocimiento (PB-01 a PB-09, Fase 5) están al fina
 
 Las propuestas de los recordatorios (PN-01 a PN-10, Fase 6) están al final: ✅ **todas decididas** el 09/12/2026.
 
-Las de Google Calendar (PG-01 a PG-10, Fase 7) están al final: **PG-01 a PG-09 ✅ decididas** el 15/12/2026; **PG-10 (mover una cita desde Google) ⚠️ por confirmar**.
+Las de Google Calendar (PG-01 a PG-10, Fase 7) están al final: ✅ **todas decididas** el 15/12/2026.
 
 ---
 
@@ -2529,17 +2529,18 @@ cuenta para el tope de la IA (PW-04).
 
 ---
 
-## Google Calendar (Fase 7) · nueve ✅ decididas, una ⚠️ por confirmar
+## Google Calendar (Fase 7) · ✅ DECIDIDAS el 15/12/2026
 
 Spec del 15/12/2026 (`_specs/fase-7-google-calendar.md`). Mariana adelanta la
 fase (antes esperaba a que un cliente que paga la pidiera). El mismo día
 decide PG-01 a PG-09, y cambia una: **si se borra una cita en Google, se
 cancela en Tiqsi** (PG-06). De ahí sale PG-10 (mover una cita desde Google),
-⚠️ por confirmar. **No se construye hasta que esté decidida.**
+que también decide, con su cambio: **si cambian la duración en Google, cambia
+la duración de la cita**. **Todas decididas: se puede construir.**
 
 | # | Tema | Decisión o propuesta | ¿Ajuste por negocio? | Decidido |
 |---|---|---|---|---|
-| PG-01 | En qué dirección va | **De Tiqsi a Google**: todo lo que pasa en Tiqsi se copia en Google. **De Google a Tiqsi, solo borrar (PG-06) y mover (PG-10)**: crear una entrada en Google no crea una cita. Con la opción de bloquear huecos con lo ocupado en Google (PG-05) | No | ✅ decidida 15/12/2026 (ampliada el mismo día con PG-06) |
+| PG-01 | En qué dirección va | **De Tiqsi a Google**: todo lo que pasa en Tiqsi se copia en Google. **De Google a Tiqsi, solo borrar (PG-06) y mover o cambiar la duración (PG-10)**: crear una entrada en Google no crea una cita. Con la opción de bloquear huecos con lo ocupado en Google (PG-05) | No | ✅ decidida 15/12/2026 (ampliada el mismo día con PG-06) |
 | PG-02 | Qué dice cada cita en Google | **«Tiqsi - Núria: Limpieza facial»**: la profesional y el servicio. **Sin el nombre de la clienta** | No | ✅ decidida 15/12/2026 |
 | PG-03 | Cuántos calendarios | **Uno para todo el local** | No | ✅ decidida 15/12/2026 |
 | PG-04 | Quién conecta y qué calendario | El negocio, desde su portal, con su cuenta de Google. Tiqsi **crea un calendario nuevo** («Citas · Estética Aurora») en esa cuenta. Tú ves el estado y puedes desconectar | No | ✅ decidida 15/12/2026 |
@@ -2548,7 +2549,7 @@ cancela en Tiqsi** (PG-06). De ahí sale PG-10 (mover una cita desde Google),
 | PG-07 | Qué se copia al conectar | Las citas **futuras** confirmadas; las pasadas, no | No | ✅ decidida 15/12/2026 |
 | PG-08 | Si falla o se desconecta | Las citas siguen igual y se reintenta solo; aviso en el portal y en tu panel. Al desconectar, el calendario de Tiqsi **se queda** en su Google y deja de actualizarse | No | ✅ decidida 15/12/2026 |
 | PG-09 | Qué va en la descripción | El título es el de PG-02. En la descripción, la duración, «Reservada con Tiqsi», qué pasa si se borra o se mueve (PG-06, PG-10) y el enlace a la agenda del portal. **Ningún dato de la clienta** | No | ✅ decidida 15/12/2026 |
-| PG-10 | Si alguien mueve la cita en Google | **Se mueve también en Tiqsi** si la hora nueva es un hueco válido para esa profesional, y la clienta recibe el email de «cita movida». Si no vale, la entrada **vuelve a su hora** en Google y el portal avisa por qué | No | ⚠️ por confirmar |
+| PG-10 | Si alguien mueve la cita o le cambia la duración en Google | **Cambia también en Tiqsi** si la hora o la duración nuevas caben (horario, festivos, otras citas). Si se movió la hora, la clienta recibe el email de «cita movida». Si no cabe, la entrada **vuelve a como estaba** y el portal avisa por qué. Cambiar el título no cambia la cita | No | ✅ decidida 15/12/2026 |
 
 ### PG-01 · En qué dirección va · ✅ decidida el 15/12/2026 (ampliada el mismo día)
 
@@ -2641,33 +2642,43 @@ utilizar».* La propuesta queda descartada; manda lo que ella dice.
   cancela nada**: es una desconexión (PG-08), no una cancelación en masa.
 - La descripción de cada entrada lo avisa (PG-09): «Si borras esta entrada,
   la cita se cancela y se avisa a la clienta».
-- ⚠️ *Propuesta de seguridad, por confirmar con PG-10:* si se borran **más de
-  5 citas en pocos minutos** (por ejemplo, alguien vació el calendario a
-  mano), no se cancelan solas: se paran y el portal pregunta «¿Cancelar estas
-  8 citas y avisar a las clientas?».
+- **Protección contra borrados en masa** (✅ Mariana, 15/12/2026: «ok»): si
+  se borran **más de 5 citas en pocos minutos** (por ejemplo, alguien vació
+  el calendario a mano), no se cancelan solas: se paran y el portal pregunta
+  «¿Cancelar estas 8 citas y avisar a las clientas?». Mientras no contesta,
+  las citas siguen en pie.
 
 *Ejemplo:* la dueña de Estética Aurora borra en su móvil «Tiqsi - Núria:
 Limpieza facial» del jueves a las 10:00. En menos de un minuto la cita está
 cancelada en Tiqsi, la clienta recibe el email y las 10:00 del jueves vuelven
 a ofrecerse.
 
-### PG-10 · Si alguien mueve la cita en Google · ⚠️ por confirmar
+### PG-10 · Si alguien mueve la cita o le cambia la duración en Google · ✅ decidida el 15/12/2026
 
 Apareció al decidir PG-06 (15/12/2026): si borrar en Google vale, mover
-también debería valer. *Propuesta:*
+también. **Decidido (Mariana, 15/12/2026): «ok con PG-10», con un cambio:**
+*«si cambian la duración, se tiene que cambiar la duración de la cita en
+Tiqsi, obvio».*
 
-- Si se arrastra la entrada a otra hora u otro día, **la cita se mueve en
-  Tiqsi** siempre que la hora nueva sea **un hueco válido** para esa
-  profesional (su horario, festivos, ausencias, margen, que no se pise con
-  otra cita). La clienta recibe el email de **«cita movida»** (PW-09) con la
-  hora nueva.
-- Si la hora nueva **no vale** (Núria no trabaja esa tarde, ya tiene otra
-  cita), **la entrada vuelve a su hora** en Google y el portal avisa por qué:
-  «No se pudo mover la cita de Núria del jueves 10:00 al jueves 17:00: Núria
-  no trabaja los jueves por la tarde».
-- Cambiar en Google la **duración**, el **título** o la **descripción** no
-  cambia la cita: la entrada se vuelve a escribir como estaba. Para cambiar de
-  servicio o de profesional, se hace en Tiqsi (PR-05).
+- **Mover** (arrastrar a otra hora u otro día): **la cita se mueve en Tiqsi**
+  siempre que la hora nueva sea **un hueco válido** para esa profesional (su
+  horario, festivos, ausencias, margen, que no se pise con otra cita). La
+  clienta recibe el email de **«cita movida»** (PW-09) con la hora nueva.
+- **Cambiar la duración** (estirar o acortar la entrada): **la cita pasa a
+  durar eso en Tiqsi**, siempre que la duración nueva quepa (que no se pise
+  con la siguiente cita de esa profesional ni pase del cierre). El servicio
+  no cambia, ni su duración de serie: solo esa cita. La hora de la siguiente
+  cita y los huecos libres se recalculan con la duración nueva.
+  ⚠️ *Detalle por confirmar:* si solo cambia la duración y la hora de
+  empezar es la misma, **no se manda email** a la clienta (para ella no
+  cambia nada). Si cambian las dos, sale el de «cita movida».
+- **Si no cabe** (Núria no trabaja esa tarde, ya tiene otra cita, se pasa
+  del cierre), **la entrada vuelve a como estaba** en Google y el portal
+  avisa por qué: «No se pudo alargar la cita de Núria del jueves 10:00 hasta
+  las 11:30: a las 11:00 tiene otra cita».
+- Cambiar en Google el **título** o la **descripción** no cambia la cita: se
+  vuelve a escribir como estaba. Para cambiar de servicio o de profesional,
+  se hace en Tiqsi (PR-05).
 
 ### PG-07 · Qué se copia al conectar · ✅ decidida el 15/12/2026
 
@@ -2694,8 +2705,7 @@ ajustada a PG-06:
 - la duración;
 - «Reservada con Tiqsi»;
 - «Si borras esta entrada, la cita se cancela y se avisa a la clienta» (PG-06)
-  y, si se decide PG-10, «Si la mueves, la cita se mueve si la hora está
-  libre»;
+  y «Si la mueves o cambias su duración, la cita cambia si cabe» (PG-10);
 - el **enlace a la agenda del portal**, para ver la cita completa (allí sí
   está la clienta, con su cuenta del portal);
 - **ningún dato de la clienta**: ni nombre, ni email, ni teléfono (PG-02,
