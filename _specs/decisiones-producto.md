@@ -35,6 +35,7 @@ Mariana) y el *Cuestionario de alta* (para usar con cada cliente).
 | PR-06 | "La última vez te atendió…" | Solo cuenta la última cita **ya pasada** y atendida | — | 16/10/2026 |
 | PR-07 | Cancelar o reprogramar dentro del plazo | Lo decide cada negocio | Modo (de serie: **solo informar**) y plazo en horas (de serie: **24**) | 16/10/2026 |
 | PR-08 | Dos citas a la vez | Una clienta **no puede tener dos citas que se pisen**. Si pide una a la hora de otra suya, el agente dice que no puede; si ella quiere, se queda la nueva y la anterior se mueve o se anula, todo junto | — | 16/10/2026 |
+| PD-07 | Nombre del producto | El producto se llama **Tiqsi** (quechua: «origen, fundamento»). Es la marca de MAZZMKT para la recepcionista; el widget sigue mostrando solo la marca del negocio (PW-01) | — | ✅ decidida 15/12/2026 (falta consultar las marcas registradas) |
 | PD-13 | Qué se guarda y qué se borra | **La ficha de la clienta (nombre, teléfono, email) se guarda siempre**: es la base de clientas del negocio y lo que permite reconocerla cuando vuelve. **El texto del chat se borra a los 6 meses.** Las citas no se borran: son la agenda | — | ✅ decidida y construida 13/11/2026 (todavía se lanza a mano) |
 
 Las propuestas del widget (PW-01 a PW-08, Fase 3) y las que aparecieron al construirlo (PW-09 a PW-15) están al final: todas ✅ decididas (PW-08 y PW-10 el 20/10/2026; el resto, y PW-16, que apareció al confirmarlas, el 28/10/2026).
@@ -698,12 +699,13 @@ antes de lanzar la fase.
 
 La burbuja y la cabecera del chat llevan **el nombre y el color del negocio**:
 para la clienta, está hablando con "Estética Aurora", no con un producto. Como
-el nombre del producto (PD-07) todavía no existe, no aparece. Cuando exista,
-la propuesta es como mucho un "Funciona con …" pequeño al pie, que también es
-publicidad gratuita.
+el nombre del producto (PD-07) todavía no existía, no aparece. Desde el
+15/12/2026 se llama **Tiqsi**; la propuesta sigue siendo, como mucho, un
+"Funciona con Tiqsi" pequeño al pie, que también es publicidad gratuita.
 
 **Decisión (Mariana, 28/10/2026):** solo la marca del negocio. El "Funciona
-con …" se decide cuando exista el nombre del producto.
+con …" se decide cuando exista el nombre del producto (ya existe: Tiqsi,
+PD-07; sigue sin decidir).
 
 ### PW-02 · Aviso de privacidad e IA · ✅ decidida el 28/10/2026 (texto nuevo el 05/11/2026)
 
@@ -1971,6 +1973,19 @@ corto.
 cambios (≈ 1 US$): le quedan 3 US$ del mes. Una clínica que charla sin parar
 llega a los 100 mensajes el día 12: el chat se pausa hasta el 1 de diciembre;
 tú lo ves en el panel y decides si se lo amplías.
+
+### PD-07 · Nombre del producto · ✅ decidida el 15/12/2026
+
+**Decisión (Mariana, 15/12/2026): «el nombre es Tiqsi».** En quechua,
+*tiqsi* es origen, fundamento, «echar los cimientos». Sustituye a Ayni, que
+se había elegido el 25/11/2026 en la estrategia de MAZZMKT (D-30); la web de
+MAZZMKT ya lo llama Tiqsi desde el 25/11.
+
+- **Qué cambia en el producto:** nada todavía. La clienta sigue viendo solo
+  la marca del negocio (PW-01). Si algún día se pone un «Funciona con Tiqsi»
+  al pie del widget, se decide aparte.
+- **Pendiente antes de usarlo en público a lo grande:** consultar las marcas
+  registradas (OEPM y TMview, clases 9, 35 y 42).
 
 ### PD-13 · Qué se guarda y qué se borra · ✅ decidida el 13/11/2026
 

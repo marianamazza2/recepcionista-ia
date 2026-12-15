@@ -7,8 +7,10 @@ configuraciones. Spec completo en [`_specs/`](_specs/).
 > — cómo se calculan los huecos, márgenes, antelación, quién atiende, qué pasa al
 > cancelar o mover una cita. Las de las fases 0 a 2, decididas el 16/10/2026;
 > las del widget (PW-01 a PW-17) y las del panel (PI-01 a PI-14), decididas el
-> 28/10/2026; las que aparecieron al construirlo y probarlo (PI-15 a PI-19), el 29 y el 30/10/2026
-> (PI-20, ⚠️ por confirmar).
+> 28/10/2026; las que aparecieron al construirlo y probarlo (PI-15 a PI-19), el 29 y el 30/10/2026,
+> y PI-20 el 13/11/2026. Las del portal (PC-), los documentos (PB-) y los
+> recordatorios (PN-), en sus fases. **El producto se llama Tiqsi** (PD-07,
+> 15/12/2026).
 >
 > **Decisiones técnicas:** `docs/DECISIONES.md` (local, no se sube): por qué el
 > esquema está como está y las trampas conocidas (zonas horarias, buffers,
@@ -742,12 +744,14 @@ tests siguen en Aurora.
 
 | Pendiente | Fase |
 |---|---|
-| Conectar Resend de verdad (el código está; faltan la cuenta, el dominio verificado y las claves en Vercel) | 6, con el visto bueno de Mariana (PN-09) |
 | SMS (apagado desde PW-18; los recordatorios van por email, PN-02) | si un negocio lo pide (PW-07) |
 | Retención y borrado de conversaciones | con PD-11 |
 | Documentos del negocio y búsqueda (base de conocimiento, PB-01 a PB-09) y tope del chat del portal (PC-22) | 5: publicada y cerrada (PR #12, 9/12/2026) |
-| Recordatorios (y el proveedor de email real, PC-15) | 6: construida en local (rama `fase-6-spec`); falta la nube (migración, `--programar`) y Resend |
-| `GoogleCalendarAdapter` | 7 |
+| Recordatorios (y el proveedor de email real, PC-15) | 6: publicada y cerrada (PR #14 y #15, 10/12/2026). Resend conectado desde `avisos.mazzmkt.com`; la tarea corre en la nube cada 15 minutos |
+| `GoogleCalendarAdapter` (las citas en el Google Calendar del negocio) | 7: la siguiente, sin spec todavía |
+| RGPD de los datos de salud: contrato de encargado, aviso de privacidad, registro de accesos (PD-11) | después de la 7 |
+| WhatsApp (empresa dada de alta y verificación en Meta) | 8, después del RGPD |
+| Supabase Pro (el gratuito se pausa tras unos días sin uso) | antes del primer cliente real |
 
 ### Email y código (antes de la Fase 9)
 
@@ -769,9 +773,9 @@ Decidido por Mariana el 13/11/2026 (PA-16, PA-17, PW-18), en la rama
   (`exigirCodigo`), no el prompt.
 - **El panel**: la cita a mano pide también el email (obligatorio desde
   PN-07) y la agenda lo enseña.
-- **Proveedor de email**: de momento el de prueba, también en Vercel (sale en
-  los logs). Conectar uno real (Resend, Amazon SES…) espera la decisión de
-  Mariana.
+- **Proveedor de email**: ~~de momento el de prueba, también en Vercel (sale en
+  los logs)~~. Desde la Fase 6 (PN-09, 10/12/2026), **Resend**, desde
+  `avisos.mazzmkt.com`. El de prueba sigue en local y en los tests.
 
 ### Cierre de la Fase 4 · 12/11/2026
 
