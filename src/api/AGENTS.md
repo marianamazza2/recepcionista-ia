@@ -60,6 +60,16 @@ mano). No son del panel ni del portal: las montan los dos.
   no trae el tope y, al guardar el chat de su web, se conserva el que puso
   Mariana (PC-09).
 
+Fase 7: ahí viven también `citas/:id/mover` y `google/…` (estado, conectar
+—solo el portal, PG-04—, desconectar, PG-05, borrados en masa, avisos,
+sincronizar). Fuera de la sesión hay dos rutas más de Google: la **vuelta del
+OAuth** (`GET /api/portal/google/vuelta`, sin sesión: el negocio sale del
+`state` de un solo uso, D-115) y los **avisos de Google**
+(`POST /api/google/avisos`, siempre 200; el token del canal se compara con
+su hash, D-117). Tras cada petición que cambia algo, `app.ts` vacía en
+segundo plano la cola hacia Google (`segundoPlano`, `waitUntil` en Vercel), y
+`/api/tareas/recordatorios` hace también la pasada de Google.
+
 Una ruta nueva de configuración va **ahí**, no en `admin/rutas.ts` ni en
 `portal/rutas.ts`: así entra a la vez en los dos y el chat del alta sigue
 llamando a las mismas funciones de `db/negocios.ts`.

@@ -131,6 +131,18 @@ pantalla.
     la clienta es **obligatorio** al cargar una cita a mano (PN-07). En
     Consumo, una columna «Emails» con los del mes y los recordatorios, fuera
     del tope (PN-10).
+17. **Google Calendar (Fase 7)**: la última sección de la ficha compartida
+    (`paginas/Google.tsx`, montada en `Ficha.tsx`), con las rutas `google/…`.
+    Conectar **solo en el portal** (PG-04: la cuenta es del negocio); al
+    volver de Google la dirección trae `?google=conectado|cancelado|error`, se
+    dice qué pasó y se quita. El aviso de PG-11 está siempre a la vista. El
+    panel ve además el último error, la cola y la última lectura. La
+    pregunta de los borrados en masa (PG-06) sale con «Sí, cancelarlas» y «No,
+    devolverlas a Google». En la **agenda**: lo ocupado en Google, rayado
+    («Ocupado en Google», sin títulos, clase `ocupado-google`) cuando PG-05
+    está encendido; la cita cancelada desde Google lo dice; y «Mover la
+    cita» (día y hora, misma profesional y servicio) llama a
+    `citas/:id/mover`, el mismo camino que usa Google al mover una entrada.
 
 ## Tests
 

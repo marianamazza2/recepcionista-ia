@@ -48,7 +48,10 @@ supabase/
    un día sale de `app.tramos_efectivos`: horario propio (PD-01), el del
    local, o ninguno si ese día no trabaja (`staff_dias_libres`, PI-19). Desde la Fase 4 tiene un quinto
    argumento, `p_manual` (PR-04, PI-14: sin rejilla ni antelación), igual que
-   `book_appointment`. Al añadir un argumento con valor de serie a una
+   `book_appointment`. Desde la Fase 7, un sexto, `p_duracion_min` (mover o
+   cambiar la duración desde Google, PG-10; también en `book_appointment`), y
+   mira lo ocupado en Google (`calendario_ocupado`, RA012) solo si el negocio
+   lo encendió (PG-05) y la reserva no es manual. Al añadir un argumento con valor de serie a una
    función, se **borra** la firma anterior en la misma migración: si no, las
    dos casan con las llamadas de siempre y Postgres no sabe cuál usar.
    Quién cuenta como profesional para activar un negocio sale de
@@ -59,7 +62,7 @@ supabase/
    desde la Terminal, desde el panel o desde una tarea programada, y es un
    **delete** de verdad, no una marca.
 10. **Errores propios con SQLSTATE `RA0NN`** (el siguiente libre: hoy
-    **RA012**), con `hint`/mensaje legible. Cada código nuevo se traduce:
+    **RA013**; RA012 es «ocupado en Google», PG-05), con `hint`/mensaje legible. Cada código nuevo se traduce:
     los del motor de reservas en `src/adapters/booking/errors.ts` (ver
     [`src/adapters/AGENTS.md`](../src/adapters/AGENTS.md)); los del panel
     (RA007 preguntas frecuentes, RA008 activar incompleto, RA011 más de 20
@@ -136,6 +139,15 @@ contra la nube, solo con el visto bueno de Mariana. Lo que sí está en la
 base, y se prueba en `19_recordatorios.sql`, es **qué** toca mandar
 (`app.recordatorios_pendientes`) y que nunca salgan dos para la misma cita y
 hora (el índice único `email_messages_un_recordatorio_por_hora`).
+
+Desde la Fase 7 la misma tarea hace también lo de **Google Calendar**
+(`src/calendario/tarea.ts`): lee lo que cambió en Google, vacía la cola hacia
+Google, renueva lo ocupado y la vigilancia. Lo que sí está en la base: la
+**cola** la escribe un trigger (`app.encolar_calendario`, D-113) en la misma
+transacción que cambia la cita, así que ninguna escritura se olvida de
+Google; una sola entrada por cita (índices únicos de `calendario_entradas`) y
+un solo aviso abierto por tipo y cita (`calendario_avisos`). Se prueba en
+`20_google_calendar.sql`.
 
 ## Cómo se aplica (sin Docker)
 

@@ -13,6 +13,8 @@ tests/
 │   └── auth-falsa.ts       AuthPanel falso (Fase 4): usuarios y tokens sin Supabase Auth
 ├── e2e/widget.e2e.ts       la demo en Google Chrome (npm run test:e2e, vitest.e2e.config.ts)
 ├── e2e/panel.e2e.ts        el panel en Google Chrome: alta, activar, reservar, visor, agenda
+├── e2e/portal.e2e.ts       el portal del cliente: invitación, alta por chat, agenda, documentos
+├── e2e/google.e2e.ts       Google Calendar con el Google FALSO (Fase 7): conectar, PG-05 rayado en la agenda, mover
 └── *.test.ts               uno por módulo o por regla (tabla en el README.md raíz)
 ```
 
@@ -27,6 +29,16 @@ token). Las esperas llevan margen (30 s): contra la nube cada mensaje tarda
 más. Correla si tocás el widget, la API, la demo o el panel. La del panel
 compila `admin/` antes de empezar y guarda capturas en
 `$PANEL_CAPTURAS` (de serie, una carpeta temporal) para mirar el aspecto.
+
+**Google Calendar (Fase 7)** se prueba siempre con el Google falso
+(`src/adapters/calendario/falso.ts`), nunca con la cuenta de verdad: en
+`tests/google-calendar.test.ts` (la API entera, con `segundoPlano` recogido
+para esperar lo que va después de responder) y en `e2e/google.e2e.ts`
+(capturas en `$GOOGLE_CAPTURAS`). Lo ocupado (PG-05) se lee con el reloj de
+verdad (8 semanas desde hoy), así que esas pruebas usan fechas de dentro de
+una o dos semanas, no las de 2030. La prueba con Google de verdad la hace
+Claude Code con `npm run dev`, después de que Mariana entre en la cuenta de
+pruebas en el navegador.
 
 ## Las cuentas del panel (Fase 4)
 

@@ -20,6 +20,7 @@ Leé el de la carpeta que vas a tocar **antes** de tocarla:
 | `src/core/` | El núcleo del agente: igual para todos los negocios | [`src/core/AGENTS.md`](src/core/AGENTS.md) |
 | `src/alta/` | El chat del portal: el alta por chat y los cambios de después. **Otro agente**, no el de las clientas | [`src/alta/AGENTS.md`](src/alta/AGENTS.md) |
 | `src/conocimiento/` | Lo que sabe el negocio (Fase 5): subir, leer, partir, comparar con la configuración y buscar sus documentos. **Un solo camino** para el panel, el portal y el chat | [`src/conocimiento/AGENTS.md`](src/conocimiento/AGENTS.md) |
+| `src/calendario/` | El espejo de Google Calendar (Fase 7): la agenda es la de Tiqsi y Google la refleja; desde Google solo vuelven borrar, mover y cambiar la duración, **por las mismas funciones que el portal** | [`src/calendario/AGENTS.md`](src/calendario/AGENTS.md) |
 | `src/portal/` | Cuentas del portal (contraseña y sesión propias) y sus emails | [`src/portal/AGENTS.md`](src/portal/AGENTS.md) |
 | `src/adapters/` | Agenda, canales, email y SMS detrás de interfaces | [`src/adapters/AGENTS.md`](src/adapters/AGENTS.md) |
 | `src/db/` | Acceso a datos: tenant, clientas, conversaciones, consumo | [`src/db/AGENTS.md`](src/db/AGENTS.md) |
