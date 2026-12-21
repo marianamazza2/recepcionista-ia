@@ -51,13 +51,15 @@ Todas en `decisiones-producto.md` (sección *Google Calendar (Fase 7)*), con el 
 
 ## LO QUE SOLO PUEDE HACER MARIANA
 
-Sin esto no se puede probar con Google de verdad. Conviene empezarlo **pronto**: la revisión de Google es lo que más tarda.
+Sin esto no se puede probar con Google de verdad.
 
-1. **Un proyecto en Google Cloud** (gratis: Google no cobra por usar su calendario) con la API de Google Calendar activada y la **pantalla de permisos** («OAuth consent screen») de tipo externo, a nombre de Tiqsi / MAZZMKT.
-2. **Una página de privacidad** de Tiqsi (por ejemplo, en mazzmkt.com) y el **dominio verificado** en Google (mazzmkt.com ya tiene un registro de verificación de Google).
-3. **La revisión de Google** (*verificación de la app*). El permiso de calendario es de los «sensibles»: para usarlo con clientes, Google la exige, puede pedir un vídeo enseñando el uso y tarda **de unos días a varias semanas**. **Mientras no esté aprobada, la conexión de cada negocio caduca a los 7 días** y solo vale para un puñado de cuentas de prueba. Para construir y probar basta con el modo de prueba.
-4. **Las claves** (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` y la clave para cifrar los permisos) en `.env` y en Vercel. Las escribe ella; nunca en el chat.
-5. **Un Google Calendar de prueba** (una cuenta de Google que no sea la suya) para las pruebas.
+> **Estado (21/12/2026): el modo de prueba está listo.** Proyecto `tiqsi` (ID `tiqsi-518410`) en Google Cloud, propiedad de mazzmkt360@gmail.com (y de la cuenta personal de Mariana, de reserva); API de Calendar activada; pantalla de permisos «Tiqsi», externa, **en prueba**, con la cuenta de Gmail de prueba como usuaria de prueba; cliente web «Tiqsi» con las dos direcciones de vuelta de abajo; y las tres claves en `.env` (comprobado: Google reconoce el cliente). Falta lo de producción (puntos 2 y 3).
+
+1. **Un proyecto en Google Cloud** (gratis: Google no cobra por usar su calendario) con la API de Google Calendar activada y la **pantalla de permisos** de tipo externo, a nombre de Tiqsi / MAZZMKT. ✅ 21/12. Los permisos pedidos: `calendar.app.created` (crear el calendario de Tiqsi y escribir **solo** en él) y `calendar.freebusy` (solo libre / ocupado, para PG-05). **Google clasifica los dos como no sensibles.** Direcciones de vuelta: `http://localhost:4312/api/portal/google/vuelta` y `https://recepcionista-ia-api.vercel.app/api/portal/google/vuelta`.
+2. **Una página de privacidad y una de inicio** de Tiqsi en un dominio de MAZZMKT verificado en Google (mazzmkt.com ya tiene su registro de verificación). Para producción, la dirección de vuelta también tiene que estar en ese dominio: ⚠️ **por decidir** cuál (propuesta: `app.mazzmkt.com` en este mismo proyecto de Vercel; cambiar de dominio después obliga a repetir la verificación).
+3. **Publicar la app y la verificación de la marca.** Como los permisos son **no sensibles**, no hace falta la revisión larga (vídeo, semanas): basta verificar la marca (nombre, dominio, privacidad), normalmente en días. **Mientras la app esté «en prueba», la conexión de cada negocio caduca a los 7 días** y solo valen las cuentas apuntadas como usuarias de prueba (hasta 100). Para construir y probar basta con el modo de prueba; se publica al final, con la fase hecha. Antes, el correo de asistencia y de contacto ya es mazzmkt360@gmail.com.
+4. **Las claves** `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `INTEGRACIONES_CLAVE` (32 bytes en base64, cifra `integrations.credenciales`; se crea con `openssl rand -base64 32`). En `.env` ✅ 21/12; en Vercel, cuando la fase esté construida. Las escribe ella; nunca en el chat. Google solo enseña el secreto al crearlo: si se pierde, se añade otro en el cliente.
+5. **Un Google Calendar de prueba**: una cuenta de Gmail nueva («Estética Prueba») que no es la de Mariana ni la de MAZZMKT. ✅ 21/12, ya usuaria de prueba.
 
 ## CONTEXTO TÉCNICO
 
