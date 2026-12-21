@@ -2731,23 +2731,24 @@ una entrada pensando que es solo su agenda**:
 - Así el negocio decide a conciencia: si quiere apuntar algo suyo, lo hace en
   su calendario personal, no en «Citas · …».
 
-## Al construir Google Calendar (Fase 7) · ⚠️ POR CONFIRMAR
+## Al construir Google Calendar (Fase 7) · PG-12 y PG-13 decididas, el resto ⚠️ POR CONFIRMAR
 
 Aparecieron el 21/12/2026 al construir la fase. **Están construidas como se
-proponen** (para poder probar la fase entera), pero son propuestas: si
+proponen** (para poder probar la fase entera). **PG-12 y PG-13 las decidió
+Mariana el 21/12/2026, tal cual.** PG-14 a PG-18 siguen como propuestas: si
 Mariana dice otra cosa, se cambia el código y se actualiza aquí.
 
 | # | Tema | Propuesta | ¿Ajuste por negocio? | Estado |
 |---|---|---|---|---|
-| PG-12 | Mover una cita desde la agenda | **«Mover la cita»** en la agenda del portal y del panel: otro día u otra hora, con la misma profesional y el mismo servicio. Igual que una cita a mano (sin rejilla ni antelación, pero nunca fuera de horario, en festivo ni pisando otra). La clienta recibe el email de «cita movida» | No | ⚠️ por confirmar |
-| PG-13 | Los borrados en masa, en detalle | «Pocos minutos» son **10 minutos**. Si el negocio contesta **«No»**, las entradas **vuelven a aparecer en Google** y las citas siguen en pie | No | ⚠️ por confirmar |
+| PG-12 | Mover una cita desde la agenda | **«Mover la cita»** en la agenda del portal y del panel: otro día u otra hora, con la misma profesional y el mismo servicio. Igual que una cita a mano (sin rejilla ni antelación, pero nunca fuera de horario, en festivo ni pisando otra). La clienta recibe el email de «cita movida» | No | ✅ Decidida (21/12/2026) |
+| PG-13 | Los borrados en masa, en detalle | «Pocos minutos» son **10 minutos**. Si el negocio contesta **«No»**, las entradas **vuelven a aparecer en Google** y las citas siguen en pie | Hoy no: igual para todos. Si un negocio lo pide, se vuelve ajuste por negocio | ✅ Decidida (21/12/2026) |
 | PG-14 | Qué bloquea lo ocupado en Google (PG-05) | Solo lo que **reserva la clienta** (el chat). El negocio puede cargar o mover una cita a mano encima, desde la agenda o desde Google: es su agenda y sabe lo que hace | No | ⚠️ por confirmar |
 | PG-15 | Qué cuenta como «de todo el día» (PG-05) | Lo que en Google va de las 00:00 a las 00:00 (uno o varios días enteros) no bloquea. Si la dueña apunta «Vacaciones» de 00:00 a 23:59 a mano, sí bloquea | No | ⚠️ por confirmar |
 | PG-16 | Al reprogramar se conserva la duración de la cita | Si una cita se alargó en Google y luego la clienta la cambia de hora por el chat, **sigue durando lo que duraba**, no vuelve a la duración del servicio | No | ⚠️ por confirmar |
 | PG-17 | Duración mínima desde Google | Acortar una entrada en Google por debajo de **5 minutos** no cambia la cita: la entrada vuelve como estaba y el portal lo dice | No | ⚠️ por confirmar |
 | PG-18 | Qué permiso se pide al conectar | Los dos de una vez: **el calendario que crea Tiqsi** y **ver cuándo está ocupado** el principal (sin títulos), aunque PG-05 esté apagado. Así encenderlo luego no pide volver a conectar | No | ⚠️ por confirmar |
 
-### PG-12 · Mover una cita desde la agenda · ⚠️ por confirmar
+### PG-12 · Mover una cita desde la agenda · ✅ decidida (21/12/2026)
 
 Hasta la Fase 7, desde la agenda del portal solo se podía **cancelar** una
 cita. Con Google, mover una entrada mueve la cita (PG-10), así que el negocio
@@ -2759,11 +2760,15 @@ reglas que una cita a mano (PI-14).
 elige las 13:00 y «Moverla aquí». La clienta recibe «cita movida» y la
 entrada de Google se mueve sola.
 
-### PG-13 a PG-18 · los detalles · ⚠️ por confirmar
+### PG-13 a PG-18 · los detalles · PG-13 ✅ decidida (21/12/2026), el resto ⚠️ por confirmar
 
-- **PG-13.** Diez minutos dejan pasar a quien borra dos o tres citas seguidas
-  a mano y paran a quien vacía el calendario. «No» devuelve las entradas a
-  Google porque, si no, Google y Tiqsi quedarían distintos para siempre.
+- **PG-13 (✅ decidida, 21/12/2026).** Diez minutos dejan pasar a quien borra
+  dos o tres citas seguidas a mano y paran a quien vacía el calendario. «No»
+  devuelve las entradas a Google porque, si no, Google y Tiqsi quedarían
+  distintos para siempre. Mariana: «dependerá del negocio, pero en principio
+  ok así»: los mismos 10 minutos y 5 borrados para todos; si un negocio
+  necesita otra cosa, se convierte en ajuste por negocio (no se construye
+  hasta que alguien lo pida).
 - **PG-14.** PG-05 nació para que el agente no ofrezca horas en las que la
   dueña no está. Una cita a mano la pone el propio negocio. En la agenda lo
   ocupado sale rayado, así que lo ve antes de cargarla.
