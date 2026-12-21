@@ -40,6 +40,7 @@ import type {
   ChangeAndBookParams,
   ChangeAndBookResult,
   CreateBookingParams,
+  RescheduleOptions,
   TimeSlot,
 } from './types.js';
 
@@ -119,7 +120,7 @@ export class SupabaseAdapter implements BookingAdapter {
     });
   }
 
-  async rescheduleBooking(bookingId: string, newStart: Date): Promise<Booking> {
+  async rescheduleBooking(bookingId: string, newStart: Date, options: RescheduleOptions = {}): Promise<Booking> {
     // Todo en UNA transacción: si la reserva nueva falla (hueco ocupado, fuera
     // de horario…), el ROLLBACK deshace también la cancelación y la original
     // queda como estaba. La cancelación va primero para que la cita no se
@@ -138,16 +139,21 @@ export class SupabaseAdapter implements BookingAdapter {
            and business_id = ${this.businessId}::uuid`;
 
       // El external_id no se copia: es UNIQUE por negocio y la original lo
-      // conserva.
-      return this.book(tx, {
+      // conserva. La duración, sí (PG-10: una cita alargada en Google sigue
+      // alargada si después se mueve), y la nueva apunta a la anterior (D-114).
+      const nueva = await this.book(tx, {
         businessId: this.businessId,
         serviceId: cita.service_id,
         staffId: cita.staff_id,
         customerId: cita.customer_id,
         start: newStart,
         origin: cita.origen,
+        durationMin: options.durationMin ?? duracionMin(cita),
+        ...(options.manual ? { manual: true } : {}),
         ...(cita.notas === null ? {} : { notes: cita.notas }),
       });
+      await this.apuntarOrigen(tx, nueva.id, bookingId);
+      return nueva;
     });
   }
 
@@ -180,8 +186,10 @@ export class SupabaseAdapter implements BookingAdapter {
         customerId: cita.customer_id,
         start: params.existing.newStart,
         origin: cita.origen,
+        durationMin: duracionMin(cita),
         ...(cita.notas === null ? {} : { notes: cita.notas }),
       });
+      await this.apuntarOrigen(tx, changed.id, params.existingBookingId);
       return { created, changed };
     });
   }
@@ -220,11 +228,19 @@ export class SupabaseAdapter implements BookingAdapter {
                p_notas       => ${params.notes ?? null}::text,
                p_origen      => ${params.origin ?? 'agente'}::public.appointment_origen,
                p_external_id => ${params.externalId ?? null}::text,
-               p_manual      => ${params.manual ?? false}::boolean)`;
+               p_manual      => ${params.manual ?? false}::boolean,
+               p_duracion_min => ${params.durationMin ?? null}::integer)`;
     if (!row) {
       throw new Error('book_appointment no devolvió ninguna fila');
     }
     return toBooking(row);
+  }
+
+  /** D-114: la cita movida apunta a la anterior (hereda su entrada de Google y el .ics). */
+  private async apuntarOrigen(tx: TransactionSql, nuevaId: string, anteriorId: string): Promise<void> {
+    await tx`
+      update public.appointments set reprogramada_desde = ${anteriorId}::uuid
+       where id = ${nuevaId}::uuid and business_id = ${this.businessId}::uuid`;
   }
 
   /** Una reserva dentro de una operación de varios pasos: el error dice qué paso falló. */
@@ -274,6 +290,11 @@ export class SupabaseAdapter implements BookingAdapter {
       );
     }
   }
+}
+
+/** Lo que dura la cita (puede no ser lo de su servicio, PG-10). */
+function duracionMin(r: AppointmentRow): number {
+  return Math.round((r.end_at.getTime() - r.start_at.getTime()) / 60_000);
 }
 
 function toBooking(r: AppointmentRow): Booking {

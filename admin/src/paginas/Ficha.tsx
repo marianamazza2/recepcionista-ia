@@ -8,8 +8,8 @@
 // pausar, ni la clave del widget (PC-09): eso es de MAZZMKT.
 // =============================================================================
 // En el orden del cuestionario de alta: negocio, servicios, profesionales,
-// horarios, festivos, reglas, preguntas frecuentes, documentos (Fase 5) y el
-// chat en su web. Arriba,
+// horarios, festivos, reglas, preguntas frecuentes, documentos (Fase 5), el
+// chat en su web y Google Calendar (Fase 7, en Google.tsx). Arriba,
 // "Publicar": lo que falta y lo que conviene revisar (PI-03, PI-18), activar/pausar y el código del widget
 // (PI-09). En horarios: "Copiar a…" entre días y el aviso de PI-18 (horario
 // propio fuera del horario del local: tramos en ámbar, un aviso fijo debajo y
@@ -26,6 +26,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { ErrorApi, type AvisoDeValor, type CitaAfectada, type Documento, type Documentos as DocumentosNegocio, type Negocio, type Profesional, type Servicio, type Tramo } from '../api';
 import { useApiNegocio } from '../negocio-api';
 import { avisosHorario, copiarDia, copiarLibres, estadoDia, fueraDelLocal, LABORABLES, ponerEstado, TODA_LA_SEMANA, trabajaAlgunDia, type EstadoDia } from '../horario';
+import { GoogleCalendar } from './Google';
 import { LogoNoValido, prepararLogo, textoSobre } from '../logo';
 import { Aviso, Bloque, fechaCorta, SEMANA, useAccion } from '../ui';
 
@@ -56,6 +57,7 @@ export function Ficha(p: Props) {
     ['preguntas', 'Preguntas frecuentes'],
     ['documentos', 'Documentos'],
     ['chat', ver === 'panel' ? 'El chat en su web' : 'El chat en tu web'],
+    ['google', 'Google Calendar'],
   ];
   return (
     <div className="grid gap-6 lg:grid-cols-[180px_1fr]">
@@ -81,6 +83,7 @@ export function Ficha(p: Props) {
         <Preguntas {...p} />
         <Documentos {...p} />
         <Chat {...p} />
+        <GoogleCalendar negocio={p.negocio} />
       </div>
     </div>
   );

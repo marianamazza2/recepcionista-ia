@@ -10,7 +10,13 @@
 //   · pinchar un hueco libre → cargar una cita a mano (PI-14: a cualquier hora,
 //     pero nunca fuera de horario, en festivo ni pisando otra; eso lo decide la
 //     base, aquí no se repite ninguna regla);
-//   · pinchar una cita → verla y cancelarla (con su email de aviso, PW-10).
+//   · pinchar una cita → verla, moverla (Fase 7, a mano: el mismo camino que
+//     usa Google Calendar al mover una entrada, PG-10) o cancelarla (con su
+//     email de aviso, PW-10);
+//   · Fase 7 (PG-05): con «bloquear lo ocupado» encendido, lo ocupado en el
+//     Google del negocio sale rayado, sin títulos («Ocupado en Google»). No
+//     impide cargar una cita a mano: eso solo lo decide el horario.
+//   · una cita cancelada borrando su entrada en Google lo dice (PG-06).
 //
 // Sin librería de calendario: una rejilla propia con CSS (D-82). Las que se
 // conocen cobran la vista por profesional, y las dependencias se mantienen
@@ -125,6 +131,12 @@ export function Agenda({ negocio: n }: { negocio: Negocio }) {
       setAbierta(null);
       recargar();
     }, 'Cita cancelada. Si la clienta tiene email, le llega el aviso.');
+  const mover = (c: CitaAgenda, fecha: string, hora: string) =>
+    a.hacer(async () => {
+      await pedir('POST', `citas/${c.id}/mover`, { fecha, hora });
+      setAbierta(null);
+      recargar();
+    }, 'Cita movida. Si la clienta tiene email, le llega el aviso con la nueva hora.');
 
   return (
     <div className="space-y-4">
@@ -159,7 +171,7 @@ export function Agenda({ negocio: n }: { negocio: Negocio }) {
 
       <Aviso error={a.error} ok={a.ok} />
 
-      {abierta ? <DetalleCita cita={abierta} ocupado={a.ocupado} cerrar={() => setAbierta(null)} cancelar={() => void cancelar(abierta)} /> : null}
+      {abierta ? <DetalleCita key={abierta.id} cita={abierta} fecha={fechaDe(datos.dias, abierta)} ocupado={a.ocupado} cerrar={() => setAbierta(null)} cancelar={() => void cancelar(abierta)} mover={(f, h) => void mover(abierta, f, h)} /> : null}
       {hueco ? (
         <CitaAMano
           negocio={n}
@@ -212,6 +224,7 @@ function Lineas({ desde, hasta }: { desde: number; hasta: number }) {
  */
 function Columna({
   tramos,
+  ocupado,
   citas,
   desde,
   hasta,
@@ -221,6 +234,7 @@ function Columna({
   etiquetaProfesional,
 }: {
   tramos: { desde: string; hasta: string; suelto: boolean }[];
+  ocupado: { desde: string; hasta: string }[];
   citas: CitaAgenda[];
   desde: number;
   hasta: number;
@@ -255,6 +269,21 @@ function Columna({
           />
         );
       })}
+      {ocupado.map((o, i) => {
+        const d = Math.max(desde, minutos(o.desde));
+        const h = Math.min(hasta, o.hasta === '24:00' ? 24 * 60 : minutos(o.hasta));
+        if (h <= d) return null;
+        return (
+          <div
+            key={`g${i}`}
+            title={`Ocupado en Google de ${o.desde} a ${o.hasta}: la recepcionista no lo ofrece`}
+            className="ocupado-google pointer-events-none absolute inset-x-0 overflow-hidden px-1 text-[10px] text-slate-500"
+            style={{ top: (d - desde) * PX_POR_MINUTO, height: (h - d) * PX_POR_MINUTO }}
+          >
+            Ocupado en Google
+          </div>
+        );
+      })}
       <Lineas desde={desde} hasta={hasta} />
       {citas.map((c, _i, todas) => {
         const pos = (lugar ??= carriles(todas)).get(c.id) ?? { carril: 0, de: 1 };
@@ -278,6 +307,7 @@ function Columna({
           >
             <span className="font-medium">{c.horaInicio}</span> {c.clienta.nombre ?? c.clienta.telefono}
             <span className="block truncate opacity-80">{c.servicio}{etiquetaProfesional ? ` · ${c.profesional}` : ''}</span>
+            {c.canceladaDesde === 'google_calendar' ? <span className="block truncate no-underline">Cancelada desde Google Calendar</span> : null}
           </button>
         );
       })}
@@ -318,6 +348,8 @@ function RejillaDia({
             <Columna
               key={p.id}
               tramos={dia.tramos.filter((t) => t.staffId === p.id)}
+              // El Google es del negocio: lo ocupado vale para todo el equipo.
+              ocupado={dia.ocupado ?? []}
               citas={dia.citas.filter((c) => c.staffId === p.id)}
               desde={desde}
               hasta={hasta}
@@ -367,6 +399,7 @@ function RejillaSemana({
               key={d.fecha}
               // En la semana se junta a todo el equipo: un día cerrado se ve cerrado.
               tramos={unirTramos(d.tramos)}
+              ocupado={d.ocupado ?? []}
               citas={d.citas}
               desde={desde}
               hasta={hasta}
@@ -404,7 +437,28 @@ export function unirTramos(tramos: { desde: string; hasta: string; suelto: boole
 // Detalle de una cita y cargar una a mano
 // -----------------------------------------------------------------------------
 
-function DetalleCita({ cita: c, ocupado, cerrar, cancelar }: { cita: CitaAgenda; ocupado: boolean; cerrar: () => void; cancelar: () => void }) {
+/** El día de la agenda en que está esa cita. */
+function fechaDe(dias: DiaAgenda[], c: CitaAgenda): string {
+  return dias.find((d) => d.citas.some((x) => x.id === c.id))?.fecha ?? dias[0]!.fecha;
+}
+
+function DetalleCita({
+  cita: c,
+  fecha,
+  ocupado,
+  cerrar,
+  cancelar,
+  mover,
+}: {
+  cita: CitaAgenda;
+  fecha: string;
+  ocupado: boolean;
+  cerrar: () => void;
+  cancelar: () => void;
+  mover: (fecha: string, hora: string) => void;
+}) {
+  const [moviendo, setMoviendo] = useState(false);
+  const [destino, setDestino] = useState({ fecha, hora: c.horaInicio });
   return (
     <div role="dialog" aria-label="La cita" className="tarjeta">
       <div className="flex items-start gap-3">
@@ -413,19 +467,44 @@ function DetalleCita({ cita: c, ocupado, cerrar, cancelar }: { cita: CitaAgenda;
           <p className="mt-1 text-sm text-slate-600">Con {c.profesional}</p>
           <p className="mt-1 text-sm">{c.clienta.nombre ?? 'Sin nombre'} · {c.clienta.telefono}{c.clienta.email ? ` · ${c.clienta.email}` : ''}</p>
           {c.notas ? <p className="mt-1 text-sm text-slate-500">{c.notas}</p> : null}
-          <p className="mt-1 text-xs text-slate-400">{ESTADO[c.estado]} · la cargó {ORIGEN[c.origen]}</p>
+          <p className="mt-1 text-xs text-slate-400">
+            {ESTADO[c.estado]}
+            {c.canceladaDesde === 'google_calendar' ? ' desde Google Calendar' : ''} · la cargó {ORIGEN[c.origen]}
+          </p>
         </div>
         <button type="button" className="boton-suave ml-auto" onClick={cerrar}>Cerrar</button>
       </div>
       {c.estado === 'confirmada' ? (
-        <button
-          type="button"
-          className="boton-peligro mt-4"
-          disabled={ocupado}
-          onClick={() => confirm(`¿Cancelar la cita de ${c.clienta.nombre ?? c.clienta.telefono} a las ${c.horaInicio}?${c.clienta.email ? ' Le llegará un email de cancelación.' : ''}`) && cancelar()}
-        >
-          Cancelar la cita
-        </button>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <button type="button" className="boton-suave" disabled={ocupado} onClick={() => setMoviendo(!moviendo)}>
+            Mover la cita
+          </button>
+          <button
+            type="button"
+            className="boton-peligro"
+            disabled={ocupado}
+            onClick={() => confirm(`¿Cancelar la cita de ${c.clienta.nombre ?? c.clienta.telefono} a las ${c.horaInicio}?${c.clienta.email ? ' Le llegará un email de cancelación.' : ''}`) && cancelar()}
+          >
+            Cancelar la cita
+          </button>
+        </div>
+      ) : null}
+      {c.estado === 'confirmada' && moviendo ? (
+        <div className="mt-3 rounded-md bg-slate-50 p-3">
+          <p className="text-xs text-slate-500">Con la misma profesional y el mismo servicio. No se puede fuera de horario, en festivo ni encima de otra cita.</p>
+          <div className="mt-2 flex flex-wrap items-end gap-2">
+            <label className="block"><span className="etiqueta">Día</span><input className="campo w-auto" type="date" value={destino.fecha} onChange={(e) => setDestino({ ...destino, fecha: e.target.value })} /></label>
+            <label className="block"><span className="etiqueta">Hora</span><input className="campo w-auto" type="time" value={destino.hora} onChange={(e) => setDestino({ ...destino, hora: e.target.value })} /></label>
+            <button
+              type="button"
+              className="boton"
+              disabled={ocupado || !destino.fecha || !destino.hora || (destino.fecha === fecha && destino.hora === c.horaInicio)}
+              onClick={() => mover(destino.fecha, destino.hora)}
+            >
+              Moverla aquí
+            </button>
+          </div>
+        </div>
       ) : null}
     </div>
   );

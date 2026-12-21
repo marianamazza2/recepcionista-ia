@@ -19,6 +19,11 @@
 //   · PC-09: el tope no se ve ni se cambia desde aquí (lo quita `ver: portal`).
 //   · Los chats (PC-17, Fase 9b): un chat de otro negocio, o borrado, da 404
 //     igual que uno que no existe.
+//   · Fase 7: `google/vuelta` es la dirección a la que vuelve Google al
+//     conectar el calendario (registrada tal cual en Google Cloud). No lleva
+//     sesión (es una redirección del navegador): el negocio sale del `state`
+//     de un solo uso que dejó la sesión al pedir conectar (PC-02), nunca de
+//     la URL. Termina redirigiendo al portal con ?google=conectado|cancelado|error.
 //   · Los adjuntos (PC-21): se suben de uno en uno, en binario (no en JSON),
 //     hasta 4 MB; el tipo se mira en los bytes. Un adjunto de otro negocio da
 //     404. Se mandan después con el mensaje, por su id.
@@ -49,6 +54,8 @@ import {
   type SesionPortal,
 } from '../../db/portal.js';
 import { leerNegocio } from '../../db/negocios.js';
+import { usarConexionPendiente } from '../../db/calendario.js';
+import { terminarConexion } from '../../calendario/conexion.js';
 import { enviarCodigoPortal } from '../../portal/email.js';
 import { hashPassword, problemaConPassword, verificarPassword } from '../../portal/password.js';
 import { json, leerJson, PeticionNoValida } from '../http.js';
@@ -129,6 +136,28 @@ export function createPortalApi(deps: PortalDeps): (req: Request, ctx: ContextoP
           onError(err);
         }
         return json({ negocio: n.nombre, email: taparEmail(r.invitacion.email), codigoEstado: estado });
+      }
+
+      // --- Fase 7: la vuelta de Google al conectar el calendario (PG-04) ----------------
+      if (ruta === 'google/vuelta') {
+        if (req.method !== 'GET') return json({ error: 'metodo_no_permitido' }, 405);
+        const volver = (r: 'conectado' | 'cancelado' | 'error') =>
+          new Response(null, { status: 302, headers: { location: `${(deps.portalUrl ?? deps.baseUrl).replace(/\/+$/, '')}/portal/?google=${r}#/configuracion`, 'cache-control': 'no-store' } });
+        const code = url.searchParams.get('code') ?? '';
+        const state = url.searchParams.get('state') ?? '';
+        if (url.searchParams.get('error') || !code || !state || state.length > 200 || code.length > 2000) {
+          // El negocio dijo que no en Google: el state se gasta igual (de un solo uso).
+          if (state && state.length <= 200) await usarConexionPendiente(deps.sql, state, new Date());
+          return volver('cancelado');
+        }
+        if (!deps.google) return volver('error');
+        const r = await terminarConexion(
+          { sql: deps.sql, email: deps.email, baseUrl: deps.baseUrl, google: deps.google, onError, ...(deps.segundoPlano ? { segundoPlano: deps.segundoPlano } : {}) },
+          { code, state },
+          // El state caduca con el reloj de verdad (seguridad), no con el del agente.
+          new Date(),
+        );
+        return volver(r.ok ? 'conectado' : 'error');
       }
 
       if (ruta === 'cuenta') {

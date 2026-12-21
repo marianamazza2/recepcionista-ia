@@ -17,7 +17,15 @@
 //     agente (PW-18, PI-14).
 //   · cancelarCitaManual: recepción puede cancelar siempre (PR-07); el email
 //     de cancelación sale igual que por el chat (PW-10), solo si estaba
-//     confirmada.
+//     confirmada. Fase 7 (PG-06): si la canceló el negocio borrando su
+//     entrada en Google, queda marcada «cancelada desde Google Calendar».
+//   · moverCitaManual (Fase 7, DoD 4 y 11; PG-10): mover una cita desde la
+//     agenda del portal o del panel, o porque el negocio la movió o le cambió
+//     la duración en su Google. Misma profesional y servicio (PR-05), como
+//     recepción (sin rejilla ni antelación, PR-04: horario, festivos, solapes
+//     y margen siguen) y con el email de «cita movida» (PW-09) o, si solo
+//     cambió la duración, «tu cita ha cambiado» (PG-10). Es LA función de
+//     mover para todos: la vuelta de Google no tiene atajos.
 // =============================================================================
 
 import type { Sql, TransactionSql } from 'postgres';
@@ -42,6 +50,8 @@ export interface CitaAgenda {
   horaFin: string;
   estado: 'confirmada' | 'cancelada' | 'completada' | 'no_show';
   origen: 'agente' | 'manual' | 'externo';
+  /** PG-06: 'google_calendar' si se canceló borrando su entrada en Google. */
+  canceladaDesde: 'google_calendar' | null;
   servicio: string;
   profesional: string;
   staffId: string;
@@ -62,9 +72,9 @@ async function citasDelDia(tx: TransactionSql, businessId: string, fecha: string
   const desde = inicioDelDia(fecha, timezone);
   const hasta = inicioDelDia(sumarDias(fecha, 1), timezone);
   const rows = await tx<
-    { id: string; start_at: Date; end_at: Date; estado: CitaAgenda['estado']; origen: CitaAgenda['origen']; servicio: string; profesional: string; staff_id: string; nombre: string | null; telefono: string; email: string | null; notas: string | null }[]
+    { id: string; start_at: Date; end_at: Date; estado: CitaAgenda['estado']; origen: CitaAgenda['origen']; cancelada_desde: CitaAgenda['canceladaDesde']; servicio: string; profesional: string; staff_id: string; nombre: string | null; telefono: string; email: string | null; notas: string | null }[]
   >`
-    select a.id, a.start_at, a.end_at, a.estado, a.origen, s.nombre as servicio, st.nombre as profesional, a.staff_id,
+    select a.id, a.start_at, a.end_at, a.estado, a.origen, a.cancelada_desde, s.nombre as servicio, st.nombre as profesional, a.staff_id,
            c.nombre, c.telefono, c.email, a.notas
       from public.appointments a
       join public.services s   on s.business_id = a.business_id and s.id = a.service_id
@@ -81,6 +91,7 @@ async function citasDelDia(tx: TransactionSql, businessId: string, fecha: string
     horaFin: utcToLocal(r.end_at, timezone).hora,
     estado: r.estado,
     origen: r.origen,
+    canceladaDesde: r.cancelada_desde,
     servicio: r.servicio,
     profesional: r.profesional,
     staffId: r.staff_id,
@@ -103,6 +114,8 @@ export interface DiaAgenda {
   fecha: string; // 'YYYY-MM-DD' local
   tramos: TramoAgenda[];
   citas: CitaAgenda[];
+  /** PG-05: lo ocupado en el Google del negocio ese día, sin títulos ('HH:MM' locales). */
+  ocupado: { desde: string; hasta: string }[];
 }
 
 export interface AgendaRango {
@@ -138,7 +151,17 @@ export async function agendaDelRango(sql: Sql, businessId: string, desde: string
            order by t.desde`;
         for (const f of filas) tramos.push({ staffId: p.id, desde: f.desde, hasta: f.hasta, suelto: f.suelto });
       }
-      out.push({ fecha, tramos, citas: await citasDelDia(tx, businessId, fecha, b.timezone) });
+      // PG-05: solo con el ajuste encendido; sin el título (puede ser algo personal).
+      const ocupado = await tx<{ desde: string; hasta: string }[]>`
+        select to_char(greatest(o.desde, ${inicioDelDia(fecha, b.timezone)}) at time zone ${b.timezone}, 'HH24:MI') as desde,
+               case when o.hasta >= ${inicioDelDia(sumarDias(fecha, 1), b.timezone)} then '24:00'
+                    else to_char(o.hasta at time zone ${b.timezone}, 'HH24:MI') end as hasta
+          from public.calendario_ocupado o
+          join public.businesses bb on bb.id = o.business_id
+         where o.business_id = ${businessId}::uuid and bb.google_bloquear_ocupado
+           and o.hasta > ${inicioDelDia(fecha, b.timezone)} and o.desde < ${inicioDelDia(sumarDias(fecha, 1), b.timezone)}
+         order by o.desde`;
+      out.push({ fecha, tramos, citas: await citasDelDia(tx, businessId, fecha, b.timezone), ocupado });
     }
     return { desde, dias: out, profesionales: profesionales.map((p) => ({ id: p.id, nombre: p.nombre })) };
   });
@@ -214,8 +237,16 @@ export async function cargarCitaManual(
   return { cita, email: aviso };
 }
 
-/** Cancela desde la agenda. Devuelve si se canceló ahora (false si ya lo estaba). */
-export async function cancelarCitaManual(deps: CitasManualesDeps, businessId: string, appointmentId: string): Promise<boolean> {
+/**
+ * Cancela desde la agenda (o desde Google, PG-06). Devuelve si se canceló
+ * ahora (false si ya lo estaba).
+ */
+export async function cancelarCitaManual(
+  deps: CitasManualesDeps,
+  businessId: string,
+  appointmentId: string,
+  opciones: { desde?: 'google_calendar' } = {},
+): Promise<boolean> {
   const [antes] = await inTenant(
     deps.sql,
     businessId,
@@ -224,7 +255,49 @@ export async function cancelarCitaManual(deps: CitasManualesDeps, businessId: st
   );
   await new SupabaseAdapter({ sql: deps.sql, businessId }).cancelBooking(appointmentId);
   if (antes?.estado !== 'confirmada') return false;
+  if (opciones.desde) {
+    await inTenant(deps.sql, businessId, (tx) => tx`
+      update public.appointments set cancelada_desde = ${opciones.desde!}
+       where business_id = ${businessId}::uuid and id = ${appointmentId}::uuid`);
+  }
   const config = await loadBusinessConfig(deps.sql, { id: businessId });
   await enviarCancelacion({ sql: deps.sql, email: deps.email, baseUrl: deps.baseUrl, ...(deps.onError ? { onError: deps.onError } : {}) }, config, appointmentId);
   return true;
+}
+
+/** Dónde va la cita movida: una hora local o un instante (Google), y si cambia la duración. */
+export interface MovimientoCita {
+  inicio: { fecha: string; hora: string } | Date;
+  /** PG-10: la duración nueva. Sin ella, la que tenía. */
+  duracionMin?: number;
+}
+
+/**
+ * Mueve una cita (PR-05: misma profesional y servicio) como recepción
+ * (PR-04). Si la hora nueva no cabe, lanza el error del motor y la cita queda
+ * como estaba. Le manda a la clienta «cita movida» (PW-09) o, si solo cambió
+ * la duración, «tu cita ha cambiado» (PG-10). Devuelve la cita nueva.
+ */
+export async function moverCitaManual(
+  deps: CitasManualesDeps,
+  businessId: string,
+  appointmentId: string,
+  m: MovimientoCita,
+): Promise<{ cita: Booking; email: ResultadoConfirmacion | null; soloDuracion: boolean }> {
+  const config = await loadBusinessConfig(deps.sql, { id: businessId });
+  const [antes] = await inTenant(deps.sql, businessId, (tx) => tx<{ start_at: Date }[]>`
+    select start_at from public.appointments where business_id = ${businessId}::uuid and id = ${appointmentId}::uuid`);
+  const inicio = m.inicio instanceof Date ? m.inicio : localToUtc(m.inicio.fecha, m.inicio.hora, config.timezone);
+  const cita = await new SupabaseAdapter({ sql: deps.sql, businessId }).rescheduleBooking(appointmentId, inicio, {
+    manual: true,
+    ...(m.duracionMin !== undefined ? { durationMin: m.duracionMin } : {}),
+  });
+  const soloDuracion = antes !== undefined && antes.start_at.getTime() === inicio.getTime();
+  const email = await enviarConfirmacion(
+    { sql: deps.sql, email: deps.email, baseUrl: deps.baseUrl, ...(deps.onError ? { onError: deps.onError } : {}) },
+    config,
+    cita.id,
+    soloDuracion ? 'cambiada' : 'confirmada',
+  );
+  return { cita, email, soloDuracion };
 }

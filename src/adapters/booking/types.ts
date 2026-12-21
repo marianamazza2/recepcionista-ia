@@ -52,6 +52,19 @@ export interface CreateBookingParams {
    * núcleo del agente no lo usa nunca.
    */
   manual?: boolean;
+  /**
+   * PG-10 (Fase 7): la cita dura esto en vez de lo de su servicio (el negocio
+   * la estiró o la acortó en su Google Calendar). El núcleo no lo usa nunca.
+   */
+  durationMin?: number;
+}
+
+/** Opciones de rescheduleBooking para quien no es el agente (Fase 7, PG-10). */
+export interface RescheduleOptions {
+  /** PR-04: como recepción, sin rejilla ni antelación (el negocio moviendo en Google o en el portal). */
+  manual?: boolean;
+  /** PG-10: la duración nueva. Sin ella, la de la cita que se mueve. */
+  durationMin?: number;
 }
 
 export interface Booking {
@@ -98,9 +111,12 @@ export interface BookingAdapter {
 
   /**
    * Cancela y crea en la misma transacción, con la misma profesional y el mismo
-   * servicio. Si la nueva no entra, la original queda intacta.
+   * servicio. Si la nueva no entra, la original queda intacta. La nueva
+   * conserva la duración de la anterior y apunta a ella (reprogramada_desde,
+   * D-114: hereda su entrada de Google Calendar). `options` (Fase 7) solo lo
+   * usan el portal y la vuelta de Google: el núcleo nunca lo pasa.
    */
-  rescheduleBooking(bookingId: string, newStart: Date): Promise<Booking>;
+  rescheduleBooking(bookingId: string, newStart: Date, options?: RescheduleOptions): Promise<Booking>;
 
   /**
    * PR-08: mueve (misma profesional y servicio, PR-05) o anula una cita y

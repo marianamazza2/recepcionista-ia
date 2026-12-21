@@ -17,6 +17,10 @@
 //                      Sin ellas, el de prueba (el email sale en los logs).
 //   TAREAS_SECRET      Fase 6: el secreto de /api/tareas/recordatorios (lo
 //                      llama pg_cron cada 15 minutos). Sin él, la ruta da 503.
+//   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, INTEGRACIONES_CLAVE  Fase 7: Google
+//                      Calendar. Sin las tres, la sección dice «no disponible»
+//                      y no se copia nada. Lo que va después de responder
+//                      (copiar a Google) sigue con waitUntil (Fluid Compute).
 //
 // Email: emailDesdeEnv (src/adapters/email/index.ts) elige Resend o el de prueba.
 //
@@ -30,6 +34,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { emailDesdeEnv } from '../adapters/email/index.js';
 import { authPanelDesdeEnv } from '../api/admin/auth.js';
 import { createApi } from '../api/app.js';
+import { enSegundoPlano, googleDesdeEnv } from '../calendario/deps.js';
 import { aRequest, enviar } from '../api/node.js';
 import { tituladorConIA } from '../alta/agente.js';
 import { lectorDesdeEnv } from '../conocimiento/leer.js';
@@ -63,6 +68,8 @@ function crearApi(): ReturnType<typeof createApi> {
     ...(process.env.TAREAS_SECRET?.trim() ? { tareasSecret: process.env.TAREAS_SECRET.trim() } : {}),
     baseUrl: publicUrl(),
     auth: authPanelDesdeEnv(),
+    google: googleDesdeEnv(publicUrl()),
+    segundoPlano: enSegundoPlano((e) => console.error(`[error] ${e instanceof Error ? `${e.name}: ${e.message}` : String(e)}`)),
     onError: (e) => console.error(`[error] ${e instanceof Error ? `${e.name}: ${e.message}` : String(e)}`),
   });
 }

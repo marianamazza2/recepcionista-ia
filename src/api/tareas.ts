@@ -9,10 +9,16 @@
 //
 // Es idempotente: si se llama dos veces seguidas, la segunda no manda nada
 // (lo garantiza la base, email_messages_un_recordatorio_por_hora).
+//
+// Fase 7 (D-113, D-117): la misma pasada hace también lo de Google Calendar
+// (calendario/tarea.ts): reintentar la cola, leer lo cambiado en Google por si
+// se perdió un aviso, rehacer lo ocupado (PG-05) y renovar los avisos. Así no
+// hay que programar otra tarea en pg_cron.
 // =============================================================================
 
 import { timingSafeEqual } from 'node:crypto';
 
+import { pasadaGoogle } from '../calendario/tarea.js';
 import { enviarRecordatorios } from '../citas/recordatorios.js';
 import { json } from './http.js';
 import type { ApiDeps } from './app.js';
@@ -33,5 +39,8 @@ export async function tareaRecordatorios(deps: ApiDeps, req: Request): Promise<R
     { sql: deps.sql, email: deps.email, baseUrl: deps.baseUrl, ...(deps.onError ? { onError: deps.onError } : {}) },
     deps.now ? deps.now() : new Date(),
   );
-  return json(resumen, 200);
+  const google = deps.google
+    ? await pasadaGoogle({ sql: deps.sql, email: deps.email, baseUrl: deps.baseUrl, google: deps.google, ...(deps.onError ? { onError: deps.onError } : {}) })
+    : null;
+  return json({ ...resumen, ...(google ? { google } : {}) }, 200);
 }

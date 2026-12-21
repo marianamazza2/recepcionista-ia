@@ -25,6 +25,7 @@
 
 import { randomUUID } from 'node:crypto';
 
+import type { GoogleDeps } from '../../calendario/deps.js';
 import { procesarMensajeWeb, type WebChatDeps } from '../../adapters/channels/web-widget.js';
 import type { ModelClient } from '../../core/agent.js';
 import {
@@ -68,6 +69,10 @@ export interface AdminDeps extends WebChatDeps {
    * espera y el modelo de CONOCIMIENTO_MODEL). De serie, `model` y el modelo del chat.
    */
   lector?: { model: ModelClient; modelo: string };
+  /** Fase 7: Google Calendar (googleDesdeEnv). Sin él, la sección dice «no disponible» y no se copia nada. */
+  google?: GoogleDeps | null;
+  /** Fase 7: lo que sigue después de responder (Vercel: waitUntil; los tests lo recogen). */
+  segundoPlano?: (p: Promise<unknown>) => void;
 }
 
 export interface ContextoAdmin {

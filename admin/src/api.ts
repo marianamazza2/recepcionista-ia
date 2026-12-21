@@ -298,6 +298,8 @@ export interface CitaAgenda {
   staffId: string;
   clienta: Clienta;
   notas: string | null;
+  /** Fase 7 (PG-06): se canceló borrando su entrada en Google Calendar. */
+  canceladaDesde: 'google_calendar' | null;
 }
 
 /** PC-16: un tramo trabajado ese día, para dibujar la columna. */
@@ -313,6 +315,25 @@ export interface DiaAgenda {
   fecha: string;
   tramos: TramoAgenda[];
   citas: CitaAgenda[];
+  /** PG-05: lo ocupado en Google ese día, sin títulos; solo con «bloquear lo ocupado» encendido. */
+  ocupado: { desde: string; hasta: string }[];
+}
+
+/** Fase 7: Google Calendar del negocio (src/calendario/conexion.ts · estadoGoogle). */
+export interface EstadoGoogle {
+  disponible: boolean;
+  estado: 'sin_conectar' | 'conectada' | 'desconectada';
+  conectadaAt: string | null;
+  desconexion: 'negocio' | 'mariana' | 'permiso' | 'calendario_borrado' | null;
+  calendario: string | null;
+  bloquearOcupado: boolean;
+  aviso: string;
+  avisos: { id: string; tipo: 'no_cabe' | 'ocupado_encima' | 'borrados_en_masa' | 'desconectada'; texto: string; creado: string }[];
+  borradosEnEspera: { id: string; cuando: string; profesional: string; servicio: string }[];
+  /** Solo el panel. */
+  ultimoError?: { texto: string; cuando: string } | null;
+  cola?: { pendientes: number; atascadas: number };
+  sincronizadaAt?: string | null;
 }
 
 export interface Agenda {
