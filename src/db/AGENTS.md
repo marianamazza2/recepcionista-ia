@@ -32,6 +32,11 @@ Funciones pequeñas y explícitas sobre la librería `postgres`. Sin ORM, sin
   `panel.personas`, que no es de ningún negocio.
 - **SQL con tagged templates** (`` tx`… ${valor}` ``), nunca concatenando
   strings. Esquema explícito (`public.messages`).
+- **Fuera de una transacción, toda consulta lleva al menos un `${parámetro}`**
+  (T-06), aunque el valor sea fijo. Sin ninguno, y con más peticiones a la vez
+  que conexiones, el pooler de Vercel (modo transacción) deja la conexión
+  colgada. En local no se ve: lo vigila `tests/consultas-sin-parametros.test.ts`
+  en todo `src/` menos `src/cli/`.
 - **Concurrencia en la base**, no en memoria: `on conflict do nothing` sobre
   las `UNIQUE`, advisory locks de transacción (`pg_advisory_xact_lock`).
   El servidor puede tener varias instancias (Vercel).

@@ -25,7 +25,7 @@ import { estadoDelAlta } from '../src/db/portal.js';
 import { costeDelMes, informeConsumo } from '../src/db/usage.js';
 import { herramientas, ModeloSimulado, texto, type Guion } from './helpers/modelo-simulado.js';
 
-vi.setConfig({ testTimeout: 120_000 });
+vi.setConfig({ testTimeout: Number(process.env.TEST_TIMEOUT_MS ?? 120_000) }); // contra la nube, más (tests/AGENTS.md)
 
 const sql = createSql(undefined, { max: 6 });
 const AHORA = localToUtc('2030-10-14', '10:00', 'Europe/Madrid'); // lunes

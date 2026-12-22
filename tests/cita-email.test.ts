@@ -266,7 +266,7 @@ describe('cancelar por el chat: código (PA-16) y email de cancelación (PW-10)'
     expect(filas.map((f) => f.tipo)).toEqual(['confirmacion', 'codigo', 'cancelacion']);
     expect(filas[1]!.texto).toContain(CODIGO_TAPADO);
     expect(filas[1]!.texto).not.toMatch(/\b\d{6}\b/);
-  }, 60_000); // varios mensajes por el widget: contra la nube, en modo transacción, pasa de 20 s
+  }, Number(process.env.TEST_TIMEOUT_MS ?? 60_000)); // varios mensajes por el widget: contra la nube, en modo transacción, pasa de 20 s
 
   it('sin email, el chat no puede cancelar: hay que llamar', async () => {
     // PN-07: ya no se reserva sin email; esto es una clienta de antes, con su cita.

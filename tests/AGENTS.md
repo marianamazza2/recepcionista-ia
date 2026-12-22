@@ -55,6 +55,19 @@ sin perder datos. Requiere la migración `20261102120000_horarios_sin_solape`.
 `tests/admin-api.test.ts` sube el tiempo por test a
 120 s: cada uno da de alta un negocio entero, y contra la nube tarda.
 
+**Contra la nube** (≈ 270 ms por consulta desde esta máquina) los límites se
+quedan cortos y las pruebas se cortan sin que haya un fallo. Dales margen con
+`TEST_TIMEOUT_MS`, que respetan los archivos con límite propio:
+`TEST_TIMEOUT_MS=1800000 ./scripts/con-supabase.sh npx vitest run --testTimeout 1800000 --hookTimeout 600000`.
+La tanda entera tarda casi una hora. Se puede partir en procesos, uno por
+archivo y con `SUPABASE_POOLER_MODO=transaccion`, **solo** con los que crean su
+propio negocio: los que usan las clientas de test de Estética Aurora (`agent`,
+`booking-adapter`, `esquemas-herramientas`, `prompt`, `tools`) van en serie
+entre ellos, en un mismo proceso.
+`google-calendar` tampoco se parte: `empujarCola` vacía la cola de **todos**
+los negocios, y cada proceso tiene su propio Google simulado, así que dos a la
+vez se quitan las citas (fallos falsos, 22/12/2026).
+
 ## Reglas
 
 1. **Confirman de verdad y limpian a mano** (D-37). No hay `ROLLBACK` como en

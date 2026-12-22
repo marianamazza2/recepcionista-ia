@@ -41,7 +41,7 @@ import { guardarPersonaPanel } from '../src/db/personas.js';
 import { AuthFalsa } from './helpers/auth-falsa.js';
 import { ModeloSimulado } from './helpers/modelo-simulado.js';
 
-vi.setConfig({ testTimeout: 120_000 });
+vi.setConfig({ testTimeout: Number(process.env.TEST_TIMEOUT_MS ?? 120_000) }); // contra la nube, más (tests/AGENTS.md)
 
 const sql = createSql(undefined, { max: 6 });
 const AHORA = localToUtc('2030-10-14', '10:00', 'Europe/Madrid'); // lunes
@@ -739,5 +739,5 @@ describe('plan de pruebas · Fase 7', () => {
     const todas = [...falso.calendarios.keys()].flatMap((c) => falso.entradas(c));
     expect(todas).toHaveLength(100);
     expect(new Set(todas.map((e) => e.id)).size).toBe(100);
-  }, 120_000);
+  }, Number(process.env.TEST_TIMEOUT_MS ?? 120_000));
 });

@@ -16,9 +16,11 @@ configuraciones. Spec completo en [`_specs/`](_specs/).
 > esquema está como está y las trampas conocidas (zonas horarias, buffers,
 > `service_role` y RLS).
 
-**Estado: Fase 7 (Google Calendar) construida en local el 21/12/2026** (rama
-`fase-7-spec`), probada con un Google inventado y con una cuenta de pruebas de
-Google de verdad (plan de pruebas: 55 de 58 OK); faltan la nube (los otros 3) y el cierre. Ver [Google Calendar (Fase
+**Estado: Fase 7 (Google Calendar) construida el 21/12/2026** (rama
+`fase-7-spec`), probada con un Google inventado, con una cuenta de pruebas de
+Google de verdad y contra la base de la nube, con su migración ya aplicada
+(plan de pruebas: 56 de 58 OK); faltan el merge y las 2 pruebas en la web
+publicada. Ver [Google Calendar (Fase
 7)](#google-calendar-fase-7). **Fase 6 (recordatorios) cerrada el 10/12/2026.** Antes, **Fase 9**
 (portal del cliente y alta por chat) cerrada el 20/11/2026, en local y en la nube, con el portal publicado en
 https://recepcionista-ia-api.vercel.app/portal/ (solo con el enlace de
@@ -150,7 +152,7 @@ tests/                   tests TypeScript (motor, herramientas, prompt, loop, wi
 | `20261113130000_borrado_y_avisos` | PD-13: `app.borrar_conversaciones_vencidas()` (el texto del chat caduca a los 6 meses; la conversación, la ficha, las citas y el consumo se quedan) y `app.borrar_clienta()` (derecho de supresión: su texto fuera, sus conversaciones desligadas, su ficha anónima y sus citas en pie). PI-20: `app.profesional_trabaja_algun_dia()` y `negocio_lo_que_falta()` ya no cuenta a quien no trabaja ningún día. Aplicada en local y en la nube (13/11/2026: SQL 14/14 y TypeScript 222/222 por los dos modos del pooler) |
 | `20261122120000_adjuntos_del_portal` | Fase 9b: `portal.adjuntos` (fotos y PDF del chat del portal, PC-21) y el borrado de PD-13 que también se los lleva. Aplicada en local y en la nube (22/11/2026: SQL 17/17 y TypeScript 266/266 en la nube, en los dos modos del pooler) |
 | `20261121120000_chats_del_portal` | Fase 9b: `conversations.titulo`, `oculta_at` y `continua_de` (varios chats en el portal, PC-17) y `portal.alta.secciones_hechas` (el alta por temas, PC-18). Aplicada en local y en la nube (21/11/2026: SQL 16/16 y TypeScript 261/261 en la nube; el portal publicado, probado con un negocio inventado) |
-| `20261221120000_google_calendar` | Fase 7: `google_conexiones` (el `state` del OAuth, solo su hash), `calendario_entradas` (una por cita, id fijo), `calendario_cola` (la escribe el trigger `app.encolar_calendario`, D-113), `calendario_ocupado` (PG-05) y `calendario_avisos`; estado de la conexión en `integrations`; `appointments.reprogramada_desde` y `cancelada_desde`; `businesses.google_bloquear_ocupado`; `p_duracion_min` en `slot_es_valido` y `book_appointment` (PG-10) y `RA012`. Aplicada solo en local (21/12/2026); la nube espera el visto bueno |
+| `20261221120000_google_calendar` | Fase 7: `google_conexiones` (el `state` del OAuth, solo su hash), `calendario_entradas` (una por cita, id fijo), `calendario_cola` (la escribe el trigger `app.encolar_calendario`, D-113), `calendario_ocupado` (PG-05) y `calendario_avisos`; estado de la conexión en `integrations`; `appointments.reprogramada_desde` y `cancelada_desde`; `businesses.google_bloquear_ocupado`; `p_duracion_min` en `slot_es_valido` y `book_appointment` (PG-10) y `RA012`. Aplicada en local (21/12/2026) y en la nube (22/12/2026: SQL 20/20 y las 326 pruebas TypeScript, repartidas entre los dos modos del pooler) |
 | `20261119120000_portal_cliente` | Fase 9: esquema `portal` (invitaciones con hash y caducidad, códigos, cuentas, sesiones y estado del alta), `staff_turnos_sueltos` (PC-06) y `conversations.alta` (PC-14); `tramos_efectivos` y `slot_es_valido` aplican los turnos sueltos. Aplicada en local y en la nube (20/11/2026: SQL 15/15 y TypeScript 256/256 por los dos modos del pooler) |
 
 ### Las dos garantías que ya están puestas
@@ -726,6 +728,7 @@ crea una tabla nueva y se olvida de activarle RLS o de darle política.**
 | `tests/widget-api.test.ts` | El endpoint del widget: solo lo público en la config, dominio no permitido, sesión y token de otro negocio, PW-03 (2 h), idempotencia (también simultánea, con una sola cita y un solo SMS), orden de dos mensajes a la vez, límites PW-05, tope PW-04, consumo y errores |
 | `tests/cita-email.test.ts` | PW-18: el email de prueba al reservar (sin el tratamiento, enlace, `.ics`, sin token en la base), sin email no se manda nada, email fallido sin perder la cita; cancelar por el chat solo con el código (PA-16) y su aviso sin enlace (PW-10); la página del enlace (dos pasos, PR-07, token caducado) |
 | `tests/codigo.test.ts` | PA-17: identificar por email (mayúsculas, mismo móvil con dos emails, ficha antigua sin email, sin email, email mal escrito, no cambiar de persona); PA-16: sin código no se ve, cancela ni mueve (ni se describe la cita que choca), con el código sí; hash, 3 intentos, 10 minutos, 3 por hora, no vale en otra conversación, sin email hay que llamar |
+| `tests/consultas-sin-parametros.test.ts` | T-06: en `src/` ninguna consulta suelta va sin parámetros (colgaban el pooler de Vercel con muchas peticiones a la vez) |
 | `tests/google-calendar.test.ts` | Fase 7, con el Google falso: conectar (PKCE, `state` de un solo uso y caducado (PG-19), tokens cifrados, calendario reutilizado), reservar/mover/cancelar → una entrada al día y sin la clienta, Google caído (PG-08), borrar en Google cancela con su email, borrados en masa (sí y no), mover y cambiar la duración (cabe y no cabe), título, eco y entradas nuevas, permiso retirado, calendario borrado, desconectar, PG-05 (huecos, agenda, todo el día, cita ya reservada), avisos de Google con y sin token, la tarea de 15 minutos y el aislamiento entre negocios |
 | `tests/recordatorios.test.ts` | Fase 6: el texto del recordatorio (sin «confirmar» ni tratamiento); la pasada (sale una vez y a su hora, remitente y «responder a» del negocio, enlace tapado en la base, canceladas, sin email, negocio apagado, fallidos y reintentos, cita movida); los emails en el consumo, fuera del tope (PN-10); la baja y el alta desde el enlace (PN-08); la ruta programada (503, 401, 405, idempotente); Resend con un fetch simulado (A, B con vuelta a A, errores); y lo que añadió el plan de pruebas: completadas, «no vino» y negocio pausado, email sin política ni dirección y con emojis, cancelar desde la página sin otro email, y 200 citas en 5 negocios con el proveedor cayendo a mitad (cada una recibe uno, con su negocio) |
 | `tests/consumo.test.ts` | Eventos de consumo por turno y modelo, mes natural del tope, informe y aviso del 80 % |
@@ -791,7 +794,7 @@ tests siguen en Aurora.
 | Retención y borrado de conversaciones | con PD-11 |
 | Documentos del negocio y búsqueda (base de conocimiento, PB-01 a PB-09) y tope del chat del portal (PC-22) | 5: publicada y cerrada (PR #12, 9/12/2026) |
 | Recordatorios (y el proveedor de email real, PC-15) | 6: publicada y cerrada (PR #14 y #15, 10/12/2026). Resend conectado desde `avisos.mazzmkt.com`; la tarea corre en la nube cada 15 minutos |
-| Las citas en el Google Calendar del negocio (PG-01 a PG-11; la agenda sigue en Tiqsi, no es un `GoogleCalendarAdapter`) | 7: construida en local (21/12/2026, rama `fase-7-spec`) y probada con el Google falso y con el de verdad; faltan la nube y el cierre. Ver [Google Calendar (Fase 7)](#google-calendar-fase-7) |
+| Las citas en el Google Calendar del negocio (PG-01 a PG-11; la agenda sigue en Tiqsi, no es un `GoogleCalendarAdapter`) | 7: construida en local (21/12/2026, rama `fase-7-spec`) y probada con el Google falso, con el de verdad y contra la base de la nube (22/12/2026); faltan el merge y las 2 pruebas en la web publicada. Ver [Google Calendar (Fase 7)](#google-calendar-fase-7) |
 | RGPD de los datos de salud: contrato de encargado, aviso de privacidad, registro de accesos (PD-11) | después de la 7 |
 | WhatsApp (empresa dada de alta y verificación en Meta) | 8, después del RGPD |
 | Supabase Pro (el gratuito se pausa tras unos días sin uso) | antes del primer cliente real |

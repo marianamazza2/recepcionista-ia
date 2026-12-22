@@ -87,7 +87,7 @@ export async function negociosConectados(sql: Sql): Promise<string[]> {
   const rows = await sql<{ business_id: string }[]>`
     select i.business_id from public.integrations i
       join public.businesses b on b.id = i.business_id
-     where i.tipo = 'google_calendar' and i.activa and i.estado = 'conectada'
+     where i.tipo = ${'google_calendar'} and i.activa and i.estado = 'conectada'
      order by i.business_id`;
   return rows.map((r) => r.business_id);
 }

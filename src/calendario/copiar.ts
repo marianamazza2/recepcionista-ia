@@ -141,9 +141,10 @@ async function copiarCita(deps: CalendarioDeps, abierto: EspejoAbierto, business
 
 /** Los negocios con algo en la cola que ya toca (después de cada petición que cambia algo). */
 export async function negociosConColaPendiente(deps: Pick<CalendarioDeps, 'sql'>): Promise<string[]> {
+  // Con parámetro a propósito (T-06, src/db/client.ts): corre tras cada petición.
   const rows = await deps.sql<{ business_id: string }[]>`
     select distinct business_id from public.calendario_cola
-     where intentos < 10 and proximo_at <= now() and (reclamada_hasta is null or reclamada_hasta < now())`;
+     where intentos < ${10}::int and proximo_at <= now() and (reclamada_hasta is null or reclamada_hasta < now())`;
   return rows.map((r) => r.business_id);
 }
 
