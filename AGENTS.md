@@ -80,7 +80,7 @@ lo recibe: salen de `portal.sesiones`.
 |---|---|---|
 | Alcance, arquitectura y plan de fases | `_specs/mazzmkt-recepcionista-ia-spec.md` (maestro) | Sí |
 | Qué hay que hacer en una fase | `_specs/fase-N-*.md` | Sí |
-| **Reglas de negocio** (PD-, PR-, PA-, PW-, PI-, PC-) | `_specs/decisiones-producto.md` — **fuente de verdad** | Sí |
+| **Reglas de negocio** (PD-, PR-, PA-, PW-, PI-, PC-, PB-, PN-, PG-, PL-) | `_specs/decisiones-producto.md` — **fuente de verdad** | Sí |
 | Decisiones técnicas ya tomadas (D-NN) y trampas (T-NN) | `docs/DECISIONES.md` | **No** (`docs/` está en `.gitignore`) |
 | Decisiones esperando a Mariana | `docs/DECISIONES-PENDIENTES.md` | No |
 | Por qué una tabla o función es así | El comentario de cabecera de su migración | Sí |

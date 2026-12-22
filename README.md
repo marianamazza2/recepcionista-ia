@@ -16,11 +16,12 @@ configuraciones. Spec completo en [`_specs/`](_specs/).
 > esquema está como está y las trampas conocidas (zonas horarias, buffers,
 > `service_role` y RLS).
 
-**Estado: Fase 7 (Google Calendar) construida el 21/12/2026** (rama
-`fase-7-spec`), probada con un Google inventado, con una cuenta de pruebas de
-Google de verdad y contra la base de la nube, con su migración ya aplicada
-(plan de pruebas: 56 de 58 OK); faltan el merge y las 2 pruebas en la web
-publicada. Ver [Google Calendar (Fase
+**Estado: Fase 7 (Google Calendar) publicada el 22/12/2026** (PR #17),
+probada con un Google inventado, con una cuenta de pruebas de Google de verdad,
+contra la base de la nube y en la web publicada (plan de pruebas: 57 de 58 OK).
+Falta repetir los emails cuando Resend reactive la cuenta, pausada desde el
+22/12/2026: hasta entonces no sale ninguno. En curso: las propuestas del RGPD
+(PL-01 a PL-08, por confirmar). Ver [Google Calendar (Fase
 7)](#google-calendar-fase-7). **Fase 6 (recordatorios) cerrada el 10/12/2026.** Antes, **Fase 9**
 (portal del cliente y alta por chat) cerrada el 20/11/2026, en local y en la nube, con el portal publicado en
 https://recepcionista-ia-api.vercel.app/portal/ (solo con el enlace de
@@ -791,11 +792,11 @@ tests siguen en Aurora.
 | Pendiente | Fase |
 |---|---|
 | SMS (apagado desde PW-18; los recordatorios van por email, PN-02) | si un negocio lo pide (PW-07) |
-| Retención y borrado de conversaciones | con PD-11 |
+| Que el borrado de los 6 meses corra solo y alcance a los emails enviados (PL-06) | con el RGPD |
 | Documentos del negocio y búsqueda (base de conocimiento, PB-01 a PB-09) y tope del chat del portal (PC-22) | 5: publicada y cerrada (PR #12, 9/12/2026) |
 | Recordatorios (y el proveedor de email real, PC-15) | 6: publicada y cerrada (PR #14 y #15, 10/12/2026). Resend conectado desde `avisos.mazzmkt.com`; la tarea corre en la nube cada 15 minutos |
-| Las citas en el Google Calendar del negocio (PG-01 a PG-11; la agenda sigue en Tiqsi, no es un `GoogleCalendarAdapter`) | 7: construida en local (21/12/2026, rama `fase-7-spec`) y probada con el Google falso, con el de verdad y contra la base de la nube (22/12/2026); faltan el merge y las 2 pruebas en la web publicada. Ver [Google Calendar (Fase 7)](#google-calendar-fase-7) |
-| RGPD de los datos de salud: contrato de encargado, aviso de privacidad, registro de accesos (PD-11) | después de la 7 |
+| Las citas en el Google Calendar del negocio (PG-01 a PG-11; la agenda sigue en Tiqsi, no es un `GoogleCalendarAdapter`) | 7: publicada (PR #17, 22/12/2026); falta repetir los emails cuando Resend reactive la cuenta. Ver [Google Calendar (Fase 7)](#google-calendar-fase-7) |
+| RGPD de los datos de salud: contrato de encargado, aviso de privacidad, registro de accesos (PD-11) | en curso: propuestas PL-01 a PL-08 por confirmar (22/12/2026) |
 | WhatsApp (empresa dada de alta y verificación en Meta) | 8, después del RGPD |
 | Supabase Pro (el gratuito se pausa tras unos días sin uso) | antes del primer cliente real |
 
