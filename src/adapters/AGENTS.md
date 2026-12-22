@@ -6,6 +6,7 @@ cambian sin tocar a quien las usa (maestro §7).
 ```
 adapters/
 ├── booking/   la agenda      types.ts (BookingAdapter) · supabase.ts · errors.ts
+├── calendario/ Google Calendar types.ts (CalendarioEspejo, OAuthGoogle) · google.ts (REST v3, sin librería) · falso.ts (en memoria) — Fase 7
 ├── channels/  los canales    web-widget.ts (Fase 3) · whatsapp.ts (Fase 8, no existe aún)
 ├── email/     el envío email types.ts (EmailProvider) · prueba.ts (PW-18, 13/11/2026) · resend.ts e index.ts (Fase 6, PN-09)
 └── sms/       el envío SMS   types.ts (SmsProvider) · prueba.ts (apagado desde PW-18; los recordatorios van por email, PN-02)
@@ -31,6 +32,12 @@ adapters/
   horario, festivos, solapes y margen siguen). **El núcleo nunca lo pone**, y
   mover una cita (`rescheduleBooking`, `changeExistingAndBook`) no lo hereda:
   el agente que mueve una cita cargada a mano sigue en la rejilla.
+- `rescheduleBooking(id, inicio, { manual?, durationMin? })` (Fase 7): mover
+  desde el portal o desde Google es manual y puede cambiar la duración
+  (PG-10). Reprogramar **conserva la duración de la cita** (no la del
+  servicio) y apunta `reprogramada_desde` en la nueva, para que herede su
+  entrada de Google (D-114). `CreateBookingParams.durationMin` pasa
+  `p_duracion_min`; el núcleo no lo usa.
 - Las **clientas no son del adaptador** (D-51): viven en `db/customers.ts`,
   porque son nuestras aunque la agenda esté en Google Calendar (Fase 7).
 
@@ -39,9 +46,26 @@ clase en `errors.ts` (con su `reason`) → traducción en `supabase.ts` → qué
 dice el agente en `core/tools/common.ts → motivoYMensaje` → tabla de errores
 del `README.md` raíz y de `docs/DECISIONES.md` (D-33).
 
-**Adaptador nuevo** (Google Calendar, Fase 7): implementa la misma interfaz y
-pasa los mismos tests que `tests/booking-adapter.test.ts`. Si la interfaz se
-queda corta, se amplía `types.ts` para todos, no se hace un caso especial.
+**Adaptador nuevo**: implementa la misma interfaz y pasa los mismos tests que
+`tests/booking-adapter.test.ts`. Si la interfaz se queda corta, se amplía
+`types.ts` para todos, no se hace un caso especial. **Google Calendar no es
+un adaptador de agenda** (D-112, PG-01): la agenda es la de Tiqsi y Google la
+refleja. Va en `calendario/`.
+
+## calendario/ — `CalendarioEspejo` (Fase 7)
+
+- Lo que Tiqsi necesita de Google, nada más: crear su calendario, guardar y
+  borrar entradas, leer cambios (`syncToken`), leer lo ocupado (freebusy) y
+  vigilar (`events.watch`). Y `OAuthGoogle` para conectar (PKCE).
+- `google.ts` habla con la API REST v3 con `fetch` (sin `googleapis`). Traduce
+  a errores tipados: `PermisoRetirado` (`invalid_grant`, 401),
+  `CalendarioNoExiste` (404 del calendario), `SyncTokenCaducado` (410).
+  `guardarEntrada` es idempotente: id fijo; un 409 se responde con `PUT`.
+- `falso.ts` (`GoogleFalso`) imita a Google en memoria, con ayudas para
+  hacer «de negocio» (borrar, mover, cambiar el título, crear, borrar el
+  calendario) y para fallar a propósito. Lo usan los tests, el e2e y
+  `GOOGLE_FALSO=1 npm run dev`.
+- Los tokens no viven aquí: los cifra y guarda `src/calendario/` (D-115).
 
 ## channels/ — cada canal
 

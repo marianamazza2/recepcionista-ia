@@ -8,7 +8,10 @@
 // =============================================================================
 
 export interface DatosIcs {
+  /** El mismo para la misma cita aunque se mueva (Fase 7, D-114): así se actualiza. */
   uid: string;
+  /** Cuántas veces cambió (RFC 5545 SEQUENCE): la versión más alta manda. */
+  secuencia?: number;
   inicio: Date;
   fin: Date;
   resumen: string;
@@ -34,6 +37,7 @@ export function archivoIcs(d: DatosIcs, ahora: Date = new Date()): string {
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
     `UID:${d.uid}`,
+    ...(d.secuencia ? [`SEQUENCE:${d.secuencia}`] : []),
     `DTSTAMP:${utc(ahora)}`,
     `DTSTART:${utc(d.inicio)}`,
     `DTEND:${utc(d.fin)}`,

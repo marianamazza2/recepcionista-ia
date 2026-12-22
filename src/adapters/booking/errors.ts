@@ -116,6 +116,10 @@ const POR_SQLSTATE: Record<string, BookingErrorClass> = {
   RA004: BufferConflictError,
   RA005: NoStaffAvailableError,
   RA006: CustomerBusyError,
+  // RA012 (Fase 7, PG-05): ocupado en el Google del negocio. Para la clienta
+  // es lo mismo que un hueco ocupado; así el núcleo no cambia (y no se cuenta
+  // nada de la agenda personal de nadie).
+  RA012: SlotTakenError,
   '23514': StaffDoesNotProvideServiceError,
   '23503': InvalidReferenceError,
   '22023': InvalidRangeError,

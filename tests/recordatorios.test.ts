@@ -435,5 +435,5 @@ describe('más casos del plan de pruebas · Fase 6', () => {
     } finally {
       for (const t of negocios) await deleteTestBusiness(sql, t.businessId);
     }
-  }, 900_000); // En la nube, desde aquí, la pasada de 200 citas tarda minutos.
+  }, Number(process.env.TEST_TIMEOUT_MS ?? 900_000)); // En la nube, desde aquí, la pasada de 200 citas tarda minutos.
 });

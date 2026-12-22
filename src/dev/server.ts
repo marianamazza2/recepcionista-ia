@@ -41,6 +41,7 @@ import { createApi } from '../api/app.js';
 import { aRequest, enviar } from '../api/node.js';
 import type { AuthPanel } from '../api/admin/auth.js';
 import type { AgentSettings, ModelClient } from '../core/agent.js';
+import { enSegundoPlano, type GoogleDeps } from '../calendario/deps.js';
 import { construirWidget } from './widget-build.js';
 
 const DEMO_DIR = fileURLToPath(new URL('../../demo/', import.meta.url));
@@ -76,6 +77,10 @@ export interface OpcionesServidores {
   titulador?: (texto: string) => Promise<string>;
   /** Fase 5: quién lee los documentos al subirlos. */
   lector?: { model: ModelClient; modelo: string };
+  /** Fase 7: Google Calendar (googleDesdeEnv; GOOGLE_FALSO=1 para el falso). */
+  google?: GoogleDeps | null;
+  /** Fase 7: dónde sigue lo que va después de responder (los tests lo recogen). */
+  segundoPlano?: (p: Promise<unknown>) => void;
 }
 
 /** Escucha en el puerto en IPv4 y en IPv6 locales ("localhost" puede ser cualquiera de los dos). */
@@ -123,6 +128,8 @@ export async function iniciarServidores(
     ...(o.onError ? { onError: o.onError } : {}),
     ...(o.titulador ? { titulador: o.titulador } : {}),
     ...(o.lector ? { lector: o.lector } : {}),
+    ...(o.google ? { google: o.google } : {}),
+    segundoPlano: o.segundoPlano ?? enSegundoPlano(o.onError),
   });
   const log = (inicio: number, req: IncomingMessage, status: number) => {
     if (o.log) {
@@ -254,6 +261,10 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const vigiaPortal = await construirPortal({ watch: true });
   const auth = authPanelDesdeEnv();
   const model = anthropicModelClient(settings);
+  const { googleDesdeEnv } = await import('../calendario/deps.js');
+  const panelPort = Number(process.env.PANEL_PORT) || 4312;
+  // Fase 7: con las claves de Google de .env, el de verdad; con GOOGLE_FALSO=1, el falso.
+  const google = googleDesdeEnv(`http://localhost:${panelPort}`);
   const s = await iniciarServidores({
     sql,
     model,
@@ -263,8 +274,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     email: new EmailDePrueba(),
     apiPort: Number(process.env.API_PORT) || 4311,
     demoPort: Number(process.env.DEMO_PORT) || 4310,
-    panelPort: Number(process.env.PANEL_PORT) || 4312,
+    panelPort,
     auth,
+    google,
     log: true,
     onError: (e) => console.error(`[error] ${e instanceof Error ? `${e.name}: ${e.message}` : String(e)}`),
   });
@@ -272,6 +284,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   console.log(`Servidor del widget:     ${s.apiUrl}  (modelo ${settings.model}, esfuerzo ${settings.effort})`);
   console.log(`Panel interno:           ${s.panelUrl}/panel/${auth ? '' : '  (⚠️ sin cuentas: faltan SUPABASE_PROJECT_REF y SUPABASE_ANON_KEY en .env)'}`);
   console.log(`Portal del cliente:      ${s.panelUrl}/portal/  (se entra con el enlace de invitación que generas en el panel)`);
+  console.log(`Google Calendar:         ${google ? (google.falso ? 'el falso (GOOGLE_FALSO=1)' : 'el de verdad (claves de .env)') : 'apagado (faltan GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET o INTEGRACIONES_CLAVE)'}`);
   console.log('Los emails (confirmaciones y códigos) salen aquí (proveedor de prueba). Ctrl+C para parar.\n');
   const parar = async () => {
     await vigia?.close();

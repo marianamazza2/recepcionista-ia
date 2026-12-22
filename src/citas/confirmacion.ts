@@ -19,6 +19,16 @@
 // sin enlace, para que se entere aunque no haya sido ella. Desde la página del
 // enlace no se manda: ya lo está viendo.
 //
+// Fase 7 (PG-10): si la cita solo cambió de duración (el negocio la estiró o
+// la acortó en su Google Calendar), sale «Tu cita ha cambiado» con la hora de
+// fin nueva. Y si el NEGOCIO la mueve (desde Google, su portal o el panel,
+// PG-12), «Tu cita ha cambiado: ahora es el … a las …» (Mariana, 22/12/2026):
+// con «está confirmada» la clienta podía no ver que la hora es otra. Si la
+// mueve ella por el chat, sigue «está confirmada». Cuando una cita dura distinto que su servicio, el email dice
+// también a qué hora termina. El .ics lleva siempre el mismo UID para la
+// misma cita aunque se mueva (la primera de la cadena reprogramada_desde,
+// D-114), así el calendario de la clienta la ACTUALIZA en vez de duplicarla.
+//
 // Sin email (PA-17: reservó solo con teléfono) no se manda nada.
 //
 // Nunca lanza: si algo falla, la reserva sigue valiendo y el email queda
@@ -60,21 +70,37 @@ export interface DatosCita {
   dia: string;
   hora: string;
   profesional: string;
+  /** PG-10: 'HH:MM' de fin, solo si la cita dura distinto que su servicio. */
+  horaFin?: string;
 }
+
+/**
+ * Por qué sale la confirmación: una cita nueva (o movida por la clienta), solo
+ * su duración cambió (PG-10), o el negocio la movió de hora (PG-10, PG-12).
+ */
+export type MotivoConfirmacion = 'confirmada' | 'cambiada' | 'movida';
 
 /** PW-18: asunto y cuerpo de la confirmación. */
 export function emailConfirmacion(
   config: Pick<BusinessConfig, 'nombre' | 'direccion' | 'politicaCancelacion' | 'telefonoHumano'>,
   cita: DatosCita,
   enlace: string,
+  motivo: MotivoConfirmacion = 'confirmada',
 ): { asunto: string; texto: string } {
+  const cambiada = motivo !== 'confirmada';
+  const primera =
+    motivo === 'movida'
+      ? `Tu cita en ${config.nombre} ha cambiado: ahora es el ${cita.dia} a las ${cita.hora}.`
+      : motivo === 'cambiada'
+        ? `Tu cita en ${config.nombre} ha cambiado: ahora termina a las ${cita.horaFin ?? cita.hora}.`
+        : `Tu cita en ${config.nombre} está confirmada.`;
   const lineas = [
     cita.nombre ? `Hola, ${cita.nombre}:` : 'Hola:',
     '',
-    `Tu cita en ${config.nombre} está confirmada.`,
+    primera,
     '',
     `Día: ${cita.dia}`,
-    `Hora: ${cita.hora}`,
+    cita.horaFin ? `Hora: de ${cita.hora} a ${cita.horaFin}` : `Hora: ${cita.hora}`,
     `Con: ${cita.profesional}`,
     ...(config.direccion ? [`Dirección: ${config.direccion}`] : []),
     '',
@@ -82,8 +108,11 @@ export function emailConfirmacion(
   ];
   if (config.politicaCancelacion) lineas.push('', `Política de cancelación: ${config.politicaCancelacion}`);
   if (config.telefonoHumano) lineas.push('', `Si lo prefieres, llámanos al ${telefonoLegible(config.telefonoHumano)}.`);
-  lineas.push('', 'Te adjuntamos la cita para que la añadas a tu calendario.');
-  return { asunto: `Tu cita en ${config.nombre}: ${cita.dia} a las ${cita.hora}`, texto: lineas.join('\n') };
+  lineas.push('', cambiada ? 'Te adjuntamos la cita actualizada para tu calendario.' : 'Te adjuntamos la cita para que la añadas a tu calendario.');
+  return {
+    asunto: cambiada ? `Tu cita en ${config.nombre} ha cambiado: ${cita.dia} a las ${cita.hora}` : `Tu cita en ${config.nombre}: ${cita.dia} a las ${cita.hora}`,
+    texto: lineas.join('\n'),
+  };
 }
 
 /** PW-10: el aviso de cancelación, sin enlace. */
@@ -117,15 +146,38 @@ interface CitaParaEmail {
   customer_id: string;
   email: string | null;
   nombre: string | null;
+  /** Lo que dura su servicio (PG-10: la cita puede durar otra cosa). */
+  duracion_servicio: number;
+  /** La primera cita de la cadena de movidas (D-114) y cuántas veces se movió. */
+  raiz: string;
+  movida_veces: number;
 }
 
 async function leerCita(tx: TransactionSql, businessId: string, appointmentId: string): Promise<CitaParaEmail | null> {
   const [cita] = await tx<CitaParaEmail[]>`
-    select a.start_at, a.end_at, a.staff_id, a.estado, c.id as customer_id, c.email, c.nombre
+    with recursive cadena as (
+      select a.id, a.reprogramada_desde, 0 as n from public.appointments a
+       where a.business_id = ${businessId}::uuid and a.id = ${appointmentId}::uuid
+      union all
+      select p.id, p.reprogramada_desde, cadena.n + 1 from public.appointments p
+        join cadena on p.id = cadena.reprogramada_desde
+       where p.business_id = ${businessId}::uuid and cadena.n < 100
+    )
+    select a.start_at, a.end_at, a.staff_id, a.estado, c.id as customer_id, c.email, c.nombre,
+           s.duracion_min as duracion_servicio,
+           (select id from cadena order by n desc limit 1) as raiz,
+           (select max(n) from cadena)::int as movida_veces
       from public.appointments a
       join public.customers c on c.business_id = a.business_id and c.id = a.customer_id
+      join public.services s on s.business_id = a.business_id and s.id = a.service_id
      where a.business_id = ${businessId}::uuid and a.id = ${appointmentId}::uuid`;
   return cita ?? null;
+}
+
+/** PG-10: la hora de fin, solo si la cita dura distinto que su servicio. */
+function horaFinSiDistinta(cita: CitaParaEmail, timezone: string): string | undefined {
+  const minutos = Math.round((cita.end_at.getTime() - cita.start_at.getTime()) / 60_000);
+  return minutos === cita.duracion_servicio ? undefined : utcToLocal(cita.end_at, timezone).hora;
 }
 
 export interface Preparado {
@@ -140,6 +192,7 @@ export async function enviarConfirmacion(
   deps: ConfirmacionDeps,
   config: BusinessConfig,
   appointmentId: string,
+  motivo: MotivoConfirmacion = 'confirmada',
 ): Promise<ResultadoConfirmacion | null> {
   const onError = deps.onError ?? (() => {});
   let emailId: string | null = null;
@@ -155,9 +208,16 @@ export async function enviarConfirmacion(
         values (${config.id}::uuid, ${appointmentId}::uuid, ${hash}, ${cita.end_at})`;
       const l = utcToLocal(cita.start_at, config.timezone);
       const profesional = nombreProfesional(config, cita.staff_id);
-      const { asunto, texto } = emailConfirmacion(config, { nombre: cita.nombre, dia: diaCorto(l.fecha), hora: l.hora, profesional }, enlace);
+      const horaFin = horaFinSiDistinta(cita, config.timezone) ?? (motivo === 'cambiada' ? utcToLocal(cita.end_at, config.timezone).hora : undefined);
+      const { asunto, texto } = emailConfirmacion(
+        config,
+        { nombre: cita.nombre, dia: diaCorto(l.fecha), hora: l.hora, profesional, ...(horaFin ? { horaFin } : {}) },
+        enlace,
+        motivo,
+      );
       const ics = archivoIcs({
-        uid: `${appointmentId}@recepcionista`,
+        uid: `${cita.raiz}@recepcionista`,
+        secuencia: cita.movida_veces,
         inicio: cita.start_at,
         fin: cita.end_at,
         resumen: `Cita en ${config.nombre}`,

@@ -9,6 +9,7 @@ src/
 ├── adapters/
 │   ├── channels/     CANAL          lo que pasa con un mensaje de cada canal (web-widget.ts)
 │   ├── booking/      ADAPTADORES    la agenda detrás de BookingAdapter (SupabaseAdapter)
+│   ├── calendario/   ADAPTADORES    Google Calendar detrás de CalendarioEspejo (Fase 7): el de verdad (REST) y el falso
 │   ├── email/        ADAPTADORES    el envío de emails detrás de EmailProvider (PW-18): el de prueba y Resend (Fase 6, PN-09)
 │   └── sms/          ADAPTADORES    el envío de SMS detrás de SmsProvider (apagado desde PW-18)
 ├── core/             NÚCLEO         el loop del agente de las clientas, prompt, herramientas, guardrails. Igual para todos
@@ -17,6 +18,7 @@ src/
 ├── portal/           cuentas        contraseña (scrypt), sesión y emails del portal del cliente (PC-02, PC-11)
 ├── config/           CONFIGURACIÓN  lo que el agente sabe de UN negocio, leído de la base
 ├── db/               datos          cliente Postgres, tenant, clientas, conversaciones, consumo, widget, borrado (PD-13), portal (Fase 9)
+├── calendario/       el espejo de Google Calendar (Fase 7): conectar, la cola hacia Google, lo que vuelve de Google, lo ocupado (PG-01 a PG-11)
 ├── citas/            emails de confirmación, cancelación, código y recordatorio (Fase 6), página del enlace, agenda y citas a mano (PW-18, PA-16, PW-10, PI-14, PN-01 a PN-08)
 ├── cli/              comandos de npm (chat, eval, consumo, build del widget, cuenta del panel)
 ├── dev/              servidor local de la demo y del panel, y la compilación del widget y del panel
@@ -34,6 +36,8 @@ alta → db (negocios, portal, conversations, widget, usage, adjuntos, conocimie
 conocimiento → db (conocimiento, negocios, usage, adjuntos), config, core (phone, costes, el cliente del modelo)
 core/tools → conocimiento/buscar (solo la búsqueda, detrás de BuscadorConocimiento, D-96)
 citas/manual → adapters/booking (con manual: true), config, core (time, phone), db
+calendario → adapters/calendario (CalendarioEspejo), citas (manual: cancelar y mover, LAS MISMAS funciones que el portal), db/calendario, core (time)
+api/admin/negocio, api/tareas, api/app → calendario (rutas google/…, la tarea, la cola en segundo plano)
 cli, dev, vercel → cualquiera
 ```
 
@@ -47,6 +51,10 @@ cli, dev, vercel → cualquiera
 - **`conocimiento/`** (Fase 5) es el único camino de un documento: las rutas
   de Documentos y el chat del portal lo llaman; el núcleo solo usa su
   búsqueda. Ver [`src/conocimiento/AGENTS.md`](conocimiento/AGENTS.md).
+- **`calendario/`** (Fase 7) no es una agenda: copia la de Tiqsi a Google y
+  lo que vuelve de Google (borrar, mover, cambiar la duración) lo aplica por
+  `citas/manual`, como el portal. `core/` no lo conoce: lo de PG-05 lo decide
+  la base (RA012). Ver [`src/calendario/AGENTS.md`](calendario/AGENTS.md).
 - `core/` habla con la agenda **solo** a través de la interfaz
   `BookingAdapter` (`adapters/booking/types.ts`), nunca con SQL de citas.
 - `db/` no conoce el agente (la única excepción es `db/usage.ts`, que usa la

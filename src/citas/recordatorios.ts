@@ -87,7 +87,7 @@ export async function enviarRecordatorios(deps: ConfirmacionDeps, ahora: Date = 
   const resumen: ResumenRecordatorios = { negocios: 0, enviados: 0, fallidos: 0, saltados: 0 };
   const negocios = await deps.sql<{ id: string }[]>`
     select id from public.businesses
-     where estado <> 'pausado' and recordatorios_activos
+     where estado <> ${'pausado'} and recordatorios_activos
      order by id`;
   for (const { id } of negocios) {
     resumen.negocios++;

@@ -24,12 +24,22 @@
 // Fase 5: las rutas de Documentos (subir, listar, renombrar, reemplazar,
 // borrar y «¿cuál es el correcto?») también están aquí, para los dos, y
 // llaman al único camino de src/conocimiento/documentos.ts.
+// Fase 7: Google Calendar (estado, conectar, desconectar, PG-05, los avisos y
+// las borradas en masa de PG-06) y mover una cita desde la agenda (DoD 4 y
+// 11), también para los dos. Conectar solo desde el portal: lo hace el
+// negocio con SU cuenta de Google (PG-04); Mariana ve el estado, el último
+// error y la cola, y puede desconectar.
 // Lo que NO está aquí (activar, pausar, cambiar la clave, probar el chat, el
 // visor, las derivaciones, el consumo y las invitaciones) es del panel y se
 // queda en rutas.ts.
 // =============================================================================
 
-import { cancelarCitaManual, cargarCitaManual, agendaDelRango } from '../../citas/manual.js';
+import { cancelarCitaManual, cargarCitaManual, agendaDelRango, moverCitaManual } from '../../citas/manual.js';
+import { cambiarBloquearOcupado, desconectar, empezarConexion, estadoGoogle, responderBorrados } from '../../calendario/conexion.js';
+import type { CalendarioDeps } from '../../calendario/deps.js';
+import { pasadaDeNegocio } from '../../calendario/tarea.js';
+import { resolverAviso } from '../../db/calendario.js';
+import { inTenant } from '../../db/tenant.js';
 import { normalizarEmail } from '../../core/email.js';
 import { inicioDelDia, localToUtc, sumarDias, utcToLocal } from '../../core/time.js';
 import {
@@ -141,6 +151,15 @@ export function rutasDeNegocio(deps: AdminDeps, ver: VistaNegocio): RutaNegocio[
   function citasDeps() {
     return { sql: deps.sql, email: deps.email, baseUrl: deps.baseUrl, onError };
   }
+
+  /** Fase 7: sin las claves de Google en el servidor, la sección dice «no disponible». */
+  function calDeps(): CalendarioDeps {
+    if (!deps.google) throw new ErrorPanel(503, 'Google Calendar todavía no está disponible. Habla con MAZZMKT.');
+    return { sql: deps.sql, email: deps.email, baseUrl: deps.baseUrl, google: deps.google, onError, ...(deps.segundoPlano ? { segundoPlano: deps.segundoPlano } : {}) };
+  }
+
+  const estadoDeGoogle = async (businessId: string) =>
+    json(await estadoGoogle({ sql: deps.sql, email: deps.email, baseUrl: deps.baseUrl, google: deps.google ?? null, onError }, businessId, ver));
 
   /** PI-21: lo que se decidió con las citas afectadas (de serie, preguntar). */
   function queHacerConCitas(e: Entrada): QueHacerConCitas {
@@ -509,6 +528,82 @@ export function rutasDeNegocio(deps: AdminDeps, ver: VistaNegocio): RutaNegocio[
       handler: async ({ businessId, params }) => {
         await leerNegocioO404(deps, businessId);
         return json({ cancelada: await cancelarCitaManual(citasDeps(), businessId, params[0]!) });
+      },
+    },
+    {
+      // Fase 7 (DoD 4 y 11): mover desde la agenda. Misma profesional y
+      // servicio (PR-05), como recepción (PR-04), email «cita movida» (PW-09).
+      metodo: 'POST',
+      patron: new RegExp(`^citas/${ID}/mover$`),
+      handler: async ({ req, businessId, params }) => {
+        await leerNegocioO404(deps, businessId);
+        const e = await cuerpoDeNegocio(req);
+        const fecha = e.fecha('fecha', 'el día');
+        const hora = e.hora('hora', 'la hora');
+        const [cita] = await inTenant(deps.sql, businessId, (tx) => tx<{ estado: string }[]>`
+          select estado from public.appointments where business_id = ${businessId}::uuid and id = ${params[0]!}::uuid`);
+        if (!cita) throw new ErrorPanel(404, 'Esa cita no existe.');
+        if (cita.estado !== 'confirmada') throw new ErrorPanel(409, 'Solo se puede mover una cita confirmada.');
+        const r = await moverCitaManual(citasDeps(), businessId, params[0]!, { inicio: { fecha, hora } });
+        return json({ id: r.cita.id, email: r.email?.estado ?? null });
+      },
+    },
+
+    // --- Google Calendar (Fase 7) ---------------------------------------------------
+    { metodo: 'GET', patron: /^google$/, handler: async ({ businessId }) => estadoDeGoogle(businessId) },
+    {
+      // PG-04: lo conecta el negocio, desde su portal, con su cuenta.
+      metodo: 'POST',
+      patron: /^google\/conectar$/,
+      handler: async ({ businessId }) => {
+        if (ver !== 'portal') throw new ErrorPanel(403, 'Google Calendar lo conecta el negocio desde su portal, con su cuenta de Google (PG-04).');
+        await leerNegocioO404(deps, businessId);
+        return json({ url: await empezarConexion(calDeps(), businessId, ver) });
+      },
+    },
+    {
+      metodo: 'POST',
+      patron: /^google\/desconectar$/,
+      handler: async ({ businessId }) => {
+        await desconectar(calDeps(), businessId, ver === 'panel' ? 'mariana' : 'negocio');
+        return estadoDeGoogle(businessId);
+      },
+    },
+    {
+      // PG-05: bloquear huecos con lo ocupado en Google.
+      metodo: 'PUT',
+      patron: /^google\/ocupado$/,
+      handler: async ({ req, businessId }) => {
+        const e = await cuerpoDeNegocio(req);
+        await cambiarBloquearOcupado(calDeps(), businessId, e.booleano('activo', 'si se bloquea lo ocupado'));
+        return estadoDeGoogle(businessId);
+      },
+    },
+    {
+      // PG-06: las borradas en masa: cancelarlas (con su email) o devolverlas a Google.
+      metodo: 'POST',
+      patron: /^google\/borrados$/,
+      handler: async ({ req, businessId }) => {
+        const e = await cuerpoDeNegocio(req);
+        await responderBorrados(calDeps(), businessId, e.booleano('cancelar', 'si se cancelan'));
+        return estadoDeGoogle(businessId);
+      },
+    },
+    {
+      metodo: 'POST',
+      patron: new RegExp(`^google/avisos/${ID}/visto$`),
+      handler: async ({ businessId, params }) => {
+        if (!(await resolverAviso(deps.sql, businessId, params[0]!))) throw new ErrorPanel(404, 'Ese aviso ya no está.');
+        return estadoDeGoogle(businessId);
+      },
+    },
+    {
+      // Copiar y leer lo de Google ahora mismo, sin esperar a la tarea (en local, sin avisos de Google).
+      metodo: 'POST',
+      patron: /^google\/sincronizar$/,
+      handler: async ({ businessId }) => {
+        await pasadaDeNegocio(calDeps(), businessId);
+        return estadoDeGoogle(businessId);
       },
     },
   ];
