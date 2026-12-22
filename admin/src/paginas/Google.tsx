@@ -5,7 +5,7 @@
 // (src/api/admin/negocio.ts · google/…). Lo único que cambia con `ver`:
 //
 //   · 'portal': el negocio conecta su cuenta (PG-04: solo él, con su Google);
-//     al volver de Google la dirección trae ?google=conectado|cancelado|error
+//     al volver de Google la dirección trae ?google=conectado|cancelado|caducado|error
 //     y aquí se dice qué pasó y se limpia la dirección.
 //   · 'panel': Mariana ve el estado, el último error y la cola, puede
 //     sincronizar ahora y desconectar, pero no conectar (no es su cuenta).
@@ -37,6 +37,7 @@ const MOTIVO: Record<NonNullable<EstadoGoogle['desconexion']>, { panel: string; 
 const VUELTA: Record<string, { ok?: string; error?: string }> = {
   conectado: { ok: 'Conectado. Tus citas se están copiando a tu Google Calendar.' },
   cancelado: { error: 'No se ha conectado: cancelaste en Google.' },
+  caducado: { error: 'Tardaste demasiado en Google; vuelve a pulsar Conectar.' },
   error: { error: 'No se ha podido conectar con Google. Vuelve a intentarlo; si sigue fallando, habla con MAZZMKT.' },
 };
 

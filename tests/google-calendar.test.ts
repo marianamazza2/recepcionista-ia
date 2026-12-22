@@ -242,6 +242,21 @@ describe('conectar (PG-04, PG-07, D-115)', () => {
   });
 });
 
+describe('volver tarde de Google (Mariana, 22/12/2026)', () => {
+  it('pasados los 15 minutos dice «caducado», no conecta nada y se puede volver a intentar', async () => {
+    const n = await alta('Estética Tardona');
+    const r = await portal('POST', 'negocio/google/conectar', undefined, n.sesion);
+    const state = new URL(r.body.url).searchParams.get('state')!;
+    await sql`update public.google_conexiones set expira_at = now() - interval '1 minute' where business_id = ${n.id}::uuid`;
+    const tarde = await h()(new Request(`http://api.test/api/portal/google/vuelta?code=falso-1&state=${state}`), { ip: '10.92.0.5' });
+    expect(tarde.headers.get('location')).toBe(`${PORTAL}/portal/?google=caducado#/configuracion`);
+    expect(falso.calendarios.size).toBe(0);
+    expect((await estado(n)).estado).toBe('sin_conectar');
+    await conectar(n);
+    expect((await estado(n)).estado).toBe('conectada');
+  });
+});
+
 describe('de Tiqsi a Google (DoD 3 y 4)', () => {
   it('reservar, mover y cancelar desde el portal y el panel: una entrada, al día, sin la clienta', async () => {
     const n = await alta('Estética Copia');
@@ -258,14 +273,16 @@ describe('de Tiqsi a Google (DoD 3 y 4)', () => {
       expect(e1!.titulo + e1!.descripcion).not.toContain(dato);
     }
 
-    // Mover desde el portal: la MISMA entrada, a la hora nueva; la clienta recibe «cita movida».
+    // Mover desde el portal: la MISMA entrada, a la hora nueva; la clienta recibe «ha cambiado: ahora es el…».
     const antes = email.enviados.length;
     const movida = await portal('POST', `negocio/citas/${id}/mover`, { fecha: '2030-10-16', hora: '12:00' }, n.sesion);
     expect(movida.status, JSON.stringify(movida.body)).toBe(200);
     expect(falso.entradas()).toHaveLength(1);
     expect(falso.entradas()[0]).toMatchObject({ id: idDeEntrada(id), inicio: enMadrid('2030-10-16', '12:00'), fin: enMadrid('2030-10-16', '13:00') });
     const aviso = email.enviados.slice(antes).find((x) => x.asunto.includes('Estética Copia'));
-    expect(aviso?.texto).toContain('está confirmada');
+    expect(aviso?.asunto).toContain('ha cambiado');
+    expect(aviso?.texto).toContain('ha cambiado: ahora es el miércoles 16 de octubre a las 12:00.');
+    expect(aviso?.texto).not.toContain('está confirmada');
     // El .ics de la clienta es el mismo (UID de la primera cita): se actualiza, no se duplica.
     expect(aviso?.adjuntos?.[0]?.contenido).toContain(`UID:${id}@recepcionista`);
     expect(aviso?.adjuntos?.[0]?.contenido).toContain('SEQUENCE:1');
@@ -379,7 +396,9 @@ describe('de Google a Tiqsi (PG-06, PG-10, PG-01)', () => {
     await sincronizar(n);
     const nueva = await vigente(id);
     expect(await citaDe(nueva)).toMatchObject({ start_at: enMadrid('2030-10-15', '12:00'), end_at: enMadrid('2030-10-15', '13:00') });
-    expect(email.enviados.filter((e) => e.para === correo).at(-1)?.texto).toContain('Hora: 12:00');
+    const movida = email.enviados.filter((e) => e.para === correo).at(-1)!;
+    expect(movida.texto).toContain('ha cambiado: ahora es el martes 15 de octubre a las 12:00.');
+    expect(movida.texto).toContain('Hora: 12:00');
     // La misma entrada (no se borra y se crea otra).
     expect(falso.entradas().map((e) => e.id).sort()).toEqual([ev, idDeEntrada(otra)].sort());
 

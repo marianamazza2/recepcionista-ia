@@ -21,7 +21,10 @@
 //
 // Fase 7 (PG-10): si la cita solo cambió de duración (el negocio la estiró o
 // la acortó en su Google Calendar), sale «Tu cita ha cambiado» con la hora de
-// fin nueva. Cuando una cita dura distinto que su servicio, el email dice
+// fin nueva. Y si el NEGOCIO la mueve (desde Google, su portal o el panel,
+// PG-12), «Tu cita ha cambiado: ahora es el … a las …» (Mariana, 22/12/2026):
+// con «está confirmada» la clienta podía no ver que la hora es otra. Si la
+// mueve ella por el chat, sigue «está confirmada». Cuando una cita dura distinto que su servicio, el email dice
 // también a qué hora termina. El .ics lleva siempre el mismo UID para la
 // misma cita aunque se mueva (la primera de la cadena reprogramada_desde,
 // D-114), así el calendario de la clienta la ACTUALIZA en vez de duplicarla.
@@ -71,8 +74,11 @@ export interface DatosCita {
   horaFin?: string;
 }
 
-/** Por qué sale la confirmación: una cita nueva o movida, o solo su duración cambió (PG-10). */
-export type MotivoConfirmacion = 'confirmada' | 'cambiada';
+/**
+ * Por qué sale la confirmación: una cita nueva (o movida por la clienta), solo
+ * su duración cambió (PG-10), o el negocio la movió de hora (PG-10, PG-12).
+ */
+export type MotivoConfirmacion = 'confirmada' | 'cambiada' | 'movida';
 
 /** PW-18: asunto y cuerpo de la confirmación. */
 export function emailConfirmacion(
@@ -81,13 +87,17 @@ export function emailConfirmacion(
   enlace: string,
   motivo: MotivoConfirmacion = 'confirmada',
 ): { asunto: string; texto: string } {
-  const cambiada = motivo === 'cambiada';
+  const cambiada = motivo !== 'confirmada';
+  const primera =
+    motivo === 'movida'
+      ? `Tu cita en ${config.nombre} ha cambiado: ahora es el ${cita.dia} a las ${cita.hora}.`
+      : motivo === 'cambiada'
+        ? `Tu cita en ${config.nombre} ha cambiado: ahora termina a las ${cita.horaFin ?? cita.hora}.`
+        : `Tu cita en ${config.nombre} está confirmada.`;
   const lineas = [
     cita.nombre ? `Hola, ${cita.nombre}:` : 'Hola:',
     '',
-    cambiada
-      ? `Tu cita en ${config.nombre} ha cambiado: ahora termina a las ${cita.horaFin ?? cita.hora}.`
-      : `Tu cita en ${config.nombre} está confirmada.`,
+    primera,
     '',
     `Día: ${cita.dia}`,
     cita.horaFin ? `Hora: de ${cita.hora} a ${cita.horaFin}` : `Hora: ${cita.hora}`,

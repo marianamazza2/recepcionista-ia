@@ -134,7 +134,7 @@ pantalla.
 17. **Google Calendar (Fase 7)**: la última sección de la ficha compartida
     (`paginas/Google.tsx`, montada en `Ficha.tsx`), con las rutas `google/…`.
     Conectar **solo en el portal** (PG-04: la cuenta es del negocio); al
-    volver de Google la dirección trae `?google=conectado|cancelado|error`, se
+    volver de Google la dirección trae `?google=conectado|cancelado|caducado|error`, se
     dice qué pasó y se quita. El aviso de PG-11 está siempre a la vista. El
     panel ve además el último error, la cola y la última lectura. La
     pregunta de los borrados en masa (PG-06) sale con «Sí, cancelarlas» y «No,

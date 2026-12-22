@@ -20,6 +20,10 @@ tests/
 
 ## La prueba en el navegador (`npm run test:e2e`)
 
+Compila el panel y el portal en modo **producción** (`NODE_ENV` en
+`vitest.e2e.config.ts`), como se publican: en modo desarrollo React monta todo
+dos veces y pide dos códigos de invitación.
+
 Aparte de `npm test` porque necesita **Google Chrome** instalado
 (`playwright-core` con `channel: 'chrome'`: no descarga navegadores). Levanta
 los servidores de `src/dev/server.ts` en puertos al azar, con el modelo

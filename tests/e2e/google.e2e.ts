@@ -140,6 +140,12 @@ afterAll(async () => {
 const google = () => portal.locator('#google');
 
 describe('Google Calendar desde el portal (Fase 7)', () => {
+  it('0. si vuelve tarde de Google (más de 15 minutos), el portal dice por qué', async () => {
+    await portal.goto(`${servidores.panelUrl}/portal/?google=caducado#/configuracion`);
+    await expect.poll(() => google().getByText('Tardaste demasiado en Google; vuelve a pulsar Conectar.').isVisible(), ESPERA).toBe(true);
+    expect(portal.url()).not.toContain('google=');
+  });
+
   it('1. conecta su Google: ve el aviso de PG-11, pasa por «Google» y vuelve conectado', async () => {
     await portal.goto(`${servidores.panelUrl}/portal/#/configuracion`);
     await expect.poll(() => google().getByRole('button', { name: 'Conectar Google Calendar' }).isVisible(), ESPERA).toBe(true);
@@ -150,7 +156,8 @@ describe('Google Calendar desde el portal (Fase 7)', () => {
     await google().getByRole('button', { name: 'Conectar Google Calendar' }).click();
     await expect.poll(() => portal.url(), ESPERA).toContain('#/configuracion');
     await expect.poll(() => google().getByText('Conectado.', { exact: false }).first().isVisible(), ESPERA).toBe(true);
-    expect(await google().textContent()).toContain(`Calendario «Citas · ${NOMBRE}»`);
+    // El mensaje sale antes de que cargue el estado: se espera.
+    await expect.poll(() => google().textContent(), ESPERA).toContain(`Calendario «Citas · ${NOMBRE}»`);
     // La dirección queda limpia (sin ?google=…).
     expect(portal.url()).not.toContain('google=');
     await google().screenshot({ path: join(CAPTURAS, '2-conectado.png') });

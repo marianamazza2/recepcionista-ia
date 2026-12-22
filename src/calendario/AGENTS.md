@@ -24,7 +24,8 @@ calendario/
    Cancelar: `cancelarCitaManual(…, { desde: 'google_calendar' })`. Mover o
    cambiar la duración: `moverCitaManual`. Nunca SQL propio sobre
    `appointments`: así el email a la clienta (PG-11), los solapes y el
-   horario son los de siempre.
+   horario son los de siempre. El email de una cita que mueve el negocio dice
+   «ha cambiado: ahora es el … a las …» (`'movida'`), nunca «está confirmada».
 2. **Desde Google solo vuelven tres cosas**: borrar (cancela), mover y
    cambiar la duración (cambian la cita si cabe). Un título cambiado se
    reescribe; una entrada nueva no crea una cita; lo que no cabe vuelve a su

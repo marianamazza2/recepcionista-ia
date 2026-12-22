@@ -23,7 +23,7 @@
 //     conectar el calendario (registrada tal cual en Google Cloud). No lleva
 //     sesión (es una redirección del navegador): el negocio sale del `state`
 //     de un solo uso que dejó la sesión al pedir conectar (PC-02), nunca de
-//     la URL. Termina redirigiendo al portal con ?google=conectado|cancelado|error.
+//     la URL. Termina redirigiendo al portal con ?google=conectado|cancelado|caducado|error.
 //   · Los adjuntos (PC-21): se suben de uno en uno, en binario (no en JSON),
 //     hasta 4 MB; el tipo se mira en los bytes. Un adjunto de otro negocio da
 //     404. Se mandan después con el mensaje, por su id.
@@ -141,7 +141,7 @@ export function createPortalApi(deps: PortalDeps): (req: Request, ctx: ContextoP
       // --- Fase 7: la vuelta de Google al conectar el calendario (PG-04) ----------------
       if (ruta === 'google/vuelta') {
         if (req.method !== 'GET') return json({ error: 'metodo_no_permitido' }, 405);
-        const volver = (r: 'conectado' | 'cancelado' | 'error') =>
+        const volver = (r: 'conectado' | 'cancelado' | 'caducado' | 'error') =>
           new Response(null, { status: 302, headers: { location: `${(deps.portalUrl ?? deps.baseUrl).replace(/\/+$/, '')}/portal/?google=${r}#/configuracion`, 'cache-control': 'no-store' } });
         const code = url.searchParams.get('code') ?? '';
         const state = url.searchParams.get('state') ?? '';
@@ -157,7 +157,7 @@ export function createPortalApi(deps: PortalDeps): (req: Request, ctx: ContextoP
           // El state caduca con el reloj de verdad (seguridad), no con el del agente.
           new Date(),
         );
-        return volver(r.ok ? 'conectado' : 'error');
+        return volver(r.ok ? 'conectado' : r.motivo === 'caducada' ? 'caducado' : 'error');
       }
 
       if (ruta === 'cuenta') {

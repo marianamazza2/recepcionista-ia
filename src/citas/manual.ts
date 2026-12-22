@@ -275,8 +275,8 @@ export interface MovimientoCita {
 /**
  * Mueve una cita (PR-05: misma profesional y servicio) como recepción
  * (PR-04). Si la hora nueva no cabe, lanza el error del motor y la cita queda
- * como estaba. Le manda a la clienta «cita movida» (PW-09) o, si solo cambió
- * la duración, «tu cita ha cambiado» (PG-10). Devuelve la cita nueva.
+ * como estaba. Le manda a la clienta «tu cita ha cambiado: ahora es el … a
+ * las …» o, si solo cambió la duración, «… ahora termina a las …» (PG-10). Devuelve la cita nueva.
  */
 export async function moverCitaManual(
   deps: CitasManualesDeps,
@@ -297,7 +297,7 @@ export async function moverCitaManual(
     { sql: deps.sql, email: deps.email, baseUrl: deps.baseUrl, ...(deps.onError ? { onError: deps.onError } : {}) },
     config,
     cita.id,
-    soloDuracion ? 'cambiada' : 'confirmada',
+    soloDuracion ? 'cambiada' : 'movida',
   );
   return { cita, email, soloDuracion };
 }

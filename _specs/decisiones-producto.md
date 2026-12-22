@@ -2549,7 +2549,7 @@ la duración de la cita**. **Todas decididas: se puede construir.**
 | PG-07 | Qué se copia al conectar | Las citas **futuras** confirmadas; las pasadas, no | No | ✅ decidida 15/12/2026 |
 | PG-08 | Si falla o se desconecta | Las citas siguen igual y se reintenta solo; aviso en el portal y en tu panel. Al desconectar, el calendario de Tiqsi **se queda** en su Google y deja de actualizarse | No | ✅ decidida 15/12/2026 |
 | PG-09 | Qué va en la descripción | El título es el de PG-02. En la descripción, la duración, «Reservada con Tiqsi», qué pasa si se borra o se mueve (PG-06, PG-10) y el enlace a la agenda del portal. **Ningún dato de la clienta** | No | ✅ decidida 15/12/2026 |
-| PG-10 | Si alguien mueve la cita o le cambia la duración en Google | **Cambia también en Tiqsi** si la hora o la duración nuevas caben (horario, festivos, otras citas). La clienta **siempre** recibe un email: «cita movida» si cambió la hora, «tu cita ha cambiado» si solo cambió la duración. Si no cabe, la entrada **vuelve a como estaba** y el portal avisa por qué. Cambiar el título no cambia la cita | No | ✅ decidida 15/12/2026 |
+| PG-10 | Si alguien mueve la cita o le cambia la duración en Google | **Cambia también en Tiqsi** si la hora o la duración nuevas caben (horario, festivos, otras citas). La clienta **siempre** recibe un email de **«Tu cita ha cambiado»**: «ahora es el … a las …» si cambió la hora (texto del 22/12/2026), «ahora termina a las …» si solo cambió la duración. Si no cabe, la entrada **vuelve a como estaba** y el portal avisa por qué. Cambiar el título no cambia la cita | No | ✅ decidida 15/12/2026 |
 | PG-11 | El negocio sabe que cambiar en Google avisa a la clienta | Cada entrada de Google lo dice en su descripción: **«Si la borras, la cita se cancela; si la mueves o cambias su duración, cambia si cabe. En los dos casos se avisa a la clienta.»** Y el portal lo explica al conectar | No | ✅ decidida 15/12/2026 |
 
 ### PG-01 · En qué dirección va · ✅ decidida el 15/12/2026 (ampliada el mismo día)
@@ -2664,7 +2664,8 @@ Tiqsi, obvio».*
 - **Mover** (arrastrar a otra hora u otro día): **la cita se mueve en Tiqsi**
   siempre que la hora nueva sea **un hueco válido** para esa profesional (su
   horario, festivos, ausencias, margen, que no se pise con otra cita). La
-  clienta recibe el email de **«cita movida»** (PW-09) con la hora nueva.
+  clienta recibe un email (PW-09): **«Tu cita ha cambiado: ahora es el … a las
+  …»**. Hasta el 22/12/2026 decía «está confirmada» con la hora nueva.
 - **Cambiar la duración** (estirar o acortar la entrada): **la cita pasa a
   durar eso en Tiqsi**, siempre que la duración nueva quepa (que no se pise
   con la siguiente cita de esa profesional ni pase del cierre). El servicio
@@ -2675,7 +2676,7 @@ Tiqsi, obvio».*
   cambiado»** con la hora de fin nueva y el archivo del calendario
   actualizado: para ella sí cambia (sale más tarde o antes) y, sin él, su
   calendario seguiría con la hora de fin vieja. Si cambian la hora y la
-  duración, sale el de «cita movida» con las dos.
+  duración, sale «ahora es el … a las …», con la hora de fin.
 - **Si no cabe** (Núria no trabaja esa tarde, ya tiene otra cita, se pasa
   del cierre), **la entrada vuelve a como estaba** en Google y el portal
   avisa por qué: «No se pudo alargar la cita de Núria del jueves 10:00 hasta
@@ -2740,7 +2741,7 @@ después), así que no hubo que cambiar código.
 
 | # | Tema | Propuesta | ¿Ajuste por negocio? | Estado |
 |---|---|---|---|---|
-| PG-12 | Mover una cita desde la agenda | **«Mover la cita»** en la agenda del portal y del panel: otro día u otra hora, con la misma profesional y el mismo servicio. Igual que una cita a mano (sin rejilla ni antelación, pero nunca fuera de horario, en festivo ni pisando otra). La clienta recibe el email de «cita movida» | No | ✅ Decidida (21/12/2026) |
+| PG-12 | Mover una cita desde la agenda | **«Mover la cita»** en la agenda del portal y del panel: otro día u otra hora, con la misma profesional y el mismo servicio. Igual que una cita a mano (sin rejilla ni antelación, pero nunca fuera de horario, en festivo ni pisando otra). La clienta recibe el email «Tu cita ha cambiado: ahora es el … a las …» | No | ✅ Decidida (21/12/2026) |
 | PG-13 | Los borrados en masa, en detalle | «Pocos minutos» son **10 minutos**. Si el negocio contesta **«No»**, las entradas **vuelven a aparecer en Google** y las citas siguen en pie | Hoy no: igual para todos. Si un negocio lo pide, se vuelve ajuste por negocio | ✅ Decidida (21/12/2026) |
 | PG-14 | Qué bloquea lo ocupado en Google (PG-05) | Solo lo que **reserva la clienta** (el chat). El negocio puede cargar o mover una cita a mano encima, desde la agenda o desde Google: es su agenda y sabe lo que hace | No | ✅ Decidida (21/12/2026) |
 | PG-15 | Qué cuenta como «de todo el día» (PG-05) | Lo que en Google va de las 00:00 a las 00:00 (uno o varios días enteros) no bloquea. Si la dueña apunta «Vacaciones» de 00:00 a 23:59 a mano, sí bloquea | No | ✅ Decidida (21/12/2026) |
@@ -2757,7 +2758,7 @@ mismo «mover» en la agenda, por la misma función que usa Google. Mismas
 reglas que una cita a mano (PI-14).
 
 *Ejemplo:* la dueña pincha la cita de las 12:30 del martes, «Mover la cita»,
-elige las 13:00 y «Moverla aquí». La clienta recibe «cita movida» y la
+elige las 13:00 y «Moverla aquí». La clienta recibe «Tu cita ha cambiado» y la
 entrada de Google se mueve sola.
 
 ### PG-13 a PG-18 · los detalles · ✅ decididas (21/12/2026)
@@ -2782,3 +2783,14 @@ entrada de Google se mueve sola.
 - **PG-17 (✅ decidida, 21/12/2026).** Una cita de 0 o 1 minutos es casi seguro un error al arrastrar.
 - **PG-18 (✅ decidida, 21/12/2026).** Pedir el segundo permiso más tarde obligaría a pasar otra vez
   por la pantalla de Google, y el negocio podría no entender por qué.
+
+### Dos textos que salieron al probar con Google de verdad · ✅ decididos (22/12/2026)
+
+- **El negocio mueve una cita** (desde Google, su portal o el panel; PG-10 y
+  PG-12): la clienta recibe **«Tu cita ha cambiado: ahora es el … a las …»**,
+  también en el asunto. Con «está confirmada» podía no ver que la hora es
+  otra. Si la mueve ella misma por el chat, sigue «está confirmada»: el cambio
+  lo pidió ella.
+- **PG-19 · El permiso de Google caduca** (más de 15 minutos en su pantalla):
+  el portal dice **«Tardaste demasiado en Google; vuelve a pulsar Conectar.»**
+  en vez de «No se ha podido conectar». No se conecta ni se guarda nada.

@@ -178,6 +178,14 @@ export async function crearConexionPendiente(sql: Sql, businessId: string, p: { 
     values (${businessId}::uuid, ${sha256(p.state)}, ${p.verificador}, ${p.quien}, ${new Date(p.ahora.getTime() + 15 * 60_000)})`);
 }
 
+/** ¿Este state existe, no se usó y solo se pasó de los 15 minutos? Para poder decirlo; no da acceso a nada. */
+export async function conexionCaducada(sql: Sql, state: string, ahora: Date): Promise<boolean> {
+  const [r] = await sql`
+    select 1 from public.google_conexiones
+     where state_hash = ${sha256(state)} and usado_at is null and expira_at <= ${ahora}`;
+  return r !== undefined;
+}
+
 /** Lo marca usado en el mismo paso: dos vueltas con el mismo state, solo una vale. */
 export async function usarConexionPendiente(sql: Sql, state: string, ahora: Date): Promise<{ businessId: string; verificador: string; quien: string } | null> {
   const [r] = await sql<{ business_id: string; verificador: string; quien: string }[]>`

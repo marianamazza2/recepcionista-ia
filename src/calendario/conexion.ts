@@ -26,6 +26,7 @@ import {
   avisosAbiertos,
   borradasEnEspera,
   citasConOcupadoEncima,
+  conexionCaducada,
   crearConexionPendiente,
   encolar,
   encolarFuturas,
@@ -72,12 +73,12 @@ export async function empezarConexion(deps: CalendarioDeps, businessId: string, 
   return deps.google.oauth.urlDeAutorizacion({ state, codeChallenge, redirectUri: deps.google.redirectUri });
 }
 
-export type ResultadoConexion = { ok: true; businessId: string } | { ok: false; motivo: 'enlace' | 'google' };
+export type ResultadoConexion = { ok: true; businessId: string } | { ok: false; motivo: 'enlace' | 'caducada' | 'google' };
 
 /** Al volver de Google con el código. */
 export async function terminarConexion(deps: CalendarioDeps, p: { code: string; state: string }, ahora = new Date()): Promise<ResultadoConexion> {
   const pendiente = await usarConexionPendiente(deps.sql, p.state, ahora);
-  if (!pendiente) return { ok: false, motivo: 'enlace' };
+  if (!pendiente) return { ok: false, motivo: (await conexionCaducada(deps.sql, p.state, ahora)) ? 'caducada' : 'enlace' };
   const { businessId } = pendiente;
   try {
     const cred = await deps.google.oauth.canjearCodigo({ code: p.code, codeVerifier: pendiente.verificador, redirectUri: deps.google.redirectUri });
