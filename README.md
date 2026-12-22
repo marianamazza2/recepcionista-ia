@@ -17,8 +17,8 @@ configuraciones. Spec completo en [`_specs/`](_specs/).
 > `service_role` y RLS).
 
 **Estado: Fase 7 (Google Calendar) construida en local el 21/12/2026** (rama
-`fase-7-spec`), probada con un Google inventado; faltan la prueba con la
-cuenta de Google de verdad, la nube y el cierre. Ver [Google Calendar (Fase
+`fase-7-spec`), probada con un Google inventado y con una cuenta de pruebas de
+Google de verdad (plan de pruebas: 55 de 58 OK); faltan la nube (los otros 3) y el cierre. Ver [Google Calendar (Fase
 7)](#google-calendar-fase-7). **Fase 6 (recordatorios) cerrada el 10/12/2026.** Antes, **Fase 9**
 (portal del cliente y alta por chat) cerrada el 20/11/2026, en local y en la nube, con el portal publicado en
 https://recepcionista-ia-api.vercel.app/portal/ (solo con el enlace de
@@ -791,7 +791,7 @@ tests siguen en Aurora.
 | Retención y borrado de conversaciones | con PD-11 |
 | Documentos del negocio y búsqueda (base de conocimiento, PB-01 a PB-09) y tope del chat del portal (PC-22) | 5: publicada y cerrada (PR #12, 9/12/2026) |
 | Recordatorios (y el proveedor de email real, PC-15) | 6: publicada y cerrada (PR #14 y #15, 10/12/2026). Resend conectado desde `avisos.mazzmkt.com`; la tarea corre en la nube cada 15 minutos |
-| Las citas en el Google Calendar del negocio (PG-01 a PG-11; la agenda sigue en Tiqsi, no es un `GoogleCalendarAdapter`) | 7: construida en local (21/12/2026, rama `fase-7-spec`) con el Google falso; falta la prueba con la cuenta de Google de verdad, la nube y el cierre. Ver [Google Calendar (Fase 7)](#google-calendar-fase-7) |
+| Las citas en el Google Calendar del negocio (PG-01 a PG-11; la agenda sigue en Tiqsi, no es un `GoogleCalendarAdapter`) | 7: construida en local (21/12/2026, rama `fase-7-spec`) y probada con el Google falso y con el de verdad; faltan la nube y el cierre. Ver [Google Calendar (Fase 7)](#google-calendar-fase-7) |
 | RGPD de los datos de salud: contrato de encargado, aviso de privacidad, registro de accesos (PD-11) | después de la 7 |
 | WhatsApp (empresa dada de alta y verificación en Meta) | 8, después del RGPD |
 | Supabase Pro (el gratuito se pausa tras unos días sin uso) | antes del primer cliente real |
