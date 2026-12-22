@@ -114,6 +114,12 @@ El proyecto se construye en fases cerradas (maestro §11). Cada fase:
    que construye la fase sigue en esa misma rama y actualiza ese PR (no abre
    otro). **Mariana revisa y mergea**; Claude Code nunca mergea ni hace push a
    `main`.
+6. **Reparto con GitHub** (Mariana, 22/12/2026): Claude Code hace `git add`,
+   `commit` y `push` a la rama de la fase, sin preguntar; **el PR lo abre y lo
+   edita Mariana** en la web de GitHub. Claude Code le pasa en el chat el
+   enlace, el **título** y la **descripción** (en inglés), cada uno en su
+   bloque para copiar, al abrir el PR y cada vez que cambie lo que lleva. No
+   se usa `gh` ni se le pide `gh auth login`.
 
 No se adelanta trabajo de fases futuras: lo que está "fuera del alcance" de la
 fase en curso no se hace (por ejemplo, no se declara una herramienta que
@@ -144,7 +150,7 @@ Decidido por Mariana el 01/11/2026: **ella no prueba a mano**. En cada fase:
 Lo único que queda para Mariana, además de decidir y revisar: lo que solo
 puede hacer ella. Contraseñas y claves secretas (las escribe ella, en su
 Terminal, en `.env` o en la web del servicio), cuentas, contratos y pagos con
-proveedores, iniciar sesión una vez en sus herramientas (`gh auth login`),
+proveedores, abrir y editar los PR con el texto que le pasa Claude Code (§3),
 mergear, y dar el visto bueno a lo que toca la nube, publica o cuesta dinero.
 Si un paso de la Hoja de ruta le pide probar algo a mano, ese paso está mal:
 se reescribe para que lo haga Claude Code.
