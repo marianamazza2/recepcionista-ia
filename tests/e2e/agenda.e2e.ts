@@ -240,14 +240,14 @@ it('arrastrarla la mueve, tras confirmarlo; no cambia de persona y no deja rastr
   expect(await confirmar(p).locator('.tq-importante').innerText()).toMatch(/IMPORTANTE\s*Clienta recibirá un email con el cambio\./);
   await foto(p, 'confirmar');
 
-  // «Dejarla como estaba»: nada cambia y nadie recibe nada.
-  await confirmar(p).getByRole('button', { name: 'Dejarla como estaba' }).click();
+  // «No cambiar»: nada cambia y nadie recibe nada.
+  await confirmar(p).getByRole('button', { name: 'No cambiar' }).click();
   await expect.poll(() => borrador(p).count(), ESPERA).toBe(0);
   expect((await bloque(p).boundingBox())!.height).toBeGreaterThan(60);
 
   await arrastrar(p, 0, HORA * 2.5);
   await p.mouse.up();
-  await confirmar(p).getByRole('button', { name: 'Mover' }).click();
+  await confirmar(p).getByRole('button', { name: 'Confirmar y avisar' }).click();
   await bloque(p, '12:30').waitFor(ESPERA);
   await p.getByText('Cita movida. Ya tiene su email.').waitFor(ESPERA);
   expect(await bloque(p).count()).toBe(0);
@@ -270,8 +270,10 @@ it('desde el borde de abajo se alarga y se acorta', async () => {
   expect(await borrador(p).innerText()).toMatch(/10:00[\s\S]*Hasta las 11:45/);
   await foto(p, 'estirando');
   await p.mouse.up();
-  expect(await confirmar(p).innerText()).toMatch(/¿Cambiar la duración\?[\s\S]*10:00 a 11:45/);
-  await confirmar(p).getByRole('button', { name: 'Cambiar' }).click();
+  expect(await confirmar(p).innerText()).toMatch(/¿Cambiar la duración\?[\s\S]*10:00 a 11:45[\s\S]*IMPORTANTE\s*Clienta recibirá un email con el cambio/);
+  await p.waitForTimeout(200);
+  await foto(p, 'estirar-confirmar');
+  await confirmar(p).getByRole('button', { name: 'Confirmar y avisar' }).click();
   await p.getByText('Duración cambiada. Ya tiene su email.').waitFor(ESPERA);
   expect(await enBase()).toEqual([{ inicio: a('10:00'), fin: a('11:45'), staff: n.staffId }]);
   expect(correo.enviados.at(-1)!.texto).toContain('ahora termina a las 11:45');
@@ -279,7 +281,7 @@ it('desde el borde de abajo se alarga y se acorta', async () => {
   // Por mucho que se suba, no baja de un cuarto de hora.
   await arrastrar(p, 0, -HORA * 4, true);
   await p.mouse.up();
-  await confirmar(p).getByRole('button', { name: 'Cambiar' }).click();
+  await confirmar(p).getByRole('button', { name: 'Confirmar y avisar' }).click();
   await expect.poll(async () => (await enBase())[0]!.fin, ESPERA).toEqual(a('10:15'));
   await p.context().close();
   expect(errores).toEqual([]);
@@ -290,7 +292,7 @@ it('si no cabe lo dice y se queda como estaba; Esc suelta la cita; lo escrito en
   const p = await abrir();
   await arrastrar(p, 0, HORA * 2.5);
   await p.mouse.up();
-  await confirmar(p).getByRole('button', { name: 'Mover' }).click();
+  await confirmar(p).getByRole('button', { name: 'Confirmar y avisar' }).click();
   await confirmar(p).getByRole('alert').waitFor(ESPERA);
   await foto(p, 'no-cabe');
   await p.keyboard.press('Escape');
@@ -325,7 +327,7 @@ it('en la semana se lleva a otro día; las canceladas y las pasadas no se mueven
   expect(await confirmar(p).innerText()).toMatch(/Jueves, 17 de octubre[\s\S]*Antes: martes, 15 de octubre, 10:00 a 11:00/);
   await p.waitForTimeout(200);
   await foto(p, 'semana-confirmar');
-  await confirmar(p).getByRole('button', { name: 'Mover' }).click();
+  await confirmar(p).getByRole('button', { name: 'Confirmar y avisar' }).click();
   await p.getByText('Cita movida.').waitFor(ESPERA);
   expect((await enBase())[0]!.inicio).toEqual(a('11:00', '2030-10-17'));
   expect(await p.getByRole('region', { name: 'La semana' }).isVisible()).toBe(true);
@@ -369,7 +371,7 @@ it('con el dedo, igual en la tableta y en el móvil: mantener pulsada la mueve o
     await dedo('touchEnd');
     await confirmar(p).waitFor(ESPERA);
     expect(await confirmar(p).innerText()).toContain('11:00 a 12:00');
-    await confirmar(p).getByRole('button', { name: 'Dejarla como estaba' }).click();
+    await confirmar(p).getByRole('button', { name: 'No cambiar' }).click();
 
     const c = (await bloque(p).boundingBox())!;
     dedo = await conElDedo(p, c.x + 30, c.y + c.height - 4);
@@ -381,7 +383,7 @@ it('con el dedo, igual en la tableta y en el móvil: mantener pulsada la mueve o
     await confirmar(p).waitFor(ESPERA);
     expect(await confirmar(p).innerText()).toContain('10:00 a 11:30');
     if (w === 390) await foto(p, 'movil-confirmar');
-    await confirmar(p).getByRole('button', { name: 'Cambiar' }).click();
+    await confirmar(p).getByRole('button', { name: 'Confirmar y avisar' }).click();
     await p.getByText('Duración cambiada. Ya tiene su email.').waitFor(ESPERA);
     expect((await enBase())[0]!.fin).toEqual(a('11:30'));
     await sql`update public.appointments set end_at = ${a('11:00')} where business_id = ${n.businessId} and estado = 'confirmada'`;
@@ -407,7 +409,7 @@ it('al pincharla se editan su día y sus horas, en el ordenador y en el móvil',
     expect(await cita.locator('.tq-importante').innerText()).toContain('avisando de que su cita queda cancelada');
     await foto(p, `cancelar-${w}`);
     await cita.getByRole('button', { name: 'No', exact: true }).click();
-    expect(await cita.getByRole('button', { name: 'Guardar cambios' }).count()).toBe(0);
+    expect(await cita.getByRole('button', { name: 'Guardar y avisar' }).count()).toBe(0);
     // Cambiar cuándo empieza la mueve con lo que dura; se ve ya en su sitio.
     await cita.getByLabel('Empieza').fill(hora);
     expect(await cita.getByLabel('Termina').inputValue()).toBe(`${Number(hora.slice(0, 2)) + 1}${hora.slice(2)}`);
@@ -418,11 +420,11 @@ it('al pincharla se editan su día y sus horas, en el ordenador y en el móvil',
     // Terminar antes de empezar, no.
     await cita.getByLabel('Termina').fill('09:00');
     await cita.getByText('Tiene que terminar después de empezar.').waitFor(ESPERA);
-    expect(await cita.getByRole('button', { name: 'Guardar cambios' }).isDisabled()).toBe(true);
+    expect(await cita.getByRole('button', { name: 'Guardar y avisar' }).isDisabled()).toBe(true);
     await cita.getByLabel('Termina').fill('19:00');
     expect(await cita.locator('.tq-importante').innerText()).toContain('recibirá un email con el cambio');
     await foto(p, `editando-${w}`);
-    await cita.getByRole('button', { name: 'Guardar cambios' }).click();
+    await cita.getByRole('button', { name: 'Guardar y avisar' }).click();
     await bloque(p, hora).waitFor(ESPERA);
     await p.getByText('Cita movida. Ya tiene su email.').waitFor(ESPERA);
     expect(await enBase()).toEqual([{ inicio: a(hora), fin: a('19:00'), staff: n.staffId }]);
@@ -430,11 +432,11 @@ it('al pincharla se editan su día y sus horas, en el ordenador y en el móvil',
     // A otro día, de otra semana: la agenda va con ella. Y fuera de horario, lo dice y no se mueve.
     await bloque(p, hora).click();
     await cita.getByLabel('Día').fill('2030-10-26');
-    await cita.getByRole('button', { name: 'Guardar cambios' }).click();
+    await cita.getByRole('button', { name: 'Guardar y avisar' }).click();
     await cita.getByRole('alert').waitFor(ESPERA);
     await cita.getByLabel('Día').fill('2030-10-24');
     await cita.getByLabel('Termina').fill('18:00');
-    await cita.getByRole('button', { name: 'Guardar cambios' }).click();
+    await cita.getByRole('button', { name: 'Guardar y avisar' }).click();
     await p.locator('h1').filter({ hasText: 'Jueves, 24 de octubre', visible: true }).waitFor(ESPERA);
     await bloque(p, hora).waitFor(ESPERA);
     expect(await enBase()).toEqual([{ inicio: a(hora, '2030-10-24'), fin: a('18:00', '2030-10-24'), staff: n.staffId }]);
@@ -447,5 +449,59 @@ it('al pincharla se editan su día y sus horas, en el ordenador y en el móvil',
   await ventana(m).waitFor(ESPERA);
   expect(await ventana(m).getByLabel('Hora').inputValue()).toBe('12:30');
   await m.context().close();
+  expect(errores).toEqual([]);
+});
+
+it('en la semana se apuntan, se abren y se editan citas sin salir de ella', async () => {
+  const p = await abrir();
+  await p.getByRole('button', { name: 'Semana' }).click();
+  const semana = p.getByRole('region', { name: 'La semana' });
+  await bloque(p).click();
+  const cita = p.getByRole('dialog', { name: 'La cita' });
+  await cita.waitFor(ESPERA);
+  expect(await semana.isVisible()).toBe(true);
+  await foto(p, 'semana-cita');
+
+  // Se edita ahí mismo; si se pincha un hueco a medias, pregunta.
+  await cita.getByLabel('Empieza').fill('12:00');
+  const jueves = p.getByRole('button', { name: 'Nueva cita el jueves, 17 de octubre desde las 09:00' });
+  await p.getByRole('button', { name: 'Nueva cita el lunes, 14 de octubre desde las 09:00' }).click({ position: { x: 40, y: HORA * 5.3 } });
+  await cita.getByRole('button', { name: 'Seguir con ella' }).click();
+  await cita.getByRole('button', { name: 'Guardar y avisar' }).click();
+  await bloque(p, '12:00').waitFor(ESPERA);
+  await p.getByText('Cita movida. Ya tiene su email.').waitFor(ESPERA);
+  expect(await semana.isVisible()).toBe(true);
+
+  // Un clic en el calendario: ese día, a esa hora, con alguien que esté libre.
+  await jueves.hover({ position: { x: 40, y: HORA * 5.3 } });
+  await foto(p, 'semana-encima');
+  await jueves.click({ position: { x: 40, y: HORA * 5.3 } });
+  await ventana(p).waitFor(ESPERA);
+  // El aviso de antes no se queda encima de sus botones.
+  expect(await p.locator('.tq-toast').count()).toBe(0);
+  expect(await ventana(p).getByLabel('Día').inputValue()).toBe('2030-10-17');
+  expect(await ventana(p).getByLabel('Hora').inputValue()).toBe('14:15');
+  await ventana(p).locator('select').nth(1).selectOption({ label: 'Inés' });
+  await ventana(p).getByLabel('Nombre de la clienta').fill('Berta Soler');
+  await ventana(p).getByLabel('Teléfono').fill('+34611222334');
+  await ventana(p).getByLabel('Email, para su confirmación').fill('berta2@example.com');
+  await bienPuesta(p);
+  await foto(p, 'semana-nueva');
+  await ventana(p).getByRole('button', { name: 'Guardar cita' }).click();
+  await p.getByRole('button', { name: /^14:15 Berta Soler.*Inés/ }).waitFor(ESPERA);
+  expect(await semana.isVisible()).toBe(true);
+
+  // A la hora de una cita queda sitio al lado para otra, con quien esté libre.
+  await p.getByRole('button', { name: 'Nueva cita el martes, 15 de octubre desde las 09:00' }).click({ position: { x: (await p.locator(`[data-dia="${DIA}"]`).boundingBox())!.width - 8, y: HORA * 3.2 } });
+  await ventana(p).waitFor(ESPERA);
+  expect(await ventana(p).getByLabel('Hora').inputValue()).toBe('12:00');
+  expect(await ventana(p).getByLabel('Con').locator('option:checked').innerText()).not.toBe('Única');
+  await p.keyboard.press('Escape');
+
+  // El botón «Nueva cita» tampoco cambia de vista.
+  await p.getByRole('button', { name: 'Nueva cita', exact: true }).click();
+  await ventana(p).waitFor(ESPERA);
+  expect(await semana.isVisible()).toBe(true);
+  await p.context().close();
   expect(errores).toEqual([]);
 });

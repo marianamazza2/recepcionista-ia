@@ -441,14 +441,14 @@ describe('de la invitación a la primera cita', () => {
     await portal.keyboard.press('Escape');
     await expect.poll(() => cita.count(), ESPERA).toBe(0);
 
-    // La semana solo se mira: pinchar una cita lleva a su día, con ella abierta. El domingo cerrado no sale.
+    // En la semana, abrir una cita no cambia de vista. El domingo cerrado no sale.
     await portal.getByRole('button', { name: 'Semana' }).click();
     await expect.poll(() => portal.getByRole('button', { name: /12:15 Clienta en el local/ }).isVisible(), ESPERA).toBe(true);
     expect(await portal.getByRole('button', { name: /^Ver el domingo/ }).count()).toBe(0);
     await portal.screenshot({ path: join(CAPTURAS, '10-portal-agenda-semana.png'), fullPage: true });
     await portal.getByRole('button', { name: /12:15 Clienta en el local/ }).click();
     await expect.poll(() => portal.getByRole('dialog', { name: 'La cita' }).isVisible(), ESPERA).toBe(true);
-    expect(await portal.getByRole('region', { name: 'El día' }).isVisible()).toBe(true);
+    expect(await portal.getByRole('region', { name: 'La semana' }).isVisible()).toBe(true);
     await portal.screenshot({ path: join(CAPTURAS, '11-portal-cita.png'), fullPage: true });
   });
 

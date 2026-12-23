@@ -5,7 +5,8 @@
 //
 //   · vista de DÍA con una columna por persona, cada una de su color, y una
 //     línea en la hora que es. Lo que está fuera de horario, en gris;
-//   · vista de SEMANA: pinchar una cita lleva a su día con la cita abierta. Los días cerrados no salen, salvo que alguien trabaje (o
+//   · vista de SEMANA: igual, con un día por columna; abrir, apuntar o cambiar
+//     una cita no saca de ella (la vista la elige quien mira). Los días cerrados no salen, salvo que alguien trabaje (o
 //     quede alguna cita);
 //   · «Nueva cita» siempre visible; pinchar un hueco libre trae puestas la
 //     persona y la hora. A cualquier hora, pero nunca fuera de horario, en
@@ -185,17 +186,33 @@ export function Agenda({ negocio: n, Marco, nueva, alCerrar }: { negocio: Negoci
   const cerrar = () => sinPerder(() => alCerrar?.());
   const verCita = (c: CitaAgenda) => sinPerder(() => setAbierto({ ver: c.id }));
   function nuevaCita(h?: Hueco) {
-    // Sin hueco pinchado: el primero que quede libre ese día.
-    const primero = columnas.map((p) => ({ p, h: huecosDe(p)[0] })).filter((x) => x.h).sort((a, b) => a.h!.desde - b.h!.desde)[0];
-    setVista('dia');
-    setDescartar(null);
-    const hueco = h ?? { fecha: dia.fecha < hoy ? hoy : dia.fecha, hora: primero ? hhmm(primero.h!.desde) : '10:00', staffId: primero?.p.id ?? null };
-    // Ya, sin esperar al formulario: la ventana se coloca a su lado.
-    setBorrador((b) => ({ min: 30, clienta: '', ...b, ...hueco }));
-    setAbierto({ nueva: hueco });
+    // Sin hueco pinchado: el primero que quede libre ese día o, en la semana, esa semana.
+    const hueco = h ?? primerHueco() ?? { fecha: dia.fecha < hoy ? hoy : dia.fecha, hora: '10:00', staffId: null };
+    const abrir = () => {
+      setDescartar(null);
+      // Ya, sin esperar al formulario: la ventana se coloca a su lado.
+      setBorrador((b) => ({ min: 30, clienta: '', ...b, ...hueco }));
+      setAbierto({ nueva: hueco });
+    };
+    // Otro hueco se lleva allí lo escrito; pero si se estaba cambiando una cita, primero se pregunta.
+    if (abierto && !('nueva' in abierto)) sinPerder(abrir);
+    else abrir();
   }
+  function primerHueco(): Hueco | null {
+    for (const d of semana ? visibles : [dia]) {
+      const [x] = (semana ? datos!.profesionales : columnas).flatMap((p) => huecosDe(p, d).slice(0, 1).map((h) => ({ p, h }))).sort((a, b) => a.h.desde - b.h.desde);
+      if (x) return { fecha: d.fecha, hora: hhmm(x.h.desde), staffId: x.p.id };
+    }
+    return null;
+  }
+  /** En la semana no se pincha a nadie en concreto: quien esté libre a esa hora o, si no, quien trabaje. */
+  const enLaSemana = (d: DiaAgenda, m: number) => {
+    const libre = datos.profesionales.find((p) => huecosDe(p, d).some((h) => h.desde <= m && m < h.hasta)) ?? datos.profesionales.find((p) => d.tramos.some((t) => t.staffId === p.id && minutos(t.desde) <= m && m < minutos(t.hasta)));
+    nuevaCita({ fecha: d.fecha, hora: hhmm(m), staffId: libre?.id ?? null });
+  };
 
-  const cita = abierto && 'ver' in abierto ? dia.citas.find((c) => c.id === abierto.ver) : undefined;
+  const suDia = abierto && 'ver' in abierto ? datos.dias.find((d) => d.citas.some((c) => c.id === abierto.ver)) : undefined;
+  const cita = suDia?.citas.find((c) => abierto && 'ver' in abierto && c.id === abierto.ver);
   // La cita que se arrastra, o la que se acaba de soltar y espera el sí.
   const cambio = arrastre.enCurso ?? (abierto && 'cambio' in abierto ? abierto.cambio : editada);
   /** Ya está guardado: la agenda al día, sin que la cita salte atrás mientras vuelve. */
@@ -260,7 +277,7 @@ export function Agenda({ negocio: n, Marco, nueva, alCerrar }: { negocio: Negoci
               </div>
             </>
           ) : semana ? (
-            <Semana dias={visibles} hoy={hoy} personas={datos.profesionales} agarrar={agarrar} irA={(f) => { irA(f); setVista('dia'); }} abrir={(f, c) => { setElegida(f); setVista('dia'); setAbierto({ ver: c.id }); }} />
+            <Semana dias={visibles} hoy={hoy} personas={datos.profesionales} agarrar={agarrar} irA={(f) => sinPerder(() => { setElegida(f); setVista('dia'); })} ahora={ahora} elegida={cita?.id ?? null} borrador={borrador} abrir={verCita} nueva={enLaSemana} />
           ) : columnas.length > 0 ? (
             <Dia dia={dia} personas={columnas} ahora={dia.fecha === hoy ? ahora : null} elegida={cita?.id ?? null} borrador={borrador?.fecha === dia.fecha ? borrador : null} huecosDe={huecosDe} agarrar={agarrar} abrir={verCita} nueva={nuevaCita} />
           ) : null}
@@ -302,9 +319,9 @@ export function Agenda({ negocio: n, Marco, nueva, alCerrar }: { negocio: Negoci
               <Detalle
                 key={cita.id}
                 cita={cita}
-                fecha={dia.fecha}
+                fecha={suDia!.fecha}
                 alCancelar={recargar}
-                editable={agarrar.sePuede(cita, dia.fecha)}
+                editable={agarrar.sePuede(cita, suDia!.fecha)}
                 alCambiar={(x) => {
                   escrito.current = x !== null;
                   setEditada(x);
@@ -321,7 +338,8 @@ export function Agenda({ negocio: n, Marco, nueva, alCerrar }: { negocio: Negoci
           </Ventana>
         ) : null}
       </div>
-      <div role="status">{guardada ? <p className="tq-toast">{guardada}</p> : null}</div>
+      {/* Con una ventana abierta estorba: taparía sus botones. */}
+      <div role="status">{guardada && !abierto ? <p className="tq-toast">{guardada}</p> : null}</div>
     </Marco>
   );
 }
@@ -411,13 +429,15 @@ function Bloque({ c, fecha, agarrar, desde, lugar, elegida, semana, estrecho = s
   const cancelada = c.estado === 'cancelada';
   const nombre = c.clienta.nombre ?? c.clienta.telefono;
   const suelta = agarrar.sePuede(c, fecha);
+  // En la semana queda un margen a la derecha: a esa hora puede haber otra persona libre, y ahí se pincha.
+  const ancho = semana ? 86 : 100;
   return (
     <button
       type="button"
       aria-label={etiquetaCita(c)}
-      aria-pressed={semana ? undefined : elegida}
+      aria-pressed={elegida ?? false}
       className={`tq-bloque ${cancelada ? 'tq-bloque--cancelada' : colorDePersona(c.orden)} ${elegida ? '!border-negro' : ''} ${estrecho ? '!px-[7px] !py-1' : ''} ${agarrar.cambio?.cita.id === c.id ? 'opacity-40' : ''}`}
-      style={{ top: (a - desde) * PX + 1, height: alto, left: `${(lugar.carril / lugar.de) * 100}%`, width: `${100 / lugar.de}%` }}
+      style={{ top: (a - desde) * PX + 1, height: alto, left: `${(lugar.carril / lugar.de) * ancho}%`, width: `${ancho / lugar.de}%` }}
       onPointerDown={suelta ? (e) => agarrar.coger(e, c, fecha) : undefined}
       onClick={(e) => !agarrar.esArrastre(e.detail) && abrir()}
     >
@@ -508,7 +528,31 @@ function Dia({ movil, dia, personas, ahora, elegida, borrador, huecosDe, agarrar
   );
 }
 
-function Semana({ dias, hoy, personas, agarrar, irA, abrir }: { dias: DiaAgenda[]; hoy: string; personas: Persona[]; agarrar: Agarre; irA: (f: string) => void; abrir: (f: string, c: CitaAgenda) => void }) {
+/** Lo abierto de un día para todo el equipo, sin repetir y desde ahora. */
+function abiertoDe(d: DiaAgenda, hoy: string, ahora: number): { desde: number; hasta: number }[] {
+  if (d.fecha < hoy) return [];
+  const minimo = d.fecha === hoy ? Math.ceil(ahora / 15) * 15 : 0;
+  const out: { desde: number; hasta: number }[] = [];
+  for (const [a, b] of d.tramos.map(deTramo).sort((x, y) => x[0] - y[0])) {
+    const ultimo = out.at(-1);
+    if (ultimo && a <= ultimo.hasta) ultimo.hasta = Math.max(ultimo.hasta, b);
+    else out.push({ desde: a, hasta: b });
+  }
+  return out.map((t) => ({ desde: Math.max(t.desde, minimo), hasta: t.hasta })).filter((t) => t.hasta - t.desde >= 15);
+}
+
+/** En la semana se pincha a cualquier hora abierta; con el ratón encima se ve cuál. */
+function HuecoSemana({ t, desde, etiqueta, nueva }: { t: { desde: number; hasta: number }; desde: number; etiqueta: string; nueva: (m: number) => void }) {
+  const [encima, setEncima] = useState<number | null>(null);
+  const horaDe = (e: { clientY: number; currentTarget: Element }) => Math.max(t.desde, Math.min(t.hasta - 15, Math.floor((t.desde + (e.clientY - e.currentTarget.getBoundingClientRect().top) / PX) / 15) * 15));
+  return (
+    <button type="button" className="tq-hueco-semana" aria-label={etiqueta} style={{ top: (t.desde - desde) * PX, height: (t.hasta - t.desde) * PX }} onPointerMove={(e) => e.pointerType === 'mouse' && setEncima(horaDe(e))} onPointerLeave={() => setEncima(null)} onClick={(e) => nueva(e.detail === 0 ? t.desde : horaDe(e))}>
+      {encima !== null ? <span aria-hidden="true" style={{ top: (encima - t.desde) * PX }}><Icono n="mas" tam={14} />{hhmm(encima)}</span> : null}
+    </button>
+  );
+}
+
+function Semana({ dias, hoy, ahora, personas, agarrar, elegida, borrador, irA, abrir, nueva }: { dias: DiaAgenda[]; hoy: string; personas: Persona[]; agarrar: Agarre; ahora: number; elegida: string | null; borrador: Borrador | null; irA: (f: string) => void; abrir: (c: CitaAgenda) => void; nueva: (d: DiaAgenda, m: number) => void }) {
   if (dias.length === 0) return <section aria-label="La semana" className="tq-tarjeta text-center text-suave">Esta semana está cerrado.</section>;
   const { desde, hasta } = franja(dias);
   const columnas: CSSProperties = { gridTemplateColumns: `56px repeat(${dias.length}, minmax(0, 1fr))`, minWidth: 56 + dias.length * 116 };
@@ -529,7 +573,9 @@ function Semana({ dias, hoy, personas, agarrar, irA, abrir }: { dias: DiaAgenda[
           return (
             // En la semana se junta a todo el equipo: en blanco, cuando trabaja alguien.
             <Columna key={d.fecha} fecha={d.fecha} desde={desde} hasta={hasta} tramos={d.tramos} ocupado={d.ocupado}>
-              {citas.map((c) => <Bloque key={c.id} c={c} fecha={d.fecha} agarrar={agarrar} semana desde={desde} lugar={lugar.get(c.id) ?? { carril: 0, de: 1 }} abrir={() => abrir(d.fecha, c)} />)}
+              {abiertoDe(d, hoy, ahora).map((t) => <HuecoSemana key={t.desde} t={t} desde={desde} etiqueta={`Nueva cita el ${diaLargo(d.fecha)} desde las ${hhmm(t.desde)}`} nueva={(m) => nueva(d, m)} />)}
+              {citas.map((c) => <Bloque key={c.id} c={c} fecha={d.fecha} agarrar={agarrar} semana elegida={c.id === elegida} desde={desde} lugar={lugar.get(c.id) ?? { carril: 0, de: 1 }} abrir={() => abrir(c)} />)}
+              {borrador?.fecha === d.fecha && borrador.hora && minutos(borrador.hora) >= desde && minutos(borrador.hora) < hasta ? <EnBorrador b={borrador} orden={personas.find((p) => p.id === borrador.staffId)?.orden ?? 0} desde={desde} hasta={hasta} /> : null}
               {agarrar.cambio?.fecha === d.fecha ? <EnBorrador b={mudanza(agarrar.cambio)} orden={agarrar.cambio.cita.orden} desde={desde} hasta={hasta} /> : null}
             </Columna>
           );
@@ -663,7 +709,7 @@ function Detalle({ cita: c, fecha, editable, alCambiar, alGuardar, descartar, no
             <>
               {completo && min < 5 ? <p className="font-semibold text-peligro">Tiene que terminar después de empezar.</p> : <AvisaClienta c={c} que="con el cambio" />}
               {g.error ? <p role="alert" className="font-semibold text-peligro">{g.error}</p> : null}
-              <button type="submit" className="tq-boton !min-h-12" disabled={g.ocupado || !completo || min < 5}>{g.ocupado ? 'Guardando' : 'Guardar cambios'}</button>
+              <button type="submit" className="tq-boton !min-h-12" disabled={g.ocupado || !completo || min < 5}>{g.ocupado ? 'Guardando' : c.clienta.email ? 'Guardar y avisar' : 'Guardar cambios'}</button>
             </>
           ) : null}
         </form>
@@ -696,7 +742,7 @@ function Detalle({ cita: c, fecha, editable, alCambiar, alGuardar, descartar, no
           <AvisaClienta c={c} que="avisando de que su cita queda cancelada" />
           {a.error ? <p role="alert" className="font-semibold text-peligro">{a.error}</p> : null}
           <div className="tq-acciones">
-            <button type="button" className="tq-boton tq-boton--peligro" disabled={a.ocupado} onClick={() => void cancelar()}>Sí, cancelarla</button>
+            <button type="button" className="tq-boton tq-boton--peligro" disabled={a.ocupado} onClick={() => void cancelar()}>{c.clienta.email ? 'Cancelarla y avisar' : 'Sí, cancelarla'}</button>
             <button type="button" className="tq-boton tq-boton--secundario" onClick={() => setCancelando(false)}>No</button>
           </div>
         </div>
@@ -764,8 +810,8 @@ function Confirmar({ cambio: x, cerrar, alGuardar }: { cambio: Cambio; cerrar: (
       {a.error ? <p role="alert" className="font-semibold text-peligro">{a.error}</p> : null}
       <div className="tq-acciones">
         {/* Si no cabe ahí, insistir no sirve: se deja como estaba y se arrastra a otro sitio. */}
-        {a.error ? null : <button type="button" autoFocus className="tq-boton" disabled={a.ocupado} onClick={() => a.guardar(x)}>{a.ocupado ? 'Guardando' : sitio ? 'Mover' : 'Cambiar'}</button>}
-        <button type="button" className="tq-boton tq-boton--secundario" disabled={a.ocupado} onClick={cerrar}>Dejarla como estaba</button>
+        {a.error ? null : <button type="button" autoFocus className="tq-boton" disabled={a.ocupado} onClick={() => a.guardar(x)}>{a.ocupado ? 'Guardando' : c.clienta.email ? 'Confirmar y avisar' : 'Confirmar'}</button>}
+        <button type="button" className="tq-boton tq-boton--secundario" disabled={a.ocupado} onClick={cerrar}>No cambiar</button>
       </div>
     </>
   );
