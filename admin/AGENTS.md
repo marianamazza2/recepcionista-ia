@@ -19,12 +19,14 @@ usan: [`README.md`](README.md).
 
 ## El aspecto: un solo design system (PC-28)
 
-El rediseño del portal (PC-24 a PC-28) está diseñado y **sin construir**: el
+El rediseño del portal (PC-23 a PC-29) está diseñado y **sin construir**: el
 código sigue con el aspecto anterior. Al construirlo, colores, letras, medidas
 y piezas salen del design system «Tiqsi», en Design (enlazado en el manual de
 producto); si falta una pieza, se añade allí primero.
-La ficha y la agenda son compartidas: cambiarlas cambia también el panel. Si el
-panel toma el mismo aspecto está ⚠️ por confirmar en PC-28.
+Es **igual para todos los clientes**: nada de temas, ni colores o logo del
+negocio en el portal; lo único que personalizan es el chat de su web (PC-28).
+La ficha y la agenda son compartidas: cambiarlas cambia también el panel, que
+toma el mismo aspecto después del portal.
 
 ## Pantallas compartidas: `negocio-api.tsx`
 

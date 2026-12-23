@@ -1506,8 +1506,8 @@ escribe el spec de la fase, ella lo aprueba y entonces se construye.
 | PC-25 | Un solo menú | Desaparece «Agente \| Portal». Menú fijo: **Inicio, Agenda, Asistente y Configuración**. Durante el alta se entra por el Asistente; después, por el Inicio | — | ✅ decidida 23/12/2026 (diseño aprobado, sin construir) |
 | PC-26 | Configuración en cuatro grupos | Las 13 secciones seguidas pasan a **Tu negocio, Equipo y horarios, Lo que sabe Tiqsi, y Web y conexiones**, cada grupo en su pantalla. No se quita ningún ajuste | — | ✅ decidida 23/12/2026 (diseño aprobado, sin construir) |
 | PC-27 | Cómo se ve la Agenda | Un color por persona; el detalle de la cita y «Nueva cita» se abren en un **panel al lado**, sin tapar el día. En el móvil, lista del día | — | ✅ decidida 23/12/2026 (diseño aprobado, sin construir) |
-| PC-28 | El aspecto de Tiqsi | **«El negro es Tiqsi; el color es tu agenda.»** Blanco y negro de MAZZMKT; color solo para las personas del equipo y para avisar de algo. Un design system único para todas las pantallas | — | ✅ decidida 23/12/2026 (diseño en revisión, sin construir) |
-| PC-29 | La mascota de Tiqsi | Un **timbre de recepción con pantalla de robot**, en blanco y negro. Es el logo del menú y sustituye al molinillo en el portal. Como personaje, como mucho una por pantalla. Falta decidir si sale en la web de las clínicas | — | ✅ decidida 23/12/2026 (sin construir) |
+| PC-28 | El aspecto de Tiqsi | **«El negro es Tiqsi; el color es tu agenda.»** Blanco y negro de MAZZMKT; color solo para las personas del equipo y para avisar de algo. **Igual para todos los clientes:** solo personalizan el chat de su web | — | ✅ decidida 23/12/2026 (diseño aprobado, sin construir) |
+| PC-29 | La mascota de Tiqsi | Un **timbre de recepción con pantalla de robot**, en blanco y negro. Es el logo del menú y sustituye al molinillo en el portal. Como personaje, como mucho una por pantalla. No sale en la web de las clínicas | — | ✅ decidida 23/12/2026 (sin construir) |
 
 ### PC-01 · Dos altas distintas · ✅ decidida el 05/11/2026
 
@@ -1960,16 +1960,14 @@ pantalla de robot**. El molinillo se elimina del portal y ella lo reemplaza:
   botones ni junto a cada mensaje.
 - En la web de MAZZMKT, el molinillo sigue igual.
 
-**⚠️ Por confirmar:**
-- **La web de las clínicas.** *Ejemplo:* la clienta de Estética Aurora vería la mascota
-  junto a cada respuesta. *Propuesta:* de momento, solo en el portal; en su web manda la
-  marca de la clínica. *Alternativa:* que salga en el chat, y cada clínica pueda quitarla.
+**En la web de las clínicas no sale:** en su chat manda la marca de la clínica (Mariana,
+«el resto todo ok», 23/12/2026).
 
 **Pendiente antes de usarla como logotipo oficial:** comprobar que no se parezca a una marca
 registrada.
 **Diseño:** «Tiqsi · Portal», en Design, página «5 · Mascota»; y `Mascota` en el design system.
 
-### PC-28 · El aspecto de Tiqsi · ✅ decidida 23/12/2026 (diseño en revisión, sin construir)
+### PC-28 · El aspecto de Tiqsi · ✅ decidida 23/12/2026 (diseño aprobado, sin construir)
 
 **Problema.** El portal no se parece a MAZZMKT y cada pantalla resuelve a su manera los
 botones, los campos y los colores. *Ejemplo:* el violeta sale en el círculo de la cuenta
@@ -1983,11 +1981,12 @@ sin ser idéntica, y todas las pantallas del portal salen de **un solo design sy
 - La mascota sustituye al molinillo de MAZZMKT (PC-29).
 - Hay seis colores de persona; desde la séptima se repiten.
 
-**⚠️ Por confirmar al revisar el diseño:**
-- **El panel de Mariana.** El panel y el portal comparten la ficha del negocio y la agenda.
-  *Ejemplo:* si la Agenda cambia en el portal, la del panel también usa esa pantalla.
-  *Propuesta:* el panel toma el mismo aspecto, después del portal. *Alternativa:* el panel
-  se queda como está y se separan las pantallas (más trabajo y dos sitios que mantener).
+**Un solo aspecto para todos (Mariana, 23/12/2026: «es mi producto… ellos pueden cambiar el
+color y estética de su widget, no de mi producto»).** El portal se ve igual para todos los
+clientes: no hay temas, ni colores ni logo del cliente dentro de Tiqsi. Lo único que
+personalizan es el chat de su web (color y logo). *Ejemplo:* Aurora pone su verde en el chat
+de su web; su Agenda y su menú siguen en blanco y negro.
+- El **panel de Mariana** toma el mismo aspecto, después del portal: comparten pantallas.
 
 **Diseño:** «Tiqsi», en Design (design system). Al construir una pantalla del portal se
 parte de ahí; si falta una pieza, se añade allí primero.
@@ -2010,15 +2009,11 @@ de PC-16, no lo que se puede hacer:
 Las reglas de siempre no cambian: nada fuera de horario, en festivo ni encima de otra cita
 (PI-14), y lo decide la base.
 
-**⚠️ Por confirmar** (el diseño está aprobado; faltan estos detalles):
-- **La semana.** *Ejemplo:* Aurora mira la semana y pincha la cita de Sonia. *Propuesta:*
-  la lleva a ese día con la cita abierta; en la semana solo se mira. *Alternativa:* abrir
-  el detalle y apuntar citas también desde la semana, como ahora.
-- **El móvil.** *Ejemplo:* Aurora mira el día en el teléfono. *Propuesta:* una lista por
-  horas; al elegir a una persona salen también sus huecos libres. *Alternativa:* la
-  rejilla que se mueve de lado, como ahora.
-- **Los días cerrados.** *Ejemplo:* Aurora no abre los domingos. *Propuesta:* no salen en
-  la semana, salvo que alguien trabaje ese día. *Alternativa:* siempre los siete días.
+**Detalles confirmados** («el resto todo ok», 23/12/2026):
+- **La semana** solo se mira: pinchar una cita lleva a su día, con la cita abierta.
+- **En el móvil**, el día es una lista por horas; al elegir a una persona salen también sus
+  huecos libres.
+- **Los días cerrados** no salen en la semana, salvo que alguien trabaje ese día.
 
 **Diseño:** «Tiqsi · Portal», página «4 · Agenda», en Design.
 
@@ -2043,13 +2038,10 @@ edita ahí mismo. (Aprobadas con sus pantallas, 23/12/2026.)
 Es solo la forma de enseñarlo: ajustes, permisos (PC-09) y reglas son los mismos, y nada
 cambia en el panel de Mariana.
 
-**⚠️ Por confirmar** (el diseño está aprobado; faltan estos detalles):
-- **La pausa del mediodía.** *Ejemplo:* Aurora cierra de 14 a 15. *Propuesta:* se pone una
-  vez y vale para todos los días que se trabaja por la mañana y por la tarde; quien
-  necesite otra cosa un día, se la pide al asistente. *Alternativa:* una pausa distinta
-  en cada día, como ahora.
-- **El color de cada persona.** *Ejemplo:* Núria sale en azul aquí, en el Inicio y en la
-  Agenda. *Propuesta:* lo pone Tiqsi solo. *Alternativa:* lo elige el negocio.
+**Detalles confirmados** («el resto todo ok», 23/12/2026):
+- **La pausa del mediodía** se pone una vez y vale para todos los días con mañana y tarde.
+  Una pausa distinta un día concreto se le pide al Asistente.
+- **El color de cada persona** lo pone Tiqsi solo; el negocio no lo elige.
 
 **Diseño:** «Tiqsi · Portal», página «3 · Configuración», en Design. Las cinco pantallas
 están aprobadas por Mariana (23/12/2026: «sí, las tres», por las tres últimas).
@@ -2070,14 +2062,11 @@ selector de PC-19 y el sitio del historial de PC-17:
   del negocio, abajo a la izquierda. Desaparecen el círculo y «Ajustes», que no abría
   nada.
 
-**⚠️ Por confirmar** (el diseño está aprobado; faltan estos detalles):
-- **Botones para confirmar.** Hoy, para guardar hay que escribir que sí. *Ejemplo:* Aurora
-  pide que Núria no trabaje el 21 y lee el resumen. *Propuesta:* botones «Sí, guardar» y
-  «Cambiar algo»; escribirlo sigue valiendo (PC-03 no cambia). *Alternativa:* solo escrito.
-- **La cuenta en el móvil.** *Ejemplo:* Aurora quiere cerrar sesión en su teléfono.
-  *Propuesta:* al final de Configuración. *Alternativa:* un círculo arriba, como ahora.
-- **Privacidad** deja de estar en el menú. *Ejemplo:* una clienta pide que la borren.
-  *Propuesta:* dentro de Configuración. *Alternativa:* un quinto punto del menú.
+**Detalles confirmados** («el resto todo ok», 23/12/2026):
+- **El resumen lleva botones** «Sí, guardar» y «Cambiar algo». Escribir que sí sigue
+  valiendo (PC-03 no cambia).
+- **En el móvil, la cuenta** (email, guía, cerrar sesión) va al final de Configuración.
+- **Privacidad** está dentro de Configuración.
 
 **Al construirlo:** la guía de primera vez (PC-23) señala «Agente | Portal» y el círculo;
 hay que cambiar esos carteles.
@@ -2102,14 +2091,10 @@ Inicio de PC-19. Con el alta terminada enseña, en este orden:
 Durante el alta enseña los pasos que faltan, y separa lo que hace el negocio de lo que
 hace MAZZMKT (revisar, contrato y publicar).
 
-**⚠️ Por confirmar** (el diseño está aprobado; faltan estos detalles):
-- **Si Tiqsi no reservó nada desde el cierre.** *Ejemplo:* un martes sin reservas de
-  noche. *Propuesta:* el recuadro negro cuenta lo de la semana. *Alternativa:* no sale.
-- **Quien no dejó teléfono.** *Ejemplo:* alguien pregunta algo de salud y se va.
-  *Propuesta:* no sale en la lista, porque no se le puede llamar; Mariana sí lo ve en
-  su panel. *Alternativa:* sale sin botón, solo con el motivo.
-- **«Hecho» vale para los dos.** *Propuesta:* también queda resuelta en el panel de
-  Mariana (PI-07). *Alternativa:* cada uno lleva su lista.
+**Detalles confirmados** («el resto todo ok», 23/12/2026):
+- **Sin reservas desde el cierre**, el recuadro negro cuenta lo de la semana.
+- **Quien no dejó teléfono** no sale en la lista: solo lo ve Mariana en su panel.
+- **«Hecho» vale para los dos:** también queda resuelta en el panel de Mariana (PI-07).
 
 **Diseño:** «Tiqsi · Portal», página «1 · Inicio», en Design. El menú es el de PC-25.
 
