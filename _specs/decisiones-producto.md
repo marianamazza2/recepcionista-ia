@@ -48,7 +48,7 @@ Las propuestas de los recordatorios (PN-01 a PN-10, Fase 6) están al final: ✅
 
 Las de Google Calendar (PG-01 a PG-11, Fase 7) están al final: ✅ **todas decididas** el 15/12/2026.
 
-Las de protección de datos (PL-01 a PL-08, RGPD, PD-11) están al final: ⚠️ **por confirmar** (22/12/2026).
+Las de protección de datos (PL-01 a PL-08, RGPD, PD-11) están al final: ✅ **decididas** el 23/12/2026; PL-09, que salió después, ⚠️ **por confirmar**.
 
 ---
 
@@ -753,6 +753,10 @@ en los dos sitios:
   bienvenida no lo presenta como asistente virtual IA, lo hace él en su
   primera respuesta. Y si le preguntan si es una persona, contesta la verdad,
   sin rodeos.
+
+**Cambia con PL-03 (✅ decidido el 23/12/2026, sin construir):** la línea fija
+pasa a ser *«Chat atendido por inteligencia artificial. No cuentes aquí datos
+de salud. Más información en nuestra política de privacidad.»*
 
 ### PW-03 · Cuánto dura la conversación en el navegador · ✅ decidida el 28/10/2026
 
@@ -2799,55 +2803,58 @@ entrada de Google se mueve sola.
 
 ---
 
-## Protección de datos (RGPD, PD-11) · ⚠️ POR CONFIRMAR (propuestas del 22/12/2026)
+## Protección de datos (RGPD, PD-11) · ✅ DECIDIDAS el 23/12/2026
 
 **Quién es quién.** La clínica es la **responsable** de los datos de sus
 clientas. Nosotros los tratamos por encargo suyo: somos el **encargado**. Los
 proveedores que usamos (Supabase, Vercel, Anthropic, Resend, Google) son
 **subencargados**. De ese reparto sale todo lo demás.
 
-**Ninguna está construida.** Son propuestas de producto, no asesoría legal:
-antes de la primera clínica real las revisa un abogado de protección de datos.
+**Decididas por Mariana el 23/12/2026** («todas ok»), tal como se propusieron.
+**Ninguna está construida:** spec en `_specs/fase-rgpd-proteccion-de-datos.md`.
+Son reglas de producto, no asesoría legal: antes de la primera clínica real las
+revisa un abogado de protección de datos, y si él pide algo distinto, se cambian.
 
-| # | Tema | Propuesta | Estado |
+| # | Tema | Decisión | Estado |
 |---|---|---|---|
-| PL-01 | Contrato con cada clínica | Sin contrato de encargado firmado, el negocio no se activa | ⚠️ por confirmar |
-| PL-02 | Plan de Vercel | Pasar a **Pro** antes de la primera clínica real | ⚠️ por confirmar |
-| PL-03 | Datos de salud en el chat | No pedirlos y avisarlo en la línea fija del chat | ⚠️ por confirmar |
-| PL-04 | Proveedores fuera de Europa | Seguir con los actuales, con la lista en el contrato, y pedir a Anthropic retención cero | ⚠️ por confirmar |
-| PL-05 | Quién lee las conversaciones | Mariana puede, y queda registrado qué abrió y cuándo; la clínica puede verlo | ⚠️ por confirmar |
-| PL-06 | Borrar de verdad | Borrado diario automático, y que incluya los emails enviados | ⚠️ por confirmar |
-| PL-07 | Política de privacidad de la clínica | Le damos el texto para añadir a la suya; sin enlace, no se activa | ⚠️ por confirmar |
-| PL-08 | Evaluación de impacto | Preparamos una base común y cada clínica la adapta y la aprueba | ⚠️ por confirmar |
+| PL-01 | Contrato con cada clínica | Sin contrato de encargado firmado, el negocio no se activa | ✅ 23/12/2026 |
+| PL-02 | Plan de Vercel | Pasar a **Pro** antes de la primera clínica real | ✅ 23/12/2026 |
+| PL-03 | Datos de salud en el chat | No pedirlos y avisarlo en la línea fija del chat | ✅ 23/12/2026 |
+| PL-04 | Proveedores fuera de Europa | Seguir con los actuales, con la lista en el contrato, y pedir a Anthropic retención cero | ✅ 23/12/2026 |
+| PL-05 | Quién lee las conversaciones | Mariana puede, y queda registrado qué abrió y cuándo; la clínica puede verlo | ✅ 23/12/2026 |
+| PL-06 | Borrar de verdad | Borrado diario automático, y que incluya los emails enviados | ✅ 23/12/2026 |
+| PL-07 | Política de privacidad de la clínica | Le damos el texto para añadir a la suya; sin enlace, no se activa | ✅ 23/12/2026 |
+| PL-08 | Evaluación de impacto | Preparamos una base común y cada clínica la adapta y la aprueba | ✅ 23/12/2026 |
+| PL-09 | Mirar la base directamente | Con clínicas reales, solo ante una incidencia concreta, y queda en el mismo registro | ⚠️ por confirmar |
 
 ### Qué se guarda y quién lo recibe hoy (comprobado el 22/12/2026)
 
 | Proveedor | Qué recibe | Dónde | Contrato de datos |
 |---|---|---|---|
-| Supabase | Todo: fichas, citas, chats, emails enviados, documentos | Base en Frankfurt; soporte y registros pueden salir de la UE | Tiene; hay que comprobar cómo se firma |
+| Supabase | Todo: fichas, citas, chats, emails enviados, documentos | Base en Frankfurt; soporte y registros pueden salir de la UE | Forma parte de sus condiciones |
 | Vercel | Lo que pasa por el servidor (no se guarda ahí) | Se ejecuta en Frankfurt | **Solo en Pro y Enterprise; estamos en Hobby** |
 | Anthropic | El texto del chat y lo que consultan las herramientas; las fotos y documentos del portal | Sin opción de procesar solo en la UE | Incluido en sus condiciones comerciales. No entrena con ello. Lo borra en 30 días como máximo, con excepciones |
 | Resend | Nombre, email, día y hora, profesional y clínica. **Sin el tratamiento** | Estados Unidos | Incluido en toda cuenta |
 | Google Calendar | Profesional y servicio, **sin la clienta**. Solo si el negocio lo conecta | La cuenta de Google del propio negocio | Por revisar con el abogado |
 
-### PL-01 · Contrato con cada clínica · ⚠️ por confirmar
+### PL-01 · Contrato con cada clínica · ✅ decidida el 23/12/2026
 
 **Problema.** El art. 28 del RGPD obliga a un contrato entre la clínica y quien
 trata sus datos. Hoy no existe.
 *Ejemplo:* Estética Aurora activa el chat sin firmarlo y una clienta reclama.
 Responden las dos: Aurora por no pedirlo y nosotros por no tenerlo.
-**Propuesta.** Un modelo único. Dice qué datos tratamos y para qué, la lista de
+**Decidido.** Un modelo único. Dice qué datos tratamos y para qué, la lista de
 proveedores (y que avisamos antes de cambiar uno), las medidas de seguridad,
 que avisamos de una fuga en **24 horas** desde que la conocemos (la clínica
 tiene 72 para notificarla), y que al irse le entregamos sus datos y los
 borramos a los **30 días**. En el panel, una casilla con la fecha de firma: sin
 ella no se puede activar.
-**Alternativa.** Llevarlo a mano, sin que el panel lo bloquee: menos trabajo,
+**Alternativa descartada.** Llevarlo a mano, sin que el panel lo bloquee: menos trabajo,
 pero un olvido no lo frena nada.
 **Falta saber:** quién firma por nuestra parte, porque la empresa todavía no
 está dada de alta (maestro §12).
 
-### PL-02 · Plan de Vercel · ⚠️ por confirmar
+### PL-02 · Plan de Vercel · ✅ decidida el 23/12/2026
 
 **Problema.** Las condiciones del plan gratuito (Hobby), el que tenemos, dicen
 tres cosas: solo uso **personal o no comercial**; Vercel puede usar el
@@ -2855,54 +2862,54 @@ contenido para **entrenar IA** y compartirlo con terceros; y su contrato de
 datos **solo cubre Pro y Enterprise**.
 *Ejemplo:* Aurora pregunta «¿tenéis contrato con todos vuestros proveedores?» y
 hoy la respuesta es no.
-**Propuesta.** Pasar a Pro antes de la primera clínica real, y revisar entonces
+**Decidido.** Pasar a Pro antes de la primera clínica real, y revisar entonces
 el ajuste de entrenamiento con IA. Cuesta del orden de 20–25 US$ al mes (se
 confirma al contratar). Se suma a Supabase Pro.
-**Alternativa.** Mover el servidor a otro proveedor: más trabajo y sin ventaja
+**Alternativa descartada.** Mover el servidor a otro proveedor: más trabajo y sin ventaja
 clara. Quedarse en Hobby con un cliente no es una opción.
 
-### PL-03 · Datos de salud en el chat · ⚠️ por confirmar
+### PL-03 · Datos de salud en el chat · ✅ decidida el 23/12/2026
 
 **Problema.** Los datos de salud tienen protección especial (art. 9). El agente
 no los pide, pero la clienta puede contarlos. Y «al escribir aceptas nuestra
 política» difícilmente vale como consentimiento **explícito**.
 *Ejemplo:* «Estoy embarazada, ¿puedo hacerme el láser?». El agente no aconseja,
 pero la frase queda guardada 6 meses.
-**Propuesta.** Cambiar la línea fija (PW-02) por: *«Chat atendido por
+**Decidido.** Cambiar la línea fija (PW-02) por: *«Chat atendido por
 inteligencia artificial. No cuentes aquí datos de salud. Más información en
 nuestra política de privacidad.»* Y que el agente no pregunte nunca por salud.
-**Alternativa.** Una casilla obligatoria antes de escribir. Es más explícita,
+**Alternativa descartada.** Una casilla obligatoria antes de escribir. Es más explícita,
 pero frena a quien solo quiere una hora. Si el abogado la pide, se pone.
 **Para el abogado:** con qué base legal trata la clínica esos datos.
 
-### PL-04 · Proveedores fuera de Europa · ⚠️ por confirmar
+### PL-04 · Proveedores fuera de Europa · ✅ decidida el 23/12/2026
 
 **Problema.** Anthropic no ofrece procesar solo en Europa y Resend guarda en
 Estados Unidos. Se puede hacer, con cláusulas tipo de la UE en sus contratos,
 pero hay que decirlo.
 *Ejemplo:* la clienta escribe en la web de Aurora, en Barcelona, y el texto
 puede procesarse en Estados Unidos.
-**Propuesta.** Seguir con ellos, ponerlos en el contrato y en el aviso, y pedir
+**Decidido.** Seguir con ellos, ponerlos en el contrato y en el aviso, y pedir
 a Anthropic la **retención cero** (no guardar los chats; la conceden ellos,
 caso por caso). No se filtran teléfonos ni emails: el agente los necesita para
 reservar y lo sensible va en texto libre.
-**Alternativa.** Usar Claude a través de otra nube con centros en Europa. Hay
+**Alternativa descartada.** Usar Claude a través de otra nube con centros en Europa. Hay
 que estudiar precio, modelos y contrato; solo si una clínica o el abogado lo
 exige.
 
-### PL-05 · Quién lee las conversaciones · ⚠️ por confirmar
+### PL-05 · Quién lee las conversaciones · ✅ decidida el 23/12/2026
 
 **Problema.** Mariana puede leer desde el panel los chats de todos los
 negocios, y no queda rastro.
 *Ejemplo:* una clienta de Aurora pregunta «¿quién ha leído lo que escribí?». Hoy
 nadie puede contestar.
-**Propuesta.** Mantener el acceso, para dar soporte, y **apuntar cada
+**Decidido.** Mantener el acceso, para dar soporte, y **apuntar cada
 conversación abierta**: quién, cuál y cuándo. El registro se guarda un año, no
 se puede editar desde el panel y la clínica lo ve en su portal.
-**Alternativa.** Que la clínica tenga que autorizar cada acceso, por ejemplo
+**Alternativa descartada.** Que la clínica tenga que autorizar cada acceso, por ejemplo
 durante 24 horas. Protege más, pero retrasa el soporte cuando algo falla.
 
-### PL-06 · Borrar de verdad · ⚠️ por confirmar
+### PL-06 · Borrar de verdad · ✅ decidida el 23/12/2026
 
 **Problema.** Dos huecos. El borrado de los 6 meses (PD-13) **no corre solo**:
 hay que lanzarlo a mano. Y al borrar a una clienta, su nombre y su email
@@ -2910,27 +2917,27 @@ hay que lanzarlo a mano. Y al borrar a una clienta, su nombre y su email
 22/12/2026); con los SMS, apagados, pasaría lo mismo con el teléfono.
 *Ejemplo:* María pide que la borren, le decimos que sí, y «Hola, María» sigue
 en la base.
-**Propuesta.** Borrado automático **cada noche**. El texto de los emails y SMS
+**Decidido.** Borrado automático **cada noche**. El texto de los emails y SMS
 caduca también a los **6 meses**, y borrar a una clienta los borra al momento.
 Queda constancia de cuándo se hizo, sin datos de ella. Y dos botones en el
 portal, para que la clínica no dependa de nosotros: **«Descargar sus datos»** y
 **«Borrar a esta clienta»**.
-**Alternativa.** Hacer lo automático ahora y dejar los botones para cuando haya
+**Alternativa descartada.** Hacer lo automático ahora y dejar los botones para cuando haya
 varios clientes; mientras tanto, lo pide la clínica y se hace con el comando.
 
-### PL-07 · Política de privacidad de la clínica · ⚠️ por confirmar
+### PL-07 · Política de privacidad de la clínica · ✅ decidida el 23/12/2026
 
 **Problema.** El chat enlaza a la política de la clínica, pero el enlace es
 **opcional**, y seguramente esa política no habla del chat ni de la IA.
 *Ejemplo:* la de Aurora es de 2021 y solo menciona el formulario de contacto.
-**Propuesta.** Darle un texto listo para pegar: qué recoge el chat, para qué,
+**Decidido.** Darle un texto listo para pegar: qué recoge el chat, para qué,
 cuánto se guarda, qué proveedores lo ven, que contesta una IA y cómo pedir el
 borrado. Y sin enlace, el negocio **no se activa** (se suma a PI-03).
-**Alternativa.** Alojar nosotros una página de privacidad por negocio. Es más
+**Alternativa descartada.** Alojar nosotros una página de privacidad por negocio. Es más
 cómodo para la clínica, pero el texto es responsabilidad suya y tendría que
 aprobarlo igual.
 
-### PL-08 · Evaluación de impacto · ⚠️ por confirmar
+### PL-08 · Evaluación de impacto · ✅ decidida el 23/12/2026
 
 **Problema.** La AEPD pide evaluación de impacto en la mayoría de los casos que
 cumplen **dos o más** criterios de su lista. Aquí parecen cumplirse al menos
@@ -2938,10 +2945,25 @@ dos: datos de salud y uso innovador de tecnología. Le toca a la clínica, que n
 sabrá hacerla.
 *Ejemplo:* el delegado de protección de datos de una clínica dental la pide
 antes de firmar, y la venta se para.
-**Propuesta.** Una base común, ya rellenada con lo que hace Tiqsi, que revisa el
+**Decidido.** Una base común, ya rellenada con lo que hace Tiqsi, que revisa el
 abogado una vez. Cada clínica la adapta y la aprueba.
-**Alternativa.** Hacerla solo cuando una clínica la pida: se ahorra trabajo
+**Alternativa descartada.** Hacerla solo cuando una clínica la pida: se ahorra trabajo
 ahora, pero puede retrasar la primera venta.
+
+### PL-09 · Mirar la base directamente · ⚠️ por confirmar (salió al escribir el spec)
+
+**Problema.** El registro de PL-05 apunta lo que se abre desde el panel. Pero
+las conversaciones también se pueden leer **directamente en la base de la
+nube**: es lo que hace Claude Code cuando Mariana le pide «mira qué pasó con
+esta clienta». Eso no dejaría rastro, y el texto pasa además por la cuenta de
+Claude Code, que no es la del chat.
+*Ejemplo:* Aurora ve en su portal que nadie abrió el chat de María, y no es
+verdad: se leyó por el otro camino.
+**Propuesta.** Con clínicas reales, solo ante una incidencia concreta que pida
+Mariana; la consulta se apunta en el mismo registro y tapa nombre, teléfono y
+email. Los negocios de prueba siguen como hasta ahora.
+**Alternativa.** Prohibirlo del todo con clínicas reales y mirar solo por el
+panel: más limpio, pero investigar un fallo sería más lento.
 
 **Fuentes (consultadas el 22/12/2026):**
 [condiciones de Vercel](https://vercel.com/legal/terms) ·
