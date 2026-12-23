@@ -151,6 +151,7 @@ export const reservarYCambiarCitaAnterior: AgentTool = {
           customerId,
           start: inicio,
           origin: 'agente',
+          conversationId: ctx.conversationId,
         },
       });
     } catch (e) {

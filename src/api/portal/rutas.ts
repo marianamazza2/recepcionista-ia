@@ -17,6 +17,9 @@
 //     la agenda) son LAS MISMAS rutas del panel (admin/negocio.ts) montadas
 //     bajo `negocio/…` con el business_id de la sesión: PC-05 se cumple solo.
 //   · PC-09: el tope no se ve ni se cambia desde aquí (lo quita `ver: portal`).
+//   · El Inicio (PC-24): `inicio` cuenta qué ha hecho Tiqsi y quién espera una
+//     llamada (solo el motivo, nunca el resumen: PL-12), y `esperan/:id/hecho`
+//     la da por atendida.
 //   · Los chats (PC-17, Fase 9b): un chat de otro negocio, o borrado, da 404
 //     igual que uno que no existe.
 //   · Fase 7: `google/vuelta` es la dirección a la que vuelve Google al
@@ -56,6 +59,8 @@ import {
   sesionPorToken,
   type SesionPortal,
 } from '../../db/portal.js';
+import { inicioDelPortal } from '../../db/inicio.js';
+import { resolverDerivacion } from '../../db/visor.js';
 import { leerNegocio } from '../../db/negocios.js';
 import { usarConexionPendiente } from '../../db/calendario.js';
 import { terminarConexion } from '../../calendario/conexion.js';
@@ -78,6 +83,7 @@ function nuevoCodigo(): string {
   return String(Math.floor(Math.random() * 1_000_000)).padStart(6, '0');
 }
 
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const TOKEN_INVITACION = /^[A-Za-z0-9_-]{20,128}$/;
 
 /** Lo mismo diga lo que diga: un enlace que no sirve no cuenta por qué (PC-02). */
@@ -226,6 +232,22 @@ export function createPortalApi(deps: PortalDeps): (req: Request, ctx: ContextoP
         if (!recorrido) return json({ error: 'no_valido', mensaje: 'Esa guía no existe.' }, 400);
         await marcarGuiaVista(deps.sql, sesion.businessId, sesion.cuentaId, recorrido, deps.now?.());
         return json({ vista: true });
+      }
+
+      // --- El Inicio (PC-24) ------------------------------------------------------------
+      if (ruta === 'inicio') {
+        if (req.method !== 'GET') return json({ error: 'metodo_no_permitido' }, 405);
+        const inicio = await inicioDelPortal(deps.sql, sesion.businessId, deps.now?.());
+        if (!inicio) throw new ErrorPanel(404, 'Ese negocio ya no existe. Habla con MAZZMKT.');
+        return json(inicio);
+      }
+
+      // «Hecho» en «Esperan tu llamada»: queda resuelta también en el panel (PI-07).
+      const llamada = /^esperan\/([0-9a-f-]{36})\/hecho$/.exec(ruta);
+      if (llamada) {
+        if (req.method !== 'POST') return json({ error: 'metodo_no_permitido' }, 405);
+        const ok = UUID.test(llamada[1]!) && (await resolverDerivacion(deps.sql, sesion.businessId, llamada[1]!));
+        return ok ? json({ hecho: true }) : json({ error: 'no_encontrado', mensaje: 'Ese aviso ya no está.' }, 404);
       }
 
       // --- Los chats del portal (PC-17, PC-19) ------------------------------------------

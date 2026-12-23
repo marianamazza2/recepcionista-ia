@@ -44,6 +44,8 @@ export interface CreateBookingParams {
   start: Date;
   notes?: string;
   origin?: BookingOrigin;
+  /** El chat en el que se reserva: si es de prueba (PI-13), la cita queda marcada y no cuenta en el Inicio (PC-24). */
+  conversationId?: string;
   /** Clave de idempotencia del canal o id en un sistema externo. */
   externalId?: string;
   /**

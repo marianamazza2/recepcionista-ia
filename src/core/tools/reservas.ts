@@ -131,6 +131,7 @@ export const crearReserva: AgentTool = {
         customerId,
         start: inicio,
         origin: 'agente',
+        conversationId: ctx.conversationId,
       });
       return ok({ reservada: true, cita: describirCita(ctx, cita) });
     } catch (e) {
