@@ -135,6 +135,8 @@ a.tq-boton--contorno{color:var(--blanco);border-color:var(--blanco)}
 .tq-boton--sobre-negro:hover{background:var(--local)}
 .tq-boton--icono{width:44px;padding:0;border-radius:50%}
 .tq-boton:disabled{background:var(--local);border-color:var(--local);color:var(--texto-suave);cursor:not-allowed}
+/* Los que son solo texto siguen siéndolo: atenuados, sin pastilla. */
+:is(.tq-boton--texto,.tq-boton--peligro-texto):disabled{background:none;border-color:transparent;text-decoration-thickness:auto}
 .tq-mascota{flex:none;overflow:visible}
 .tq-mascota--cargando{animation:tq-suena 1.4s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes tq-suena{0%,60%,100%{transform:none}10%{transform:rotate(-12deg)}25%{transform:rotate(10deg)}40%{transform:rotate(-5deg)}}

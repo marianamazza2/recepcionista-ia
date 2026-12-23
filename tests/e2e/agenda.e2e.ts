@@ -197,6 +197,9 @@ it('el filtro: casillas del equipo, una o varias, en el día, la semana y el mó
     await panel(p).waitFor(ESPERA);
     expect(await marcadas()).toEqual(['Todo el equipo']);
     expect(await panel(p).getByRole('button', { name: 'Limpiar' }).isDisabled()).toBe(true);
+    // Desactivado sigue siendo un enlace subrayado, sin pastilla detrás.
+    expect(await panel(p).getByRole('button', { name: 'Limpiar' }).evaluate((e: any) => { const c = e.ownerDocument.defaultView.getComputedStyle(e); return [c.backgroundColor, c.borderTopColor, c.textDecorationLine]; })).toEqual(['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)', 'underline']);
+    await foto(p, `filtro-limpiar-${ancho}`);
     await panel(p).getByLabel('Lucía', { exact: true }).check();
     await panel(p).getByLabel('Inés', { exact: true }).check();
     expect(await marcadas()).toEqual(['Lucía', 'Inés']);
