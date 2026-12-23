@@ -1503,7 +1503,8 @@ escribe el spec de la fase, ella lo aprueba y entonces se construye.
 | PC-16 | Dónde ve el negocio sus citas | Una **agenda visual en su portal**, en esta fase: el día con una columna por profesional y la semana; pinchar un hueco para cargar una cita y una cita para verla o cancelarla. La agenda del panel interno pasa a ser igual de visual. Su Google Calendar, en la Fase 7; su programa de gestión, cuando un cliente lo traiga | — | ✅ decidida 18/11/2026 |
 | PC-23 | Guía para quien entra por primera vez | Carteles cortos en dos momentos: al entrar por primera vez (4) y al terminar el alta (5). Se pueden saltar y volver a ver desde el círculo | — | ✅ decidida 23/12/2026 |
 | PC-24 | El Inicio del portal | Con el alta terminada, el Inicio cuenta **qué ha hecho Tiqsi**: lo reservado desde el último cierre, las citas de hoy, quién espera una llamada y la semana en tres cifras. Durante el alta, los pasos que faltan | — | ✅ decidida 23/12/2026 (diseño aprobado, sin construir) |
-| PC-25 | Un solo menú | Desaparece «Agente \| Portal». Menú fijo: **Inicio, Agenda, Asistente y Configuración**. Durante el alta se entra por el Asistente; después, por el Inicio | — | ✅ decidida 23/12/2026 (diseño en revisión, sin construir) |
+| PC-25 | Un solo menú | Desaparece «Agente \| Portal». Menú fijo: **Inicio, Agenda, Asistente y Configuración**. Durante el alta se entra por el Asistente; después, por el Inicio | — | ✅ decidida 23/12/2026 (diseño aprobado, sin construir) |
+| PC-26 | Configuración en cuatro grupos | Las 13 secciones seguidas pasan a **Tu negocio, Equipo y horarios, Lo que sabe Tiqsi, y Web y conexiones**, cada grupo en su pantalla. No se quita ningún ajuste | — | ✅ decidida 23/12/2026 (diseño en revisión, sin construir) |
 
 ### PC-01 · Dos altas distintas · ✅ decidida el 05/11/2026
 
@@ -1942,7 +1943,35 @@ tiene una foto, lo que sea, lo tira ahí.»* Aceptó las seis propuestas:
    el agente ve datos de personas que no son del negocio (una lista de
    clientas, un historial), no los usa y lo avisa.
 
-### PC-25 · Un solo menú · ✅ decidida 23/12/2026 (diseño en revisión, sin construir)
+### PC-26 · Configuración en cuatro grupos · ✅ decidida 23/12/2026 (diseño en revisión, sin construir)
+
+**Problema.** Configuración son 13 secciones seguidas: más de ocho pantallas de móvil.
+*Ejemplo:* para decir que Núria no viene el jueves, Aurora baja por servicios, equipo,
+horarios y turnos hasta encontrar las ausencias.
+**Regla (Mariana, 23/12/2026: «me parecen bien todas las propuestas»).** La portada enseña
+cuatro grupos, y cada línea dice lo que hay puesto ahora. Cada grupo abre su pantalla:
+- **Tu negocio:** datos del local, servicios, reservas y cancelación.
+- **Equipo y horarios:** equipo y qué hace cada una, horario del local y de cada persona, y
+  **días especiales**: festivos, ausencias y turnos sueltos en una sola lista.
+- **Lo que sabe Tiqsi:** preguntas frecuentes, documentos y cómo habla (tono y bienvenida).
+- **Web y conexiones:** el chat en tu web, recordatorios y Google Calendar.
+- «Lo que falta» deja de ser una sección: está en el Inicio (PC-24).
+
+Es solo la forma de enseñarlo: ajustes, permisos (PC-09) y reglas son los mismos, y nada
+cambia en el panel de Mariana.
+
+**⚠️ Por confirmar al revisar el diseño:**
+- **La pausa del mediodía.** *Ejemplo:* Aurora cierra de 14 a 15. *Propuesta:* se pone una
+  vez y vale para todos los días que se trabaja por la mañana y por la tarde; quien
+  necesite otra cosa un día, se la pide al asistente. *Alternativa:* una pausa distinta
+  en cada día, como ahora.
+- **El color de cada persona.** *Ejemplo:* Núria sale en azul aquí, en el Inicio y en la
+  Agenda. *Propuesta:* lo pone Tiqsi solo. *Alternativa:* lo elige el negocio.
+
+**Diseño:** «Tiqsi · Portal», página «3 · Configuración», en Design. Dibujadas la portada
+y Equipo y horarios; los otros tres grupos usarán las mismas piezas.
+
+### PC-25 · Un solo menú · ✅ decidida 23/12/2026 (diseño aprobado, sin construir)
 
 **Problema.** «Agente | Portal» partía el producto en dos: en el día a día se entraba a
 un chat vacío, y «Agente» se confundía con la recepcionista que atiende a las clientas.
@@ -1958,7 +1987,7 @@ selector de PC-19 y el sitio del historial de PC-17:
   del negocio, abajo a la izquierda. Desaparecen el círculo y «Ajustes», que no abría
   nada.
 
-**⚠️ Por confirmar al revisar el diseño:**
+**⚠️ Por confirmar** (el diseño está aprobado; faltan estos detalles):
 - **Botones para confirmar.** Hoy, para guardar hay que escribir que sí. *Ejemplo:* Aurora
   pide que Núria no trabaje el 21 y lee el resumen. *Propuesta:* botones «Sí, guardar» y
   «Cambiar algo»; escribirlo sigue valiendo (PC-03 no cambia). *Alternativa:* solo escrito.
