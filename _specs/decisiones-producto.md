@@ -2020,6 +2020,12 @@ ahora va resaltado. En tableta y móvil, nombres cortos: «5 pasos», «Revisió
 sigue a la vista después de enviarlo, en «Por tu parte está todo listo», hasta que se publica.
 *Alternativa:* que desaparezca al enviarlo; ocupa menos, pero no se sabe en qué punto está.
 
+**Con los cinco hechos, el texto lo pidió Mariana (23/12/2026; en Design, falta construirlo):** el título
+pasa a ser «Envía tu configuración a revisión» y debajo: «Ya has completado los 5 pasos. Ahora solo te
+queda enviar la información a revisión: MAZZMKT repasa contigo la configuración y el contrato de
+protección de datos y, por último, publica el chat en tu web». Sustituye a «Ya está todo lo que Tiqsi
+necesita» (PC-32).
+
 **Descartado por Mariana (23/12/2026):** las tres etapas dentro del recuadro negro (tú, MAZZMKT,
 Tiqsi), porque ocupaban mucho. «Y después» también desaparece: que MAZZMKT revisa y publica se
 cuenta al cerrar el alta.
