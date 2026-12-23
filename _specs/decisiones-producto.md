@@ -1507,7 +1507,7 @@ escribe el spec de la fase, ella lo aprueba y entonces se construye.
 | PC-26 | Configuración en cuatro grupos | Las 13 secciones seguidas pasan a **Tu negocio, Equipo y horarios, Lo que sabe Tiqsi, y Web y conexiones**, cada grupo en su pantalla. No se quita ningún ajuste | — | ✅ decidida 23/12/2026 (diseño aprobado, sin construir) |
 | PC-27 | Cómo se ve la Agenda | Un color por persona; el detalle de la cita y «Nueva cita» se abren en un **panel al lado**, sin tapar el día. En el móvil, lista del día | — | ✅ decidida 23/12/2026 (diseño aprobado, sin construir) |
 | PC-28 | El aspecto de Tiqsi | **«El negro es Tiqsi; el color es tu agenda.»** Blanco y negro de MAZZMKT; color solo para las personas del equipo y para avisar de algo. Un design system único para todas las pantallas | — | ✅ decidida 23/12/2026 (diseño en revisión, sin construir) |
-| PC-29 | La mascota de Tiqsi | Tiqsi tiene cara propia: una mascota en blanco y negro que es también su logotipo. Falta elegir cuál, si sustituye al molinillo en el portal y si sale en la web de las clínicas | — | ⚠️ por confirmar |
+| PC-29 | La mascota de Tiqsi | Tiqsi tiene cara propia: una mascota en blanco y negro que es también su logotipo. Será un timbre de recepción mezclado con un robot; falta elegir la versión, si sustituye al molinillo en el portal y si sale en la web de las clínicas | — | ⚠️ por confirmar |
 
 ### PC-01 · Dos altas distintas · ✅ decidida el 05/11/2026
 
@@ -1956,8 +1956,9 @@ distinta, con gracia, relacionada con la marca y que la gente quiera. El nombre 
 inicio, comienzo, nacimiento.
 
 **⚠️ Falta decidir:**
-- **Cuál.** *Propuesta:* la cría (las alas de MAZZMKT son sus orejas). *Alternativas:* el
-  brote (las alas son sus primeras hojas) o el timbre de recepción.
+- **Cuál.** Mariana elige el timbre de recepción, mezclado con un robot (23/12/2026).
+  *Propuesta:* el timbre con pantalla por cara, como logotipo, y el mismo con cuerpo y
+  manos para los momentos grandes. *Alternativa:* el timbre con ojos de luz, sin pantalla.
 - **El molinillo.** *Ejemplo:* los dos tienen ojos, y juntos en el Inicio compiten.
   *Propuesta:* en el portal lo sustituye la mascota; en la web de MAZZMKT sigue igual.
   *Alternativa:* se queda solo como señal de carga, sin ojos.
