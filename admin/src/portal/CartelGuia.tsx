@@ -10,8 +10,6 @@
 //   · Lo que señala puede tardar en cargar o moverse (la ficha carga por
 //     partes): se busca y se mide en cada fotograma. Si no aparece, el cartel
 //     sale igual, en el centro.
-//
-// ⚠️ El aspecto es provisional: tomará el del diseño nuevo de Mariana.
 // =============================================================================
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -19,15 +17,16 @@ import { createPortal } from 'react-dom';
 
 import { ANCHO_ORDENADOR, colocar, finalDe, pasosDe, type Recorrido, type Rect } from './guia';
 import type { Pedido } from './pedir';
-import { ir } from '../ui';
+import { ir, Mascota } from '../ui';
 
 /** El aire entre lo señalado y el borde oscuro. */
 const AIRE = 6;
 
 function buscar(selectores: string[]): HTMLElement | null {
   for (const s of selectores) {
-    const e = document.querySelector<HTMLElement>(s);
-    if (e && e.getBoundingClientRect().width > 0) return e;
+    // El primero que se vea: el menú está dos veces, la columna y el botón del móvil.
+    const e = [...document.querySelectorAll<HTMLElement>(s)].find((x) => x.getBoundingClientRect().width > 0);
+    if (e) return e;
   }
   return null;
 }
@@ -51,7 +50,6 @@ export function Guia({
   const paso = pasos[i]!;
   const ultimo = i === pasos.length - 1;
   const final = finalDe(recorrido, alta);
-  const movil = window.innerWidth < ANCHO_ORDENADOR;
 
   useEffect(() => {
     const app = document.getElementById('app');
@@ -59,7 +57,7 @@ export function Guia({
     if (app) app.inert = true;
     return () => {
       if (app) app.inert = false;
-      const vuelve = antes && antes !== document.body && antes.isConnected ? antes : document.querySelector<HTMLElement>('[aria-label="Tu perfil"]');
+      const vuelve = antes && antes !== document.body && antes.isConnected ? antes : document.querySelector<HTMLElement>('[aria-label^="Tu cuenta"], [aria-label="Abrir el menú"]');
       vuelve?.focus();
     };
   }, []);
@@ -88,9 +86,9 @@ export function Guia({
         }
         let rect: Rect | null = null;
         if (r) {
-          const left = Math.max(4, r.left - AIRE);
-          const top = Math.max(4, r.top - AIRE);
-          rect = { left, top, width: Math.min(v.width - 4, r.right + AIRE) - left, height: Math.min(v.height - 4, r.bottom + AIRE) - top };
+          const left = Math.max(0, r.left - AIRE);
+          const top = Math.max(0, r.top - AIRE);
+          rect = { left, top, width: Math.min(v.width, r.right + AIRE) - left, height: Math.min(v.height, r.bottom + AIRE) - top };
           // Fuera de la pantalla del todo: como si no estuviera.
           if (rect.width <= 0 || rect.height <= 0) rect = null;
         }
@@ -132,32 +130,20 @@ export function Guia({
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[60]" onKeyDown={alTeclear} onMouseDown={(e) => { if (!cartel.current?.contains(e.target as Node)) e.preventDefault(); }}>
-      {foco ? (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute rounded-2xl shadow-[0_0_0_9999px_rgb(15_23_42/0.5)] motion-safe:transition-all motion-safe:duration-200"
-          style={foco}
-        />
-      ) : (
-        <div aria-hidden="true" className="absolute inset-0 bg-slate-900/50" />
-      )}
-      <div
-        ref={cartel}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="guia-titulo"
-        aria-describedby="guia-texto"
-        className="absolute w-[calc(100vw-2rem)] max-w-sm rounded-2xl bg-white p-5 text-slate-900 shadow-2xl ring-1 ring-slate-900/15"
-        style={sitio ?? { left: 16, top: 16, visibility: 'hidden' }}
-      >
-        <p className="text-xs font-medium text-slate-500">{i + 1} de {pasos.length}</p>
-        <h2 id="guia-titulo" ref={titulo} tabIndex={-1} aria-describedby="guia-texto" className="mt-1 text-lg font-semibold focus:outline-none">{paso.titulo}</h2>
-        <p id="guia-texto" className="mt-1.5 text-sm leading-relaxed text-slate-600">{movil && paso.textoMovil ? paso.textoMovil : paso.texto}</p>
-        <div className="mt-4 flex items-center gap-2">
-          <button type="button" className="-ml-2 mr-auto rounded-md px-2 py-2 text-sm text-slate-600 hover:bg-slate-100 hover:text-slate-900" onClick={() => cerrar()}>Saltar</button>
-          {i > 0 ? <button type="button" className="boton-suave" onClick={() => setI(i - 1)}>Atrás</button> : null}
-          <button type="button" className="boton" onClick={() => (ultimo ? cerrar(final.pedido) : setI(i + 1))}>{ultimo ? final.boton : 'Siguiente'}</button>
+    <div className="tq fixed inset-0 z-[60]" onKeyDown={alTeclear} onMouseDown={(e) => { if (!cartel.current?.contains(e.target as Node)) e.preventDefault(); }}>
+      <div aria-hidden="true" className={foco ? 'tq-guia-luz' : 'tq-velo'} style={foco ?? undefined} />
+      <div ref={cartel} role="dialog" aria-modal="true" aria-labelledby="guia-titulo" aria-describedby="guia-texto" className="tq-guia absolute !w-[min(380px,calc(100vw-2rem))]" style={sitio ?? { left: 16, top: 16, visibility: 'hidden' }}>
+        {/* PC-29: la mascota sale solo en el primer cartel de la primera vez. */}
+        {recorrido === 'entrada' && i === 0 ? <Mascota tam={56} /> : null}
+        <h2 id="guia-titulo" ref={titulo} tabIndex={-1} aria-describedby="guia-texto" className="tq-titulo-tarjeta !outline-none">{paso.titulo}</h2>
+        <p id="guia-texto">{paso.texto}</p>
+        <div role="img" aria-label={`${i + 1} de ${pasos.length}`} className="tq-guia__pasos">{pasos.map((x, j) => <i key={x.titulo} className={j <= i ? 'si' : ''} />)}</div>
+        <div className="tq-guia__pie">
+          <button type="button" className="min-h-11 cursor-pointer text-suave underline underline-offset-4 hover:text-negro" onClick={() => cerrar()}>Saltar</button>
+          <span className="flex gap-2">
+            {i > 0 ? <button type="button" className="tq-boton tq-boton--secundario" onClick={() => setI(i - 1)}>Atrás</button> : null}
+            <button type="button" className="tq-boton" onClick={() => (ultimo ? cerrar(final.pedido) : setI(i + 1))}>{ultimo ? final.boton : 'Siguiente'}</button>
+          </span>
         </div>
       </div>
     </div>,

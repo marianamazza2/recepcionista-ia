@@ -38,7 +38,8 @@ const auth = new AuthFalsa();
 const buzon = new EmailDePrueba({ silencioso: true });
 const ESPERA = { timeout: 30_000 };
 const CAPTURAS = process.env.PRIVACIDAD_CAPTURAS ?? join(tmpdir(), 'recepcionista-privacidad-e2e');
-const puerto = 3900 + Math.floor(Math.random() * 40);
+// Fuera de los de portal.e2e.ts, para poder correr los dos a la vez.
+const puerto = 5300 + Math.floor(Math.random() * 40);
 
 let servidores: Awaited<ReturnType<typeof iniciarServidores>>;
 let navegador: Browser;
@@ -101,7 +102,7 @@ afterAll(async () => {
 async function entrar(p: Page, url: string, email: string) {
   await p.goto(url);
   await p.getByLabel('Email').fill(email);
-  await p.getByLabel('Contraseña').fill(PASSWORD);
+  await p.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
   await p.getByRole('button', { name: 'Entrar' }).click();
 }
 
@@ -136,9 +137,9 @@ describe('Privacidad', () => {
 
   it('2. el negocio lo ve en su portal', async () => {
     await entrar(portal, `${servidores.panelUrl}/portal/`, EMAIL_NEGOCIO);
-    await expect.poll(() => portal.getByRole('link', { name: 'Portal', exact: true }).isVisible(), ESPERA).toBe(true);
-    await portal.goto(`${servidores.panelUrl}/portal/#/portal`);
-    await portal.getByRole('navigation', { name: 'Secciones del portal' }).getByRole('link', { name: 'Privacidad' }).click();
+    await expect.poll(() => portal.getByRole('link', { name: 'Inicio', exact: true }).isVisible(), ESPERA).toBe(true);
+    await portal.goto(`${servidores.panelUrl}/portal/#/configuracion`);
+    await portal.getByRole('link', { name: /^Privacidad/ }).click();
     const tabla = portal.getByRole('table', { name: 'Accesos a conversaciones' });
     await expect.poll(() => tabla.locator('tbody tr').count(), ESPERA).toBe(2);
     expect(await tabla.textContent()).toContain(EMAIL_PANEL);

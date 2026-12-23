@@ -1,8 +1,12 @@
 // =============================================================================
-// Piezas comunes del panel (Fase 4 · 4.3): rutas por hash, avisos, formatos
+// Piezas comunes del panel y del portal (Fase 4 · 4.3; portal nuevo · N.1)
+// =============================================================================
+// Rutas por hash, cargas, avisos, formatos y las piezas del design system de
+// Tiqsi: la mascota (PC-29), los iconos, los colores de cada persona (PC-27) y
+// las tarjetas. Los estilos están en tiqsi.css.
 // =============================================================================
 
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode, useRef } from 'react';
 
 import { ErrorApi } from './api';
 
@@ -51,7 +55,7 @@ export function useAccion(): { ocupado: boolean; error: string | null; ok: strin
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
-  const hacer = useCallback(async (f: () => Promise<unknown>, textoOk = 'Guardado.') => {
+  const hacer = useCallback(async (f: () => Promise<unknown>, textoOk = 'Guardado') => {
     setOcupado(true);
     setError(null);
     setOk(null);
@@ -69,35 +73,198 @@ export function useAccion(): { ocupado: boolean; error: string | null; ok: strin
   return { ocupado, error, ok, hacer };
 }
 
+/** Lo que ha pasado: en negro si salió bien, en rojo si no. Siempre con texto (PC-28). */
 export function Aviso({ error, ok }: { error?: string | null; ok?: string | null }) {
-  if (error) return <p role="alert" className="mt-3 rounded-md bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>;
-  if (ok) return <p role="status" className="mt-3 text-sm text-emerald-700">{ok}</p>;
+  if (error) return <p role="alert" className="tq-aviso tq-aviso--error mt-3"><Icono n="aviso" />{error}</p>;
+  if (ok) return <p role="status" className="tq-aviso mt-3"><Icono n="hecho" tam={16} />{ok}</p>;
   return null;
 }
 
 export function Bloque({ titulo, ayuda, children, id }: { titulo: string; ayuda?: ReactNode; children: ReactNode; id?: string }) {
   return (
-    <section id={id} className="tarjeta scroll-mt-24">
-      <h2 className="text-base font-semibold">{titulo}</h2>
-      {ayuda ? <p className="mt-1 text-sm text-slate-500">{ayuda}</p> : null}
+    <section id={id} className="tq-tarjeta scroll-mt-24">
+      <h2 className="tq-titulo-tarjeta">{titulo}</h2>
+      {ayuda ? <p className="mt-1 text-[15px] text-suave">{ayuda}</p> : null}
       <div className="mt-4">{children}</div>
     </section>
   );
 }
 
 export function Cargando() {
-  return <p className="text-sm text-slate-500">Cargando…</p>;
+  return <p className="text-suave" role="status">Cargando…</p>;
 }
 
 export const ESTADOS: Record<string, { texto: string; clase: string }> = {
-  trial: { texto: 'En prueba', clase: 'bg-amber-100 text-amber-900' },
-  activo: { texto: 'Activo', clase: 'bg-emerald-100 text-emerald-900' },
-  pausado: { texto: 'Pausado', clase: 'bg-slate-200 text-slate-700' },
+  trial: { texto: 'En prueba', clase: 'tq-local' },
+  activo: { texto: 'Activo', clase: 'bg-negro text-blanco' },
+  pausado: { texto: 'Pausado', clase: 'border border-borde bg-blanco text-suave' },
 };
 
 export function EtiquetaEstado({ estado }: { estado: string }) {
-  const e = ESTADOS[estado] ?? { texto: estado, clase: 'bg-slate-100' };
-  return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${e.clase}`}>{e.texto}</span>;
+  const e = ESTADOS[estado] ?? { texto: estado, clase: 'tq-local' };
+  return <span className={`tq-persona ${e.clase}`}>{e.texto}</span>;
+}
+
+// -----------------------------------------------------------------------------
+// Las piezas del design system (PC-25, PC-27, PC-29)
+// -----------------------------------------------------------------------------
+
+/** El ancho a partir del cual hay menú a la izquierda (el `md` de Tailwind). */
+export const ANCHO_ORDENADOR = 768;
+
+/** true en el móvil: secciones plegadas, hamburguesa y lista en la agenda. */
+export function useMovil(): boolean {
+  return !useAncho(ANCHO_ORDENADOR);
+}
+/** ¿La ventana mide al menos eso? */
+export function useAncho(minimo: number): boolean {
+  const consulta = `(min-width: ${minimo}px)`;
+  const [cabe, setCabe] = useState(() => window.matchMedia(consulta).matches);
+  useEffect(() => {
+    const m = window.matchMedia(consulta);
+    const f = () => setCabe(m.matches);
+    m.addEventListener('change', f);
+    f();
+    return () => m.removeEventListener('change', f);
+  }, [consulta]);
+  return cabe;
+}
+
+/**
+ * La mascota: un timbre de recepción con pantalla de robot (PC-29). «noche» es
+ * la de la banda del Inicio; «cargando» se balancea junto a «Guardando».
+ */
+export function Mascota({ tam, tipo = 'normal' }: { tam: number; tipo?: 'normal' | 'noche' | 'cargando' }) {
+  const cuerpo = (
+    <>
+      <rect x="112" y="54" width="16" height="34" />
+      <rect x="98" y="40" width="44" height="24" rx="12" />
+      <path fillRule="evenodd" d="M26 190C26 122 64 78 120 78C176 78 214 122 214 190ZM80 110A32 32 0 0 0 80 174H160A32 32 0 0 0 160 110Z" />
+    </>
+  );
+  return (
+    <svg className={`tq-mascota ${tipo === 'cargando' ? 'tq-mascota--cargando' : ''}`} viewBox="12 24 216 216" width={tam} height={tam} fill="currentColor" aria-hidden="true">
+      {tipo === 'noche' ? (
+        <g transform="rotate(-7 26 190)">
+          {cuerpo}
+          <path d="M75 132H103V136A14 14 0 0 1 75 136Z" />
+          <path d="M137 132H165V136A14 14 0 0 1 137 136Z" />
+          <path d="M108 157Q121 167 133 154" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
+        </g>
+      ) : (
+        <>
+          {cuerpo}
+          <rect x="78.5" y="124.5" width="21" height="35" rx="10.5" />
+          <rect x="140.5" y="124.5" width="21" height="35" rx="10.5" />
+        </>
+      )}
+      <rect x="12" y="200" width="216" height="24" rx="12" />
+    </svg>
+  );
+}
+
+/** «Guardando», con la mascota balanceándose. */
+export function Guardando({ texto = 'Guardando' }: { texto?: string }) {
+  return <p role="status" className="tq-aviso"><Mascota tam={22} tipo="cargando" />{texto}</p>;
+}
+
+/** Los iconos, de línea y del color del texto. Siempre acompañan a un texto o a una etiqueta. */
+const ICONOS = {
+  inicio: <><path d="M3 9.2 10 3.5l7 5.7" /><path d="M5 8v8.5h10V8" /></>,
+  agenda: <><rect x="3" y="4.5" width="14" height="12.5" rx="2" /><path d="M3 8.5h14M7 2.8v3M13 2.8v3" /></>,
+  asistente: <path d="M10 3.5c3.9 0 7 2.7 7 6s-3.1 6-7 6c-.9 0-1.8-.1-2.6-.4L4 16.5l1-3c-1.2-1.1-2-2.5-2-4 0-3.3 3.1-6 7-6z" />,
+  configuracion: <><path d="M8.3 4.6 8.7 2.5h2.6l.4 2.1 1 .4 1.7-1.2 1.8 1.8L15 7.3l.4 1 2.1.4v2.6l-2.1.4-.4 1 1.2 1.7-1.8 1.8-1.7-1.2-1 .4-.4 2.1H8.7l-.4-2.1-1-.4-1.7 1.2-1.8-1.8L5 12.7l-.4-1-2.1-.4V8.7l2.1-.4.4-1-1.2-1.7 1.8-1.8L7.3 5z" /><circle cx="10" cy="10" r="2.5" /></>,
+  menu: <path d="M3 6h14M3 10h14M3 14h14" />,
+  cerrar: <path d="M5 5l10 10M15 5 5 15" />,
+  mas: <path d="M10 4v12M4 10h12" />,
+  buscar: <><circle cx="8.8" cy="8.8" r="5.2" /><path d="M12.8 12.8 16.5 16.5" /></>,
+  historial: <><circle cx="10" cy="10" r="7" /><path d="M10 6v4l2.6 1.8" /></>,
+  enviar: <path d="M10 16V4M5 9l5-5 5 5" />,
+  adelante: <path d="M7.5 4.5 13 10l-5.5 5.5" />,
+  atras: <path d="M12.5 4.5 7 10l5.5 5.5" />,
+  cuenta: <path d="M6 8l4-4 4 4M6 12l4 4 4-4" />,
+  hecho: <path d="M4.5 10.5 8.3 14.3 15.5 6.5" />,
+  aviso: <><circle cx="10" cy="10" r="7" /><path d="M10 6.2v4.6M10 13.6v.1" /></>,
+  opciones: <path d="M4.5 10h.01M10 10h.01M15.5 10h.01" />,
+} as const;
+export type NombreIcono = keyof typeof ICONOS;
+
+export function Icono({ n, tam = 20 }: { n: NombreIcono; tam?: number }) {
+  const grosor = n === 'hecho' ? 2.2 : n === 'opciones' ? 2.6 : 1.7;
+  return (
+    <svg viewBox="0 0 20 20" width={tam} height={tam} className="shrink-0" fill="none" stroke="currentColor" strokeWidth={grosor} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {ICONOS[n]}
+    </svg>
+  );
+}
+
+/** PC-27: los seis colores de las personas, en su orden. Desde la séptima se repiten, siempre con el nombre a la vista. */
+const COLORES_PERSONA = ['tq-azul', 'tq-melocoton', 'tq-verde', 'tq-ambar', 'tq-turquesa', 'tq-rosa'];
+export function colorDePersona(orden: number | null | undefined): string {
+  return orden === null || orden === undefined ? 'tq-local' : COLORES_PERSONA[orden % COLORES_PERSONA.length]!;
+}
+
+/** El nombre de alguien del equipo, en su color. */
+export function Persona({ nombre, orden }: { nombre: string; orden: number | null | undefined }) {
+  return <span className={`tq-persona ${colorDePersona(orden)}`}>{nombre}</span>;
+}
+
+/** Elegir una de pocas opciones: «Día | Semana», «Tiqsi pregunta | Tiqsi elige». */
+export function Selector<T extends string>({ etiqueta, valor, opciones, elegir }: { etiqueta: string; valor: T | null; opciones: readonly (readonly [T, string])[]; elegir: (v: T) => void }) {
+  return (
+    <div role="group" aria-label={etiqueta} className="tq-selector">
+      {opciones.map(([v, texto]) => (
+        <button key={v} type="button" aria-pressed={v === valor} onClick={() => elegir(v)}>{texto}</button>
+      ))}
+    </div>
+  );
+}
+
+/** ¿Cabe el panel al lado, o va por encima? */
+const ANCHO_PANEL = 1100;
+
+/**
+ * El panel de al lado (PC-27). Si no cabe, se abre por encima: en el móvil,
+ * desde abajo. Al abrirse toma el foco y al cerrarse lo devuelve; Esc lo cierra.
+ */
+export function PanelLateral({ nombre, cerrar, children }: { nombre: string; cerrar: () => void; children: ReactNode }) {
+  const encima = !useAncho(ANCHO_PANEL);
+  const hoja = useRef<HTMLDialogElement>(null);
+  const ultimo = useRef(cerrar);
+  ultimo.current = cerrar;
+  // Primero este: guarda de dónde venía antes de que el panel tome el foco.
+  useEffect(() => {
+    const antes = document.activeElement as HTMLElement | null;
+    return () => {
+      if (antes?.isConnected) antes.focus({ preventScroll: true });
+    };
+  }, []);
+  // Es el mismo elemento en los dos casos: al girar la tableta no se pierde lo escrito.
+  useEffect(() => {
+    const d = hoja.current!;
+    if (encima) d.showModal();
+    else d.show();
+    const tecla = (e: KeyboardEvent) => e.key === 'Escape' && !encima && ultimo.current();
+    document.addEventListener('keydown', tecla);
+    return () => {
+      document.removeEventListener('keydown', tecla);
+      d.close();
+    };
+  }, [encima]);
+  return (
+    <dialog
+      ref={hoja}
+      aria-label={nombre}
+      className={encima ? 'tq-hoja' : 'tq-panel tq-panel--lado'}
+      onCancel={(e) => {
+        e.preventDefault();
+        cerrar();
+      }}
+      onClick={(e) => encima && e.target === hoja.current && cerrar()}
+    >
+      {children}
+    </dialog>
+  );
 }
 
 /** Lunes primero, como se lee un horario en España. weekday: 0 = domingo. */
@@ -110,6 +277,12 @@ export const SEMANA: { weekday: number; nombre: string }[] = [
   { weekday: 6, nombre: 'Sábado' },
   { weekday: 0, nombre: 'Domingo' },
 ];
+
+/** «634 555 018»: el teléfono como se escribe, sin el prefijo si es de España. */
+export function telefonoEscrito(t: string): string {
+  const es = /^\+34(\d{3})(\d{3})(\d{3})$/.exec(t);
+  return es ? `${es[1]} ${es[2]} ${es[3]}` : t;
+}
 
 export function fechaHora(iso: string, tz?: string): string {
   return new Date(iso).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short', ...(tz ? { timeZone: tz } : {}) });

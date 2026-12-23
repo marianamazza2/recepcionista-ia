@@ -4,16 +4,19 @@
 // Se ve como los chats de IA que todo el mundo conoce (decisión de Mariana,
 // 20/11/2026):
 //
-//   · Un chat sin mensajes es la pantalla de inicio: el saludo con la hora y
-//     el nombre del negocio («Buenas tardes, Clínica Aurora. ¿En qué te puedo
-//     ayudar?»), la caja para escribir EN EL CENTRO y, debajo, sugerencias
-//     que se tocan (PC-19). Ya no se manda un «Hola» solo al entrar.
-//     En el móvil, como ChatGPT (Mariana, 20/11/2026): sin saludo, la caja
-//     abajo del todo y las sugerencias justo encima.
+//   · Un chat sin mensajes es una pregunta («¿Qué quieres cambiar?»; en el
+//     alta, «Cuéntame tu negocio»), la caja para escribir y cuatro tarjetas que
+//     se tocan (PC-19; portal nuevo · N.6). El saludo está ahora en el Inicio.
+//     En el móvil, la caja abajo del todo y las tarjetas justo encima.
 //   · En cuanto escribe, la conversación ocupa el centro y la caja baja al
 //     pie.
 //   · El primer mensaje abre el chat en el servidor (PC-17) y avisa a quien
 //     lo contiene para que aparezca en el historial con su título.
+//
+// Los botones del resumen (N.6): «Sí, guardar» y «Cambiar algo» mandan un
+// mensaje por el mismo camino que si lo escribiera, con el id del resumen. Solo
+// salen en el último resumen sin contestar; si aun así era antiguo (otra
+// pestaña), el servidor lo dice y aquí se vuelve a leer la conversación.
 //
 // PC-21 (21/11/2026): el «+» de la caja adjunta fotos y PDF, como ChatGPT.
 // También se pueden arrastrar a la caja o pegar. Se suben en cuanto se
@@ -31,11 +34,9 @@ import { useEffect, useRef, useState, type ClipboardEvent, type DragEvent } from
 import { ArchivoNoValido, MAX_ADJUNTOS, prepararArchivo } from './adjuntar';
 import { api, subirAdjunto, urlDeAdjunto, type AdjuntoChat, type MensajeChat, type RespuestaChat, type Resumen } from './api';
 import { PEDIDOS, type Pedido } from './pedir';
-import { Aviso } from '../ui';
+import { Aviso, Cargando, Guardando, Icono } from '../ui';
 
-interface Linea extends MensajeChat {
-  resumen?: Resumen | null;
-}
+type Linea = MensajeChat;
 
 /** PC-21: un archivo elegido que todavía no se mandó. */
 interface Pendiente {
@@ -55,9 +56,10 @@ const urlsLocales = new Map<string, string>();
 export interface PropsChat {
   /** null: un chat nuevo (la pantalla de inicio). */
   chatId: string | null;
-  saludo: string;
+  /** Lo que se pregunta en un chat nuevo. */
+  pregunta: string;
   sugerencias: Pedido[];
-  /** PC-19: lo que se manda solo al abrir (desde «Pídeselo al agente»). */
+  /** PC-19: lo que se manda solo al abrir (desde «Pídeselo al Asistente»). */
   mensajeInicial?: string | undefined;
   /** El servidor ya le dio id a este chat nuevo. */
   alCrear: (id: string) => void;
@@ -65,10 +67,12 @@ export interface PropsChat {
   alResponder: (r: RespuestaChat) => void;
 }
 
-export function Chat({ chatId, saludo, sugerencias, mensajeInicial, alCrear, alResponder }: PropsChat) {
+export function Chat({ chatId, pregunta, sugerencias, mensajeInicial, alCrear, alResponder }: PropsChat) {
   const [lineas, setLineas] = useState<Linea[] | null>(chatId ? null : []);
   const [texto, setTexto] = useState('');
   const [enviando, setEnviando] = useState(false);
+  /** El resumen cuyo botón se acaba de pulsar. */
+  const [pulsado, setPulsado] = useState<{ id: string; guardar: boolean } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pendientes, setPendientes] = useState<Pendiente[]>([]);
   const id = useRef<string | null>(chatId);
@@ -77,7 +81,7 @@ export function Chat({ chatId, saludo, sugerencias, mensajeInicial, alCrear, alR
 
   useEffect(() => {
     if (!chatId) {
-      // Desde «Pídeselo al agente»: el chat nuevo empieza con el mensaje ya enviado.
+      // Desde «Pídeselo al Asistente»: el chat nuevo empieza con el mensaje ya enviado.
       if (mensajeInicial && !yaMandado.current) {
         yaMandado.current = true;
         void enviar(mensajeInicial, []);
@@ -99,7 +103,7 @@ export function Chat({ chatId, saludo, sugerencias, mensajeInicial, alCrear, alR
     fin.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [lineas, enviando]);
 
-  async function enviar(mensaje: string, previas: Linea[], adjuntos: AdjuntoChat[] = []): Promise<void> {
+  async function enviar(mensaje: string, previas: Linea[], adjuntos: AdjuntoChat[] = [], boton?: { id: string; guardar: boolean }): Promise<void> {
     setEnviando(true);
     setError(null);
     const conElMio: Linea[] = [...previas, { rol: 'cliente', texto: mensaje, ...(adjuntos.length ? { adjuntos } : {}) }];
@@ -110,8 +114,9 @@ export function Chat({ chatId, saludo, sugerencias, mensajeInicial, alCrear, alR
         clientMessageId: crypto.randomUUID(),
         chatId: id.current,
         ...(adjuntos.length ? { adjuntos: adjuntos.map((a) => a.id) } : {}),
+        ...(boton ? { resumenId: boton.id, cambiar: !boton.guardar } : {}),
       });
-      setLineas([...conElMio, { rol: 'asistente', texto: r.respuesta, resumen: r.resumen }]);
+      setLineas([...conElMio, { rol: 'asistente', texto: r.respuesta, resumen: r.resumen, guardado: r.guardado }]);
       if (!id.current && r.chat.id) {
         id.current = r.chat.id;
         alCrear(r.chat.id);
@@ -119,14 +124,27 @@ export function Chat({ chatId, saludo, sugerencias, mensajeInicial, alCrear, alR
       alResponder(r);
     } catch (e) {
       setError(e instanceof Error ? e.message : 'No se ha podido enviar. Inténtalo otra vez.');
+      if (boton && id.current) {
+        // Pudo guardarse aunque no llegara la respuesta, o contestarse en otra pestaña: se mira cómo está.
+        const real = await api<{ mensajes: MensajeChat[] }>('GET', `chats/${id.current}`).catch(() => null);
+        setLineas(real?.mensajes ?? previas);
+        return;
+      }
       setLineas(previas);
       setTexto(mensaje);
       // Los archivos vuelven a la caja para reintentar.
       if (adjuntos.length) setPendientes(adjuntos.map((a) => ({ clave: a.id, nombre: a.nombre, esPdf: a.tipo === 'application/pdf', url: urlsLocales.get(a.id), estado: 'listo', id: a.id, tipo: a.tipo })));
     } finally {
       setEnviando(false);
+      setPulsado(null);
     }
   }
+
+  const contestar = (resumenId: string, guardar: boolean) => {
+    if (enviando) return;
+    setPulsado({ id: resumenId, guardar });
+    void enviar(guardar ? 'Sí, guardar' : 'Quiero cambiar algo', lineas ?? [], [], { id: resumenId, guardar });
+  };
 
   const subiendo = pendientes.some((p) => p.estado === 'subiendo');
   const mandar = (t = texto) => {
@@ -167,7 +185,7 @@ export function Chat({ chatId, saludo, sugerencias, mensajeInicial, alCrear, alR
   const quitar = (clave: string) => setPendientes((ps) => ps.filter((p) => p.clave !== clave));
 
   if (error && !lineas) return <div className="mx-auto max-w-3xl p-6"><Aviso error={error} /></div>;
-  if (!lineas) return <p className="p-6 text-center text-sm text-slate-400">Cargando…</p>;
+  if (!lineas) return <div className="p-6"><Cargando /></div>;
 
   const caja = (
     <Caja
@@ -178,27 +196,27 @@ export function Chat({ chatId, saludo, sugerencias, mensajeInicial, alCrear, alR
       pendientes={pendientes}
       agregar={(fs) => void agregar(fs)}
       quitar={quitar}
+      nuevo={lineas.length === 0}
       puedeMandar={!enviando && !subiendo && (texto.trim() !== '' || pendientes.some((p) => p.estado === 'listo'))}
     />
   );
 
-  // La pantalla de inicio: saludo, la caja en el centro y las sugerencias.
-  // En el móvil, como ChatGPT (Mariana, 20/11/2026): sin saludo, la caja
-  // abajo del todo y las sugerencias justo encima.
+  // Un chat nuevo: la pregunta, la caja en el centro y las tarjetas.
+  // En el móvil, como ChatGPT (Mariana, 20/11/2026): la caja abajo del todo y las tarjetas justo encima.
   if (lineas.length === 0 && !enviando) {
     return (
-      <div className="flex h-full flex-col items-center justify-end px-4 pb-4 md:justify-center md:pb-24">
-        <Saludo saludo={saludo} />
-        <div className="flex w-full max-w-3xl flex-col">
-          <div data-guia="caja">{caja}</div>
-          {error ? <div className="mt-3"><Aviso error={error} /></div> : null}
+      <div className="h-full overflow-y-auto">
+        <div className="mx-auto flex min-h-full w-full max-w-[832px] flex-col justify-end px-3 pb-3 pt-6 md:justify-center md:px-14 md:py-9">
+          <h1 className="tq-titulo-pregunta mb-7 text-center max-md:order-1 max-md:my-auto max-md:pb-6">{pregunta}</h1>
+          <div data-guia="caja" className="max-md:order-3">{caja}</div>
+          {error ? <div className="mt-3 max-md:order-4"><Aviso error={error} /></div> : null}
           {sugerencias.length > 0 ? (
-            <ul className="order-first mb-3 space-y-1 md:order-none md:mb-0 md:mt-6" aria-label="Sugerencias" data-guia="sugerencias">
+            <ul className="mb-3 grid gap-2 max-md:order-2 md:mb-0 md:mt-7 md:grid-cols-2 md:gap-3" aria-label="Sugerencias" data-guia="sugerencias">
               {sugerencias.map((p) => (
                 <li key={p}>
-                  <button type="button" className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[15px] text-slate-600 hover:bg-slate-200/50" onClick={() => mandar(PEDIDOS[p].mensaje)}>
-                    <IconoSugerencia />
-                    {PEDIDOS[p].boton}
+                  <button type="button" className="tq-sugerencia" onClick={() => mandar(PEDIDOS[p].mensaje)}>
+                    <span className="text-base font-semibold">{PEDIDOS[p].boton}</span>{' '}
+                    <span className="text-suave">{PEDIDOS[p].detalle}</span>
                   </button>
                 </li>
               ))}
@@ -209,53 +227,50 @@ export function Chat({ chatId, saludo, sugerencias, mensajeInicial, alCrear, alR
     );
   }
 
+  /** Cómo está cada resumen: por contestar, guardándose, guardado o ya pasado. */
+  const estadoDe = (i: number): EstadoResumen => {
+    const r = lineas[i]!.resumen;
+    if (pulsado?.guardar && r?.id === pulsado.id) return 'guardando';
+    const despues = lineas.slice(i + 1);
+    if (despues.length === 0) return r?.id ? 'pendiente' : 'pasado';
+    const respuesta = despues.find((l) => l.rol === 'asistente');
+    return respuesta?.guardado?.length ? 'guardado' : 'pasado';
+  };
+
   return (
     <div className="flex h-full flex-col">
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="mx-auto max-w-3xl space-y-6 px-4 py-8">
+        <div className="tq-chat mx-auto max-w-[832px] px-4 pb-6 pt-3 md:px-14 md:pt-9">
           {lineas.map((l, i) =>
             l.rol === 'cliente' ? (
-              <div key={i} className="flex justify-end">
-                <div className="flex max-w-[80%] flex-col items-end gap-2">
-                  {l.adjuntos?.length ? <AdjuntosDelMensaje adjuntos={l.adjuntos} /> : null}
-                  {l.texto ? <div data-rol="cliente" className="whitespace-pre-wrap rounded-3xl bg-slate-200/70 px-4 py-2.5 text-[15px] text-slate-900">{l.texto}</div> : null}
-                </div>
+              <div key={i} className="flex max-w-[82%] flex-col items-end gap-2 self-end">
+                {l.adjuntos?.length ? <AdjuntosDelMensaje adjuntos={l.adjuntos} /> : null}
+                {l.texto ? <div data-rol="cliente" className="tq-chat__tuyo !max-w-full whitespace-pre-wrap [overflow-wrap:anywhere]">{l.texto}</div> : null}
               </div>
             ) : (
-              <div key={i} data-rol="asistente" className="whitespace-pre-wrap text-[15px] leading-relaxed text-slate-900">
-                {l.texto}
-                {l.resumen ? <BloqueResumen resumen={l.resumen} /> : null}
+              <div key={i} data-rol="asistente" className="flex flex-col gap-5">
+                <div className="tq-chat__tiqsi whitespace-pre-wrap [overflow-wrap:anywhere]">{l.texto}</div>
+                {l.resumen ? (
+                  <BloqueResumen
+                    resumen={l.resumen}
+                    estado={estadoDe(i)}
+                    guardado={lineas.slice(i + 1).find((x) => x.rol === 'asistente')?.guardado ?? []}
+                    ocupado={enviando}
+                    contestar={(si) => contestar(l.resumen!.id!, si)}
+                  />
+                ) : null}
               </div>
             ),
           )}
-          {enviando ? <Escribiendo /> : null}
+          {enviando && !pulsado?.guardar ? <Escribiendo /> : null}
           <div ref={fin} />
         </div>
       </div>
-      <div className="mx-auto w-full max-w-3xl px-4 pb-4">
+      <div className="mx-auto w-full max-w-[832px] px-3 pb-3 md:px-14 md:pb-6">
         {error ? <div className="mb-2"><Aviso error={error} /></div> : null}
         {caja}
-        <p className="mt-2 text-center text-xs text-slate-400">Antes de guardar nada, te enseño un resumen para que lo confirmes.</p>
+        <p className="!mt-2.5 text-center text-[13px] text-suave max-md:hidden">Antes de guardar nada, te enseño un resumen para que lo confirmes.</p>
       </div>
-    </div>
-  );
-}
-
-/**
- * PC-19: el saludo en dos líneas (Mariana, 20/11/2026): «Buenos días, Clínica
- * Aurora» arriba y «¿En qué te puedo ayudar?» debajo, para que un nombre largo
- * no descoloque la pregunta. Un nombre muy largo parte su línea, no la de abajo.
- */
-function Saludo({ saludo }: { saludo: string }) {
-  const corte = saludo.indexOf('¿');
-  const arriba = (corte > 0 ? saludo.slice(0, corte) : saludo).trim().replace(/\.$/, '');
-  const abajo = corte > 0 ? saludo.slice(corte).trim() : '';
-  // El saludo es el título (h1); la pregunta, su subtítulo (h2).
-  return (
-    <div className="mb-10 hidden max-w-3xl text-center leading-tight text-slate-800 md:block">
-      <h1 className="break-words text-[24px] font-medium">{arriba}</h1>
-      {/* Mismo estilo que el h1: el saludo a 24 px y la pregunta a 20 px (Mariana, 20/11/2026). */}
-      {abajo ? <h2 className="mt-1 text-[20px] font-medium">{abajo}</h2> : null}
     </div>
   );
 }
@@ -270,6 +285,7 @@ function Caja({
   agregar,
   quitar,
   puedeMandar,
+  nuevo,
 }: {
   texto: string;
   setTexto: (t: string) => void;
@@ -279,6 +295,7 @@ function Caja({
   agregar: (fs: File[]) => void;
   quitar: (clave: string) => void;
   puedeMandar: boolean;
+  nuevo: boolean;
 }) {
   const area = useRef<HTMLTextAreaElement>(null);
   const selector = useRef<HTMLInputElement>(null);
@@ -292,7 +309,8 @@ function Caja({
     a.style.height = `${Math.min(a.scrollHeight, 200)}px`;
   }, [texto]);
   useEffect(() => {
-    if (!enviando) area.current?.focus();
+    // En el móvil no: abriría el teclado encima de lo que acaba de contestar.
+    if (!enviando && window.matchMedia('(pointer: fine)').matches) area.current?.focus();
   }, [enviando]);
   useEffect(() => {
     if (!menu) return;
@@ -321,7 +339,7 @@ function Caja({
 
   return (
     <div
-      className={`relative rounded-[28px] border bg-white py-2 pl-2 pr-2 shadow-[0_2px_12px_rgba(0,0,0,0.06)] ${encima ? 'border-slate-400 ring-2 ring-slate-200' : 'border-slate-200 focus-within:border-slate-300'}`}
+      className={`tq-escribir relative !block !rounded-[30px] ${encima ? '!border-negro' : ''}`}
       onDragOver={(e) => {
         e.preventDefault();
         setEncima(true);
@@ -334,23 +352,23 @@ function Caja({
           {pendientes.map((p) => (
             <li key={p.clave} className="relative">
               {p.esPdf ? (
-                <div className="flex h-14 max-w-[13rem] items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 text-sm text-slate-700">
+                <div className="flex h-14 max-w-[13rem] items-center gap-2 rounded-xl border border-linea bg-blanco px-3 text-sm">
                   <IconoPdf />
                   <span className="truncate">{p.nombre}</span>
                 </div>
               ) : (
-                <img src={p.url} alt={p.nombre} className="h-14 w-14 rounded-xl border border-slate-200 object-cover" />
+                <img src={p.url} alt={p.nombre} className="h-14 w-14 rounded-xl border border-linea object-cover" />
               )}
               {p.estado === 'subiendo' ? (
-                <span className="absolute inset-0 flex items-center justify-center rounded-xl bg-white/70 text-xs text-slate-600" role="status">Subiendo…</span>
+                <span className="absolute inset-0 flex items-center justify-center rounded-xl bg-blanco/80 text-xs" role="status">Subiendo…</span>
               ) : null}
               <button
                 type="button"
                 aria-label={`Quitar ${p.nombre}`}
-                className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-slate-900 text-[11px] leading-none text-white hover:bg-slate-700"
+                className="absolute -right-3 -top-3 flex h-8 w-8 items-center justify-center"
                 onClick={() => quitar(p.clave)}
               >
-                ✕
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-negro text-blanco"><Icono n="cerrar" tam={12} /></span>
               </button>
             </li>
           ))}
@@ -362,21 +380,21 @@ function Caja({
             type="button"
             aria-label="Adjuntar fotos o documentos"
             aria-expanded={menu}
-            className="mb-0.5 flex h-9 w-9 items-center justify-center rounded-full text-slate-600 hover:bg-slate-100 disabled:opacity-50"
+            className="tq-redondo"
             disabled={enviando}
             onClick={(e) => {
               e.stopPropagation();
               setMenu((m) => !m);
             }}
           >
-            <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M10 4v12M4 10h12" /></svg>
+            <Icono n="mas" tam={20} />
           </button>
           {menu ? (
-            <div role="menu" className="absolute bottom-11 left-0 z-30 w-72 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-lg">
+            <div role="menu" className="absolute bottom-12 left-0 z-30 w-72 rounded-2xl border border-linea bg-blanco p-1.5">
               <button
                 role="menuitem"
                 type="button"
-                className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-100"
+                className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left font-medium hover:bg-fondo"
                 onClick={() => {
                   setMenu(false);
                   selector.current?.click();
@@ -386,7 +404,7 @@ function Caja({
                 Añadir fotos y documentos
               </button>
               {/* PC-21 · ⚠️ por confirmar con el RGPD (PD-11). */}
-              <p className="px-3 pb-1.5 pt-1 text-xs text-slate-500">No subas datos de tus clientas: solo información de tu negocio (horarios, precios, tratamientos…).</p>
+              <p className="px-3 pb-2 pt-1 text-[13px] text-suave">No subas datos de tus clientas: solo información de tu negocio (horarios, precios, tratamientos…).</p>
             </div>
           ) : null}
           <input
@@ -404,10 +422,10 @@ function Caja({
         </div>
         <textarea
           ref={area}
-          className="max-h-[200px] min-h-10 flex-1 resize-none bg-transparent px-1 py-2 text-[15px] text-slate-900 placeholder:text-slate-400 focus:outline-none"
+          className="max-h-[200px] flex-1 resize-none px-1 py-[11px]"
           rows={1}
           aria-label="Escribe tu mensaje"
-          placeholder="Escribe aquí…"
+          placeholder={nuevo ? 'Escríbelo con tus palabras' : 'Escribe aquí'}
           value={texto}
           disabled={enviando}
           onChange={(e) => setTexto(e.target.value)}
@@ -422,13 +440,11 @@ function Caja({
         <button
           type="button"
           aria-label="Enviar"
-          className="mb-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-900 text-white hover:bg-slate-700 disabled:bg-slate-200 disabled:text-slate-400"
+          className="tq-redondo !bg-negro !text-blanco disabled:cursor-default"
           disabled={!puedeMandar}
           onClick={mandar}
         >
-          <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M10 16V4M5 9l5-5 5 5" />
-          </svg>
+          <Icono n="enviar" tam={20} />
         </button>
       </div>
     </div>
@@ -475,14 +491,14 @@ function VistaAdjunto({ adjunto: a }: { adjunto: AdjuntoChat }) {
   };
   if (esPdf) {
     return (
-      <button type="button" onClick={() => void abrir()} className="flex h-14 max-w-[15rem] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-700 hover:bg-slate-50">
+      <button type="button" onClick={() => void abrir()} className="flex h-14 max-w-[15rem] items-center gap-2 rounded-xl border border-linea bg-blanco px-3 text-sm">
         <IconoPdf />
         <span className="truncate">{a.nombre}</span>
       </button>
     );
   }
   return (
-    <button type="button" onClick={() => void abrir()} className="block overflow-hidden rounded-2xl border border-slate-200 bg-slate-100" aria-label={`Ver ${a.nombre}`}>
+    <button type="button" onClick={() => void abrir()} className="block overflow-hidden rounded-2xl border border-linea bg-blanco" aria-label={`Ver ${a.nombre}`}>
       {url ? <img src={url} alt={a.nombre} className="max-h-48 max-w-[14rem] object-cover" /> : <span className="block h-32 w-32" />}
     </button>
   );
@@ -490,7 +506,7 @@ function VistaAdjunto({ adjunto: a }: { adjunto: AdjuntoChat }) {
 
 function IconoPdf() {
   return (
-    <svg viewBox="0 0 20 20" className="h-6 w-6 shrink-0 text-red-600" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 20 20" className="h-6 w-6 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
       <path d="M5 2.5h6.5L15.5 6.5v11h-10.5z" />
       <path d="M11.5 2.5v4h4" />
       <text x="5.6" y="15" fontSize="4.2" fill="currentColor" stroke="none" fontWeight="700">PDF</text>
@@ -500,7 +516,7 @@ function IconoPdf() {
 
 function IconoClip() {
   return (
-    <svg viewBox="0 0 20 20" className="h-[18px] w-[18px] text-slate-500" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg viewBox="0 0 20 20" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M15.5 9.5l-5.8 5.8a3.5 3.5 0 0 1-5-5l6.2-6.2a2.3 2.3 0 0 1 3.3 3.3l-6 6a1.2 1.2 0 0 1-1.7-1.7l5.4-5.4" />
     </svg>
   );
@@ -510,53 +526,71 @@ function Escribiendo() {
   return (
     <div className="flex gap-1 py-2" aria-label="Escribiendo…" role="status">
       {[0, 150, 300].map((d) => (
-        <span key={d} className="h-2 w-2 animate-bounce rounded-full bg-slate-400" style={{ animationDelay: `${d}ms` }} />
+        <span key={d} className="h-2 w-2 rounded-full bg-texto-suave motion-safe:animate-bounce" style={{ animationDelay: `${d}ms` }} />
       ))}
     </div>
   );
 }
 
-function IconoSugerencia() {
-  return (
-    <svg viewBox="0 0 20 20" className="h-5 w-5 shrink-0 text-slate-400" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <path d="M4 5.5h12M4 10h8M4 14.5h10" />
-    </svg>
-  );
+type EstadoResumen = 'pendiente' | 'guardando' | 'guardado' | 'pasado';
+
+/** A dónde mirar lo que se acaba de guardar. */
+function dondeVerlo(guardado: string[]): { href: string; texto: string } {
+  if (guardado.some((g) => ['cerrar_dia', 'turno_suelto', 'quitar_dia_de_la_semana'].includes(g))) return { href: '#/agenda', texto: 'Ver en la agenda' };
+  return { href: '#/configuracion', texto: 'Ver en Configuración' };
 }
 
 /** PC-03: el resumen para confirmar. El formato lo pone el portal, no el modelo. */
-function BloqueResumen({ resumen: r }: { resumen: Resumen }) {
+function BloqueResumen({ resumen: r, estado, guardado, ocupado, contestar }: { resumen: Resumen; estado: EstadoResumen; guardado: string[]; ocupado: boolean; contestar: (guardar: boolean) => void }) {
+  const ver = dondeVerlo(guardado);
   return (
-    <div className="mt-3 rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 shadow-xs">
-      <p className="text-sm font-semibold">{r.titulo}</p>
+    <section aria-label="Resumen para confirmar" className="tq-tarjeta w-full max-w-[560px] !px-7 !py-6 !text-[15px] max-md:!p-5">
+      <h2 className="tq-titulo-tarjeta mb-3">{r.titulo}</h2>
       {r.lineas.length > 0 ? (
-        <dl className="mt-2 space-y-1 text-sm">
+        <dl className="tq-datos">
           {r.lineas.map((l, i) => (
-            <div key={i} className="flex flex-wrap gap-x-2">
-              <dt className="text-slate-500">{l.etiqueta}:</dt>
-              <dd className="font-medium">{l.valor}</dd>
+            <div key={i}>
+              <dt>{l.etiqueta}</dt>
+              <dd>{l.valor}</dd>
             </div>
           ))}
         </dl>
       ) : null}
       {r.tabla ? (
-        <div className="mt-2 overflow-x-auto">
-          <table className="w-full text-left text-xs">
+        <div className="overflow-x-auto" tabIndex={0} role="group" aria-label={r.titulo}>
+          <table className="w-full text-left">
             <thead>
-              <tr className="border-b border-slate-200 text-slate-500">
-                {r.tabla.columnas.map((c, i) => <th key={i} className="py-1 pr-3 font-medium">{c}</th>)}
+              <tr className="border-y border-linea text-suave">
+                {r.tabla.columnas.map((c, i) => <th key={i} className="py-2.5 pr-4 font-normal">{c}</th>)}
               </tr>
             </thead>
             <tbody>
               {r.tabla.filas.map((f, i) => (
-                <tr key={i} className="border-b border-slate-100 last:border-0">
-                  {f.map((c, j) => <td key={j} className="py-1 pr-3">{c}</td>)}
+                <tr key={i} className="border-b border-linea last:border-0">
+                  {f.map((c, j) => <td key={j} className={`py-2.5 pr-4 ${j === 0 ? 'font-semibold' : ''}`}>{c}</td>)}
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       ) : null}
-    </div>
+      {estado === 'pasado' ? null : (
+        <div className="border-t border-linea pt-4">
+          {estado === 'pendiente' ? (
+            <div className="tq-acciones">
+              <button type="button" className="tq-boton" disabled={ocupado} onClick={() => contestar(true)}>Sí, guardar</button>
+              <button type="button" className="tq-boton tq-boton--secundario" disabled={ocupado} onClick={() => contestar(false)}>Cambiar algo</button>
+            </div>
+          ) : estado === 'guardando' ? (
+            <Guardando />
+          ) : (
+            <div role="status" className="flex min-h-11 flex-wrap items-center gap-x-4 gap-y-1">
+              <span className="inline-flex items-center gap-2 font-semibold"><Icono n="hecho" tam={18} />Guardado</span>
+              <a className="inline-flex min-h-11 items-center" href={ver.href}>{ver.texto}</a>
+            </div>
+          )}
+        </div>
+      )}
+    </section>
   );
 }

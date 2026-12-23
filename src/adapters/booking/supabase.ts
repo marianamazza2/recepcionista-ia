@@ -233,6 +233,13 @@ export class SupabaseAdapter implements BookingAdapter {
     if (!row) {
       throw new Error('book_appointment no devolvió ninguna fila');
     }
+    if (params.conversationId) {
+      await tx`
+        update public.appointments set prueba = true
+         where id = ${row.id}::uuid and business_id = ${this.businessId}::uuid
+           and exists (select 1 from public.conversations c
+                        where c.business_id = ${this.businessId}::uuid and c.id = ${params.conversationId}::uuid and c.prueba)`;
+    }
     return toBooking(row);
   }
 

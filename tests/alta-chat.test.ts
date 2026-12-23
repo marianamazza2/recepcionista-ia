@@ -16,12 +16,12 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { EmailDePrueba } from '../src/adapters/email/prueba.js';
-import { turnoDelPortal, type PortalChatDeps } from '../src/alta/agente.js';
+import { ResumenAntiguo, turnoDelPortal, type PortalChatDeps } from '../src/alta/agente.js';
 import { AJUSTES_DE_SERIE, type AgentSettings } from '../src/core/agent.js';
 import { localToUtc } from '../src/core/time.js';
 import { createSql } from '../src/db/client.js';
 import { crearNegocio, leerNegocio } from '../src/db/negocios.js';
-import { estadoDelAlta } from '../src/db/portal.js';
+import { cadenaDelChat, estadoDelAlta, mensajesDelChat } from '../src/db/portal.js';
 import { costeDelMes, informeConsumo } from '../src/db/usage.js';
 import { herramientas, ModeloSimulado, texto, type Guion } from './helpers/modelo-simulado.js';
 
@@ -64,6 +64,55 @@ afterAll(async () => {
 });
 
 // -----------------------------------------------------------------------------
+
+describe('los botones del resumen (portal nuevo · N.6; PC-03)', () => {
+  const datos = { sector: 'estética', direccion: 'Calle Mayor 12, 28013 Madrid', telefono: '910000000' };
+  const pulsar = (businessId: string, m: ModeloSimulado, resumenId: string, respuesta: 'guardar' | 'cambiar') =>
+    turnoDelPortal(deps(m), { businessId, texto: respuesta === 'guardar' ? 'Sí, guardar' : 'Quiero cambiar algo', clientMessageId: randomUUID(), chatId: chatAbierto.get(businessId)!, boton: { resumenId, respuesta } });
+  const guardar = () => new ModeloSimulado([herramientas({ name: 'guardar_negocio', input: datos }), texto('Hecho.')]);
+
+  it('«Sí, guardar» guarda una sola vez, aunque se pulse dos a la vez, y al reabrir el chat sale como guardado', async () => {
+    const id = await negocioNuevo(`Botones ${randomUUID().slice(0, 6)}`);
+    const r = await hablar(id, new ModeloSimulado([resumen('negocio'), texto('Mira si está bien.')]), 'Mis datos');
+    expect(r.resumen!.id).toMatch(/^[0-9a-f-]{36}$/);
+    const [m1, m2] = [guardar(), guardar()];
+    const dos = await Promise.allSettled([pulsar(id, m1, r.resumen!.id, 'guardar'), pulsar(id, m2, r.resumen!.id, 'guardar')]);
+    expect(dos.map((x) => x.status).sort()).toEqual(['fulfilled', 'rejected']);
+    expect((dos.find((x) => x.status === 'rejected') as PromiseRejectedResult).reason).toBeInstanceOf(ResumenAntiguo);
+    expect(m1.peticiones.length + m2.peticiones.length).toBe(2); // solo un turno llegó al modelo
+    expect((dos.find((x) => x.status === 'fulfilled') as PromiseFulfilledResult<{ guardado: string[] }>).value.guardado).toEqual(['guardar_negocio']);
+    expect((await leerNegocio(sql, id))!.direccion).toBe(datos.direccion);
+
+    const cadena = await cadenaDelChat(sql, id, r.chat.id);
+    const ms = await mensajesDelChat(sql, id, cadena);
+    expect(ms.map((x) => x.rol)).toEqual(['cliente', 'asistente', 'cliente', 'asistente']);
+    expect(ms[1]!.resumen).toMatchObject({ id: r.resumen!.id, seccion: 'negocio' });
+    expect(ms[3]!.guardado).toEqual(['guardar_negocio']);
+  });
+
+  it('«Cambiar algo» no guarda aunque el modelo se equivoque; escribir «sí» guarda', async () => {
+    const id = await negocioNuevo(`Botones ${randomUUID().slice(0, 6)}`);
+    const r = await hablar(id, new ModeloSimulado([resumen('negocio'), texto('Mira si está bien.')]), 'Mis datos');
+    const c = await pulsar(id, guardar(), r.resumen!.id, 'cambiar');
+    expect(c.guardado).toEqual([]);
+    expect((await leerNegocio(sql, id))!.direccion).toBeNull();
+    await hablar(id, new ModeloSimulado([resumen('negocio'), texto('¿Y así?')]), 'El teléfono es otro');
+    expect((await hablar(id, guardar(), 'sí')).guardado).toEqual(['guardar_negocio']);
+    expect((await leerNegocio(sql, id))!.direccion).toBe(datos.direccion);
+  });
+
+  it('el botón de un resumen antiguo no hace nada', async () => {
+    const id = await negocioNuevo(`Botones ${randomUUID().slice(0, 6)}`);
+    const viejo = await hablar(id, new ModeloSimulado([resumen('negocio'), texto('Mira si está bien.')]), 'Mis datos');
+    const nuevo = await hablar(id, new ModeloSimulado([resumen('negocio'), texto('¿Y así?')]), 'Cambia la calle');
+    const m = guardar();
+    await expect(pulsar(id, m, viejo.resumen!.id, 'guardar')).rejects.toBeInstanceOf(ResumenAntiguo);
+    expect(m.peticiones).toHaveLength(0);
+    expect((await leerNegocio(sql, id))!.direccion).toBeNull();
+    // El último sí vale.
+    expect((await pulsar(id, guardar(), nuevo.resumen!.id, 'guardar')).guardado).toEqual(['guardar_negocio']);
+  });
+});
 
 describe('el alta por chat (PC-03)', () => {
   it('guarda cada sección igual que el panel y termina con el aviso puesto', async () => {

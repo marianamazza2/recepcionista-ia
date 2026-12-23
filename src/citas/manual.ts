@@ -38,6 +38,7 @@ import { normalizarEmail } from '../core/email.js';
 import { normalizarTelefono } from '../core/phone.js';
 import { inicioDelDia, localToUtc, sumarDias, utcToLocal } from '../core/time.js';
 import { findOrCreateCustomer } from '../db/customers.js';
+import { ordenDelEquipo } from '../db/inicio.js';
 import { inTenant } from '../db/tenant.js';
 import { enviarCancelacion, enviarConfirmacion, type ResultadoConfirmacion } from './confirmacion.js';
 
@@ -55,6 +56,8 @@ export interface CitaAgenda {
   servicio: string;
   profesional: string;
   staffId: string;
+  /** PC-27: el puesto de la profesional, que decide su color (0 = la primera que se dio de alta). */
+  orden: number;
   /** PL-06: `borrada` = pidió que la borraran; la cita se queda como «Clienta borrada». */
   clienta: { nombre: string | null; telefono: string; email: string | null; borrada: boolean };
   notas: string | null;
@@ -64,14 +67,14 @@ export async function agendaDelDia(sql: Sql, businessId: string, fecha: string):
   return inTenant(sql, businessId, async (tx) => {
     const [b] = await tx<{ timezone: string }[]>`select timezone from public.businesses where id = ${businessId}::uuid`;
     if (!b) return [];
-    return citasDelDia(tx, businessId, fecha, b.timezone);
+    return citasEntre(tx, businessId, fecha, sumarDias(fecha, 1), b.timezone, await ordenDelEquipo(tx, businessId));
   });
 }
 
-/** Las citas de un día local, ya dentro del tenant. */
-async function citasDelDia(tx: TransactionSql, businessId: string, fecha: string, timezone: string): Promise<CitaAgenda[]> {
-  const desde = inicioDelDia(fecha, timezone);
-  const hasta = inicioDelDia(sumarDias(fecha, 1), timezone);
+/** Las citas desde un día local hasta otro (sin incluirlo), ya dentro del tenant. */
+async function citasEntre(tx: TransactionSql, businessId: string, primero: string, siguiente: string, timezone: string, orden: Map<string, number>): Promise<CitaAgenda[]> {
+  const desde = inicioDelDia(primero, timezone);
+  const hasta = inicioDelDia(siguiente, timezone);
   const rows = await tx<
     { id: string; start_at: Date; end_at: Date; estado: CitaAgenda['estado']; origen: CitaAgenda['origen']; cancelada_desde: CitaAgenda['canceladaDesde']; servicio: string; profesional: string; staff_id: string; nombre: string | null; telefono: string; email: string | null; borrada: boolean; notas: string | null }[]
   >`
@@ -96,6 +99,7 @@ async function citasDelDia(tx: TransactionSql, businessId: string, fecha: string
     servicio: r.servicio,
     profesional: r.profesional,
     staffId: r.staff_id,
+    orden: orden.get(r.staff_id) ?? 0,
     clienta: r.borrada ? { nombre: 'Clienta borrada', telefono: '', email: null, borrada: true } : { nombre: r.nombre, telefono: r.telefono, email: r.email, borrada: false },
     notas: r.notas,
   }));
@@ -122,8 +126,8 @@ export interface DiaAgenda {
 export interface AgendaRango {
   desde: string;
   dias: DiaAgenda[];
-  /** Las profesionales activas, en el orden de las columnas. */
-  profesionales: { id: string; nombre: string }[];
+  /** Las profesionales activas, por orden de alta (PC-27): el de las columnas y el de su color. */
+  profesionales: { id: string; nombre: string; orden: number }[];
 }
 
 /**
@@ -135,36 +139,50 @@ export async function agendaDelRango(sql: Sql, businessId: string, desde: string
   return inTenant(sql, businessId, async (tx) => {
     const [b] = await tx<{ timezone: string }[]>`select timezone from public.businesses where id = ${businessId}::uuid`;
     if (!b) return { desde, dias: [], profesionales: [] };
-    const profesionales = await tx<{ id: string; nombre: string }[]>`
-      select id, nombre from public.staff
-       where business_id = ${businessId}::uuid and activo
-       order by nombre, id`;
-    const out: DiaAgenda[] = [];
-    for (const fecha of fechas) {
-      const tramos: TramoAgenda[] = [];
-      for (const p of profesionales) {
-        const filas = await tx<{ desde: string; hasta: string; suelto: boolean }[]>`
-          select to_char(t.desde at time zone ${b.timezone}, 'HH24:MI') as desde,
-                 case when (t.hasta at time zone ${b.timezone})::date > ${fecha}::date
-                      then '24:00' else to_char(t.hasta at time zone ${b.timezone}, 'HH24:MI') end as hasta,
-                 t.suelto
-            from app.tramos_efectivos(${businessId}::uuid, ${p.id}::uuid, ${fecha}::date) t
-           order by t.desde`;
-        for (const f of filas) tramos.push({ staffId: p.id, desde: f.desde, hasta: f.hasta, suelto: f.suelto });
-      }
-      // PG-05: solo con el ajuste encendido; sin el título (puede ser algo personal).
-      const ocupado = await tx<{ desde: string; hasta: string }[]>`
-        select to_char(greatest(o.desde, ${inicioDelDia(fecha, b.timezone)}) at time zone ${b.timezone}, 'HH24:MI') as desde,
-               case when o.hasta >= ${inicioDelDia(sumarDias(fecha, 1), b.timezone)} then '24:00'
-                    else to_char(o.hasta at time zone ${b.timezone}, 'HH24:MI') end as hasta
-          from public.calendario_ocupado o
-          join public.businesses bb on bb.id = o.business_id
-         where o.business_id = ${businessId}::uuid and bb.google_bloquear_ocupado
-           and o.hasta > ${inicioDelDia(fecha, b.timezone)} and o.desde < ${inicioDelDia(sumarDias(fecha, 1), b.timezone)}
-         order by o.desde`;
-      out.push({ fecha, tramos, citas: await citasDelDia(tx, businessId, fecha, b.timezone), ocupado });
-    }
-    return { desde, dias: out, profesionales: profesionales.map((p) => ({ id: p.id, nombre: p.nombre })) };
+    const orden = await ordenDelEquipo(tx, businessId);
+    const activas = await tx<{ id: string; nombre: string }[]>`
+      select id, nombre from public.staff where business_id = ${businessId}::uuid and activo`;
+    const profesionales = activas.map((p) => ({ id: p.id, nombre: p.nombre, orden: orden.get(p.id) ?? 0 })).sort((x, y) => x.orden - y.orden);
+    // Todo el rango en una consulta por cosa: la agenda pide siempre la semana entera (N.7).
+    const tramos = await tx<{ fecha: string; staff_id: string; desde: string; hasta: string; suelto: boolean }[]>`
+      select f.fecha, st.id as staff_id,
+             to_char(t.desde at time zone ${b.timezone}, 'HH24:MI') as desde,
+             case when (t.hasta at time zone ${b.timezone})::date > f.fecha::date
+                  then '24:00' else to_char(t.hasta at time zone ${b.timezone}, 'HH24:MI') end as hasta,
+             t.suelto
+        from unnest(${fechas}::text[]) as f(fecha)
+        join public.staff st on st.business_id = ${businessId}::uuid and st.activo
+        cross join lateral app.tramos_efectivos(${businessId}::uuid, st.id, f.fecha::date) t
+       order by t.desde`;
+    const siguiente = sumarDias(fechas.at(-1)!, 1);
+    const citas = await citasEntre(tx, businessId, fechas[0]!, siguiente, b.timezone, orden);
+    // PG-05: solo con el ajuste encendido; sin el título (puede ser algo personal).
+    const ocupado = await tx<{ desde: Date; hasta: Date }[]>`
+      select o.desde, o.hasta
+        from public.calendario_ocupado o
+        join public.businesses bb on bb.id = o.business_id
+       where o.business_id = ${businessId}::uuid and bb.google_bloquear_ocupado
+         and o.hasta > ${inicioDelDia(fechas[0]!, b.timezone)} and o.desde < ${inicioDelDia(siguiente, b.timezone)}
+       order by o.desde`;
+    const out = fechas.map((fecha): DiaAgenda => {
+      const empieza = inicioDelDia(fecha, b.timezone);
+      const acaba = inicioDelDia(sumarDias(fecha, 1), b.timezone);
+      return {
+        fecha,
+        tramos: tramos
+          .filter((t) => t.fecha === fecha)
+          .map((t) => ({ staffId: t.staff_id, desde: t.desde, hasta: t.hasta, suelto: t.suelto }))
+          .sort((x, y) => (orden.get(x.staffId) ?? 0) - (orden.get(y.staffId) ?? 0) || x.desde.localeCompare(y.desde)),
+        citas: citas.filter((c) => c.inicio >= empieza && c.inicio < acaba),
+        ocupado: ocupado
+          .filter((o) => o.hasta > empieza && o.desde < acaba)
+          .map((o) => ({
+            desde: utcToLocal(o.desde > empieza ? o.desde : empieza, b.timezone).hora,
+            hasta: o.hasta >= acaba ? '24:00' : utcToLocal(o.hasta, b.timezone).hora,
+          })),
+      };
+    });
+    return { desde, dias: out, profesionales };
   });
 }
 

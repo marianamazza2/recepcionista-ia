@@ -504,13 +504,13 @@ export function rutasDeNegocio(deps: AdminDeps, ver: VistaNegocio): RutaNegocio[
       patron: /^agenda$/,
       handler: async ({ businessId, url }) => {
         const n = await leerNegocioO404(deps, businessId);
-        const fecha = url.searchParams.get('fecha') ?? utcToLocal(new Date(), n.timezone).fecha;
-        const e = new Entrada({ fecha });
+        const ahora = utcToLocal(deps.now?.() ?? new Date(), n.timezone);
+        const e = new Entrada({ fecha: url.searchParams.get('fecha') ?? ahora.fecha });
         const desde = e.fecha('fecha', 'el día');
         const crudoDias = url.searchParams.get('dias');
         if (crudoDias !== null && !/^(1|7)$/.test(crudoDias)) throw new ErrorPanel(400, 'La agenda se pide de 1 o de 7 días.');
         const dias = Number(crudoDias ?? 1);
-        return json({ ...(await agendaDelRango(deps.sql, businessId, desde, dias)), hoy: utcToLocal(new Date(), n.timezone).fecha, timezone: n.timezone });
+        return json({ ...(await agendaDelRango(deps.sql, businessId, desde, dias)), hoy: ahora.fecha, ahora: ahora.hora, timezone: n.timezone });
       },
     },
     {

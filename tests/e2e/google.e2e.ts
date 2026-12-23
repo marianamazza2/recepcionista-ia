@@ -149,17 +149,16 @@ describe('Google Calendar desde el portal (Fase 7)', () => {
   });
 
   it('1. conecta su Google: ve el aviso de PG-11, pasa por «Google» y vuelve conectado', async () => {
-    await portal.goto(`${servidores.panelUrl}/portal/#/configuracion`);
+    await portal.goto(`${servidores.panelUrl}/portal/#/configuracion/web`);
     await expect.poll(() => google().getByRole('button', { name: 'Conectar Google Calendar' }).isVisible(), ESPERA).toBe(true);
-    expect(await google().textContent()).toContain('Sin conectar');
     expect(await google().textContent()).toContain('se avisa a la clienta');
     await google().screenshot({ path: join(CAPTURAS, '1-sin-conectar.png') });
 
     await google().getByRole('button', { name: 'Conectar Google Calendar' }).click();
     await expect.poll(() => portal.url(), ESPERA).toContain('#/configuracion');
-    await expect.poll(() => google().getByText('Conectado.', { exact: false }).first().isVisible(), ESPERA).toBe(true);
+    await expect.poll(() => google().getByText('Conectado', { exact: false }).first().isVisible(), ESPERA).toBe(true);
     // El mensaje sale antes de que cargue el estado: se espera.
-    await expect.poll(() => google().textContent(), ESPERA).toContain(`Calendario «Citas · ${NOMBRE}»`);
+    await expect.poll(() => google().textContent(), ESPERA).toContain(`calendario «Citas · ${NOMBRE}»`);
     // La dirección queda limpia (sin ?google=…).
     expect(portal.url()).not.toContain('google=');
     await google().screenshot({ path: join(CAPTURAS, '2-conectado.png') });
@@ -189,10 +188,10 @@ describe('Google Calendar desde el portal (Fase 7)', () => {
 
   it('4. mueve la cita desde la agenda y la entrada de Google se mueve con ella', async () => {
     await portal.getByRole('button', { name: /12:30 Clienta Google/ }).click();
-    await portal.getByRole('button', { name: 'Mover la cita' }).click();
+    await portal.getByRole('button', { name: 'Mover' }).click();
     await portal.getByRole('dialog', { name: 'La cita' }).getByLabel('Hora').fill('13:00');
     await portal.getByRole('button', { name: 'Moverla aquí' }).click();
-    await expect.poll(() => portal.getByText('Cita movida.').isVisible(), ESPERA).toBe(true);
+    await expect.poll(() => portal.getByText('Cita movida').isVisible(), ESPERA).toBe(true);
     // El mismo id de entrada, a la hora nueva (D-114).
     await expect.poll(() => falso.entrada(idDeEntrada(citaId))?.inicio.toISOString() ?? null, ESPERA).toBe(enMadrid(MARTES, '13:00').toISOString());
     expect(falso.entradas()).toHaveLength(1);
@@ -215,7 +214,7 @@ describe('Google Calendar desde el portal (Fase 7)', () => {
 
   it('6. en el móvil, Configuración → Google Calendar se ve y se usa (plan J55)', async () => {
     await portal.setViewportSize({ width: 390, height: 844 });
-    await portal.goto(`${servidores.panelUrl}/portal/#/configuracion`);
+    await portal.goto(`${servidores.panelUrl}/portal/#/configuracion/web/google`);
     await expect.poll(() => google().getByRole('button', { name: 'Sincronizar ahora' }).isVisible(), ESPERA).toBe(true);
     await google().scrollIntoViewIfNeeded();
     // Nada se sale de la pantalla.

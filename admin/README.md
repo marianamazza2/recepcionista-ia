@@ -33,5 +33,8 @@ origen que la API:
 | `src/horario.ts` | Cuentas puras de horarios: qué tramos propios caen fuera del local (PI-18), los tres estados de un día de una profesional (PI-19) y "Copiar a…" entre días |
 | `src/logo.ts` | Reducir el logo a 256 × 256 si pesa más de 150 KB (PI-10); contraste del texto sobre el color |
 | `src/App.tsx` | Marco, sesión y rutas |
-| `src/paginas/` | Una por pantalla (la ficha, en `Ficha.tsx`) |
+| `src/tiqsi.css` | El design system: colores, letras, medidas y piezas (PC-28) |
+| `src/ficha/` | Las secciones de la configuración, compartidas con el portal (PC-26) |
+| `src/paginas/` | Una por pantalla (la ficha del panel, en `Ficha.tsx`) |
+| `src/portal/` | Lo propio del portal: menú, Inicio, Asistente, Configuración y la guía |
 | `vite.config.ts` | `base: '/panel/'`, React y Tailwind |

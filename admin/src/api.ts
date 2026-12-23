@@ -8,8 +8,8 @@
 // sesión caducó y el email ya puesto (aceptación Fase 4, caso 74).
 // =============================================================================
 
-import { cuerpoDe } from './cuerpo';
-import { ErrorApi } from './error-api';
+import { cuerpoDe } from './cuerpo.js';
+import { ErrorApi } from './error-api.js';
 
 export interface Sesion {
   accessToken: string;
@@ -54,7 +54,7 @@ export function alCambiarSesion(f: (s: Sesion | null) => void): () => void {
 }
 
 // Lo comparten el panel y el portal (admin/src/error-api.ts).
-export { ErrorApi } from './error-api';
+export { ErrorApi } from './error-api.js';
 
 async function crudo(metodo: string, ruta: string, body?: unknown, token?: string): Promise<Response> {
   // Fase 5: un archivo (Documentos) va en binario; lo demás, en JSON.
@@ -186,6 +186,8 @@ export interface Profesional {
   activo: boolean;
   servicioIds: string[];
   citasFuturas: number;
+  /** PC-27: su puesto por orden de alta, que decide su color. */
+  orden: number;
 }
 
 export interface Tramo {
@@ -326,6 +328,7 @@ export interface CitaAgenda {
   servicio: string;
   profesional: string;
   staffId: string;
+  orden: number;
   clienta: Clienta;
   notas: string | null;
   /** Fase 7 (PG-06): se canceló borrando su entrada en Google Calendar. */
@@ -369,8 +372,10 @@ export interface EstadoGoogle {
 export interface Agenda {
   desde: string;
   dias: DiaAgenda[];
-  profesionales: { id: string; nombre: string }[];
+  profesionales: { id: string; nombre: string; orden: number }[];
   hoy: string;
+  /** 'HH:MM' en el negocio, al pedirla. */
+  ahora: string;
   timezone: string;
 }
 

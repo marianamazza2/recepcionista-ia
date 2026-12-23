@@ -6,6 +6,7 @@
 //   · PC-02: el enlace de invitación (válido, usado, caducado, anulado,
 //     inventado), el código del email y que la cuenta queda ligada a SU
 //     negocio;
+//   · PC-34: la contraseña olvidada, sin decir qué emails tienen cuenta;
 //   · PC-11: entrar con email y contraseña, salir, la sesión;
 //   · aislamiento: una cuenta no lee ni escribe otro negocio por ninguna ruta;
 //   · PC-09: no ve el tope ni puede activar;
@@ -120,10 +121,8 @@ describe('el enlace de invitación (PC-02)', () => {
     const token = (inv.body.enlace as string).split('/').pop()!;
     const abierto = await portal('POST', 'invitacion', { token });
     expect(abierto.status).toBe(200);
-    // El email se tapa: se ve a dónde va el código, no el correo entero.
-    expect(abierto.body).toMatchObject({ negocio: 'Invitación Test' });
-    expect(abierto.body.email).not.toBe(correo);
-    expect(abierto.body.email).toContain('@ejemplo.test');
+    // PC-35: el email que puso Mariana sale entero, ya escrito en la pantalla.
+    expect(abierto.body).toMatchObject({ negocio: 'Invitación Test', email: correo });
     expect(ultimoCodigo(correo)).toMatch(/^\d{6}$/);
   });
 
@@ -179,8 +178,10 @@ describe('el enlace de invitación (PC-02)', () => {
     expect((await portal('POST', 'cuenta', { token, codigo: ultimoCodigo(correo), password: 'una-contraseña-larga' })).status).toBe(400);
     // Con un código nuevo, sí.
     await portal('POST', 'invitacion', { token });
-    const ok = await portal('POST', 'cuenta', { token, codigo: ultimoCodigo(correo), password: 'una-contraseña-larga' });
+    // PC-35: aunque la petición traiga otro email, la cuenta es del que puso Mariana.
+    const ok = await portal('POST', 'cuenta', { token, codigo: ultimoCodigo(correo), password: 'una-contraseña-larga', email: 'otra@ejemplo.test' });
     expect(ok.status).toBe(201);
+    expect(ok.body.email).toBe(correo);
   });
 
   it('la contraseña corta se rechaza con un mensaje claro y no crea nada', async () => {
@@ -194,6 +195,91 @@ describe('el enlace de invitación (PC-02)', () => {
     expect(r.body.mensaje).toContain('al menos 10 caracteres');
     // El enlace sigue sirviendo.
     expect((await portal('POST', 'invitacion', { token })).status).toBe(200);
+  });
+});
+
+describe('la contraseña olvidada (PC-34)', () => {
+  const NUEVA = 'otra-contraseña-larga';
+  const cambiar = (correo: string, codigo: string, password = NUEVA) => portal('POST', 'recuperar/cambiar', { email: correo, codigo, password });
+  const otroCodigo = (c: string) => (c === '111111' ? '222222' : '111111');
+  const correos = (correo: string) => email.enviados.filter((e) => e.para === correo && e.asunto.startsWith('Cambia tu contraseña')).length;
+
+  it('con el código cambia la contraseña, entra y cierra las sesiones de antes', async () => {
+    const n = await alta('Recuperar Test');
+    const correo = `contacto-${randomUUID().slice(0, 6)}@ejemplo.test`;
+    const vieja = await cuentaDePrueba(n.id, correo);
+    expect((await portal('POST', 'recuperar', { email: correo.toUpperCase() })).body).toEqual({ ok: true });
+    const codigo = ultimoCodigo(correo);
+    // Lo que se guarda del email lleva el código tapado, y en la base solo está su hash.
+    const [guardado] = await sql<{ texto: string }[]>`select texto from public.email_messages where business_id = ${n.id} and asunto like 'Cambia tu contraseña%'`;
+    expect(guardado!.texto).toContain('[código]');
+    expect(guardado!.texto).not.toContain(codigo);
+
+    // Una contraseña corta no gasta el código.
+    expect((await cambiar(correo, codigo, 'corta')).body.error).toBe('password_corta');
+    const ok = await cambiar(correo, codigo);
+    expect(ok.status).toBe(200);
+    expect(ok.body.negocio.id).toBe(n.id);
+    expect((await portal('GET', 'yo', undefined, ok.body.sessionToken)).status).toBe(200);
+    expect((await portal('GET', 'yo', undefined, vieja)).status).toBe(401);
+    expect((await portal('POST', 'sesion', { email: correo, password: 'una-contraseña-larga' })).status).toBe(401);
+    expect((await portal('POST', 'sesion', { email: correo, password: NUEVA })).status).toBe(200);
+    // Vale una vez.
+    expect((await cambiar(correo, codigo)).status).toBe(400);
+  });
+
+  it('no dice si un email tiene cuenta: contesta igual y no manda nada', async () => {
+    const n = await alta('Recuperar Callado Test');
+    const correo = `contacto-${randomUUID().slice(0, 6)}@ejemplo.test`;
+    await cuentaDePrueba(n.id, correo);
+    const nadie = `nadie-${randomUUID().slice(0, 6)}@ejemplo.test`;
+    const antes = email.enviados.length;
+    const sin = await portal('POST', 'recuperar', { email: nadie });
+    expect(email.enviados.length).toBe(antes);
+    const con = await portal('POST', 'recuperar', { email: correo });
+    expect(sin).toEqual(con);
+    expect(await cambiar(nadie, '123456')).toEqual(await cambiar(correo, otroCodigo(ultimoCodigo(correo))));
+
+    // Una cuenta desactivada, tampoco: ni recibe código ni le vale el que tenía.
+    const codigo = ultimoCodigo(correo);
+    await sql`update portal.cuentas set activa = false where email = ${correo}`;
+    expect(await portal('POST', 'recuperar', { email: correo })).toEqual(con);
+    expect(correos(correo)).toBe(1);
+    expect((await cambiar(correo, codigo)).status).toBe(400);
+    expect((await portal('POST', 'recuperar', { email: 'esto no es' })).status).toBe(400);
+  });
+
+  it('tres fallos lo queman, el anterior deja de valer, caduca y hay un máximo por hora', async () => {
+    const n = await alta('Recuperar Límites Test');
+    const correo = `contacto-${randomUUID().slice(0, 6)}@ejemplo.test`;
+    await cuentaDePrueba(n.id, correo);
+    await portal('POST', 'recuperar', { email: correo });
+    const primero = ultimoCodigo(correo);
+    for (let i = 0; i < 3; i++) expect((await cambiar(correo, otroCodigo(primero))).status).toBe(400);
+    expect((await cambiar(correo, primero)).status).toBe(400);
+
+    await portal('POST', 'recuperar', { email: correo });
+    const segundo = ultimoCodigo(correo);
+    await sql`update portal.codigos set expira_at = ${AHORA} where business_id = ${n.id} and cuenta_id is not null and usado_at is null`;
+    expect((await cambiar(correo, segundo)).status).toBe(400);
+
+    // Aunque se pidan a la vez, no salen más de cinco por hora; y se contesta igual.
+    const r = await Promise.all(Array.from({ length: 6 }, () => portal('POST', 'recuperar', { email: correo })));
+    expect(r.every((x) => x.status === 200)).toBe(true);
+    expect(correos(correo)).toBe(5);
+  });
+
+  it('el código de una cuenta no sirve para otra', async () => {
+    const n = await alta('Recuperar Cruce Test');
+    const uno = `uno-${randomUUID().slice(0, 6)}@ejemplo.test`;
+    const dos = `dos-${randomUUID().slice(0, 6)}@ejemplo.test`;
+    await cuentaDePrueba(n.id, uno);
+    await cuentaDePrueba((await alta('Recuperar Cruce B Test')).id, dos);
+    await portal('POST', 'recuperar', { email: uno });
+    await portal('POST', 'recuperar', { email: dos });
+    const [a, b] = [ultimoCodigo(uno), ultimoCodigo(dos)];
+    if (a !== b) expect((await cambiar(dos, a)).status).toBe(400);
+    expect((await cambiar(dos, b)).status).toBe(200);
   });
 });
 
@@ -428,6 +514,14 @@ describe('la agenda del portal (PC-16)', () => {
     expect(fuera.status).toBe(409);
     expect(fuera.body.mensaje).toContain('fuera del horario');
 
+    // Ni encima de otra, ni en un festivo (Agenda, plan del portal nuevo).
+    const datos = { serviceId: n.servicioId, staffId: n.profesionalId, telefono: '+34999100102', nombre: 'Otra', email: 'otra@example.com', notas: null };
+    expect((await portal('POST', 'negocio/citas', { ...datos, fecha: '2030-10-15', hora: '10:45' }, sesion)).status).toBe(409);
+    await portal('POST', 'negocio/festivos', { staffId: null, fechaDesde: '2030-10-16', motivo: 'Festivo' }, sesion);
+    expect((await portal('POST', 'negocio/citas', { ...datos, fecha: '2030-10-16', hora: '10:45' }, sesion)).status).toBe(409);
+    // Lo mismo al moverla: se queda donde estaba.
+    expect((await portal('POST', `negocio/citas/${cita.body.id}/mover`, { fecha: '2030-10-16', hora: '10:15', staffId: n.profesionalId }, sesion)).status).toBe(409);
+
     // Cancelar desde el portal manda el aviso (PW-10).
     const cancelada = await portal('POST', `negocio/citas/${cita.body.id}/cancelar`, {}, sesion);
     expect(cancelada.body).toEqual({ cancelada: true });
@@ -491,6 +585,74 @@ describe('el aviso de alta terminada (PC-13)', () => {
 
     const revisada = await panel('POST', `negocios/${n.id}/alta/revisada`);
     expect(revisada.body.map((a: { businessId: string }) => a.businessId)).not.toContain(n.id);
+  });
+});
+
+describe('el alta a mano (PC-32)', () => {
+  const REGLAS = { antelacionMinHoras: 2, intervaloHuecosMin: 30, margenDentroHorario: true, asignacionProfesional: 'preguntar', politicaCancelacion: null, cancelacionModo: 'informar', cancelacionPlazoHoras: 24 };
+  const DATOS = { nombre: 'A Mano Test', sector: 'estética', timezone: 'Europe/Madrid', direccion: null, telefonoHumano: null, tonoDeVoz: null, mensajeBienvenida: null };
+  async function vacio(): Promise<{ id: string; s: string; hechas: () => Promise<string[]> }> {
+    const c = await panel('POST', 'negocios', { nombre: 'A Mano Test', sector: 'estética' });
+    const id = c.body.id as string;
+    creados.push(id);
+    const s = await cuentaDePrueba(id, `mano-${randomUUID().slice(0, 6)}@ejemplo.test`);
+    return { id, s, hechas: async () => (await portal('GET', 'yo', undefined, s)).body.alta.hechas };
+  }
+
+  it('cada paso guardado cuenta, solo si está lo mínimo, y con los cinco se envía a revisión una vez', async () => {
+    const { id, s, hechas } = await vacio();
+    const avisada = async () => (await panel('GET', 'altas')).body.some((a: { businessId: string }) => a.businessId === id);
+    expect(await hechas()).toEqual([]);
+
+    // Sin dirección ni teléfono, «Tu negocio» no está hecho.
+    expect((await portal('PUT', 'negocio/datos', DATOS, s)).status).toBe(200);
+    expect(await hechas()).toEqual([]);
+    await portal('PUT', 'negocio/datos', { ...DATOS, direccion: 'Calle Inventada 1', telefonoHumano: '+34910000123' }, s);
+    expect(await hechas()).toEqual(['negocio']);
+
+    // Lo que falla no cuenta.
+    expect((await portal('POST', 'negocio/servicios', { nombre: '' }, s)).status).toBe(400);
+    expect(await hechas()).toEqual(['negocio']);
+    const srv = await portal('POST', 'negocio/servicios', { nombre: 'Limpieza', descripcion: null, duracionMin: 60, bufferMin: 0, precio: 40, precioVisible: true, activo: true }, s);
+    const pro = await portal('POST', 'negocio/profesionales', { nombre: 'Núria', activo: true, servicioIds: [srv.body.servicios[0].id] }, s);
+
+    // El horario de una persona no es el del local.
+    await portal('PUT', 'negocio/horario', { staffId: pro.body.profesionales[0].id, tramos: SEMANA }, s);
+    expect(await hechas()).toEqual(['negocio', 'servicios', 'profesionales']);
+    await portal('PUT', 'negocio/horario', { staffId: null, tramos: SEMANA }, s);
+
+    // Las reglas traen valores: hasta que no se guardan, no cuentan, y sin ellas no se envía.
+    const pronto = await portal('POST', 'alta/terminar', undefined, s);
+    expect(pronto.status).toBe(409);
+    expect(pronto.body.mensaje).toBe('Todavía falta: Reservas y cancelación.');
+    expect(await avisada()).toBe(false);
+    await portal('PUT', 'negocio/reglas', REGLAS, s);
+    expect(await hechas()).toEqual(['negocio', 'servicios', 'profesionales', 'horario', 'reglas']);
+
+    expect((await portal('POST', 'alta/terminar', undefined, s)).body).toEqual({ terminada: true });
+    expect((await portal('GET', 'yo', undefined, s)).body.alta.terminada).toBe(true);
+    expect(await avisada()).toBe(true);
+    // Revisada por Mariana, pulsar otra vez no repite el aviso.
+    await panel('POST', `negocios/${id}/alta/revisada`);
+    expect((await portal('POST', 'alta/terminar', undefined, s)).status).toBe(200);
+    expect(await avisada()).toBe(false);
+  });
+
+  it('un paso hecho que se quedó sin datos no deja enviarla', async () => {
+    const { id, s } = await vacio();
+    await sql`update portal.alta set secciones_hechas = '{negocio,servicios,profesionales,horario,reglas}' where business_id = ${id}`;
+    const r = await portal('POST', 'alta/terminar', undefined, s);
+    expect(r.status).toBe(409);
+    expect(r.body.mensaje).toBe('Todavía falta: Tu negocio, Servicios, Tu equipo, Horarios.');
+  });
+
+  it('sin sesión no se envía, y lo que guarda Mariana en su panel no marca pasos', async () => {
+    expect((await portal('POST', 'alta/terminar')).status).toBe(401);
+    expect((await portal('POST', 'alta/terminar', undefined, tokenPanel)).status).toBe(401);
+    const n = await alta('Panel No Marca');
+    const s = await cuentaDePrueba(n.id, `panel-${randomUUID().slice(0, 6)}@ejemplo.test`);
+    expect((await portal('GET', 'alta/terminar', undefined, s)).status).toBe(405);
+    expect((await portal('GET', 'yo', undefined, s)).body.alta.hechas).toEqual([]);
   });
 });
 

@@ -29,9 +29,9 @@ export function Privacidad({ negocio: n }: { negocio: Negocio }) {
       <Accesos negocio={n} datos={datos} />
       <Bloque titulo="Clientas borradas" ayuda="Queda apuntado que se hizo, sin ningún dato de la clienta.">
         {datos.borrados.length === 0 ? (
-          <p className="text-sm text-slate-500">Todavía no se ha borrado a ninguna.</p>
+          <p className="text-sm text-suave">Todavía no se ha borrado a ninguna.</p>
         ) : (
-          <ul className="divide-y divide-slate-100 text-sm" aria-label="Clientas borradas">
+          <ul className="divide-y divide-linea text-sm" aria-label="Clientas borradas">
             {datos.borrados.map((b) => (
               <li key={b.id} className="py-2">
                 {fechaHora(b.cuando, n.timezone)} · {b.origen === 'portal' ? 'desde el portal' : 'por MAZZMKT'}{b.hechoPor && b.hechoPor !== 'MAZZMKT' ? ` (${b.hechoPor})` : ''}
@@ -59,28 +59,28 @@ function Accesos({ negocio: n, datos }: { negocio: Negocio; datos: PrivacidadNeg
       }
     >
       {datos.accesos.length === 0 ? (
-        <p className="text-sm text-slate-500">Nadie de MAZZMKT ha leído ninguna.</p>
+        <p className="text-sm text-suave">Nadie de MAZZMKT ha leído ninguna.</p>
       ) : (
         <>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm" aria-label="Accesos a conversaciones">
-              <thead className="text-xs text-slate-500">
+              <thead className="text-sm text-suave">
                 <tr><th className="py-1 pr-4 font-medium">Cuándo</th><th className="py-1 pr-4 font-medium">Quién</th><th className="py-1 font-medium">Qué conversación</th></tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-linea">
                 {datos.accesos.map((a) => (
                   <tr key={a.id}>
                     <td className="whitespace-nowrap py-2 pr-4">{fechaHora(a.cuando, n.timezone)}</td>
-                    <td className="py-2 pr-4">{a.persona}{a.motivo ? <span className="block text-xs text-slate-500">Motivo: {a.motivo}</span> : null}</td>
+                    <td className="py-2 pr-4">{a.persona}{a.motivo ? <span className="block text-sm text-suave">Motivo: {a.motivo}</span> : null}</td>
                     <td className="py-2">
-                      {a.conversacion.clienta ?? 'Sin identificar'} <span className="text-slate-500">· del {fechaHora(a.conversacion.empezo, n.timezone)}{a.conversacion.prueba ? ' · prueba' : ''}</span>
+                      {a.conversacion.clienta ?? 'Sin identificar'} <span className="text-suave">· del {fechaHora(a.conversacion.empezo, n.timezone)}{a.conversacion.prueba ? ' · prueba' : ''}</span>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          {datos.totalAccesos > datos.accesos.length ? <p className="mt-2 text-xs text-slate-500">Se ven los últimos {datos.accesos.length} de {datos.totalAccesos}.</p> : null}
+          {datos.totalAccesos > datos.accesos.length ? <p className="mt-2 text-sm text-suave">Se ven los últimos {datos.accesos.length} de {datos.totalAccesos}.</p> : null}
         </>
       )}
     </Bloque>
@@ -156,25 +156,25 @@ function Clientas({ alBorrar }: { alBorrar: () => void }) {
           <span className="etiqueta">Su nombre, su email o su teléfono</span>
           <input className="campo" value={texto} onChange={(e) => setTexto(e.target.value)} autoComplete="off" />
         </label>
-        <button type="submit" className="boton" disabled={ocupado || texto.trim().length < 2}>Buscar</button>
+        <button type="submit" className="tq-boton" disabled={ocupado || texto.trim().length < 2}>Buscar</button>
       </form>
-      {lista && lista.length === 0 && !ok ? <p className="mt-4 text-sm text-slate-500">No hay ninguna clienta con eso.</p> : null}
+      {lista && lista.length === 0 && !ok ? <p className="mt-4 text-sm text-suave">No hay ninguna clienta con eso.</p> : null}
       {lista && lista.length > 0 ? (
-        <ul className="mt-4 divide-y divide-slate-100" aria-label="Clientas encontradas">
+        <ul className="mt-4 divide-y divide-linea" aria-label="Clientas encontradas">
           {lista.map((c) => (
             <li key={c.id} className="flex flex-wrap items-center gap-3 py-3 text-sm">
               <div className="min-w-0 flex-1 basis-60">
                 <p className="font-medium">{c.nombre ?? 'Sin nombre'}</p>
-                <p className="break-words text-slate-500">{c.telefono}{c.email ? ` · ${c.email}` : ''} · {c.citas === 1 ? '1 cita' : `${c.citas} citas`}</p>
+                <p className="break-words text-suave">{c.telefono}{c.email ? ` · ${c.email}` : ''} · {c.citas === 1 ? '1 cita' : `${c.citas} citas`}</p>
               </div>
-              <button type="button" className="boton-suave" disabled={ocupado} onClick={() => void descargar(c)}>Descargar sus datos</button>
-              <button type="button" className="boton-peligro" disabled={ocupado} onClick={() => { setError(null); setOk(null); setPorBorrar(c); }}>Borrar a esta clienta</button>
+              <button type="button" className="tq-boton tq-boton--secundario" disabled={ocupado} onClick={() => void descargar(c)}>Descargar sus datos</button>
+              <button type="button" className="tq-boton tq-boton--peligro-texto" disabled={ocupado} onClick={() => { setError(null); setOk(null); setPorBorrar(c); }}>Borrar a esta clienta</button>
               {porBorrar?.id === c.id ? <Confirmar clienta={porBorrar} ocupado={ocupado} borrar={() => void borrar(porBorrar)} cerrar={() => setPorBorrar(null)} /> : null}
             </li>
           ))}
         </ul>
       ) : null}
-      {lista && lista.length >= 20 ? <p className="mt-2 text-xs text-slate-500">Se ven las 20 primeras: escribe algo más para afinar.</p> : null}
+      {lista && lista.length >= 20 ? <p className="mt-2 text-sm text-suave">Se ven las 20 primeras: escribe algo más para afinar.</p> : null}
       <Aviso error={error} ok={ok} />
     </Bloque>
   );
@@ -183,7 +183,7 @@ function Clientas({ alBorrar }: { alBorrar: () => void }) {
 function Confirmar({ clienta: c, ocupado, borrar, cerrar }: { clienta: ClientaEncontrada; ocupado: boolean; borrar: () => void; cerrar: () => void }) {
   const una = c.porVenir.length === 1;
   return (
-    <div role="alertdialog" aria-label={`Borrar a ${c.nombre ?? 'esta clienta'}`} className="basis-full rounded-md border border-red-200 bg-red-50 px-4 py-3 text-red-950">
+    <div role="alertdialog" aria-label={`Borrar a ${c.nombre ?? 'esta clienta'}`} className="tq-hundido basis-full">
       <p className="font-semibold">¿Borrar a {c.nombre ?? 'esta clienta'}?</p>
       {c.porVenir.length > 0 ? (
         <div className="mt-2">
@@ -194,10 +194,10 @@ function Confirmar({ clienta: c, ocupado, borrar, cerrar }: { clienta: ClientaEn
         </div>
       ) : null}
       <p className="mt-2">Se borran su nombre, su teléfono, su email, lo que escribió en el chat y los emails que le mandamos. Sus citas pasadas se quedan en tu agenda, sin nombre. No se puede deshacer.</p>
-      <p className="mt-1 text-xs">Las copias de seguridad la conservan unos días más, hasta que se renuevan.</p>
+      <p className="mt-1 text-sm">Las copias de seguridad la conservan unos días más, hasta que se renuevan.</p>
       <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" className="boton-peligro" disabled={ocupado} onClick={borrar}>{c.porVenir.length === 0 ? 'Sí, borrarla' : una ? 'Cancelar su cita y borrarla' : 'Cancelar sus citas y borrarla'}</button>
-        <button type="button" className="boton-suave" disabled={ocupado} onClick={cerrar}>No borrar</button>
+        <button type="button" className="tq-boton tq-boton--peligro" disabled={ocupado} onClick={borrar}>{c.porVenir.length === 0 ? 'Sí, borrarla' : una ? 'Cancelar su cita y borrarla' : 'Cancelar sus citas y borrarla'}</button>
+        <button type="button" className="tq-boton tq-boton--secundario" disabled={ocupado} onClick={cerrar}>No borrar</button>
       </div>
     </div>
   );

@@ -74,17 +74,17 @@ export function Invitacion({ negocio: n, poner }: { negocio: Negocio; poner: (n:
       <Bloque titulo="Su acceso al portal" ayuda="El enlace es la única puerta: nadie se da de alta por su cuenta. Vale una sola vez, caduca a los 7 días y se puede anular.">
         {error ? <Aviso error={error} /> : null}
         {datos?.alta.terminadaAt ? (
-          <div className="rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">
+          <div className="tq-hundido">
             <p className="font-semibold">Terminó el alta el {fechaHora(datos.alta.terminadaAt)}.</p>
             <p className="mt-1">Revisa su configuración aquí abajo y, cuando esté, actívalo desde la Ficha.</p>
             {datos.alta.revisadaAt ? (
-              <p className="mt-1 text-emerald-700">Ya lo revisaste el {fechaHora(datos.alta.revisadaAt)}.</p>
+              <p className="mt-1">Ya lo revisaste el {fechaHora(datos.alta.revisadaAt)}.</p>
             ) : (
-              <button type="button" className="boton mt-2" disabled={a.ocupado} onClick={() => void revisada()}>Marcar como revisada</button>
+              <button type="button" className="tq-boton mt-2" disabled={a.ocupado} onClick={() => void revisada()}>Marcar como revisada</button>
             )}
           </div>
         ) : datos ? (
-          <p className="text-sm text-slate-600">
+          <p className="text-sm text-suave">
             Todavía no ha terminado el alta{datos.alta.seccion > 0 ? `: va por ${SECCIONES[datos.alta.seccion] ?? 'el principio'}` : ''}.
           </p>
         ) : null}
@@ -92,17 +92,17 @@ export function Invitacion({ negocio: n, poner }: { negocio: Negocio; poner: (n:
         {datos?.invitacion ? (
           <p className="mt-4 text-sm">
             Hay un enlace vivo para <strong>{datos.invitacion.email}</strong>, generado el {fechaHora(datos.invitacion.creadaAt)} y válido hasta el {fechaHora(datos.invitacion.expiraAt)}.
-            <button type="button" className="ml-2 text-xs text-red-700 underline hover:no-underline" disabled={a.ocupado} onClick={() => void anular()}>Anularlo</button>
+            <button type="button" className="ml-2 text-sm text-peligro underline hover:no-underline" disabled={a.ocupado} onClick={() => void anular()}>Anularlo</button>
           </p>
         ) : (
-          <p className="mt-4 text-sm text-slate-500">No hay ningún enlace vivo.</p>
+          <p className="mt-4 text-sm text-suave">No hay ningún enlace vivo.</p>
         )}
 
         {enlace ? (
           <div className="mt-3">
             <span className="etiqueta">El enlace (cópialo ahora: no se puede volver a ver)</span>
-            <pre className="overflow-x-auto rounded-md bg-slate-900 p-3 text-xs text-slate-100">{enlace}</pre>
-            <button type="button" className="boton-suave mt-2" onClick={() => void copiar()}>{copiado ? 'Copiado' : 'Copiar'}</button>
+            <pre className="overflow-x-auto rounded-bloque bg-negro p-3 text-sm text-blanco">{enlace}</pre>
+            <button type="button" className="tq-boton tq-boton--secundario mt-2" onClick={() => void copiar()}>{copiado ? 'Copiado' : 'Copiar'}</button>
           </div>
         ) : null}
 
@@ -111,16 +111,16 @@ export function Invitacion({ negocio: n, poner }: { negocio: Negocio; poner: (n:
             <span className="etiqueta">Email del contacto</span>
             <input className="campo" type="email" placeholder="contacto@sunegocio.es" value={email} onChange={(e) => setEmail(e.target.value)} />
           </label>
-          <button type="button" className="boton" disabled={a.ocupado || !email.includes('@')} onClick={() => void generar()}>
+          <button type="button" className="tq-boton" disabled={a.ocupado || !email.includes('@')} onClick={() => void generar()}>
             {datos?.invitacion ? 'Generar otro (anula el anterior)' : 'Generar el enlace'}
           </button>
         </div>
-        <p className="mt-2 text-xs text-slate-500">Al generarlo se le manda por email. Hoy los emails son de prueba: salen en la Terminal o en los registros de Vercel.</p>
+        <p className="mt-2 text-sm text-suave">Al generarlo se le manda por email. Hoy los emails son de prueba: salen en la Terminal o en los registros de Vercel.</p>
         <Aviso error={a.error} ok={a.ok} />
       </Bloque>
 
       <div>
-        <h2 className="mb-3 text-sm font-semibold text-slate-500">Su portal, tal como lo ve él (y lo puedes editar)</h2>
+        <h2 className="mb-3 text-sm font-semibold text-suave">Su portal, tal como lo ve él (y lo puedes editar)</h2>
         <ProveedorNegocio valor={comoElCliente}>
           <Ficha negocio={n} poner={poner} />
         </ProveedorNegocio>

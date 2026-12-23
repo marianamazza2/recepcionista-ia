@@ -45,8 +45,18 @@ export interface Historial {
   alta: EstadoAlta;
   /** PC-23: qué recorridos de la guía ya terminó o saltó esta cuenta. */
   guia: GuiaVista;
-  negocio: { id: string; nombre: string; estado: string };
+  negocio: SesionPortal['negocio'];
   email: string;
+}
+
+/** PC-24: lo que cuenta el Inicio, ya en la hora del negocio. */
+export interface InicioDia {
+  ahora: { fecha: string; hora: string };
+  cierre: { fecha: string; hora: string } | null;
+  desdeElCierre: { id: string; clienta: string; servicio: string; cita: { fecha: string; hora: string }; reservada: { fecha: string; hora: string } }[];
+  hoy: { id: string; hora: string; horaFin: string; pasada: boolean; siguiente: boolean; clienta: string; servicio: string; profesional: string; orden: number }[];
+  esperan: { id: string; nombre: string | null; telefono: string; motivo: string; cuando: { fecha: string; hora: string }; haceMin: number }[];
+  semana: { reservas: number; conLocalCerrado: number; conversaciones: number };
 }
 
 const CLAVE = 'recepcionista-portal:sesion';
@@ -120,6 +130,18 @@ export async function entrar(email: string, password: string): Promise<void> {
   guardarSesion(s);
 }
 
+/** PC-34: manda un código a ese email. Contesta igual tenga cuenta o no. */
+export async function pedirRecuperar(email: string): Promise<void> {
+  await leer(await crudo('POST', 'recuperar', { email }));
+}
+
+/** PC-34: con el código, la contraseña nueva; y entra. */
+export async function cambiarPassword(email: string, codigo: string, password: string): Promise<void> {
+  const s = await leer<SesionPortal>(await crudo('POST', 'recuperar/cambiar', { email, codigo, password }));
+  caducada = false;
+  guardarSesion(s);
+}
+
 export async function salir(): Promise<void> {
   const t = sesion?.sessionToken;
   guardarSesion(null);
@@ -130,7 +152,7 @@ export async function salir(): Promise<void> {
 export async function api<T>(metodo: 'GET' | 'POST' | 'PUT' | 'DELETE', ruta: string, body?: unknown): Promise<T> {
   const r = await crudo(metodo, ruta, body, sesion?.sessionToken);
   if (r.status === 401) {
-    caducada = sesion !== null;
+    if (sesion) caducada = true; // la segunda que falla a la vez ya no encuentra sesión: no borra el aviso
     guardarSesion(null);
     throw new ErrorApi(401, 'Tu sesión ha caducado. Vuelve a entrar.');
   }
@@ -142,6 +164,10 @@ export interface MensajeChat {
   texto: string;
   /** PC-21: los archivos que iban con el mensaje. */
   adjuntos?: AdjuntoChat[];
+  /** PC-03: el resumen que se enseñó con este mensaje. */
+  resumen?: Resumen | null;
+  /** Lo que se guardó justo antes de este mensaje (nombres de herramienta). */
+  guardado?: string[];
 }
 
 /** PC-21: un archivo del chat (imagen o PDF). */
@@ -163,7 +189,7 @@ export async function subirAdjunto(datos: Blob, nombre: string): Promise<Adjunto
     body: datos,
   });
   if (r.status === 401) {
-    caducada = sesion !== null;
+    if (sesion) caducada = true; // la segunda que falla a la vez ya no encuentra sesión: no borra el aviso
     guardarSesion(null);
     throw new ErrorApi(401, 'Tu sesión ha caducado. Vuelve a entrar.');
   }
@@ -182,6 +208,8 @@ export async function urlDeAdjunto(id: string): Promise<string> {
 
 /** El bloque que el chat devuelve para confirmar antes de guardar (PC-03). */
 export interface Resumen {
+  /** Los de antes del portal nuevo no lo tienen: se ven, pero sin botones. */
+  id?: string;
   seccion: string;
   titulo: string;
   lineas: { etiqueta: string; valor: string }[];
@@ -191,6 +219,7 @@ export interface Resumen {
 export interface RespuestaChat {
   respuesta: string;
   resumen: Resumen | null;
+  guardado: string[];
   altaTerminada: boolean;
   seccion: number;
   faltan: string[];

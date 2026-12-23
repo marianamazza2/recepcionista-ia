@@ -24,7 +24,7 @@ export function tituloDeEntrada(profesional: string, servicio: string): string {
 
 /** PG-11: lo que el negocio tiene que saber antes de tocar una entrada. */
 export const AVISO_PG11 =
-  'Si la borras, la cita se cancela; si la mueves o cambias su duración, cambia si cabe. En los dos casos se avisa a la clienta.';
+  'Si borras una cita en Google, se cancela; si la mueves o cambias su duración, cambia si cabe. En los dos casos se avisa a la clienta.';
 
 export function descripcionDeEntrada(duracionMin: number, portalUrl: string): string {
   return [

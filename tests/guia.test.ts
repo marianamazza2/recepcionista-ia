@@ -29,18 +29,23 @@ describe('qué recorrido sale solo', () => {
 });
 
 describe('los carteles', () => {
-  it('son 4 y 5, y el de entrada acaba en el alta', () => {
+  it('son 4 y 4, y el de entrada acaba en el alta', () => {
     expect(pasosDe('entrada', NUEVA)).toHaveLength(4);
-    expect(pasosDe('portal', NUEVA)).toHaveLength(5);
+    expect(pasosDe('portal', NUEVA)).toHaveLength(4);
     expect(finalDe('entrada', NUEVA)).toEqual({ boton: 'Empezar el alta', pedido: 'empezar' });
     expect(finalDe('entrada', { terminada: false, hechas: ['negocio'] })).toEqual({ boton: 'Seguir con el alta', pedido: 'seguir' });
     expect(finalDe('entrada', { terminada: true, hechas: [] })).toEqual({ boton: 'Terminar' });
     expect(finalDe('portal', NUEVA)).toEqual({ boton: 'Terminar' });
   });
-  it('nunca se salen de la pantalla, y en el móvil van abajo sin tapar lo que señalan', () => {
+  it('nunca se salen de la pantalla, y van pegados sin tapar lo que señalan', () => {
     const cartel = { width: 340, height: 200 };
     const movil = { width: 390, height: 800 };
-    expect(colocar({ left: 8, top: 8, width: 40, height: 40 }, cartel, movil).top).toBe(800 - 200 - 16);
+    expect(colocar({ left: 330, top: 8, width: 44, height: 44 }, cartel, movil)).toEqual({ left: 25, top: 66 });
+    // En el ordenador, algo bajo y ancho lo lleva debajo; una tarjeta, al lado.
+    const pc = { width: 1440, height: 900 };
+    expect(colocar({ left: 600, top: 370, width: 750, height: 64 }, cartel, pc)).toEqual({ left: 600, top: 448 });
+    expect(colocar({ left: 300, top: 300, width: 540, height: 290 }, cartel, pc)).toEqual({ left: 854, top: 300 });
+    expect(colocar({ left: 864, top: 300, width: 540, height: 290 }, cartel, pc)).toEqual({ left: 510, top: 300 });
     const caja = { left: 10, top: 720, width: 370, height: 60 };
     expect(colocar(caja, cartel, movil).top + 200).toBeLessThan(caja.top);
     for (const v of [movil, { width: 1280, height: 720 }])

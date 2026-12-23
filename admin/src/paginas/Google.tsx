@@ -24,8 +24,10 @@
 import { useEffect, useState } from 'react';
 
 import type { EstadoGoogle, Negocio } from '../api';
+import { Casilla, Nota, Pie, Pregunta, Seccion } from '../ficha/comun';
+import { resumenGoogle } from '../ficha/resumen';
 import { useApiNegocio } from '../negocio-api';
-import { Aviso, Bloque, fechaHora, useAccion } from '../ui';
+import { Aviso, Cargando, fechaHora, useAccion } from '../ui';
 
 const MOTIVO: Record<NonNullable<EstadoGoogle['desconexion']>, { panel: string; portal: string }> = {
   negocio: { panel: 'La desconectó el negocio.', portal: 'La desconectaste tú.' },
@@ -56,6 +58,7 @@ export function GoogleCalendar({ negocio: n }: { negocio: Negocio }) {
   const [g, setG] = useState<EstadoGoogle | null>(null);
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
   const [vuelta] = useState(() => (ver === 'portal' ? leerVuelta() : null));
+  const [seguro, setSeguro] = useState<'borrados' | 'desconectar' | null>(null);
   const a = useAccion();
 
   useEffect(() => {
@@ -76,158 +79,113 @@ export function GoogleCalendar({ negocio: n }: { negocio: Negocio }) {
 
   const v = vuelta ? VUELTA[vuelta] : undefined;
 
+  const cerrarY = (f: () => void) => () => {
+    setSeguro(null);
+    f();
+  };
+
   return (
-    <Bloque
+    <Seccion
       id="google"
       titulo="Google Calendar"
-      ayuda={
-        tu
-          ? 'Tus citas de Tiqsi, copiadas en tu Google Calendar, en un calendario propio. Lo que manda es la agenda de Tiqsi.'
-          : 'Las citas de Tiqsi copiadas en el Google Calendar del negocio. Lo conecta el negocio desde su portal, con su cuenta.'
-      }
+      resumen={resumenGoogle(g)}
+      ayuda={tu ? 'Tus citas de Tiqsi, copiadas en un calendario propio de tu Google.' : 'Las citas de Tiqsi, copiadas en el Google Calendar del negocio. Lo conecta el negocio desde su portal, con su cuenta.'}
     >
-      {v ? <Aviso error={v.error ?? null} ok={v.ok ?? null} /> : null}
-      {errorCarga ? <Aviso error={errorCarga} /> : null}
-      {!g && !errorCarga ? <p className="text-sm text-slate-500">Cargando…</p> : null}
-      {g ? (
-        <div className="space-y-4">
-          {!g.disponible ? (
-            <p className="rounded-md bg-slate-50 px-3 py-2 text-sm text-slate-600">Google Calendar todavía no está disponible en este servidor.</p>
-          ) : null}
-
-          <p className="text-sm">
-            {g.estado === 'conectada' ? (
-              <>
-                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-900">Conectado</span>{' '}
-                {g.calendario ? <>Calendario «{g.calendario}»</> : null}
-                {g.conectadaAt ? <span className="text-slate-500"> · desde el {fechaHora(g.conectadaAt)}</span> : null}
-              </>
-            ) : g.estado === 'desconectada' ? (
-              <>
-                <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-900">Desconectado</span>{' '}
-                {g.desconexion ? MOTIVO[g.desconexion][ver] : null}
-              </>
-            ) : (
-              <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-medium text-slate-700">Sin conectar</span>
-            )}
-          </p>
-
-          {/* PG-11: siempre a la vista, antes de conectar y mientras está conectado. */}
-          <p className="rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">{g.aviso}</p>
-
-          {g.borradosEnEspera.length > 0 ? (
-            <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-900">
-              <p className="font-medium">
-                {tu ? 'Se han borrado' : 'Se borraron'} {g.borradosEnEspera.length} citas en Google en pocos minutos. Antes de cancelarlas, ¿{tu ? 'lo hiciste a propósito' : 'fue a propósito'}?
+      <div className="flex flex-col gap-3.5">
+        {v ? <Aviso error={v.error ?? null} ok={v.ok ?? null} /> : null}
+        {errorCarga ? <Aviso error={errorCarga} /> : null}
+        {!g && !errorCarga ? <Cargando /> : null}
+        {g ? (
+          <>
+            {g.disponible ? null : <p className="text-suave">Google Calendar todavía no está disponible.</p>}
+            {/* PG-11: siempre a la vista, antes de conectar y mientras está conectado. */}
+            <p className="tq-hundido">{g.aviso}</p>
+            {tu && g.estado === 'sin_conectar' ? null : (
+              <p>
+                <strong className="font-semibold">{g.estado === 'conectada' ? 'Conectado' : g.estado === 'desconectada' ? 'Desconectado' : 'Sin conectar'}</strong>
+                {g.estado === 'conectada' && g.calendario ? `, calendario «${g.calendario}»` : ''}
+                {g.estado === 'conectada' && g.conectadaAt && !tu ? `, desde el ${fechaHora(g.conectadaAt)}` : ''}
+                {g.estado === 'desconectada' && g.desconexion ? `. ${MOTIVO[g.desconexion][ver]}` : ''}
               </p>
-              <ul className="mt-2 list-disc pl-5">
-                {g.borradosEnEspera.map((b) => (
-                  <li key={b.id}>{b.cuando} · {b.servicio} con {b.profesional}</li>
-                ))}
-              </ul>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  className="boton-peligro"
-                  disabled={a.ocupado}
-                  onClick={() => confirm('Se cancelan todas y a cada clienta con email le llega el aviso. ¿Seguro?') && accion('POST', 'google/borrados', { cancelar: true }, 'Citas canceladas. Les llega el aviso a las clientas.')}
-                >
-                  Sí, cancelarlas
-                </button>
-                <button type="button" className="boton-suave" disabled={a.ocupado} onClick={() => accion('POST', 'google/borrados', { cancelar: false }, 'No se cancela ninguna: vuelven a aparecer en Google.')}>
-                  No, devolverlas a Google
-                </button>
+            )}
+
+            {g.borradosEnEspera.length > 0 ? (
+              <div role="alert" className="tq-hundido">
+                <p className="font-semibold">Se han borrado {g.borradosEnEspera.length} citas en Google en pocos minutos. Antes de cancelarlas, ¿{tu ? 'lo has hecho' : 'ha sido'} a propósito?</p>
+                <ul className="my-2">{g.borradosEnEspera.map((b) => <li key={b.id}>{b.cuando}: {b.servicio} con {b.profesional}</li>)}</ul>
+                <div className="tq-acciones mt-3">
+                  <button type="button" className="tq-boton tq-boton--peligro" disabled={a.ocupado} onClick={() => setSeguro('borrados')}>Sí, cancelarlas</button>
+                  <button type="button" className="tq-boton tq-boton--secundario" disabled={a.ocupado} onClick={() => accion('POST', 'google/borrados', { cancelar: false }, 'No se cancela ninguna: vuelven a aparecer en Google.')}>No, devolverlas a Google</button>
+                </div>
               </div>
-            </div>
-          ) : null}
-
-          {g.avisos.filter((x) => x.tipo !== 'borrados_en_masa').length > 0 ? (
-            <ul className="space-y-2">
-              {g.avisos
-                .filter((x) => x.tipo !== 'borrados_en_masa')
-                .map((x) => (
-                  <li key={x.id} className="flex items-start gap-3 rounded-md bg-slate-50 px-3 py-2 text-sm">
-                    <span className="min-w-0">
-                      {x.texto} <span className="text-xs text-slate-400">· {fechaHora(x.creado)}</span>
-                    </span>
-                    <button type="button" className="boton-suave ml-auto py-1 text-xs" disabled={a.ocupado} onClick={() => accion('POST', `google/avisos/${x.id}/visto`, undefined, 'Hecho.')}>
-                      Visto
-                    </button>
-                  </li>
-                ))}
-            </ul>
-          ) : null}
-
-          {g.estado === 'conectada' ? (
-            <label className="flex items-start gap-2 text-sm">
-              <input
-                type="checkbox"
-                className="mt-1"
-                checked={g.bloquearOcupado}
-                disabled={a.ocupado}
-                onChange={(e) =>
-                  accion(
-                    'PUT',
-                    'google/ocupado',
-                    { activo: e.target.checked },
-                    e.target.checked ? 'Hecho. Lo ocupado en Google deja de ofrecerse a las clientas.' : 'Hecho. Lo ocupado en Google vuelve a ofrecerse.',
-                  )
+            ) : null}
+            {seguro === 'borrados' ? (
+              <Pregunta
+                nombre="Cancelar las citas borradas"
+                botones={
+                  <>
+                    <button type="button" className="tq-boton tq-boton--peligro" onClick={cerrarY(() => accion('POST', 'google/borrados', { cancelar: true }, 'Citas canceladas. A las clientas les llega el aviso.'))}>Cancelarlas todas</button>
+                    <button type="button" className="tq-boton tq-boton--secundario" onClick={() => setSeguro(null)}>No</button>
+                  </>
                 }
-              />
-              <span>
-                No ofrecer a las clientas las horas que {tu ? 'tienes' : 'tiene'} ocupadas en {tu ? 'tu' : 'su'} Google Calendar
-                <span className="block text-xs text-slate-500">
-                  Se mira lo ocupado de {tu ? 'tu' : 'su'} calendario principal (sin ver los títulos); lo de todo el día no cuenta. En la agenda sale rayado. Tú puedes cargar una cita a mano encima.
-                </span>
-              </span>
-            </label>
-          ) : null}
-
-          {ver === 'panel' && g.estado !== 'sin_conectar' ? (
-            <dl className="grid gap-1 text-xs text-slate-500 sm:grid-cols-[10rem_1fr]">
-              <dt>Última lectura de Google</dt>
-              <dd>{g.sincronizadaAt ? fechaHora(g.sincronizadaAt) : '—'}</dd>
-              <dt>Cola</dt>
-              <dd>
-                {g.cola?.pendientes ?? 0} pendientes{g.cola?.atascadas ? ` · ${g.cola.atascadas} atascadas` : ''}
-              </dd>
-              <dt>Último error</dt>
-              <dd>{g.ultimoError ? `${g.ultimoError.texto} (${fechaHora(g.ultimoError.cuando)})` : 'Ninguno'}</dd>
-            </dl>
-          ) : null}
-
-          <div className="flex flex-wrap gap-2">
-            {tu && g.estado !== 'conectada' ? (
-              <button type="button" className="boton" disabled={a.ocupado || !g.disponible} onClick={conectar}>
-                {g.estado === 'desconectada' ? 'Volver a conectar Google Calendar' : 'Conectar Google Calendar'}
-              </button>
+              >
+                <p>Se cancelan todas y a cada clienta con email le llega el aviso. ¿Seguro?</p>
+              </Pregunta>
             ) : null}
+
+            {g.avisos.filter((x) => x.tipo !== 'borrados_en_masa').map((x) => (
+              <Nota key={x.id}>
+                <p>{x.texto}</p>
+                <p className="text-sm text-suave">{fechaHora(x.creado)}</p>
+                <button type="button" className="tq-boton tq-boton--texto" disabled={a.ocupado} onClick={() => accion('POST', `google/avisos/${x.id}/visto`, undefined, 'Hecho')}>Visto</button>
+              </Nota>
+            ))}
+
             {g.estado === 'conectada' ? (
-              <>
-                <button type="button" className="boton-suave" disabled={a.ocupado} onClick={() => accion('POST', 'google/sincronizar', undefined, 'Sincronizado.')}>
-                  Sincronizar ahora
-                </button>
-                <button
-                  type="button"
-                  className="boton-peligro"
+              <div>
+                <Casilla
+                  marcada={g.bloquearOcupado}
                   disabled={a.ocupado}
-                  onClick={() =>
-                    confirm(
-                      tu
-                        ? 'Se deja de copiar tus citas a Google. Lo que ya está en tu Google se queda ahí. ¿Desconectar?'
-                        : 'Se deja de copiar sus citas a Google y se retira el permiso. Lo que ya está en su Google se queda. ¿Desconectar?',
-                    ) && accion('POST', 'google/desconectar', undefined, 'Desconectado. Lo que ya estaba en Google se queda ahí.')
-                  }
+                  cambiar={(activo) => accion('PUT', 'google/ocupado', { activo }, activo ? 'Hecho. Lo ocupado en Google deja de ofrecerse.' : 'Hecho. Lo ocupado en Google vuelve a ofrecerse.')}
                 >
-                  Desconectar
-                </button>
-              </>
+                  No ofrecer las horas que {tu ? 'tengas' : 'tenga'} ocupadas en Google
+                </Casilla>
+                <p className="text-suave">Tiqsi no ve los títulos, y lo de todo el día no cuenta.</p>
+              </div>
             ) : null}
-          </div>
-          {!tu && g.estado !== 'conectada' ? <p className="text-xs text-slate-500">Lo conecta el negocio desde su portal, con su cuenta de Google (PG-04).</p> : null}
-          <Aviso error={a.error} ok={a.ok} />
-        </div>
-      ) : null}
-    </Bloque>
+
+            {ver === 'panel' && g.estado !== 'sin_conectar' ? (
+              <dl className="tq-datos">
+                <div><dt>Última lectura</dt><dd>{g.sincronizadaAt ? fechaHora(g.sincronizadaAt) : 'Ninguna'}</dd></div>
+                <div><dt>Cola</dt><dd>{g.cola?.pendientes ?? 0} pendientes{g.cola?.atascadas ? `, ${g.cola.atascadas} atascadas` : ''}</dd></div>
+                <div><dt>Último error</dt><dd>{g.ultimoError ? `${g.ultimoError.texto} (${fechaHora(g.ultimoError.cuando)})` : 'Ninguno'}</dd></div>
+              </dl>
+            ) : null}
+            {!tu && g.estado !== 'conectada' ? <p className="text-suave">Lo conecta el negocio desde su portal, con su cuenta de Google (PG-04).</p> : null}
+
+            {seguro === 'desconectar' ? (
+              <Pregunta
+                nombre="Desconectar Google Calendar"
+                botones={
+                  <>
+                    <button type="button" className="tq-boton" onClick={cerrarY(() => accion('POST', 'google/desconectar', undefined, 'Desconectado. Lo que ya estaba en Google se queda ahí.'))}>Sí, desconectar</button>
+                    <button type="button" className="tq-boton tq-boton--secundario" onClick={() => setSeguro(null)}>No</button>
+                  </>
+                }
+              >
+                <p>Se deja de copiar {tu ? 'tus' : 'sus'} citas a Google. Lo que ya está allí se queda. ¿Desconectar?</p>
+              </Pregunta>
+            ) : null}
+            <div className="-mt-3.5">
+              <Pie a={a}>
+                {tu && g.estado !== 'conectada' ? <button type="button" className="tq-boton" disabled={a.ocupado || !g.disponible} onClick={conectar}>{g.estado === 'desconectada' ? 'Volver a conectar Google Calendar' : 'Conectar Google Calendar'}</button> : null}
+                {g.estado === 'conectada' ? <button type="button" className="tq-boton tq-boton--secundario" disabled={a.ocupado} onClick={() => accion('POST', 'google/sincronizar', undefined, 'Sincronizado')}>Sincronizar ahora</button> : null}
+                {g.estado === 'conectada' && !seguro ? <button type="button" className="tq-boton tq-boton--texto" disabled={a.ocupado} onClick={() => setSeguro('desconectar')}>Desconectar</button> : null}
+              </Pie>
+            </div>
+          </>
+        ) : null}
+      </div>
+    </Seccion>
   );
 }

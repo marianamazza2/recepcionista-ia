@@ -17,10 +17,36 @@ El panel ve todos los negocios, sus conversaciones y teléfonos: tiene que
 estar cerrado. El portal ve **solo el suyo**. Qué hace cada uno y cómo se
 usan: [`README.md`](README.md).
 
+## El aspecto: un solo design system (PC-28)
+
+Las dos apps llevan el mismo aspecto, el del design system «Tiqsi», en Design
+(enlazado en el manual de producto):
+
+- **`src/tiqsi.css` es el único sitio** con colores, letras y medidas (tokens)
+  y con las piezas (`.tq-…`). Todo va dentro del contenedor `.tq`. Las letras
+  se sirven desde nuestro servidor, nunca desde Google.
+- **Ninguna pantalla escribe un color a mano**: lo comprueba
+  `tests/aspecto.test.ts`. Las excepciones son las que manejan el color del
+  negocio o una imagen: `ficha/web.tsx`, `logo.ts` y `portal/adjuntar.ts`.
+- **Igual para todos los clientes**: nada de temas, ni colores o logo del
+  negocio en el portal, salvo la vista previa del chat de su web.
+- El color significa algo: de quién es una cita (`colorDePersona(orden)`; el
+  orden lo da la API) o que algo va mal. Nunca va solo: está escrito al lado.
+- Si falta una pieza, se añade también al design system.
+- **Accesible**: se llega a todo con el teclado y se ve dónde se está,
+  contraste AA (también los textos de ejemplo de los campos), 44 px lo que se
+  toca en el móvil y nada se mueve de lado desde 320 px. Lo mide
+  `tests/e2e/aceptacion.e2e.ts` en todas las pantallas del portal.
+
 ## Pantallas compartidas: `negocio-api.tsx`
 
-La ficha (`src/paginas/Ficha.tsx`) y la agenda (`src/paginas/Agenda.tsx`) son
-las mismas en los dos sitios. No llaman a una API concreta: piden la de su
+Las secciones de la ficha (`src/ficha/`) y la agenda (`src/paginas/Agenda.tsx`)
+son las mismas en los dos sitios; cambia cómo se juntan: el panel las pone todas
+en `src/paginas/Ficha.tsx`, con Publicar, y el portal las reparte en
+`src/portal/Configuracion.tsx` (PC-26): la portada y cuatro pantallas,
+`#/configuracion/{negocio|equipo|sabe|web}[/seccion]`. En el móvil van plegadas
+(`Seccion` y `ProveedorAcordeon`, en `ficha/comun.tsx`): abrir una cierra la
+anterior sin desmontarla, y dice «Sin guardar» si falta guardar. No llaman a una API concreta: piden la de su
 contexto con `useApiNegocio()` y usan caminos **relativos al negocio**
 (`datos`, `servicios/:id`, `agenda`). Cada app pone el suyo con
 `<ProveedorNegocio>`.
@@ -78,19 +104,33 @@ pantalla.
 9. `dist/` y `dist-portal/` son generados (los compilan `npm run dev`,
    `npm run build:panel`, `npm run build:portal` y `npm run build:vercel`); no
    se editan a mano.
-10. **La agenda es visual** (PC-16) y la dibuja una rejilla propia con CSS, sin
-    librería de calendario (D-89). **Qué horas están abiertas no se calcula
-    aquí**: viene de la API (`app.tramos_efectivos`), así que lo sombreado es
-    exactamente lo que el motor considera cerrado.
-11. **El portal se ve como un chat de IA** (Fase 9b, PC-17 y PC-19): a la
-    izquierda, arriba el nombre del negocio con la lupa que busca chats por el título (`BuscarChats`: en el ordenador, una ventana en el centro; en el móvil, a pantalla completa con el último mensaje de cada chat, que trae `chatsDelPortal` en `ultimo`), y debajo «Nuevo chat» y el historial; arriba «Agente | Portal» y el
-    círculo del perfil (despliega «Cuenta» con el nombre y el email como datos, «Ajustes» —todavía no abre nada— y Cerrar sesión; sin ventanas). En Agenda y Configuración, arriba, «⌂ Inicio › …» (`VolverAlInicio`) para volver al inicio del portal. En el móvil se ve como ChatGPT: chat vacío sin saludo y con la caja abajo, el círculo arriba a la derecha y sin selector arriba; en el menú ☰, el nombre del negocio, su email y la lupa que busca chats, luego Agente y Portal, el historial y «Nuevo chat» abajo (`BarraLateral` con `sesion`). El portal está
-    **siempre**, con o sin datos; lo vacío ofrece «Pídeselo al agente»,
-    que abre `#/nuevo/:pedido` (un chat nuevo con el mensaje de
-    `src/portal/pedir.ts` ya enviado). En la ficha compartida, ese aviso
-    sale solo si el contexto trae `pedirAlAgente` (el panel no lo pone). El
-    resumen para confirmar lo dibuja `src/portal/Chat.tsx` con los datos
-    que manda el agente: **el formato no lo inventa el modelo**.
+10. **La agenda es visual** (PC-16, PC-27) y la dibuja una rejilla propia con
+    CSS, sin librería de calendario (D-89). **Qué horas están abiertas no se
+    calcula aquí**: viene de la API (`app.tramos_efectivos`), así que lo
+    sombreado es exactamente lo que el motor considera cerrado. La cita y «Nueva
+    cita» se abren en el panel de al lado (en el móvil, desde abajo). La semana
+    solo se mira: pinchar una cita lleva a su día. En el móvil, una lista.
+11. **El portal tiene un solo menú** (PC-25, `portal/Marco.tsx`): Inicio,
+    Agenda, Asistente y Configuración; la cuenta, en el nombre del negocio. En
+    el móvil, una fila arriba y el menú tras la hamburguesa. Al entrar: el
+    Asistente durante el alta, el Inicio después (`portal/Inicio.tsx`, PC-24).
+    Cada opción dice para qué es (PC-31): una frase por opción en `MENU`, al
+    lado con ratón o teclado y escrita debajo donde no hay ratón
+    (`@media (hover: none)`); va con `position: fixed` porque el menú recorta.
+    **El acceso** (`portal/Entrar.tsx`, PC-33): todo va en el marco `Recepcion`.
+    La primera vez, el email viene del enlace y no se edita (PC-35). La contraseña
+    olvidada (`#/recuperar`, PC-34) nunca dice si un email tiene cuenta.
+    **El Inicio del alta** (PC-30) lleva una línea de tiempo (`LineaDeTiempo`:
+    completar, revisión, publicar), que sigue después de enviarlo, y ofrece el Asistente o Configuración; guardar
+    a mano vuelve a pedir el estado del alta (`pedir` en `App.tsx`), porque
+    puede completar un paso (PC-32: lo decide el servidor, no la pantalla).
+    Los chats viven dentro del Asistente (`portal/Chats.tsx`, PC-17). Lo vacío
+    ofrece «Pídeselo al Asistente», que abre `#/nuevo/:pedido`; en las secciones
+    compartidas sale solo si el contexto trae `pedirAlAgente` (el panel no lo
+    pone). El resumen para confirmar lo dibuja `portal/Chat.tsx` con los datos
+    que manda el agente: **el formato no lo inventa el modelo**. Sus botones
+    mandan un mensaje normal con `resumenId`; si está guardado o no lo decide la
+    API. Las direcciones antiguas siguen llevando a su sitio.
 13. **Adjuntos (PC-21)**: el «+» de la caja (`Chat.tsx`) abre «Añadir fotos y
     documentos» con el aviso de no subir datos de clientas; también se arrastra o
     se pega. Las fotos se achican en el navegador antes de subir (`adjuntar.ts`:
@@ -108,7 +148,7 @@ pantalla.
     `button` ni un enlace (un `div` con `onClick`), sí. El e2e del portal lo
     comprueba.
 14. **Documentos (Fase 5)**: una sección más de la ficha compartida
-    (`Documentos` en `Ficha.tsx`), igual en el panel y en el portal. Subir un
+    (`Documentos`, en `ficha/sabe.tsx`), igual en el panel y en el portal. Subir un
     PDF o una foto viaja en **binario** con su nombre en `x-nombre`
     (`src/cuerpo.ts`: `pedir()` acepta un `File`), un texto en JSON. La lista
     llega ya comparada con la configuración: por cada dato que no coincide,
@@ -124,7 +164,7 @@ pantalla.
     aviso del 80 % (ámbar, rojo al llegar), y lo que costó leer documentos,
     en otra (PB-07).
 16. **Recordatorios (Fase 6)**: una sección más de la ficha compartida
-    (`Recordatorios` en `Ficha.tsx`): encendidos o no, cuántas horas antes
+    (`Recordatorios`, en `ficha/web.tsx`): encendidos o no, cuántas horas antes
     (1–168) y el email del negocio (al que llegan las respuestas, PN-09). El
     **dominio propio** del remitente solo se ve y se cambia en el panel: la
     API no lo manda al portal ni lo acepta de él. En la agenda, el email de
@@ -132,7 +172,7 @@ pantalla.
     Consumo, una columna «Emails» con los del mes y los recordatorios, fuera
     del tope (PN-10).
 17. **Google Calendar (Fase 7)**: la última sección de la ficha compartida
-    (`paginas/Google.tsx`, montada en `Ficha.tsx`), con las rutas `google/…`.
+    (`paginas/Google.tsx`), con las rutas `google/…`.
     Conectar **solo en el portal** (PG-04: la cuenta es del negocio); al
     volver de Google la dirección trae `?google=conectado|cancelado|caducado|error`, se
     dice qué pasó y se quita. El aviso de PG-11 está siempre a la vista. El
@@ -153,9 +193,9 @@ pantalla.
 19. **La guía de la primera vez (PC-23)**: `src/portal/guia.ts` (los carteles,
     cuándo salen y dónde se colocan; puro, con `tests/guia.test.ts`) y
     `src/portal/CartelGuia.tsx` (el cartel). Señala por `data-guia` (el marco
-    del portal) o por el `id` de una sección de la ficha: si cambiás uno de
-    esos, cambialo también en `guia.ts`. Lo visto se guarda en la cuenta
-    (`POST /api/portal/guia`), nunca en el navegador. Su aspecto es provisional hasta el rediseño.
+    del portal) o por el `id` de una tarjeta de Configuración: si cambiás uno
+    de esos, cambialo también en `guia.ts`. Son 4 y 4. Lo visto se guarda en la cuenta
+    (`POST /api/portal/guia`), nunca en el navegador.
 20. **En el portal solo se mueve `main`**; la página entera, nunca: así la barra
     de arriba no desaparece. Por eso `main` es `relative`: sin eso, un campo
     oculto (`sr-only`) de la ficha estira la página.
@@ -165,7 +205,9 @@ pantalla.
 `npm run test:e2e` incluye `tests/e2e/panel.e2e.ts` y
 `tests/e2e/portal.e2e.ts` (Chrome, cuentas falsas, modelo simulado): el
 segundo hace el camino entero, de la invitación a la cita, y deja capturas de
-cada pantalla en ordenador y en móvil (`PORTAL_CAPTURAS`). La API que hay
+cada pantalla en ordenador y en móvil (`PORTAL_CAPTURAS`).
+`tests/e2e/aceptacion.e2e.ts` guarda **cada ajuste** de Configuración y lo mira
+en la base: un ajuste nuevo se añade ahí. La API que hay
 debajo la cubren `tests/admin-api.test.ts`, `tests/portal-api.test.ts` y
 `tests/alta-chat.test.ts`; Documentos, `tests/documentos.test.ts` y el paso
 12 del e2e del portal. `npm run typecheck` comprueba también `admin/`

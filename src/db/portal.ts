@@ -1,7 +1,8 @@
 // =============================================================================
 // Datos del portal del cliente (Fase 9 · 9.1 y 9.2)
 // =============================================================================
-// Invitaciones (PC-02), el código que confirma el email, cuentas (PC-11),
+// Invitaciones (PC-02), el código que confirma el email al crear la cuenta y al
+// cambiar la contraseña (PC-34), cuentas (PC-11),
 // sesiones y el estado del alta por chat (PC-03, PC-13). Todo vive en el
 // esquema `portal` (no expuesto por PostgREST: aquí hay contraseñas y
 // tokens), con RLS activo y sin política, como panel.personas.
@@ -21,6 +22,7 @@
 
 import type { Sql } from 'postgres';
 
+import type { NegocioPanel } from './negocios.js';
 import { inTenant } from './tenant.js';
 import { nuevoToken, sha256 } from './widget.js';
 
@@ -143,37 +145,47 @@ export async function invitacionPorToken(
 }
 
 // -----------------------------------------------------------------------------
-// El código que confirma el email (PC-02)
+// El código que confirma el email (PC-02, PC-34)
 // -----------------------------------------------------------------------------
 
-/** El hash va ligado a la invitación: el mismo código en otra no coincide. */
-export function hashCodigoPortal(invitacionId: string, codigo: string): string {
-  return sha256(`${invitacionId}:${codigo}`);
+/** De qué es el código: de una invitación (crear la cuenta) o de una cuenta (cambiar su contraseña, PC-34). */
+export interface DestinoCodigo {
+  para: 'invitacion' | 'cuenta';
+  id: string;
+  businessId: string;
+}
+
+/** El hash va ligado a su invitación o a su cuenta: el mismo código en otra no coincide. */
+export function hashCodigoPortal(id: string, codigo: string): string {
+  return sha256(`${id}:${codigo}`);
 }
 
 /**
- * Guarda un código nuevo para esa invitación y anula los anteriores sin usar.
+ * Guarda un código nuevo para ese destino y anula los anteriores sin usar.
  * Null si ya se mandaron CODIGOS_POR_HORA en la última hora.
  */
 export async function guardarCodigoPortal(
   sql: Sql,
-  invitacion: Invitacion,
+  destino: DestinoCodigo,
   codigo: string,
   ahora: Date = new Date(),
 ): Promise<{ expiraAt: Date } | null> {
   const expiraAt = new Date(ahora.getTime() + CODIGO_MINUTOS * 60_000);
-  return inTenant(sql, invitacion.businessId, async (tx) => {
+  const columna = sql(`${destino.para}_id`);
+  return inTenant(sql, destino.businessId, async (tx) => {
+    // De uno en uno: varias peticiones a la vez no se saltan el máximo por hora.
+    await tx`select pg_advisory_xact_lock(hashtextextended(${destino.id}, 0))`;
     const [fila] = await tx<{ n: number }[]>`
       select count(*)::int as n from portal.codigos
-       where invitacion_id = ${invitacion.id}::uuid
+       where ${columna} = ${destino.id}::uuid
          and created_at > ${ahora}::timestamptz - interval '1 hour'`;
     if ((fila?.n ?? 0) >= CODIGOS_POR_HORA) return null;
     await tx`
       update portal.codigos set usado_at = ${ahora}
-       where invitacion_id = ${invitacion.id}::uuid and usado_at is null`;
+       where ${columna} = ${destino.id}::uuid and usado_at is null`;
     await tx`
-      insert into portal.codigos (business_id, invitacion_id, codigo_hash, expira_at, created_at)
-      values (${invitacion.businessId}::uuid, ${invitacion.id}::uuid, ${hashCodigoPortal(invitacion.id, codigo)}, ${expiraAt}, ${ahora})`;
+      insert into portal.codigos (business_id, ${columna}, codigo_hash, expira_at, created_at)
+      values (${destino.businessId}::uuid, ${destino.id}::uuid, ${hashCodigoPortal(destino.id, codigo)}, ${expiraAt}, ${ahora})`;
     return { expiraAt };
   });
 }
@@ -183,21 +195,22 @@ export type ResultadoCodigoPortal = 'correcto' | 'incorrecto' | 'agotado' | 'cad
 /** Igual que PA-16: tres intentos, diez minutos, un solo uso. */
 export async function comprobarCodigoPortal(
   sql: Sql,
-  invitacion: Invitacion,
+  destino: DestinoCodigo,
   codigo: string,
   ahora: Date = new Date(),
 ): Promise<{ resultado: ResultadoCodigoPortal; quedan?: number }> {
-  return inTenant(sql, invitacion.businessId, async (tx) => {
+  const columna = sql(`${destino.para}_id`);
+  return inTenant(sql, destino.businessId, async (tx) => {
     const [c] = await tx<{ id: string; codigo_hash: string; expira_at: Date; intentos: number }[]>`
       select id, codigo_hash, expira_at, intentos from portal.codigos
-       where invitacion_id = ${invitacion.id}::uuid and usado_at is null
+       where ${columna} = ${destino.id}::uuid and usado_at is null
        order by created_at desc limit 1 for update`;
     if (!c) return { resultado: 'sin_codigo' as const };
     if (c.expira_at.getTime() <= ahora.getTime()) {
       await tx`update portal.codigos set usado_at = ${ahora} where id = ${c.id}::uuid`;
       return { resultado: 'caducado' as const };
     }
-    if (c.codigo_hash === hashCodigoPortal(invitacion.id, codigo.trim())) {
+    if (c.codigo_hash === hashCodigoPortal(destino.id, codigo.trim())) {
       await tx`update portal.codigos set usado_at = ${ahora} where id = ${c.id}::uuid`;
       return { resultado: 'correcto' as const };
     }
@@ -258,6 +271,22 @@ export async function crearCuentaConInvitacion(
       values (${invitacion.businessId}::uuid, ${invitacion.email}, ${passwordHash})
       returning *`;
     return { id: c!.id, businessId: c!.business_id, email: c!.email, activa: c!.activa };
+  });
+}
+
+/**
+ * PC-34: la contraseña nueva. Cierra TODAS las sesiones abiertas de la cuenta:
+ * quien hubiera entrado con la de antes se queda fuera. False si ya no existe.
+ */
+export async function cambiarPassword(sql: Sql, cuenta: CuentaPortal, passwordHash: string): Promise<boolean> {
+  return inTenant(sql, cuenta.businessId, async (tx) => {
+    const cambiada = await tx`
+      update portal.cuentas set password_hash = ${passwordHash}
+       where id = ${cuenta.id}::uuid and business_id = ${cuenta.businessId}::uuid and activa
+      returning id`;
+    if (cambiada.length === 0) return false;
+    await tx`delete from portal.sesiones where cuenta_id = ${cuenta.id}::uuid`;
+    return true;
   });
 }
 
@@ -430,8 +459,8 @@ export async function guardarEstadoDelAlta(
 
 /**
  * PC-18: esa sección del alta ya está guardada. Lo llama el código al guardar
- * (src/alta/herramientas.ts), no el modelo: así «qué falta» nunca depende de
- * que el modelo se acuerde de decirlo.
+ * (src/alta/herramientas.ts y, a mano en Configuración, api/portal/rutas.ts:
+ * PC-32), no el modelo: así «qué falta» nunca depende de que se acuerde.
  */
 export async function marcarSeccionHecha(sql: Sql, businessId: string, seccion: SeccionDelAlta, ahora: Date = new Date()): Promise<EstadoAlta> {
   await estadoDelAlta(sql, businessId);
@@ -447,6 +476,26 @@ export async function marcarSeccionHecha(sql: Sql, businessId: string, seccion: 
       returning *`,
   );
   return aEstado(r!);
+}
+
+/**
+ * PC-32: las secciones a las que les falta lo mínimo para atender. Las reglas
+ * nunca salen: traen valores de serie, y solo se sabe que se miraron por la
+ * marca de `secciones_hechas`.
+ */
+export function seccionesSinLoMinimo(n: Pick<NegocioPanel, 'direccion' | 'telefonoHumano' | 'servicios' | 'profesionales' | 'horario'>): SeccionDelAlta[] {
+  const falta: SeccionDelAlta[] = [];
+  if (!n.direccion || !n.telefonoHumano) falta.push('negocio');
+  if (!n.servicios.some((s) => s.activo)) falta.push('servicios');
+  if (!n.profesionales.some((p) => p.activo)) falta.push('profesionales');
+  if (!n.horario.some((t) => t.staffId === null)) falta.push('horario');
+  return falta;
+}
+
+/** Todo lo que impide cerrar el alta: lo que nadie ha guardado y lo que se quedó sin datos. Lo miran el chat y el botón del Inicio. */
+export function loQueFaltaParaCerrar(estado: EstadoAlta, n: Parameters<typeof seccionesSinLoMinimo>[0]): SeccionDelAlta[] {
+  const falta = new Set([...estado.faltan, ...seccionesSinLoMinimo(n)]);
+  return SECCIONES_DEL_ALTA.filter((x) => falta.has(x));
 }
 
 /** PC-13: las altas terminadas que Mariana no ha revisado todavía. */
@@ -519,11 +568,30 @@ export async function hayConfirmacion(
          where m.business_id = ${businessId}::uuid
            and m.conversation_id = ${conversationId}::uuid
            and m.rol = 'user'
+           and not coalesce(m.tool_calls ? 'cambiar', false) -- «Cambiar algo» no es un sí
            and (m.created_at, m.id) > (p.created_at, p.id)
       ) as confirmada
         from propuesta`,
   );
   return r?.confirmada ?? false;
+}
+
+/** ¿Es el último resumen de la conversación y sigue sin contestar? (los botones del resumen, N.6) */
+export async function esElResumenPendiente(sql: Sql, businessId: string, conversationId: string, resumenId: string): Promise<boolean> {
+  const [r] = await inTenant(
+    sql,
+    businessId,
+    (tx) => tx<{ vale: boolean }[]>`
+      select p.tool_calls -> 'resumen' ->> 'id' = ${resumenId}
+             and not exists (select 1 from public.messages m
+                              where m.business_id = ${businessId}::uuid and m.conversation_id = ${conversationId}::uuid
+                                and m.rol = 'user' and (m.created_at, m.id) > (p.created_at, p.id)) as vale
+        from public.messages p
+       where p.business_id = ${businessId}::uuid and p.conversation_id = ${conversationId}::uuid and p.tool_calls ? 'propuesta'
+       order by p.created_at desc, p.id desc
+       limit 1`,
+  );
+  return r?.vale ?? false;
 }
 
 // -----------------------------------------------------------------------------
@@ -704,6 +772,16 @@ export function recortarTitulo(t: string): string {
   return limpio.length <= 80 ? limpio : `${limpio.slice(0, 77).trimEnd()}…`;
 }
 
+export interface MensajeDelChat {
+  rol: 'cliente' | 'asistente';
+  texto: string;
+  adjuntos?: { id: string; nombre: string; tipo: string }[];
+  /** PC-03: el resumen que se enseñó con este mensaje, con su id. */
+  resumen?: unknown;
+  /** Lo que se guardó justo antes de este mensaje. */
+  guardado?: string[];
+}
+
 /**
  * Lo que el portal enseña de un chat: los mensajes del cliente y del agente,
  * de todas sus conversaciones, y (PC-21) los archivos que iban con cada uno.
@@ -712,23 +790,45 @@ export async function mensajesDelChat(
   sql: Sql,
   businessId: string,
   conversaciones: string[],
-): Promise<{ rol: 'cliente' | 'asistente'; texto: string; adjuntos?: { id: string; nombre: string; tipo: string }[] }[]> {
+): Promise<MensajeDelChat[]> {
   if (conversaciones.length === 0) return [];
   const filas = await inTenant(
     sql,
     businessId,
-    (tx) => tx<{ rol: 'user' | 'assistant'; contenido: string | null; adjuntos: { id: string; nombre: string; tipo: string }[] | null }[]>`
-      select m.rol, m.contenido, m.tool_calls -> 'adjuntos' as adjuntos
+    (tx) => tx<{ rol: 'user' | 'assistant' | 'tool'; contenido: string | null; adjuntos: MensajeDelChat['adjuntos'] | null; resumen: unknown; guardado: string[] | null }[]>`
+      select m.rol, m.contenido, m.tool_calls -> 'adjuntos' as adjuntos, m.tool_calls -> 'resumen' as resumen, m.tool_calls -> 'guardado' as guardado
         from public.messages m
         join unnest(${conversaciones}::uuid[]) with ordinality as c(id, orden) on c.id = m.conversation_id
-       where m.business_id = ${businessId}::uuid and m.rol in ('user', 'assistant')
+       where m.business_id = ${businessId}::uuid
+         and (m.rol in ('user', 'assistant') or m.tool_calls ? 'resumen' or m.tool_calls ? 'guardado')
        order by c.orden, m.created_at, m.id`,
   );
-  return filas
-    .filter((f) => f.contenido || (f.adjuntos && f.adjuntos.length))
-    .map((f) => ({
-      rol: f.rol === 'user' ? ('cliente' as const) : ('asistente' as const),
+  // El resumen y lo guardado los dejan las herramientas, justo antes de lo que dice el asistente: van con ese mensaje.
+  const out: MensajeDelChat[] = [];
+  let resumen: unknown = null;
+  let guardado: string[] = [];
+  for (const f of filas) {
+    if (f.rol === 'tool') {
+      if (f.resumen) resumen = f.resumen;
+      if (f.guardado) guardado = [...guardado, ...f.guardado];
+      continue;
+    }
+    if (f.rol === 'user') {
+      resumen = null;
+      guardado = [];
+    }
+    if (!f.contenido && !f.adjuntos?.length) continue;
+    out.push({
+      rol: f.rol === 'user' ? 'cliente' : 'asistente',
       texto: f.contenido ?? '',
-      ...(f.adjuntos && f.adjuntos.length ? { adjuntos: f.adjuntos } : {}),
-    }));
+      ...(f.adjuntos?.length ? { adjuntos: f.adjuntos } : {}),
+      ...(f.rol === 'assistant' && resumen ? { resumen } : {}),
+      ...(f.rol === 'assistant' && guardado.length ? { guardado } : {}),
+    });
+    if (f.rol === 'assistant') {
+      resumen = null;
+      guardado = [];
+    }
+  }
+  return out;
 }
