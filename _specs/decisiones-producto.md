@@ -1502,7 +1502,8 @@ escribe el spec de la fase, ella lo aprueba y entonces se construye.
 | PC-15 | Proveedor de email antes del primer cliente | Se elige y se conecta **antes de mandar el primer enlace a un cliente real** (la cuenta se confirma con un código al email) | — | ✅ decidida 18/11/2026 |
 | PC-16 | Dónde ve el negocio sus citas | Una **agenda visual en su portal**, en esta fase: el día con una columna por profesional y la semana; pinchar un hueco para cargar una cita y una cita para verla o cancelarla. La agenda del panel interno pasa a ser igual de visual. Su Google Calendar, en la Fase 7; su programa de gestión, cuando un cliente lo traiga | — | ✅ decidida 18/11/2026 |
 | PC-23 | Guía para quien entra por primera vez | Carteles cortos en dos momentos: al entrar por primera vez (4) y al terminar el alta (5). Se pueden saltar y volver a ver desde el círculo | — | ✅ decidida 23/12/2026 |
-| PC-24 | El Inicio del portal | Con el alta terminada, el Inicio cuenta **qué ha hecho Tiqsi**: lo reservado desde el último cierre, las citas de hoy, quién espera una llamada y la semana en tres cifras. Durante el alta, los pasos que faltan | — | ✅ decidida 23/12/2026 (diseño en revisión, sin construir) |
+| PC-24 | El Inicio del portal | Con el alta terminada, el Inicio cuenta **qué ha hecho Tiqsi**: lo reservado desde el último cierre, las citas de hoy, quién espera una llamada y la semana en tres cifras. Durante el alta, los pasos que faltan | — | ✅ decidida 23/12/2026 (diseño aprobado, sin construir) |
+| PC-25 | Un solo menú | Desaparece «Agente \| Portal». Menú fijo: **Inicio, Agenda, Asistente y Configuración**. Durante el alta se entra por el Asistente; después, por el Inicio | — | ✅ decidida 23/12/2026 (diseño en revisión, sin construir) |
 
 ### PC-01 · Dos altas distintas · ✅ decidida el 05/11/2026
 
@@ -1941,7 +1942,37 @@ tiene una foto, lo que sea, lo tira ahí.»* Aceptó las seis propuestas:
    el agente ve datos de personas que no son del negocio (una lista de
    clientas, un historial), no los usa y lo avisa.
 
-### PC-24 · El Inicio del portal · ✅ decidida 23/12/2026 (diseño en revisión, sin construir)
+### PC-25 · Un solo menú · ✅ decidida 23/12/2026 (diseño en revisión, sin construir)
+
+**Problema.** «Agente | Portal» partía el producto en dos: en el día a día se entraba a
+un chat vacío, y «Agente» se confundía con la recepcionista que atiende a las clientas.
+*Ejemplo:* para ver la cita de las 12, Aurora pasaba por el chat, Portal y Agenda.
+**Regla (Mariana, 23/12/2026: «me parecen bien todas las propuestas»).** Cambia el
+selector de PC-19 y el sitio del historial de PC-17:
+- **Menú fijo**, igual en todas las pantallas: Inicio, Agenda, Asistente y
+  Configuración. En el ordenador, a la izquierda; en el móvil, abajo.
+- El chat del portal se llama **«Asistente»**, nunca «Agente».
+- **Al entrar:** durante el alta, el Asistente; con el alta terminada, el Inicio.
+- **Los chats** (historial, búsqueda y «Nuevo chat») viven dentro del Asistente.
+- **La cuenta** (email, ver la guía otra vez, cerrar sesión) se abre pinchando el nombre
+  del negocio, abajo a la izquierda. Desaparecen el círculo y «Ajustes», que no abría
+  nada.
+
+**⚠️ Por confirmar al revisar el diseño:**
+- **Botones para confirmar.** Hoy, para guardar hay que escribir que sí. *Ejemplo:* Aurora
+  pide que Núria no trabaje el 21 y lee el resumen. *Propuesta:* botones «Sí, guardar» y
+  «Cambiar algo»; escribirlo sigue valiendo (PC-03 no cambia). *Alternativa:* solo escrito.
+- **La cuenta en el móvil.** *Ejemplo:* Aurora quiere cerrar sesión en su teléfono.
+  *Propuesta:* al final de Configuración. *Alternativa:* un círculo arriba, como ahora.
+- **Privacidad** deja de estar en el menú. *Ejemplo:* una clienta pide que la borren.
+  *Propuesta:* dentro de Configuración. *Alternativa:* un quinto punto del menú.
+
+**Al construirlo:** la guía de primera vez (PC-23) señala «Agente | Portal» y el círculo;
+hay que cambiar esos carteles.
+
+**Diseño:** «Tiqsi · Portal», página «2 · Menú y Asistente», en Design.
+
+### PC-24 · El Inicio del portal · ✅ decidida 23/12/2026 (diseño aprobado, sin construir)
 
 **Problema.** Con el alta terminada, el Inicio seguía enseñando cinco checks verdes y
 no contaba nada del día a día.
@@ -1959,7 +1990,7 @@ Inicio de PC-19. Con el alta terminada enseña, en este orden:
 Durante el alta enseña los pasos que faltan, y separa lo que hace el negocio de lo que
 hace MAZZMKT (revisar, contrato y publicar).
 
-**⚠️ Por confirmar al revisar el diseño:**
+**⚠️ Por confirmar** (el diseño está aprobado; faltan estos detalles):
 - **Si Tiqsi no reservó nada desde el cierre.** *Ejemplo:* un martes sin reservas de
   noche. *Propuesta:* el recuadro negro cuenta lo de la semana. *Alternativa:* no sale.
 - **Quien no dejó teléfono.** *Ejemplo:* alguien pregunta algo de salud y se va.
@@ -1968,8 +1999,7 @@ hace MAZZMKT (revisar, contrato y publicar).
 - **«Hecho» vale para los dos.** *Propuesta:* también queda resuelta en el panel de
   Mariana (PI-07). *Alternativa:* cada uno lleva su lista.
 
-**Diseño:** «Tiqsi · Portal», página «1 · Inicio», en Design. El menú que se ve ahí es
-provisional: se decide aparte.
+**Diseño:** «Tiqsi · Portal», página «1 · Inicio», en Design. El menú es el de PC-25.
 
 ### PC-23 · Guía para quien entra por primera vez · ✅ decidida el 23/12/2026
 
