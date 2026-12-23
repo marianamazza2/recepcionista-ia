@@ -132,7 +132,7 @@ pantalla.
     Debajo, la semana en una franja y, a la par, «Hoy» (`CITAS_HOY`) y «Esperan tu llamada»
     (`LLAMADAS`). Sin datos, ninguna tarjeta se quita: `Vacia` dice qué saldrá ahí.
     Sin llamadas, `NadieEspera`: al marcar la última, `TiqsiContenta` (`ui.tsx`) salta y suelta
-    confeti una vez; con «reducir movimiento», quieto. El foco pasa al título.
+    confeti una vez; con «reducir movimiento», sin saltos ni confeti. El foco pasa al título.
     **El Inicio del alta** (PC-30) lleva una línea de tiempo (`LineaDeTiempo`:
     completar, revisión, publicar), que sigue después de enviarlo, y ofrece el Asistente o Configuración; guardar
     a mano vuelve a pedir el estado del alta (`pedir` en `App.tsx`), porque

@@ -153,6 +153,8 @@ export function Mascota({ tam, tipo = 'normal' }: { tam: number; tipo?: 'normal'
         </g>
       ) : tipo === 'contenta' ? (
         <g className="tq-mascota__campana">
+          {/* La cara es un hueco: con fondo, el confeti no se ve a través. */}
+          <rect x="46" y="108" width="148" height="68" rx="34" fill="var(--blanco)" />
           {cuerpo}
           <path d="M69 142Q81 120 93 142M147 142Q159 120 171 142M104 150Q120 170 136 150" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
         </g>
@@ -178,7 +180,7 @@ const CONFETI = Array.from({ length: 36 }, (_, i) => ({
   '--espera': `${Math.round(260 * azar(i, 5))}ms`,
 }) as CSSProperties);
 
-/** Tiqsi, contenta. Con `celebra` da saltos una vez y suelta confeti, que se queda en el suelo. Es un adorno: lo que pasa va escrito al lado. */
+/** Tiqsi, contenta. Con `celebra` da saltos una vez y suelta confeti, que cae y desaparece. Es un adorno: lo que pasa va escrito al lado. */
 export function TiqsiContenta({ tam, celebra }: { tam: number; celebra: boolean }) {
   return (
     <div className={`tq-contenta ${celebra ? 'tq-contenta--celebra' : ''}`} aria-hidden="true">

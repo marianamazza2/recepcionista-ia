@@ -256,6 +256,12 @@ it('al marcar la última llamada, Tiqsi lo celebra; al volver a entrar, ya no ha
     }), `${ancho}`).toEqual({ alLado: true, dentro: true });
     expect(await p.evaluate('document.documentElement.scrollWidth - window.innerWidth')).toBeLessThanOrEqual(0);
     await foto(p, `celebra-${ancho}`);
+    // Con movimiento, cae y desaparece; sin él, no se ve ninguno.
+    const visibles = () => t.locator('.tq-contenta i').evaluateAll((xs) => xs.filter((x) => Number(x.ownerDocument.defaultView!.getComputedStyle(x).opacity) > 0).length);
+    expect(await visibles()).toBe(0);
+    await p.emulateMedia({ reducedMotion: 'no-preference' });
+    await expect.poll(visibles, ESPERA).toBeGreaterThan(20);
+    await expect.poll(visibles, ESPERA).toBe(0);
 
     await p.reload();
     await titulo.waitFor(ESPERA);

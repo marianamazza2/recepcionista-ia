@@ -2313,11 +2313,11 @@ hoy sin bajar tanto. Antes salían seis, en dos filas, y el botón decía «Ver 
 - **Sin información, ninguna tarjeta desaparece** (también en el móvil): cada una dice qué saldrá ahí. La
   semana, en vez de tres ceros, dice «Esta semana, sin actividad todavía».
 - **Al marcar la última llamada, Tiqsi lo celebra** (idea de Mariana, 23/12/2026; construida en local): cuando
-  «Hecho» deja la lista vacía, la mascota salta contenta, cae confeti y la tarjeta dice «¡Buen trabajo! Has
+  «Hecho» deja la lista vacía, la mascota salta contenta, cae confeti en negro y grises, que desaparece al llegar al suelo, y la tarjeta dice «¡Buen trabajo! Has
   terminado con todas las llamadas.». *Ejemplo:* Aurora llama a Carmen, la última, pulsa «Hecho» y sale la
   fiesta; si marca una y aún queda otra, no. Pasa una vez: al volver a entrar, la mascota sigue contenta, sin
   confeti, con la frase de siempre (en el móvil no sale, para no alargar). El título va al lado del teléfono.
-  Quien tiene quitadas las animaciones en su equipo ve el confeti ya en el suelo, sin movimiento.
+  Quien tiene quitadas las animaciones en su equipo ve a la mascota contenta, quieta y sin confeti.
 - **Descartadas:** **A · Lo que toca ahora** (sin citas quedaba una tarjeta grande vacía) y **C · Tres
   tarjetas iguales** (nombres y botones apretados).
 
