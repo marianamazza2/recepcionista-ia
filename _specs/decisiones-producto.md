@@ -1505,7 +1505,8 @@ escribe el spec de la fase, ella lo aprueba y entonces se construye.
 | PC-24 | El Inicio del portal | Con el alta terminada, el Inicio cuenta **qué ha hecho Tiqsi**: lo reservado desde el último cierre, las citas de hoy, quién espera una llamada y la semana en tres cifras. Durante el alta, los pasos que faltan | — | ✅ decidida 23/12/2026 (diseño aprobado, sin construir) |
 | PC-25 | Un solo menú | Desaparece «Agente \| Portal». Menú fijo: **Inicio, Agenda, Asistente y Configuración**. Durante el alta se entra por el Asistente; después, por el Inicio | — | ✅ decidida 23/12/2026 (diseño aprobado, sin construir) |
 | PC-26 | Configuración en cuatro grupos | Las 13 secciones seguidas pasan a **Tu negocio, Equipo y horarios, Lo que sabe Tiqsi, y Web y conexiones**, cada grupo en su pantalla. No se quita ningún ajuste | — | ✅ decidida 23/12/2026 (diseño aprobado, sin construir) |
-| PC-27 | Cómo se ve la Agenda | Un color por persona; el detalle de la cita y «Nueva cita» se abren en un **panel al lado**, sin tapar el día. En el móvil, lista del día | — | ✅ decidida 23/12/2026 (diseño en revisión, sin construir) |
+| PC-27 | Cómo se ve la Agenda | Un color por persona; el detalle de la cita y «Nueva cita» se abren en un **panel al lado**, sin tapar el día. En el móvil, lista del día | — | ✅ decidida 23/12/2026 (diseño aprobado, sin construir) |
+| PC-28 | El aspecto de Tiqsi | **«El negro es Tiqsi; el color es tu agenda.»** Blanco y negro de MAZZMKT; color solo para las personas del equipo y para avisar de algo. Un design system único para todas las pantallas | — | ✅ decidida 23/12/2026 (diseño en revisión, sin construir) |
 
 ### PC-01 · Dos altas distintas · ✅ decidida el 05/11/2026
 
@@ -1944,7 +1945,30 @@ tiene una foto, lo que sea, lo tira ahí.»* Aceptó las seis propuestas:
    el agente ve datos de personas que no son del negocio (una lista de
    clientas, un historial), no los usa y lo avisa.
 
-### PC-27 · Cómo se ve la Agenda · ✅ decidida 23/12/2026 (diseño en revisión, sin construir)
+### PC-28 · El aspecto de Tiqsi · ✅ decidida 23/12/2026 (diseño en revisión, sin construir)
+
+**Problema.** El portal no se parece a MAZZMKT y cada pantalla resuelve a su manera los
+botones, los campos y los colores. *Ejemplo:* el violeta sale en el círculo de la cuenta
+sin significar nada.
+**Regla (Mariana, 23/12/2026):** Tiqsi se relaciona con la marca MAZZMKT (blanco y negro)
+sin ser idéntica, y todas las pantallas del portal salen de **un solo design system**:
+- **El negro es Tiqsi; el color es tu agenda.** El color solo aparece si significa algo:
+  de quién es una cita, o que algo se cancela o está mal.
+- El color nunca va solo: el nombre o el aviso está siempre escrito.
+- Letras: Inter Tight (títulos), DM Sans (textos) e IBM Plex Mono (horas).
+- El molinillo de MAZZMKT sale grande una vez por pantalla y gira mientras Tiqsi trabaja.
+- Hay seis colores de persona; desde la séptima se repiten.
+
+**⚠️ Por confirmar al revisar el diseño:**
+- **El panel de Mariana.** El panel y el portal comparten la ficha del negocio y la agenda.
+  *Ejemplo:* si la Agenda cambia en el portal, la del panel también usa esa pantalla.
+  *Propuesta:* el panel toma el mismo aspecto, después del portal. *Alternativa:* el panel
+  se queda como está y se separan las pantallas (más trabajo y dos sitios que mantener).
+
+**Diseño:** «Tiqsi», en Design (design system). Al construir una pantalla del portal se
+parte de ahí; si falta una pieza, se añade allí primero.
+
+### PC-27 · Cómo se ve la Agenda · ✅ decidida 23/12/2026 (diseño aprobado, sin construir)
 
 **Problema.** Todas las citas son iguales, el detalle sale debajo de la rejilla y para
 apuntar una cita hay que saber que se pincha un hueco. *Ejemplo:* llama una clienta y
@@ -1962,7 +1986,7 @@ de PC-16, no lo que se puede hacer:
 Las reglas de siempre no cambian: nada fuera de horario, en festivo ni encima de otra cita
 (PI-14), y lo decide la base.
 
-**⚠️ Por confirmar al revisar el diseño:**
+**⚠️ Por confirmar** (el diseño está aprobado; faltan estos detalles):
 - **La semana.** *Ejemplo:* Aurora mira la semana y pincha la cita de Sonia. *Propuesta:*
   la lleva a ese día con la cita abierta; en la semana solo se mira. *Alternativa:* abrir
   el detalle y apuntar citas también desde la semana, como ahora.

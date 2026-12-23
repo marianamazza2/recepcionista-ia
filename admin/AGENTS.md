@@ -17,6 +17,15 @@ El panel ve todos los negocios, sus conversaciones y teléfonos: tiene que
 estar cerrado. El portal ve **solo el suyo**. Qué hace cada uno y cómo se
 usan: [`README.md`](README.md).
 
+## El aspecto: un solo design system (PC-28)
+
+El rediseño del portal (PC-24 a PC-28) está diseñado y **sin construir**: el
+código sigue con el aspecto anterior. Al construirlo, colores, letras, medidas
+y piezas salen del design system «Tiqsi», en Design (enlazado en el manual de
+producto); si falta una pieza, se añade allí primero.
+La ficha y la agenda son compartidas: cambiarlas cambia también el panel. Si el
+panel toma el mismo aspecto está ⚠️ por confirmar en PC-28.
+
 ## Pantallas compartidas: `negocio-api.tsx`
 
 La ficha (`src/paginas/Ficha.tsx`) y la agenda (`src/paginas/Agenda.tsx`) son
