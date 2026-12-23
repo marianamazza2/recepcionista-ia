@@ -259,7 +259,7 @@ describe('de la invitación a la primera cita', () => {
     // PC-19: la pantalla de inicio saluda con el nombre del negocio (a las
     // 10:00, buenos días) y el portal está disponible desde el principio.
     await expect.poll(() => portal.getByRole('heading', { name: `Buenos días, ${NOMBRE}` }).isVisible(), ESPERA).toBe(true);
-    expect(await portal.getByRole('link', { name: 'Portal', exact: true }).isVisible()).toBe(true);
+    expect(await portal.getByRole('link', { name: 'Inicio', exact: true }).isVisible()).toBe(true);
     expect(await portal.locator(RESPUESTAS).count()).toBe(0);
     await portal.screenshot({ path: join(CAPTURAS, '2-portal-inicio.png') });
   });
@@ -269,7 +269,7 @@ describe('de la invitación a la primera cita', () => {
     await portal.getByRole('button', { name: 'Empezar el alta' }).click();
     await expect.poll(() => portal.locator(RESPUESTAS).count(), ESPERA).toBe(1);
     expect(await portal.textContent('body')).toContain('Quiero empezar el alta de mi negocio.');
-    await expect.poll(() => portal.getByRole('list', { name: 'Tus chats' }).textContent(), ESPERA).toContain('Quiero empezar el alta');
+    await expect.poll(() => portal.getByRole('region', { name: 'Tus chats' }).textContent(), ESPERA).toContain('Quiero empezar el alta');
     await portal.screenshot({ path: join(CAPTURAS, '3-portal-chat-alta.png') });
     await decir('Medicina estética');
     await decir('Calle Mayor 12, 28013 Madrid');
@@ -320,11 +320,11 @@ describe('de la invitación a la primera cita', () => {
     // El inicio del portal: el alta completa (PC-18).
     // PC-23: la guía del portal espera a que salga del chat donde terminó el alta.
     expect(await portal.getByRole('dialog').count()).toBe(0);
-    await portal.getByRole('link', { name: 'Portal', exact: true }).click();
+    await portal.getByRole('link', { name: 'Inicio', exact: true }).click();
     await portal.getByRole('dialog', { name: 'Tu agenda' }).waitFor(ESPERA);
     await portal.getByRole('button', { name: 'Saltar' }).click();
     await portal.goto(`${servidores.panelUrl}/portal/#/portal`);
-    await expect.poll(() => portal.getByRole('heading', { name: 'Tu alta está completa' }).isVisible(), ESPERA).toBe(true);
+    await expect.poll(() => portal.getByRole('heading', { level: 1, name: 'Inicio' }).isVisible(), ESPERA).toBe(true);
     await portal.screenshot({ path: join(CAPTURAS, '5-portal-portada.png'), fullPage: true });
 
     // Su configuración, con lo que cargó por el chat.
@@ -396,13 +396,13 @@ describe('de la invitación a la primera cita', () => {
 
   it('7. el negocio la ve en su agenda y carga otra a mano pinchando un hueco', async () => {
     await portal.goto(`${servidores.panelUrl}/portal/#/agenda`);
-    await expect.poll(() => portal.getByRole('navigation', { name: 'Dónde estás' }).isVisible(), ESPERA).toBe(true);
+    await portal.getByRole('heading', { level: 1, name: 'Agenda' }).waitFor(ESPERA);
     await portal.evaluate(() => { const g = globalThis as unknown as { scrollTo: (x: number, y: number) => void; document: { querySelector: (q: string) => { scrollTop: number } | null } }; g.scrollTo(0, 0); const m = g.document.querySelector('main'); if (m) m.scrollTop = 0; });
     await portal.screenshot({ path: join(CAPTURAS, '9a-portal-agenda-arriba.png') });
     await portal.locator('input[type=date]').fill('2030-10-15');
     await expect.poll(() => portal.getByRole('button', { name: /10:00 Clienta del Portal/ }).isVisible(), ESPERA).toBe(true);
     await portal.screenshot({ path: join(CAPTURAS, '9-portal-agenda-dia.png'), fullPage: true });
-    expect(await portal.getByRole('navigation', { name: 'Dónde estás' }).innerText()).toMatch(/Inicio\s*Agenda/);
+    expect(await portal.getByRole('link', { name: 'Agenda', exact: true }).getAttribute('aria-current')).toBe('page');
 
     await portal.getByRole('button', { name: /^Abierto de/ }).first().click();
     const dialogo = portal.getByRole('dialog', { name: 'Cargar una cita a mano' });
@@ -429,7 +429,7 @@ describe('de la invitación a la primera cita', () => {
 
   it('8. cambia la duración por el chat y el agente de las clientas lo aplica', async () => {
     // Un chat nuevo, aparte del del alta (PC-17).
-    await portal.goto(`${servidores.panelUrl}/portal/#/`);
+    await portal.goto(`${servidores.panelUrl}/portal/#/asistente`);
     await portal.getByRole('button', { name: 'Nuevo chat' }).first().click();
     await expect.poll(() => portal.getByLabel('Escribe tu mensaje').isVisible(), ESPERA).toBe(true);
     await decir('La limpieza facial ahora dura 75 minutos');
@@ -437,54 +437,29 @@ describe('de la invitación a la primera cita', () => {
     const [s] = await sql<{ d: number }[]>`select duracion_min as d from public.services where business_id = ${negocioId}`;
     expect(s!.d).toBe(75);
     await portal.screenshot({ path: join(CAPTURAS, '12-portal-chat-cambio.png'), fullPage: true });
-    // El círculo enseña la cuenta ahí mismo, como datos (Mariana, 20/11/2026):
-    // «Cuenta» con el nombre y el email, «Ajustes» (próximamente) y Cerrar
-    // sesión, sin ventanas. Se sigue en el mismo chat.
+    // PC-25: la cuenta se abre pinchando el nombre del negocio, sin salir del chat.
     const aqui = portal.url();
-    await portal.getByLabel('Tu perfil').click();
-    const cuenta = portal.getByRole('region', { name: 'Cuenta' });
-    await expect.poll(() => cuenta.isVisible(), ESPERA).toBe(true);
-    expect(await cuenta.innerText()).toContain(EMAIL_CLIENTE);
-    expect(await portal.getByRole('menu').innerText()).toContain('Ajustes');
-    expect(await portal.getByRole('menuitem').allInnerTexts()).toEqual(['Guía del chat', 'Guía del portal', 'Cerrar sesión']); // PC-23: se repiten desde aquí
-    expect(await portal.getByRole('dialog').count()).toBe(0);
+    const cuenta = portal.getByRole('button', { name: `Tu cuenta, ${NOMBRE}` });
+    await cuenta.click();
+    await portal.getByRole('button', { name: 'Ver la guía otra vez' }).waitFor(ESPERA);
+    expect(await portal.getByRole('complementary', { name: 'Menú' }).innerText()).toContain(EMAIL_CLIENTE);
+    expect(await portal.getByRole('button', { name: 'Cerrar sesión' }).isVisible()).toBe(true);
     await portal.screenshot({ path: join(CAPTURAS, '12b-portal-cuenta.png') });
+    await portal.keyboard.press('Escape');
+    await expect.poll(() => portal.getByRole('button', { name: 'Cerrar sesión' }).count(), ESPERA).toBe(0);
     expect(portal.url()).toBe(aqui);
-    expect(await portal.getByRole('link', { name: 'Agente' }).getAttribute('aria-current')).toBe('page');
-    await portal.keyboard.press('Escape');
-    await expect.poll(() => cuenta.count(), ESPERA).toBe(0);
-    // Arriba de la barra, como «ChatGPT» en ChatGPT: el nombre del negocio y la lupa (Mariana, 20/11/2026).
-    const barra = portal.getByRole('complementary', { name: 'Barra lateral' });
-    // La manita en todo lo que se pincha (Mariana, 20/11/2026).
-    const cursor = (l: ReturnType<Page['locator']>) => l.evaluate((e) => (globalThis as unknown as { getComputedStyle: (x: unknown) => { cursor: string } }).getComputedStyle(e).cursor);
-    for (const l of [
-      barra.getByRole('button', { name: 'Buscar chats' }),
-      barra.getByRole('button', { name: 'Nuevo chat' }),
-      portal.getByLabel('Tu perfil'),
-      barra.getByRole('button', { name: /^Opciones de / }).first(),
-    ]) expect(await cursor(l)).toBe('pointer');
-    // Enviar sin nada escrito está desactivado: enseña que no se puede.
-    expect(await cursor(portal.getByRole('button', { name: 'Enviar' }))).toBe('not-allowed');
-    expect((await barra.innerText()).trim().startsWith('Clínica Portal')).toBe(true);
-    // La lupa abre una ventana en el centro, como ChatGPT: «Chats recientes» y,
-    // al escribir, los que coinciden (sin mirar tildes). Pinchar uno lo abre.
-    await barra.getByRole('button', { name: 'Buscar chats' }).click();
-    const buscar = portal.getByRole('dialog', { name: 'Buscar chats' });
-    await expect.poll(() => buscar.isVisible(), ESPERA).toBe(true);
-    expect(await buscar.innerText()).toContain('Chats recientes');
-    expect(await buscar.getByRole('list', { name: 'Chats encontrados' }).locator('li').count()).toBe(2);
-    await portal.screenshot({ path: join(CAPTURAS, '12c-portal-buscar.png') });
-    await buscar.getByLabel('Buscar en tus chats').fill('límpiezá');
-    await expect.poll(() => buscar.getByRole('list', { name: 'Chats encontrados' }).locator('li').count(), ESPERA).toBe(1);
+    expect(await portal.getByRole('link', { name: 'Asistente', exact: true }).getAttribute('aria-current')).toBe('page');
+    // PC-17: la lupa busca por el título, sin mirar mayúsculas ni tildes.
+    const chats = portal.getByRole('region', { name: 'Tus chats' });
+    expect(await chats.locator('li').count()).toBe(2);
+    await chats.getByRole('button', { name: 'Buscar en tus chats' }).click();
+    await chats.getByLabel('Buscar por el título').fill('límpiezá');
+    await expect.poll(() => chats.locator('li').count(), ESPERA).toBe(1);
     await portal.screenshot({ path: join(CAPTURAS, '12d-portal-buscar-escrito.png') });
-    expect(await barra.getByRole('list', { name: 'Tus chats' }).locator('li').count()).toBe(2);
-    await buscar.getByRole('button', { name: /limpieza facial/i }).click();
-    await expect.poll(() => buscar.count(), ESPERA).toBe(0);
+    await chats.getByRole('link', { name: /limpieza facial/i }).click();
     expect(portal.url()).toMatch(/#\/chat\/[0-9a-f-]+$/);
-    await barra.getByRole('button', { name: 'Buscar chats' }).click();
-    await expect.poll(() => buscar.isVisible(), ESPERA).toBe(true);
-    await portal.keyboard.press('Escape');
-    await expect.poll(() => buscar.count(), ESPERA).toBe(0);
+    await chats.getByLabel('Buscar por el título').press('Escape');
+    await expect.poll(() => chats.locator('li').count(), ESPERA).toBe(2);
 
     // El agente de las clientas lo sabe ya: su configuración y su prompt.
     const config = await loadBusinessConfig(sql, { id: negocioId! });
@@ -507,60 +482,39 @@ describe('de la invitación a la primera cita', () => {
     await movil.getByLabel('Email').fill(EMAIL_CLIENTE);
     await movil.getByLabel('Contraseña').fill(PASSWORD_CLIENTE);
     await movil.getByRole('button', { name: 'Entrar' }).click();
-    await expect.poll(() => movil.getByLabel('Escribe tu mensaje').isVisible(), ESPERA).toBe(true);
+    // PC-25: con el alta terminada se entra por el Inicio, con una sola fila arriba y sin barra abajo.
+    await expect.poll(() => movil.url(), ESPERA).toMatch(/#\/inicio$/);
     await movil.screenshot({ path: join(CAPTURAS, 'movil-1-portada.png'), fullPage: true });
-    // Como ChatGPT en el móvil (Mariana, 20/11/2026): sin saludo y la caja
-    // abajo del todo; arriba, ☰ a la izquierda y el círculo a la derecha, sin
-    // «Agente | Portal» (va dentro del menú).
-    expect(await movil.getByRole('heading', { level: 1 }).count()).toBe(0);
+    await movil.getByRole('button', { name: 'Abrir el menú' }).click();
+    const menu = movil.getByRole('dialog', { name: 'Menú' });
+    await menu.waitFor(ESPERA);
+    expect(await menu.getByRole('link').allInnerTexts()).toEqual(['Inicio', 'Agenda', 'Asistente', 'Configuración']);
+    const enMenu = await menu.innerText();
+    for (const t of [NOMBRE, EMAIL_CLIENTE, 'Ver la guía otra vez', 'Cerrar sesión']) expect(enMenu).toContain(t);
+    await movil.screenshot({ path: join(CAPTURAS, 'movil-1b-menu.png') });
+    // Se cierra con la cruz, con Esc y con la flecha de volver, sin cambiar de pantalla.
+    for (const cerrar of [() => menu.getByRole('button', { name: 'Cerrar el menú' }).click(), () => movil.keyboard.press('Escape'), () => movil.goBack()]) {
+      await cerrar();
+      await expect.poll(() => menu.count(), ESPERA).toBe(0);
+      expect(movil.url()).toMatch(/#\/inicio$/);
+      await movil.getByRole('button', { name: 'Abrir el menú' }).click();
+      await menu.waitFor(ESPERA);
+    }
+    await menu.getByRole('link', { name: 'Asistente' }).click();
+    await expect.poll(() => menu.count(), ESPERA).toBe(0);
+    // En el Asistente, la caja abajo del todo y los chats en el reloj.
     const caja = (await movil.getByLabel('Escribe tu mensaje').boundingBox())!;
     expect(caja.y).toBeGreaterThan(844 - 140);
-    expect(await movil.getByLabel('Tu perfil').isVisible()).toBe(true);
-    expect(await movil.getByRole('navigation', { name: 'Agente o portal' }).isVisible()).toBe(false);
-    // El círculo: el mismo desplegable que en el ordenador.
-    await movil.getByLabel('Tu perfil').click();
-    expect(await movil.getByRole('region', { name: 'Cuenta' }).innerText()).toContain(EMAIL_CLIENTE);
-    await movil.keyboard.press('Escape');
-    // El menú ☰: el nombre en negrita, el email y la lupa; Agente y Portal; la raya; el historial; «Nuevo chat» abajo del todo.
-    await movil.getByRole('button', { name: 'Abrir el menú' }).click();
-    await expect.poll(() => movil.getByRole('list', { name: 'Tus chats' }).locator('li').count(), ESPERA).toBe(2);
-    const menu = movil.getByRole('complementary', { name: 'Menú' });
-    const texto = await menu.innerText();
-    const orden = ['Clínica Portal', EMAIL_CLIENTE, 'Agente', 'Portal\n', 'Chats', 'Nuevo chat'].map((t) => texto.indexOf(t));
-    expect(orden.every((x) => x >= 0)).toBe(true);
-    expect([...orden].sort((x, y) => x - y)).toEqual(orden);
-    expect(texto).not.toContain('Cerrar sesión');
-    const nuevo = (await menu.getByRole('button', { name: 'Nuevo chat' }).boundingBox())!;
-    expect(nuevo.y).toBeGreaterThan(844 - 100);
-    await movil.screenshot({ path: join(CAPTURAS, 'movil-1b-historial.png') });
-    // La lupa abre la búsqueda a pantalla completa, como ChatGPT: «Últimos
-    // abiertos», cada chat con su último mensaje en gris, y abajo «Buscar» y la ✕.
-    await menu.getByRole('button', { name: 'Buscar chats' }).click();
-    const buscar = movil.getByRole('dialog', { name: 'Buscar chats' });
-    await expect.poll(() => buscar.isVisible(), ESPERA).toBe(true);
-    expect(await buscar.getByRole('heading', { name: 'Últimos abiertos' }).isVisible()).toBe(true);
-    const filas = buscar.getByRole('list', { name: 'Chats encontrados' }).locator('li');
-    expect(await filas.count()).toBe(2);
-    expect(await filas.first().innerText()).toContain('Hecho: la limpieza facial dura ahora 75 minutos.');
-    const campo = (await buscar.getByLabel('Buscar en tus chats').boundingBox())!;
-    expect(campo.y).toBeGreaterThan(844 - 100);
-    await movil.screenshot({ path: join(CAPTURAS, 'movil-1c-buscar.png') });
-    await buscar.getByLabel('Buscar en tus chats').fill('LIMPIEZA');
-    await expect.poll(() => filas.count(), ESPERA).toBe(1);
-    expect(await buscar.getByRole('heading', { name: 'Últimos abiertos' }).count()).toBe(0);
-    await buscar.getByLabel('Buscar en tus chats').fill('zzz');
-    await expect.poll(() => buscar.getByText('Ningún chat con «zzz».').isVisible(), ESPERA).toBe(true);
-    // La ✕ vuelve al menú; pinchar un chat lo abre y cierra todo.
-    await buscar.getByRole('button', { name: 'Cerrar la búsqueda' }).click();
-    await expect.poll(() => buscar.count(), ESPERA).toBe(0);
-    expect(await menu.isVisible()).toBe(true);
-    await menu.getByRole('button', { name: 'Buscar chats' }).click();
-    await buscar.getByRole('button', { name: /limpieza facial/i }).click();
-    await expect.poll(() => menu.count(), ESPERA).toBe(0);
+    await movil.getByRole('button', { name: 'Tus chats' }).click();
+    const chats = movil.getByRole('region', { name: 'Tus chats' });
+    await expect.poll(() => chats.locator('li').count(), ESPERA).toBe(2);
+    await movil.screenshot({ path: join(CAPTURAS, 'movil-1c-chats.png') });
+    await chats.getByLabel('Buscar por el título').fill('zzz');
+    await expect.poll(() => chats.getByText('Ningún chat con «zzz».').isVisible(), ESPERA).toBe(true);
+    await chats.getByLabel('Buscar por el título').fill('LIMPIEZA');
+    await chats.getByRole('link', { name: /limpieza facial/i }).click();
+    await expect.poll(() => chats.count(), ESPERA).toBe(0);
     expect(movil.url()).toMatch(/#\/chat\/[0-9a-f-]+$/);
-    await movil.getByRole('button', { name: 'Abrir el menú' }).click();
-    // Se cierra tocando fuera, a la derecha del menú.
-    await movil.getByRole('button', { name: 'Cerrar el menú' }).click({ position: { x: 370, y: 400 } });
 
     await movil.goto(`${servidores.panelUrl}/portal/#/agenda`);
     await movil.locator('input[type=date]').fill('2030-10-15');
@@ -570,20 +524,17 @@ describe('de la invitación a la primera cita', () => {
     await movil.goto(`${servidores.panelUrl}/portal/#/configuracion`);
     await expect.poll(() => movil.locator('#servicios').getByLabel('Nombre').first().inputValue(), ESPERA).toBe('Limpieza facial');
     await movil.screenshot({ path: join(CAPTURAS, 'movil-3-configuracion.png'), fullPage: true });
-    // «⌂ Inicio › Configuración»: se vuelve al inicio del portal sin abrir el menú (Mariana, 20/11/2026).
-    const migas = movil.getByRole('navigation', { name: 'Dónde estás' });
     await movil.evaluate(() => { const g = globalThis as unknown as { scrollTo: (x: number, y: number) => void; document: { querySelector: (q: string) => { scrollTop: number } | null } }; g.scrollTo(0, 0); const m = g.document.querySelector('main'); if (m) m.scrollTop = 0; });
     await movil.screenshot({ path: join(CAPTURAS, 'movil-3b-configuracion-arriba.png') });
-    expect(await migas.innerText()).toContain('Configuración');
     // No se desborda en horizontal.
     const ancho = await movil.evaluate(() => {
       const g = globalThis as unknown as { document: { documentElement: { scrollWidth: number } }; innerWidth: number };
       return { scroll: g.document.documentElement.scrollWidth, ventana: g.innerWidth };
     });
     expect(ancho.scroll).toBeLessThanOrEqual(ancho.ventana + 1);
-    await migas.getByRole('link', { name: 'Inicio' }).click();
-    await expect.poll(() => movil.getByRole('heading', { name: 'Tu portal' }).isVisible(), ESPERA).toBe(true);
-    expect(movil.url()).toMatch(/#\/portal$/);
+    // Las direcciones de antes siguen llevando a su sitio.
+    await movil.goto(`${servidores.panelUrl}/portal/#/portal`);
+    await expect.poll(() => movil.url(), ESPERA).toMatch(/#\/inicio$/);
     await movil.close();
   });
 
@@ -623,7 +574,7 @@ describe('de la invitación a la primera cita', () => {
     const foto = join(CAPTURAS, 'horario.png');
     // Una foto de verdad (una captura de la propia página): el portal la abre, la achica y la sube.
     await portal.screenshot({ path: foto, clip: { x: 0, y: 0, width: 400, height: 240 } });
-    await portal.goto(`${servidores.panelUrl}/portal/#/`);
+    await portal.goto(`${servidores.panelUrl}/portal/#/asistente`);
     await portal.getByRole('button', { name: 'Nuevo chat' }).first().click();
     await portal.getByLabel('Adjuntar fotos o documentos').click();
     // El aviso de los datos de clientas va debajo del «+».
@@ -657,7 +608,7 @@ describe('de la invitación a la primera cita', () => {
     // Solo se mueve el contenido, no la página: la barra de arriba sigue ahí al saltar a una sección.
     const barraFija = async () => {
       expect(await portal.locator('html').evaluate((e) => { const h = e as unknown as { scrollHeight: number; clientHeight: number }; return h.scrollHeight - h.clientHeight; })).toBe(0);
-      expect((await portal.getByLabel('Tu perfil').boundingBox())!.y).toBeGreaterThanOrEqual(0);
+      expect((await portal.locator('[data-guia="menu"]:visible').boundingBox())!.y).toBeGreaterThanOrEqual(-70);
     };
     await barraFija();
     await portal.setViewportSize({ width: 1280, height: 900 });

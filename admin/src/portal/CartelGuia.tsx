@@ -59,7 +59,7 @@ export function Guia({
     if (app) app.inert = true;
     return () => {
       if (app) app.inert = false;
-      const vuelve = antes && antes !== document.body && antes.isConnected ? antes : document.querySelector<HTMLElement>('[aria-label="Tu perfil"]');
+      const vuelve = antes && antes !== document.body && antes.isConnected ? antes : document.querySelector<HTMLElement>('[aria-label^="Tu cuenta"], [aria-label="Abrir el menú"]');
       vuelve?.focus();
     };
   }, []);

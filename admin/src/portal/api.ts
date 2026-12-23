@@ -45,7 +45,7 @@ export interface Historial {
   alta: EstadoAlta;
   /** PC-23: qué recorridos de la guía ya terminó o saltó esta cuenta. */
   guia: GuiaVista;
-  negocio: { id: string; nombre: string; estado: string };
+  negocio: SesionPortal['negocio'];
   email: string;
 }
 

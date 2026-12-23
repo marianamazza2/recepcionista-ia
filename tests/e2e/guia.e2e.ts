@@ -53,7 +53,7 @@ async function entrar(c: CuentaPortal, viewport = PC): Promise<Page> {
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errores.push(e.message));
   await p.goto(`${servidores.panelUrl}/portal/`);
-  await p.getByLabel('Tu perfil').waitFor(ESPERA);
+  await p.locator('[data-guia="menu"]:visible').waitFor(ESPERA);
   return p;
 }
 
@@ -71,7 +71,7 @@ async function bienPuesto(p: Page, objetivo: string, pisar = false): Promise<voi
   expect(c.y).toBeGreaterThanOrEqual(0);
   expect(c.x + c.width).toBeLessThanOrEqual(v.width);
   expect(c.y + c.height).toBeLessThanOrEqual(v.height);
-  const o = (await p.locator(objetivo).first().boundingBox())!;
+  const o = (await p.locator(objetivo).filter({ visible: true }).first().boundingBox())!;
   expect(o.y, `${objetivo} se ve`).toBeLessThan(v.height - 40);
   expect(o.y + o.height, `${objetivo} se ve`).toBeGreaterThan(40);
   if (!pisar) {
@@ -121,7 +121,7 @@ describe('la guía de la primera vez (PC-23)', () => {
     await p.screenshot({ path: join(CAPTURAS, 'guia-pc-2.png') });
     await siguiente(p);
     await cartel(p, 'Agente y Portal').waitFor(ESPERA);
-    await bienPuesto(p, '[data-guia="selector"]');
+    await bienPuesto(p, '[data-guia="menu"]');
     await p.screenshot({ path: join(CAPTURAS, 'guia-pc-3.png') });
     await siguiente(p);
     await cartel(p, 'Lo que falta de tu alta').waitFor(ESPERA);
@@ -130,7 +130,7 @@ describe('la guía de la primera vez (PC-23)', () => {
     await p.screenshot({ path: join(CAPTURAS, 'guia-pc-4.png') });
     await p.getByRole('button', { name: 'Atrás' }).click();
     await cartel(p, 'Agente y Portal').waitFor(ESPERA);
-    await p.locator('[data-guia="selector"]').waitFor(ESPERA);
+    await p.locator('[data-guia="menu"]').waitFor(ESPERA);
     await siguiente(p);
     await p.getByRole('dialog').getByRole('button', { name: 'Empezar el alta' }).click();
     await p.getByText('Dime de qué sector es tu negocio.').waitFor(ESPERA);
@@ -160,10 +160,9 @@ describe('la guía de la primera vez (PC-23)', () => {
     const otro = await entrar(c);
     await otro.waitForTimeout(600);
     expect(await otro.getByRole('dialog').count()).toBe(0);
-    // A medias, en el círculo solo está la del chat.
-    await otro.getByRole('button', { name: 'Tu perfil' }).click();
-    expect(await otro.getByRole('menuitem', { name: 'Guía del portal' }).count()).toBe(0);
-    await otro.getByRole('menuitem', { name: 'Ver la guía' }).click();
+    // Se repite desde la cuenta: con el alta a medias, la del Asistente.
+    await otro.getByRole('button', { name: /^Tu cuenta/ }).click();
+    await otro.getByRole('button', { name: 'Ver la guía otra vez' }).click();
     await cartel(otro, 'Habla con tu agente').waitFor(ESPERA);
   });
 
@@ -186,15 +185,15 @@ describe('la guía de la primera vez (PC-23)', () => {
         expect(await p.getByRole('dialog').textContent()).toContain(`${i + 1} de 5`);
         await p.locator(objetivo).waitFor(ESPERA);
         await bienPuesto(p, objetivo, true);
-        // La barra de arriba no se va al buscar la sección.
-        expect((await p.getByLabel('Tu perfil').boundingBox())!.y, titulo).toBeGreaterThanOrEqual(0);
+        // Al buscar la sección se mueve el contenido, no la página (en el móvil, la fila de arriba se esconde al bajar: PC-25).
+        if (nombre === 'pc') expect((await p.locator('[data-guia="menu"]:visible').boundingBox())!.y, titulo).toBeGreaterThanOrEqual(0);
         await p.screenshot({ path: join(CAPTURAS, `guia-portal-${nombre}-${i + 1}.png`) });
         if (i < 4) await siguiente(p);
       }
       await p.getByRole('button', { name: 'Terminar' }).click();
       await expect.poll(() => vista(c), ESPERA).toEqual({ e: true, p: true });
-      await p.getByRole('button', { name: 'Tu perfil' }).click();
-      await p.getByRole('menuitem', { name: 'Guía del portal' }).click();
+      await p.getByRole('button', { name: nombre === 'pc' ? /^Tu cuenta/ : 'Abrir el menú' }).click();
+      await p.getByRole('button', { name: 'Ver la guía otra vez' }).click();
       await cartel(p, 'Tu agenda').waitFor(ESPERA);
     }
   });

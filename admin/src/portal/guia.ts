@@ -37,26 +37,26 @@ export function pasosDe(recorrido: Recorrido, alta: Alta): Paso[] {
   if (recorrido === 'entrada') {
     return [
       {
-        ruta: '',
+        ruta: 'asistente',
         objetivo: ['[data-guia="caja"]'],
         titulo: 'Habla con tu agente',
         texto: 'Escribe aquí como en cualquier chat. Le cuentas cómo es tu negocio y él lo carga por ti, sin formularios. Antes de guardar nada, te enseña un resumen.',
       },
       {
-        ruta: '',
+        ruta: 'asistente',
         objetivo: ['[data-guia="sugerencias"]'],
         titulo: '¿No sabes por dónde empezar?',
         texto: 'Toca una de estas sugerencias y el agente te va preguntando lo que necesita.',
       },
       {
-        ruta: '',
-        objetivo: ['[data-guia="selector"]', '[data-guia="menu"]'],
+        ruta: 'asistente',
+        objetivo: ['[data-guia="menu"]'],
         titulo: 'Agente y Portal',
         texto: 'En Agente, hablas. En Portal, ves todo lo que vas cargando y lo cambias a mano cuando quieras.',
         textoMovil: 'Abre este menú para pasar de Agente a Portal. En Agente, hablas. En Portal, ves todo lo que vas cargando y lo cambias a mano cuando quieras.',
       },
       {
-        ruta: 'portal',
+        ruta: 'inicio',
         objetivo: ['[data-guia="alta"]'],
         titulo: alta.terminada ? 'Tu alta' : 'Lo que falta de tu alta',
         texto: alta.terminada

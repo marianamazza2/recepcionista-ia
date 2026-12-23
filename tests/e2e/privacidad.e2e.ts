@@ -136,9 +136,9 @@ describe('Privacidad', () => {
 
   it('2. el negocio lo ve en su portal', async () => {
     await entrar(portal, `${servidores.panelUrl}/portal/`, EMAIL_NEGOCIO);
-    await expect.poll(() => portal.getByRole('link', { name: 'Portal', exact: true }).isVisible(), ESPERA).toBe(true);
-    await portal.goto(`${servidores.panelUrl}/portal/#/portal`);
-    await portal.getByRole('navigation', { name: 'Secciones del portal' }).getByRole('link', { name: 'Privacidad' }).click();
+    await expect.poll(() => portal.getByRole('link', { name: 'Inicio', exact: true }).isVisible(), ESPERA).toBe(true);
+    await portal.goto(`${servidores.panelUrl}/portal/#/configuracion`);
+    await portal.getByRole('link', { name: /^Privacidad/ }).click();
     const tabla = portal.getByRole('table', { name: 'Accesos a conversaciones' });
     await expect.poll(() => tabla.locator('tbody tr').count(), ESPERA).toBe(2);
     expect(await tabla.textContent()).toContain(EMAIL_PANEL);
