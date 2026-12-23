@@ -12,6 +12,7 @@
 
 import { cuerpoDe } from '../cuerpo';
 import { ErrorApi } from '../error-api';
+import type { GuiaVista } from './guia';
 
 export interface SesionPortal {
   sessionToken: string;
@@ -42,6 +43,8 @@ export interface Historial {
   /** PC-19: «Buenas tardes, Clínica Aurora. ¿En qué te puedo ayudar?», con la hora del negocio. */
   saludo: string;
   alta: EstadoAlta;
+  /** PC-23: qué recorridos de la guía ya terminó o saltó esta cuenta. */
+  guia: GuiaVista;
   negocio: { id: string; nombre: string; estado: string };
   email: string;
 }

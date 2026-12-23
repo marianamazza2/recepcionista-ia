@@ -150,6 +150,14 @@ pantalla.
     sus citas por venir (PL-10). La fecha del contrato (PL-01) está en
     «Publicar» y solo se edita con `ver: panel`. El texto para su web (PL-07)
     sale de la API, no del código. «Derivaciones» enseña solo el motivo (PL-12).
+19. **La guía de la primera vez (PC-23)**: `src/portal/guia.ts` (los carteles,
+    cuándo salen y dónde se colocan; puro, con `tests/guia.test.ts`) y
+    `src/portal/CartelGuia.tsx` (el cartel). Señala por `data-guia` (el marco
+    del portal) o por el `id` de una sección de la ficha: si cambiás uno de
+    esos, cambialo también en `guia.ts`. Lo visto se guarda en la cuenta
+    (`POST /api/portal/guia`), nunca en el navegador. Para llevar una sección
+    a la vista se mueve `main`, no `scrollIntoView`, que esconde la barra de
+    arriba. Su aspecto es provisional hasta el rediseño.
 
 ## Tests
 

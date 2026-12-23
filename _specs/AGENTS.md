@@ -7,6 +7,7 @@ adapta a estos documentos, no al revés.
 |---|---|
 | `mazzmkt-recepcionista-ia-spec.md` | **El maestro.** Alcance del MVP, arquitectura de 4 capas, modelo de datos, herramientas, interfaz de adaptadores, requisitos no funcionales y plan de fases. Las secciones se citan como "maestro §N" |
 | `fase-N-*.md` | Spec de ejecución de cada fase: objetivo, Definition of Done, tareas numeradas (N.1, N.2…), fuera de alcance, orden de trabajo y prompt de arranque |
+| `guia-primera-vez.md` | La guía de carteles del portal (PC-23), con su plan de pruebas |
 | `decisiones-producto.md` | **Fuente de verdad de las reglas de negocio**, en lenguaje de producto. Se sube a GitHub a propósito |
 
 ## Los códigos de decisión

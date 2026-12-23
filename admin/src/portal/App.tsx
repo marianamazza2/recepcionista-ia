@@ -22,6 +22,9 @@
 //     negocio en negrita, su email y la lupa para buscar chats; Agente y
 //     Portal; la raya; el historial; y «Nuevo chat» abajo del todo.
 //
+//   · La primera vez, una guía de carteles (PC-23; guia.ts y CartelGuia.tsx), que se
+//     repite desde el círculo. Qué señala: los `data-guia` de este marco.
+//
 //   #/invitacion/:token   crear la cuenta con el enlace (PC-02)
 //   #/                    un chat nuevo: el saludo y las sugerencias
 //   #/chat/:id            un chat del historial
@@ -37,6 +40,8 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { api, alCambiarSesion, guardarSesion, salir, sesionGuardada, type ChatResumido, type Historial, type SesionPortal } from './api';
 import { Chat } from './Chat';
 import { CrearCuenta, Entrar } from './Entrar';
+import { Guia } from './CartelGuia';
+import { recorridoQueToca, type GuiaVista, type Recorrido } from './guia';
 import { esPedido, NOMBRE_SECCION, PEDIDOS, SECCIONES_ALTA, sugerencias, VACIO, type Pedido, type SeccionAlta } from './pedir';
 import type { Negocio } from '../api';
 import { ProveedorNegocio } from '../negocio-api';
@@ -70,11 +75,17 @@ function Dentro({ sesion, ruta }: { sesion: SesionPortal; ruta: string[] }) {
   const [historial, setHistorial] = useState<Historial | null>(null);
   const [errorHistorial, setErrorHistorial] = useState<string | null>(null);
   const [menuMovil, setMenuMovil] = useState(false);
+  const alEntrar = useRef<{ entradaVista: boolean; terminada: boolean } | null>(null);
+  const [guia, setGuia] = useState<Recorrido | null>(null);
+  /** Lo visto en esta visita: aunque falle la API, no vuelve a salir hasta la próxima. */
+  const [vistaAhora, setVistaAhora] = useState<Partial<GuiaVista>>({});
 
   const cargarHistorial = () =>
     api<Historial>('GET', 'chats').then(
       (h) => {
         setHistorial(h);
+        // Cómo estaba al entrar: decide qué guía toca en esta visita (PC-23).
+        alEntrar.current ??= { entradaVista: h.guia.entrada, terminada: h.alta.terminada };
         // El nombre del negocio, al día: si se cambia, el círculo y el menú lo enseñan sin volver a entrar.
         guardarSesion({ ...sesion, alta: h.alta, negocio: { ...sesion.negocio, nombre: h.negocio.nombre } });
       },
@@ -115,6 +126,19 @@ function Dentro({ sesion, ruta }: { sesion: SesionPortal; ruta: string[] }) {
     pedirAlAgente: (p: Pedido) => ir(`nuevo/${p}`),
   };
 
+  // PC-23: la guía sale sola la primera vez. Se guarda en la cuenta, no en el navegador.
+  useEffect(() => {
+    if (guia || !historial || !alEntrar.current) return;
+    setGuia(recorridoQueToca({ vista: { ...historial.guia, ...vistaAhora }, terminada: historial.alta.terminada, pantalla, alEntrar: alEntrar.current }));
+  }, [guia, historial, vistaAhora, pantalla]);
+  const cerrarGuia = (p?: Pedido) => {
+    if (!guia) return;
+    api('POST', 'guia', { recorrido: guia }).catch(() => undefined);
+    setVistaAhora((v) => ({ ...v, [guia]: true }));
+    setGuia(null);
+    if (p) ir(`nuevo/${p}`);
+  };
+
   const alta = historial?.alta ?? sesion.alta;
   const pedido = pantalla === 'nuevo' && esPedido(ruta[1]) ? ruta[1] : undefined;
 
@@ -148,7 +172,7 @@ function Dentro({ sesion, ruta }: { sesion: SesionPortal; ruta: string[] }) {
           <>
             <VolverAlInicio aqui="Agenda" />
             {n.profesionales.filter((p) => p.activo).length === 0 ? <Pidelo seccion="profesionales" /> : null}
-            <Agenda negocio={n} />
+            <div data-guia="agenda"><Agenda negocio={n} /></div>
           </>
         ) : pantalla === 'configuracion' ? (
           <>
@@ -192,7 +216,7 @@ function Dentro({ sesion, ruta }: { sesion: SesionPortal; ruta: string[] }) {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex h-14 shrink-0 items-center gap-2 px-3">
           <div className="flex w-24 items-center">
-            <button type="button" aria-label="Abrir el menú" className="rounded-lg p-2 text-slate-600 hover:bg-slate-200/60 md:hidden" onClick={() => setMenuMovil(true)}>
+            <button type="button" aria-label="Abrir el menú" data-guia="menu" className="rounded-lg p-2 text-slate-600 hover:bg-slate-200/60 md:hidden" onClick={() => setMenuMovil(true)}>
               <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M3 6h14M3 10h14M3 14h14" /></svg>
             </button>
           </div>
@@ -202,13 +226,15 @@ function Dentro({ sesion, ruta }: { sesion: SesionPortal; ruta: string[] }) {
           </div>
           <div className="flex-1 md:hidden" />
           <div className="flex w-24 justify-end">
-            <MenuPerfil sesion={sesion} />
+            <MenuPerfil sesion={sesion} altaTerminada={alta.terminada} verGuia={setGuia} />
           </div>
         </header>
-        <main className={`min-h-0 flex-1 ${vista === 'agente' ? '' : 'overflow-y-auto'}`}>
+        {/* Con la guía abierta, sitio abajo en el móvil para que el cartel no tape la última sección. */}
+        <main className={`min-h-0 flex-1 ${vista === 'agente' ? '' : 'overflow-y-auto'} ${guia && vista === 'portal' ? 'max-md:pb-[60vh]' : ''}`}>
           {vista === 'agente' ? contenido : <div className="mx-auto max-w-6xl px-4 py-6">{contenido}</div>}
         </main>
       </div>
+      {guia ? <Guia key={guia} recorrido={guia} alta={alta} cerrar={cerrarGuia} /> : null}
     </div>
   );
 }
@@ -244,7 +270,7 @@ function Selector({ vista }: { vista: 'agente' | 'portal' }) {
   const boton = (activo: boolean) =>
     `rounded-full px-4 py-1.5 text-sm font-medium transition ${activo ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`;
   return (
-    <nav className="flex rounded-full bg-slate-200/70 p-1" aria-label="Agente o portal">
+    <nav className="flex rounded-full bg-slate-200/70 p-1" aria-label="Agente o portal" data-guia="selector">
       <a href="#/" className={boton(vista === 'agente')} aria-current={vista === 'agente' ? 'page' : undefined}>Agente</a>
       <a href="#/portal" className={boton(vista === 'portal')} aria-current={vista === 'portal' ? 'page' : undefined}>Portal</a>
     </nav>
@@ -269,7 +295,7 @@ function Circulo({ nombre }: { nombre: string }) {
   );
 }
 
-function MenuPerfil({ sesion }: { sesion: SesionPortal }) {
+function MenuPerfil({ sesion, altaTerminada, verGuia }: { sesion: SesionPortal; altaTerminada: boolean; verGuia: (r: Recorrido) => void }) {
   const [abierto, setAbierto] = useState(false);
   const caja = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -294,6 +320,10 @@ function MenuPerfil({ sesion }: { sesion: SesionPortal }) {
       {abierto ? (
         <div role="menu" aria-label="Tu cuenta" className="absolute right-0 top-11 z-40 w-64 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-lg">
           <CuentaYAjustes sesion={sesion} />
+          {/* PC-23: volver a ver la guía. La del portal, cuando hay algo que enseñar. */}
+          {(altaTerminada ? ([['entrada', 'Guía del chat'], ['portal', 'Guía del portal']] as const) : ([['entrada', 'Ver la guía']] as const)).map(([r, texto]) => (
+            <button key={r} role="menuitem" type="button" className={opcion} onClick={() => { setAbierto(false); verGuia(r); }}><IconoGuia />{texto}</button>
+          ))}
           <div className="my-1 border-t border-slate-100" />
           <button role="menuitem" type="button" className={opcion} onClick={() => void salir()}><IconoSalir />Cerrar sesión</button>
         </div>
@@ -645,7 +675,7 @@ function InicioPortal({ negocio: n, alta }: { negocio: Negocio; alta: { terminad
           Aquí ves y cambias todo lo de tu recepcionista: a mano, en <a className="underline" href="#/configuracion">Configuración</a>, o pidiéndoselo al agente.
         </p>
       </div>
-      <section className="tarjeta" aria-label="Tu alta">
+      <section className="tarjeta" aria-label="Tu alta" data-guia="alta">
         <h2 className="text-base font-semibold">{alta.terminada ? 'Tu alta está completa' : 'Tu alta'}</h2>
         {!alta.terminada ? <p className="mt-1 text-sm text-slate-500">Puedes hacerla en el orden que quieras.</p> : null}
         <ul className="mt-4 divide-y divide-slate-100">
@@ -710,6 +740,15 @@ function IconoAjustes() {
     <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0 text-slate-500" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 0 1 1.37.49l1.296 2.247a1.125 1.125 0 0 1-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 0 1 0 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 0 1-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 0 1-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 0 1-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 0 1-1.369-.49l-1.297-2.247a1.125 1.125 0 0 1 .26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 0 1 0-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 0 1-.26-1.43l1.297-2.247a1.125 1.125 0 0 1 1.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28Z" />
       <path d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z" />
+    </svg>
+  );
+}
+
+function IconoGuia() {
+  return (
+    <svg viewBox="0 0 20 20" className="h-[18px] w-[18px] shrink-0 text-slate-500" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="10" cy="10" r="7" />
+      <path d="M7.9 7.9a2.1 2.1 0 1 1 3.2 1.8c-.7.4-1.1.8-1.1 1.6M10 13.9v.1" />
     </svg>
   );
 }

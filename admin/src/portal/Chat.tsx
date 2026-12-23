@@ -190,10 +190,10 @@ export function Chat({ chatId, saludo, sugerencias, mensajeInicial, alCrear, alR
       <div className="flex h-full flex-col items-center justify-end px-4 pb-4 md:justify-center md:pb-24">
         <Saludo saludo={saludo} />
         <div className="flex w-full max-w-3xl flex-col">
-          {caja}
+          <div data-guia="caja">{caja}</div>
           {error ? <div className="mt-3"><Aviso error={error} /></div> : null}
           {sugerencias.length > 0 ? (
-            <ul className="order-first mb-3 space-y-1 md:order-none md:mb-0 md:mt-6" aria-label="Sugerencias">
+            <ul className="order-first mb-3 space-y-1 md:order-none md:mb-0 md:mt-6" aria-label="Sugerencias" data-guia="sugerencias">
               {sugerencias.map((p) => (
                 <li key={p}>
                   <button type="button" className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[15px] text-slate-600 hover:bg-slate-200/50" onClick={() => mandar(PEDIDOS[p].mensaje)}>

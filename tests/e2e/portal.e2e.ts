@@ -253,6 +253,9 @@ describe('de la invitación a la primera cita', () => {
     await portal.getByLabel('Código del email').fill(codigoDelEmail());
     await portal.getByRole('button', { name: 'Crear mi cuenta' }).click();
     await expect.poll(() => portal.getByLabel('Escribe tu mensaje').isVisible(), ESPERA).toBe(true);
+    // PC-23: la primera vez sale la guía; aquí se salta (entera, en guia.e2e.ts).
+    await portal.getByRole('dialog', { name: 'Habla con tu agente' }).waitFor(ESPERA);
+    await portal.getByRole('button', { name: 'Saltar' }).click();
     // PC-19: la pantalla de inicio saluda con el nombre del negocio (a las
     // 10:00, buenos días) y el portal está disponible desde el principio.
     await expect.poll(() => portal.getByRole('heading', { name: `Buenos días, ${NOMBRE}` }).isVisible(), ESPERA).toBe(true);
@@ -315,7 +318,12 @@ describe('de la invitación a la primera cita', () => {
     expect(await portal.textContent('body')).toContain('preguntas frecuentes');
     expect(await portal.textContent('body')).toContain('El chat en tu web');
     // El inicio del portal: el alta completa (PC-18).
+    // PC-23: la guía del portal espera a que salga del chat donde terminó el alta.
+    expect(await portal.getByRole('dialog').count()).toBe(0);
     await portal.getByRole('link', { name: 'Portal', exact: true }).click();
+    await portal.getByRole('dialog', { name: 'Tu agenda' }).waitFor(ESPERA);
+    await portal.getByRole('button', { name: 'Saltar' }).click();
+    await portal.goto(`${servidores.panelUrl}/portal/#/portal`);
     await expect.poll(() => portal.getByRole('heading', { name: 'Tu alta está completa' }).isVisible(), ESPERA).toBe(true);
     await portal.screenshot({ path: join(CAPTURAS, '5-portal-portada.png'), fullPage: true });
 
@@ -438,7 +446,7 @@ describe('de la invitación a la primera cita', () => {
     await expect.poll(() => cuenta.isVisible(), ESPERA).toBe(true);
     expect(await cuenta.innerText()).toContain(EMAIL_CLIENTE);
     expect(await portal.getByRole('menu').innerText()).toContain('Ajustes');
-    expect(await portal.getByRole('menuitem').allInnerTexts()).toEqual(['Cerrar sesión']);
+    expect(await portal.getByRole('menuitem').allInnerTexts()).toEqual(['Guía del chat', 'Guía del portal', 'Cerrar sesión']); // PC-23: se repiten desde aquí
     expect(await portal.getByRole('dialog').count()).toBe(0);
     await portal.screenshot({ path: join(CAPTURAS, '12b-portal-cuenta.png') });
     expect(portal.url()).toBe(aqui);

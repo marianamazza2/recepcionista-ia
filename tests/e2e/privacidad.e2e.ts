@@ -62,6 +62,8 @@ beforeAll(async () => {
   const i = await invitacionPorToken(sql, token);
   if (!i.ok) throw new Error('invitación');
   await crearCuentaConInvitacion(sql, i.invitacion, await hashPassword(PASSWORD));
+  // La guía de la primera vez (PC-23) se prueba en guia.e2e.ts.
+  await sql`update portal.cuentas set guia_entrada_at = now(), guia_portal_at = now() where business_id = ${N.businessId}`;
 
   const [maria] = await sql<{ id: string }[]>`
     insert into public.customers (business_id, telefono, nombre, email) values (${N.businessId}, '+34600555111', 'María Quintanilla', 'maria.q@ejemplo.test') returning id`;

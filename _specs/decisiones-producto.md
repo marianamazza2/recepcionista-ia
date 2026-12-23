@@ -1501,7 +1501,7 @@ escribe el spec de la fase, ella lo aprueba y entonces se construye.
 | PC-22 | Tope del chat del portal | El chat del portal (el alta y los cambios de después) tiene **su propio tope al mes**, aparte del de las clientas. De serie, **5 US$** (unos 100 mensajes). Al 80 %, aviso a Mariana; al llegar, el chat se pausa hasta el mes siguiente y **Configuración a mano sigue funcionando** | Sí (lo cambia Mariana) | ✅ decidida 23/11/2026 |
 | PC-15 | Proveedor de email antes del primer cliente | Se elige y se conecta **antes de mandar el primer enlace a un cliente real** (la cuenta se confirma con un código al email) | — | ✅ decidida 18/11/2026 |
 | PC-16 | Dónde ve el negocio sus citas | Una **agenda visual en su portal**, en esta fase: el día con una columna por profesional y la semana; pinchar un hueco para cargar una cita y una cita para verla o cancelarla. La agenda del panel interno pasa a ser igual de visual. Su Google Calendar, en la Fase 7; su programa de gestión, cuando un cliente lo traiga | — | ✅ decidida 18/11/2026 |
-| PC-23 | Guía para quien entra por primera vez | Propuesta: carteles cortos en dos momentos, al entrar por primera vez (4) y al terminar el alta (5); se pueden saltar y volver a ver | — | ⚠️ por confirmar (23/12/2026) |
+| PC-23 | Guía para quien entra por primera vez | Carteles cortos en dos momentos: al entrar por primera vez (4) y al terminar el alta (5). Se pueden saltar y volver a ver desde el círculo | — | ✅ decidida 23/12/2026 |
 
 ### PC-01 · Dos altas distintas · ✅ decidida el 05/11/2026
 
@@ -1940,14 +1940,14 @@ tiene una foto, lo que sea, lo tira ahí.»* Aceptó las seis propuestas:
    el agente ve datos de personas que no son del negocio (una lista de
    clientas, un historial), no los usa y lo avisa.
 
-### PC-23 · Guía para quien entra por primera vez · ⚠️ por confirmar (23/12/2026)
+### PC-23 · Guía para quien entra por primera vez · ✅ decidida el 23/12/2026
 
 **Problema.** Quien entra por primera vez ve un chat vacío con sugerencias. Nadie le
 explica qué es cada parte ni qué viene después.
 *Ejemplo:* Aurora entra, carga sus servicios y cierra. No sabe que hay una agenda,
 ni dónde se cargan los festivos.
-**Idea de Mariana:** carteles que van apareciendo y guían, 1, 2, 3.
-**Propuesta.** Dos recorridos cortos, cada uno en el momento en que sirve:
+**Regla (idea de Mariana: carteles que van apareciendo y guían, 1, 2, 3).** Dos
+recorridos cortos, cada uno en el momento en que sirve:
 - **Al entrar por primera vez (4 carteles):** el chat (aquí cargas tu negocio
   hablando) · los botones de sugerencias · «Agente | Portal» · la lista de lo que
   falta. Termina en «Empezar el alta».
@@ -1956,8 +1956,20 @@ ni dónde se cargan los festivos.
 - Con «Siguiente», «Atrás» y «Saltar». Sale una vez por cuenta (se guarda en la
   cuenta, no en el navegador) y se repite desde el círculo de arriba a la derecha.
 - Texto fijo: no gasta IA. En el móvil también, con los carteles abajo.
-**Alternativa.** Un solo recorrido con todo al entrar: se ve entero de una vez, pero
-son 9 carteles seguidos y señala pantallas todavía vacías.
+
+**Cómo se comporta en los casos raros** (detalle de construcción, 23/12/2026):
+- **Cuenta como vista** al terminarla o al saltarla. Si se cierra la pestaña a mitad,
+  vuelve a salir desde el principio la próxima vez.
+- **Dos personas con la misma cuenta:** es una sola guía. Cuando una la termina o la
+  salta, a la otra ya no le sale; la puede abrir desde el círculo.
+- **Cuentas que ya existían:** no les sale la de entrada. La del final les sale solo si
+  terminan el alta después de este cambio.
+- **La del final no tapa el chat:** espera a que salga de la conversación en la que
+  terminó el alta, para que pueda leer el mensaje de cierre.
+- **Nunca las dos seguidas** en la misma visita si el alta ya estaba terminada al entrar.
+- **Si lo que señala no está en pantalla,** el cartel sale igual, en el centro.
+- **Que Mariana mire el negocio en su panel** no la marca: el panel no usa la cuenta
+  del cliente.
 
 ### PC-22 · Tope del chat del portal · ✅ decidida el 23/11/2026
 

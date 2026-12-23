@@ -46,9 +46,12 @@ import {
   cuentaPorEmail,
   estadoDelAlta,
   guardarCodigoPortal,
+  guiaDeLaCuenta,
   invitacionPorToken,
+  marcarGuiaVista,
   mensajesDelChat,
   ocultarChat,
+  RECORRIDOS_GUIA,
   renombrarChat,
   sesionPorToken,
   type SesionPortal,
@@ -106,6 +109,8 @@ export function createPortalApi(deps: PortalDeps): (req: Request, ctx: ContextoP
       negocio: { id: n.id, nombre: n.nombre, estado: n.estado },
       // PC-19 (Fase 9b): el portal se ve siempre; esto le dice qué falta del alta.
       alta: { seccion: alta.seccion, terminada: alta.terminadaAt !== null, hechas: alta.seccionesHechas, faltan: alta.faltan },
+      // PC-23: qué recorridos de la guía ya terminó o saltó esta cuenta.
+      guia: await guiaDeLaCuenta(deps.sql, sesion.businessId, sesion.cuentaId),
     };
   }
 
@@ -211,6 +216,16 @@ export function createPortalApi(deps: PortalDeps): (req: Request, ctx: ContextoP
       if (ruta === 'yo') {
         if (req.method !== 'GET') return json({ error: 'metodo_no_permitido' }, 405);
         return json(await yo(sesion));
+      }
+
+      // PC-23: la guía se terminó o se saltó. La cuenta sale de la sesión, nunca del cuerpo.
+      if (ruta === 'guia') {
+        if (req.method !== 'POST') return json({ error: 'metodo_no_permitido' }, 405);
+        const pedido = new Entrada(await leerJson(req)).texto('recorrido', 'el recorrido', 20);
+        const recorrido = RECORRIDOS_GUIA.find((r) => r === pedido);
+        if (!recorrido) return json({ error: 'no_valido', mensaje: 'Esa guía no existe.' }, 400);
+        await marcarGuiaVista(deps.sql, sesion.businessId, sesion.cuentaId, recorrido, deps.now?.());
+        return json({ vista: true });
       }
 
       // --- Los chats del portal (PC-17, PC-19) ------------------------------------------
