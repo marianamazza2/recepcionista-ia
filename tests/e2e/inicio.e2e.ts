@@ -225,7 +225,7 @@ it('sin información, cada tarjeta sigue en su sitio y dice qué saldrá ahí', 
   expect(errores).toEqual([]);
 });
 
-it('al entrar, Tiqsi suena una vez y acaba sonriendo; con «menos movimiento», ya está así (PC-29)', async () => {
+it('al entrar, Tiqsi suena una vez y acaba recta y sonriendo; con «menos movimiento», ya está así (PC-29)', async () => {
   for (const ancho of [1360, 390]) {
     const p = await conDatos(ancho, () => LLENO, 'no-preference');
     const tiqsi = p.locator('.tq-banda .tq-mascota');
@@ -238,7 +238,7 @@ it('al entrar, Tiqsi suena una vez y acaba sonriendo; con «menos movimiento», 
       window.timbre ??= e.getAnimations({ subtree: true });
       for (const a of window.timbre) { a.pause(); a.currentTime = ${ms}; }
       const s = getComputedStyle(e.querySelector('.tq-timbre__sonrisa'));
-      return { inclinada: !['none', 'matrix(1, 0, 0, 1, 0, 0)'].includes(getComputedStyle(e.querySelector('.tq-timbre')).transform), sonrisa: Number(s.opacity) * (1 - parseFloat(s.strokeDashoffset)) };
+      return { inclinada: Math.abs(e.querySelector('.tq-timbre').getScreenCTM().b) > 0.001, sonrisa: Number(s.opacity) * (1 - parseFloat(s.strokeDashoffset)) };
     })()`) as Promise<{ inclinada: boolean; sonrisa: number }>;
     for (const ms of [0, 410, 500, 700, 1160, 1600, 1800, 2150]) {
       const e = await en(ms);

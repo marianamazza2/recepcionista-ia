@@ -133,7 +133,7 @@ export function useAncho(minimo: number): boolean {
 /**
  * La mascota: un timbre de recepción con pantalla de robot (PC-29). «noche» es
  * la de la banda del Inicio: al aparecer suena dos veces, como un timbre que
- * avisa, y se le dibuja la sonrisa (sin movimiento, sale ya sonriendo); «cargando» se balancea junto a «Guardando».
+ * avisa, queda recta y se le dibuja la sonrisa (sin movimiento, sale ya sonriendo); «cargando» se balancea junto a «Guardando».
  */
 export function Mascota({ tam, tipo = 'normal' }: { tam: number; tipo?: 'normal' | 'noche' | 'cargando' }) {
   const cuerpo = (
@@ -154,12 +154,10 @@ export function Mascota({ tam, tipo = 'normal' }: { tam: number; tipo?: 'normal'
   return (
     <svg className={`tq-mascota ${tipo === 'cargando' ? 'tq-mascota--cargando' : ''}`} viewBox="12 24 216 216" width={tam} height={tam} fill="currentColor" aria-hidden="true">
       {tipo === 'noche' ? (
-        <g transform="rotate(-7 26 190)">
-          <g className="tq-timbre">
-            {cuerpo}
-            {ojos}
-            <path className="tq-timbre__sonrisa" pathLength={1} d="M107 153Q120 168 133 153" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
-          </g>
+        <g className="tq-timbre">
+          {cuerpo}
+          {ojos}
+          <path className="tq-timbre__sonrisa" pathLength={1} d="M107 153Q120 168 133 153" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
         </g>
       ) : (
         <>
