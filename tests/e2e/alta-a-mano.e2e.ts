@@ -4,7 +4,8 @@
 // Un cliente que entra por primera vez y no usa el Asistente: desde el Inicio
 // va a Configuración, rellena los cinco pasos, los ve hechos sin recargar y lo
 // envía a revisión. Además, el Inicio a medias en todos los anchos, los pasos
-// plegados del móvil y la ayuda del menú (ratón, teclado, Esc y táctil).
+// plegados del móvil y la ayuda del menú (ratón, teclado, Esc y táctil). Y
+// «Completar» un paso con el Asistente, dato a dato (PC-36).
 // Negocio inventado y modelo simulado: sin coste.
 // =============================================================================
 
@@ -21,12 +22,30 @@ import { createSql } from '../../src/db/client.js';
 import { abrirSesion, crearCuentaConInvitacion, crearInvitacion, invitacionPorToken } from '../../src/db/portal.js';
 import { construirPortal } from '../../src/dev/panel-build.js';
 import { iniciarServidores } from '../../src/dev/server.js';
-import { ModeloSimulado } from '../helpers/modelo-simulado.js';
+import { herramientas, ModeloSimulado, texto } from '../helpers/modelo-simulado.js';
 
 const sql = createSql(undefined, { max: 6 });
 const ESPERA = { timeout: 10_000 };
 const CAPTURAS = process.env.PORTAL_CAPTURAS ?? join(tmpdir(), 'recepcionista-portal-e2e');
 const puerto = 5500 + Math.floor(Math.random() * 90);
+// Solo lo usa la prueba de PC-36: una vez en el ordenador y otra en el móvil.
+const BIENVENIDA = 'Te damos la bienvenida, Clínica Brisa. Vamos a comenzar configurando los datos del local. Dime el nombre de tu empresa. Ahora mismo tengo «Clínica Brisa»: ¿lo dejo así?';
+const modelo = new ModeloSimulado([
+  texto(BIENVENIDA),
+  texto('¿Cuál es la dirección del local?'),
+  herramientas({
+    name: 'proponer_resumen',
+    input: {
+      seccion: 'negocio',
+      titulo: 'Los datos del local',
+      lineas: [['Nombre', 'Clínica Brisa'], ['Dirección', 'Calle Mayor 12, 08001 Barcelona'], ['Teléfono', '910 000 123'], ['Sector', 'Estética'], ['Zona horaria', 'Madrid']].map(([etiqueta, valor]) => ({ etiqueta, valor })),
+    },
+  }),
+  texto('¿Está todo bien?'),
+  herramientas({ name: 'guardar_negocio', input: { nombre: 'Clínica Brisa', direccion: 'Calle Mayor 12, 08001 Barcelona', telefono: '910000123', sector: 'Estética', zona_horaria: 'Europe/Madrid' } }),
+  texto('Ya tenemos los datos del local. ¿Quieres que continuemos con los servicios?'),
+  texto(BIENVENIDA),
+]);
 let servidores: Awaited<ReturnType<typeof iniciarServidores>>;
 let navegador: Browser;
 let id: string;
@@ -60,7 +79,7 @@ const alInicio = (p: Page) => p.getByRole('link', { name: 'Inicio', exact: true 
 beforeAll(async () => {
   mkdirSync(CAPTURAS, { recursive: true });
   await construirPortal();
-  servidores = await iniciarServidores({ sql, model: new ModeloSimulado([]), settings: AJUSTES_DE_SERIE, email: new EmailDePrueba({ silencioso: true }), apiPort: puerto, demoPort: puerto + 100, panelPort: puerto + 300, auth: null });
+  servidores = await iniciarServidores({ sql, model: modelo, settings: AJUSTES_DE_SERIE, email: new EmailDePrueba({ silencioso: true }), apiPort: puerto, demoPort: puerto + 100, panelPort: puerto + 300, auth: null });
   navegador = await chromium.launch({ channel: 'chrome', headless: true });
 }, 120_000);
 beforeEach(async () => {
@@ -139,6 +158,40 @@ it('se rellena entero en Configuración, los pasos se marcan solos y se envía a
     if (ancho === 390) await foto(p, 'movil-enviada');
   }
   await p.context().close();
+}, 60_000);
+
+it('«Completar» abre el Asistente en ese paso, y al guardarlo queda hecho en el Inicio (PC-36)', async () => {
+  const p = await abrir({ viewport: { width: 1360, height: 900 } });
+  await pasos(p).getByRole('link', { name: 'Completar Tu negocio' }).click();
+  const respuesta = (q: Page, t: string) => q.locator('[data-rol=asistente]').filter({ hasText: t }).waitFor(ESPERA);
+  const escribir = async (t: string) => {
+    await p.getByLabel('Escribe tu mensaje').fill(t);
+    await p.keyboard.press('Enter');
+  };
+  await respuesta(p, 'Dime el nombre de tu empresa');
+  await foto(p, 'completar-1');
+  // Lo que se manda es el paso que pulsó, y el guion llega con sus preguntas.
+  expect(JSON.stringify(modelo.peticiones.at(-1)!.messages)).toContain('Quiero cargar los datos de mi negocio.');
+  await escribir('Sí, déjalo así');
+  await respuesta(p, '¿Cuál es la dirección del local?');
+  await escribir('Calle Mayor 12, 08001 Barcelona');
+  await p.getByRole('button', { name: 'Sí, guardar' }).click(ESPERA);
+  await respuesta(p, '¿Quieres que continuemos con los servicios?');
+  await foto(p, 'completar-2');
+  expect((await sql<{ d: string }[]>`select direccion d from public.businesses where id = ${id}`)[0]!.d).toBe('Calle Mayor 12, 08001 Barcelona');
+  await alInicio(p);
+  await banda(p).getByRole('heading', { name: 'Te quedan 4 de los 5 pasos' }).waitFor(ESPERA);
+  await pasos(p).getByRole('link', { name: 'Cambiar Tu negocio' }).waitFor(ESPERA);
+  await foto(p, 'completar-3');
+  await p.context().close();
+
+  await sql`update portal.alta set secciones_hechas = '{}' where business_id = ${id}`;
+  const m = await abrir({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await pasos(m).getByRole('link', { name: 'Completar Tu negocio' }).tap();
+  await respuesta(m, 'Dime el nombre de tu empresa');
+  expect(await m.evaluate('document.documentElement.scrollWidth - window.innerWidth')).toBeLessThanOrEqual(0);
+  await m.screenshot({ path: join(CAPTURAS, 'alta-completar-movil.png') });
+  await m.context().close();
 }, 60_000);
 
 it('a medias cabe en todos los anchos, y en el móvil los pasos se abren de uno en uno', async () => {

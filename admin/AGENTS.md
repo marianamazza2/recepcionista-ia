@@ -135,6 +135,8 @@ pantalla.
     completar, revisión, publicar), que sigue después de enviarlo, y ofrece el Asistente o Configuración; guardar
     a mano vuelve a pedir el estado del alta (`pedir` en `App.tsx`), porque
     puede completar un paso (PC-32: lo decide el servidor, no la pantalla).
+    «Completar» abre el Asistente en ese paso (`#/nuevo/:paso`), que pregunta
+    las casillas de esa sección (PC-36, guion en `src/alta/prompt.ts`).
     Los chats viven dentro del Asistente (`portal/Chats.tsx`, PC-17). Lo vacío
     ofrece «Pídeselo al Asistente», que abre `#/nuevo/:pedido`; en las secciones
     compartidas sale solo si el contexto trae `pedirAlAgente` (el panel no lo

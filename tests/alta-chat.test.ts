@@ -327,6 +327,62 @@ describe('el alta por chat (PC-03)', () => {
     expect(prompt).not.toContain('Del alta falta: cargar los datos de tu negocio');
   });
 
+  it('PC-36: guarda las mismas casillas que Configuración, y lo que no se dice se queda como está', async () => {
+    const id = await negocioNuevo(`Casillas ${randomUUID().slice(0, 6)}`);
+    const confirmar = async (seccion: string, name: string, input: Record<string, unknown>) => {
+      await hablar(id, new ModeloSimulado([resumen(seccion), texto('¿Está todo bien?')]), 'Estos son');
+      const m = new ModeloSimulado([herramientas({ name, input }), texto('Hecho.')]);
+      await hablar(id, m, 'Sí');
+      return { ficha: (await leerNegocio(sql, id))!, contestado: JSON.stringify(m.peticiones[1]!.messages.at(-1)) };
+    };
+    const local = { sector: 'estética', direccion: 'Calle León y Castillo 1, 35003 Las Palmas', telefono: '928000000' };
+
+    // Datos del local: también el nombre y la zona horaria.
+    const mala = await confirmar('negocio', 'guardar_negocio', { ...local, nombre: 'Brisa Canarias', zona_horaria: 'Canarias' });
+    expect(mala.contestado).toContain('zona_no_valida');
+    expect(mala.ficha.direccion).toBeNull();
+    let n = (await confirmar('negocio', 'guardar_negocio', { ...local, nombre: 'Brisa Canarias', zona_horaria: 'Atlantic/Canary' })).ficha;
+    expect(n).toMatchObject({ nombre: 'Brisa Canarias', timezone: 'Atlantic/Canary', sector: 'estética' });
+    n = (await confirmar('negocio', 'guardar_negocio', { ...local, sector: 'peluquería' })).ficha;
+    expect(n).toMatchObject({ nombre: 'Brisa Canarias', timezone: 'Atlantic/Canary', sector: 'peluquería' });
+
+    // Servicios: si Tiqsi puede decir el precio. Cambiar otra cosa no lo vuelve a enseñar.
+    const peeling = { nombre: 'Peeling', duracion_min: 45, margen_min: 10, precio: 80, descripcion: 'Unifica el tono.' };
+    n = (await confirmar('servicios', 'guardar_servicios', { servicios: [{ ...peeling, precio_visible: false }] })).ficha;
+    expect(n.servicios[0]).toMatchObject({ precio: 80, precioVisible: false, bufferMin: 10, descripcion: 'Unifica el tono.' });
+    n = (await confirmar('servicios', 'guardar_servicios', { servicios: [{ ...peeling, duracion_min: 50 }] })).ficha;
+    expect(n.servicios[0]).toMatchObject({ duracionMin: 50, precioVisible: false });
+    n = (await confirmar('cambio', 'cambiar_servicio', { nombre: 'Peeling', precio: 85 })).ficha;
+    expect(n.servicios[0]).toMatchObject({ precio: 85, precioVisible: false });
+    n = (await confirmar('cambio', 'cambiar_servicio', { nombre: 'Peeling', precio_visible: true })).ficha;
+    expect(n.servicios[0]).toMatchObject({ precio: 85, precioVisible: true });
+
+    // Reservas: los dos ajustes que se enseñan en el resumen se pueden cambiar.
+    const reglas = { antelacion_min_horas: 2, cancelacion_plazo_horas: 24, quien_elige_profesional: 'preguntar', dentro_del_plazo: 'informar', politica_cancelacion: 'Avisa.' };
+    const antes = n.reglas.margenDentroHorario;
+    n = (await confirmar('reglas', 'guardar_reglas', { ...reglas, horas_cada_min: 15, margen_antes_de_cerrar: !antes })).ficha;
+    expect(n.reglas).toMatchObject({ intervaloHuecosMin: 15, margenDentroHorario: !antes });
+    n = (await confirmar('reglas', 'guardar_reglas', reglas)).ficha;
+    expect(n.reglas).toMatchObject({ intervaloHuecosMin: 15, margenDentroHorario: !antes });
+  });
+
+  it('PC-36: el guion pregunta cada casilla en el orden de Configuración y propone seguir', async () => {
+    const id = await negocioNuevo(`Guion ${randomUUID().slice(0, 6)}`);
+    const m = new ModeloSimulado([texto('Te damos la bienvenida.')]);
+    await hablar(id, m, 'Quiero cargar los datos de mi negocio.');
+    const prompt = (m.peticiones[0]!.system as { text: string }[])[0]!.text;
+    const enOrden = (...trozos: string[]) => {
+      const donde = trozos.map((x) => prompt.indexOf(x));
+      expect(donde).not.toContain(-1);
+      expect(donde).toEqual([...donde].sort((a, b) => a - b));
+    };
+    enOrden('## 1 · El negocio', 'Dime el nombre de tu empresa', '¿Cuál es la dirección del local?', '¿Y el teléfono del local?', '¿De qué sector es tu negocio?', 'La zona horaria, con la que', '## 2 · Servicios');
+    enOrden('## 2 · Servicios', '¿Cuál es el servicio que quieres dar de alta?', '¿Qué precio tiene', '¿Cuántos minutos dura?', '¿Cuántos minutos de margen', '¿Cómo quieres que lo explique Tiqsi?', '## 3 · Profesionales');
+    expect(prompt).toContain('¿Quieres que continuemos con los servicios?');
+    expect(prompt).toContain('Zona horaria: Europe/Madrid.');
+    expect(prompt).not.toContain('Nunca le preguntes el nombre');
+  });
+
   it('PC-18: el alta va por temas, en cualquier orden y en chats distintos', async () => {
     const id = await negocioNuevo(`Por Temas ${randomUUID().slice(0, 6)}`);
     // Empieza por el horario del local, en su propio chat.

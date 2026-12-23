@@ -91,6 +91,9 @@ async function decir(e: Entorno, businessId: string, texto: string, charla: Char
 function contestar(r: RespuestaPortal, estado: { servicios: number; profesionales: number }): string {
   const t = r.respuesta.toLowerCase();
   if (r.resumen) return 'Sí, está todo bien.';
+  // PC-36: las mismas casillas que Configuración, también el nombre y la zona horaria.
+  if (/nombre de tu (empresa|negocio)/.test(t)) return 'Sí, déjalo así.';
+  if (/zona horaria|horario (es )?(el |de )+madrid|hora de madrid/.test(t)) return 'Sí, el de Madrid.';
   if (/empezamos|comenzar|empezar/.test(t)) return 'Sí, empecemos.';
   if (/sector/.test(t)) return 'Medicina estética.';
   if (/direcci[oó]n/.test(t)) return 'Calle Mayor 12, 28013 Madrid.';
@@ -104,7 +107,8 @@ function contestar(r: RespuestaPortal, estado: { servicios: number; profesionale
     estado.profesionales++;
     return 'Núria Puig.';
   }
-  if (/descripci[oó]n/.test(t)) return estado.servicios === 1 ? 'Limpieza profunda con extracción e hidratación.' : 'Peeling suave para unificar el tono de la piel.';
+  if (/a mediod[ií]a|abr[ií]s seguido/.test(t)) return 'Abrimos seguido.';
+  if (/descripci[oó]n|para qui[eé]n va|lo explique/.test(t)) return estado.servicios === 1 ? 'Limpieza profunda con extracción e hidratación.' : 'Peeling suave para unificar el tono de la piel.';
   if (/margen|minutos (antes|despu[eé]s)|recoger/.test(t)) return '10 minutos.';
   if (/valor|precio|cu[aá]nto cuesta/.test(t)) return estado.servicios === 1 ? '55 euros.' : '80 euros.';
   if (/duraci[oó]n|cu[aá]nto dura/.test(t)) return estado.servicios === 1 ? '60 minutos.' : '45 minutos.';

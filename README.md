@@ -796,7 +796,7 @@ crea una tabla nueva y se olvida de activarle RLS o de darle política.**
 | `tests/e2e/privacidad.e2e.ts` | `npm run test:e2e`: Mariana ve las derivaciones sin el resumen y abre un chat, la clínica lo ve en su portal, descarga los datos de una clienta, la borra con una cita por venir, la agenda dice «Clienta borrada», y el móvil |
 | `tests/e2e/aceptacion.e2e.ts` | `npm run test:e2e`: el portal nuevo a prueba — cada ajuste uno a uno contra la base, de 320 a 1920 px y con zoom, solo teclado, contraste, toques de 44 px, la API caída, el menú y el teclado del móvil, y dos clientes con marcas distintas |
 | `tests/e2e/acceso.e2e.ts` | `npm run test:e2e`: entrar al portal y la primera vez con el enlace y la contraseña olvidada (PC-33 a PC-35), en todos los anchos |
-| `tests/e2e/alta-a-mano.e2e.ts` | `npm run test:e2e`: el alta sin el Asistente (PC-30 a PC-32), de Configuración a «Enviar a revisión», y la ayuda del menú con ratón, teclado y táctil |
+| `tests/e2e/alta-a-mano.e2e.ts` | `npm run test:e2e`: el alta sin el Asistente (PC-30 a PC-32), «Completar» un paso con él (PC-36), de Configuración a «Enviar a revisión», y la ayuda del menú con ratón, teclado y táctil |
 | `tests/e2e/agenda.e2e.ts` | `npm run test:e2e`: «Nueva cita» en una ventana sobre el calendario (PC-27) — a su lado y sin achicarlo, en cualquier columna y tamaño, guardar, no perder lo escrito, ver una cita y el móvil; arrastrarla para moverla (también de día, en la semana) o cambiar su duración, con ratón y con el dedo; editar su día y sus horas |
 | `tests/e2e/inicio.e2e.ts` | `npm run test:e2e`: el Inicio del día a día (PC-24) — una sola fila de reservas en cualquier ancho, «Ver todas», la semana en franja, «Hoy» y «Esperan tu llamada» a la par, las tarjetas sin información y el móvil |
 | `tests/e2e/guia.e2e.ts` | `npm run test:e2e`: la guía de la primera vez (PC-23) — los dos recorridos, cerrar a mitad, saltar, otro navegador, repetirla, solo teclado, el móvil y la API caída |
@@ -857,7 +857,7 @@ tests siguen en Aurora.
 | Encender el borrado de cada noche en la nube (PL-06; construido) | con el RGPD, con visto bueno |
 | Avisar a la clínica por email cuando su recepcionista no puede terminar (PN-11) | su propio PR, después del RGPD |
 | Guía para quien entra por primera vez (PC-23) | construida y probada en local (23/12/2026), ya con el diseño nuevo; falta la nube. [`_specs/guia-primera-vez.md`](_specs/guia-primera-vez.md) |
-| El portal nuevo (PC-23 a PC-32) | construido y probado en local (23/12/2026); falta la nube. [`_specs/portal-rediseno.md`](_specs/portal-rediseno.md) |
+| El portal nuevo (PC-23 a PC-36) | construido y probado en local (23/12/2026); falta la nube. [`_specs/portal-rediseno.md`](_specs/portal-rediseno.md) |
 | Documentos del negocio y búsqueda (base de conocimiento, PB-01 a PB-09) y tope del chat del portal (PC-22) | 5: publicada y cerrada (PR #12, 9/12/2026) |
 | Recordatorios (y el proveedor de email real, PC-15) | 6: publicada y cerrada (PR #14 y #15, 10/12/2026). Resend conectado desde `avisos.mazzmkt.com`; la tarea corre en la nube cada 15 minutos |
 | Las citas en el Google Calendar del negocio (PG-01 a PG-11; la agenda sigue en Tiqsi, no es un `GoogleCalendarAdapter`) | 7: publicada y cerrada (PR #17, 23/12/2026; 58 de 58 pruebas OK). Ver [Google Calendar (Fase 7)](#google-calendar-fase-7) |

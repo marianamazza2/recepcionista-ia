@@ -1491,7 +1491,7 @@ escribe el spec de la fase, ella lo aprueba y entonces se construye.
 | PC-05 | La vista de Mariana | Desde el panel interno ve el portal de cada cliente **tal como lo ve él** y lo puede editar. Los datos están en un solo sitio; las tres formas de cambiarlos muestran lo mismo | — | ✅ decidida 05/11/2026 |
 | PC-06 | Turnos sueltos | Una profesional puede trabajar **un día concreto** fuera de su horario. En un festivo del local, abre la agenda **solo para ella y solo esas horas**. Se carga desde el portal y desde el panel interno | Sí | ✅ decidida 05/11/2026 |
 | PC-07 | Leer la web del negocio | El chat **no** lee la web de la clínica para proponer servicios. Más adelante | — | ✅ decidida 05/11/2026 |
-| PC-08 | Zona horaria | No se pregunta: Europe/Madrid de serie; si un negocio está en otra, la cambia Mariana desde el panel interno | — | ✅ decidida 05/11/2026 |
+| PC-08 | Zona horaria | Europe/Madrid de serie. **Desde PC-36 el Asistente la pregunta** al completar los datos del local; antes, solo la cambiaba Mariana | — | ✅ decidida 05/11/2026 (cambiada 23/12/2026) |
 | PC-09 | El tope mensual de la IA | El cliente no lo ve ni lo pregunta el chat: lo pone Mariana según el plan | — | ✅ decidida 05/11/2026 |
 | PC-10 | Un festivo encima de citas, por el chat del portal | El chat avisa de las citas de ese día y pregunta si se dejan o se cancelan, como el panel (PI-21) | — | ✅ decidida 05/11/2026 |
 | PC-11 | Qué ve el cliente al entrar por primera vez | **Solo el chat.** El portal (las secciones que se ven y se editan a mano) **aparece al terminar el chat**, ya con los datos que cargó | — | ✅ decidida 13/11/2026 (cuándo aparece: al terminar, Mariana 18/11/2026) |
@@ -1511,6 +1511,7 @@ escribe el spec de la fase, ella lo aprueba y entonces se construye.
 | PC-30 | El Inicio del alta, más claro | El recuadro negro dice qué hay que hacer («Configura tu negocio en 5 pasos») y ofrece **dos caminos: con el asistente o a mano**. Debajo, una sola tarjeta: cada paso, qué hay que completar y su botón | Mariana, sobre el diseño A | ✅ 23/12/2026 |
 | PC-31 | Ayuda del menú | Cada opción del menú dice para qué es: al pasar el ratón o con el teclado; en tableta y móvil, escrito debajo del nombre | Aprobado por Mariana | ✅ 23/12/2026 |
 | PC-32 | El alta también se puede hacer a mano | Un paso rellenado en Configuración **cuenta igual** que con el asistente, y el alta se cierra con un botón en Inicio | Aprobado por Mariana | ✅ 23/12/2026 |
+| PC-36 | «Completar» un paso con el Asistente | Pregunta **las mismas casillas que Configuración, una a una**, y al terminar propone seguir con el paso siguiente | Idea de Mariana | ✅ 23/12/2026 |
 
 ### PC-01 · Dos altas distintas · ✅ decidida el 05/11/2026
 
@@ -1608,6 +1609,8 @@ más adelante.
 
 ### PC-08 · Zona horaria · ✅ decidida el 05/11/2026
 
+> **Cambiada el 23/12/2026 (PC-36):** el Asistente la pregunta con los datos del local.
+
 No se pregunta: todos los negocios, Europe/Madrid de serie. Si un negocio
 está en otra zona (por ejemplo, Canarias), la cambia Mariana desde el panel
 interno.
@@ -1693,7 +1696,7 @@ no dictó):
 - **El tono y el mensaje de bienvenida del agente** van de serie (la
   bienvenida de PW-02) y se cambian en el portal.
 - **Cada cuánto se ofrecen horarios**: 30 minutos de serie; Mariana lo cambia
-  en su panel si hace falta.
+  en su panel si hace falta. Desde PC-36 sale en el resumen y se puede cambiar ahí.
 
 Lo que el chat **sí** pregunta, además de lo que dictó Mariana: qué servicios
 hace cada profesional (sin eso el negocio no se puede activar, PI-03), si
@@ -1948,6 +1951,30 @@ tiene una foto, lo que sea, lo tira ahí.»* Aceptó las seis propuestas:
    dice «No subas datos de tus clientas: solo información de tu negocio». Si
    el agente ve datos de personas que no son del negocio (una lista de
    clientas, un historial), no los usa y lo avisa.
+
+### PC-36 · «Completar» un paso con el Asistente, dato a dato · ✅ decidida y construida en local el 23/12/2026
+
+**Problema.** Al pulsar «Completar», el Asistente se saltaba casillas que sí están en Configuración.
+*Ejemplo:* Estética Aurora completaba «Tu negocio» y nadie le preguntaba el nombre ni la zona horaria.
+**Regla (Mariana, 23/12/2026: «como si la persona iría a completar manualmente su configuración»):** el
+Asistente empieza ese paso sin rodeos y pregunta **las mismas casillas que Configuración, una a una**:
+- **Tu negocio:** da la bienvenida con el nombre (si es el primer paso) y pregunta nombre, dirección,
+  teléfono, sector y zona horaria.
+- **Servicios:** nombre, precio, duración, **margen después** (explicando qué es) y cómo lo explica Tiqsi:
+  qué es y para quién va bien. Así con cada servicio.
+- **Tu equipo:** nombre y qué servicios hace. **Horarios:** los días y horas, la pausa del mediodía y
+  quién tiene otro horario. **Reservas y cancelación:** como hasta ahora.
+- **Al terminar un paso,** lo guarda con su resumen (PC-03) y pregunta: «¿Quieres que continuemos con los
+  servicios?». Si dice que no, puede seguir otro día desde el Inicio.
+
+Cambia PC-08 (la zona horaria sí se pregunta) y lo del nombre en el guion del alta.
+
+**Detalles de construcción** (23/12/2026):
+- **Lo que ya está cargado se confirma,** no se pregunta de cero: «Ahora mismo tengo «Estética Aurora»: ¿lo dejo así?».
+- **Que Tiqsi pueda decir el precio** no es otra pregunta: se avisa al pedir el precio y puede decir que no.
+  Cambiar después otra cosa del servicio ya no lo vuelve a enseñar.
+- **Dos ajustes de reservas** (cada cuánto se ofrecen horas y si el margen de la última cita cabe antes de
+  cerrar) ya vienen puestos (PC-12): salen en el resumen, y se cambian si lo pide.
 
 ### PC-34 · Recuperar la contraseña del portal · ✅ decidida y construida en local el 23/12/2026
 
