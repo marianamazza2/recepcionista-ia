@@ -140,7 +140,7 @@ export async function salir(): Promise<void> {
 export async function api<T>(metodo: 'GET' | 'POST' | 'PUT' | 'DELETE', ruta: string, body?: unknown): Promise<T> {
   const r = await crudo(metodo, ruta, body, sesion?.sessionToken);
   if (r.status === 401) {
-    caducada = sesion !== null;
+    if (sesion) caducada = true; // la segunda que falla a la vez ya no encuentra sesión: no borra el aviso
     guardarSesion(null);
     throw new ErrorApi(401, 'Tu sesión ha caducado. Vuelve a entrar.');
   }
@@ -177,7 +177,7 @@ export async function subirAdjunto(datos: Blob, nombre: string): Promise<Adjunto
     body: datos,
   });
   if (r.status === 401) {
-    caducada = sesion !== null;
+    if (sesion) caducada = true; // la segunda que falla a la vez ya no encuentra sesión: no borra el aviso
     guardarSesion(null);
     throw new ErrorApi(401, 'Tu sesión ha caducado. Vuelve a entrar.');
   }

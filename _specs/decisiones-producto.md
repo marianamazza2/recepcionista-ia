@@ -1959,26 +1959,27 @@ y al cambiarla se cierran las sesiones abiertas.
 **Alternativa:** que Mariana le mande desde su panel un enlace para cambiarla. Es menos trabajo, pero
 depende de que ella esté disponible.
 
-### PC-35 · El primer acceso, paso a paso · ⚠️ por confirmar
+### PC-35 · El primer acceso, paso a paso · ✅ decidida y construida en local el 23/12/2026
 
 **Lo que dijo Mariana (23/12/2026):** la primera vez se entra siempre con un enlace personal. El email
 ya lo ha puesto ella, sale **autocompletado**, y la persona elige su contraseña.
 **Cómo queda** (concreta PC-02): Mariana escribe el email en su panel y se genera el enlace, que también
 se manda por email → al abrirlo sale el email puesto y **no se puede cambiar**, y llega un código de seis
 cifras a ese correo → escribe el código, elige su contraseña y entra. Después, siempre email y contraseña.
-- Hoy el email sale medio tapado («a*****@ejemplo.es») dentro de una frase; pasa a verse entero.
-- Se añade «Enviar otro código»: hoy hay que volver a abrir el enlace.
+- El email se ve entero (antes salía medio tapado).
+- **«Enviar otro código»** manda uno nuevo y anula el anterior; como mucho, cinco por hora.
+- Si el enlace no se puede abrir por la conexión o por pedir demasiados códigos, se dice y se puede
+  volver a intentar: no se confunde con un enlace que ya no sirve.
 
-**Por decidir: si se mantiene el código.** *Ejemplo:* Mariana pasa el enlace por WhatsApp y Aurora lo
-reenvía a un grupo. **Propuesta:** mantenerlo; sin él, cualquiera del grupo podría crear la cuenta y ver
-la agenda. **Alternativa:** quitarlo; hay un paso menos, pero el enlace vale como una llave.
+**El código se mantiene** (Mariana, 23/12/2026: «de acuerdo al flujo establecido»). *Ejemplo:* Mariana pasa el enlace por WhatsApp y Aurora lo
+reenvía a un grupo: sin el código, cualquiera del grupo podría crear la cuenta y ver la agenda.
 
-### PC-33 · El acceso al portal con la cara de Tiqsi · ✅ diseño elegido 23/12/2026 · falta construirlo
+### PC-33 · El acceso al portal con la cara de Tiqsi · ✅ decidida y construida en local el 23/12/2026
 
 **Problema (Mariana, 23/12/2026).** La pantalla para entrar es una tarjeta sola en una página vacía:
 no se ve que es Tiqsi. *Ejemplo:* Clínica Brisa abre el enlace por primera vez y no reconoce la marca.
 **Regla (Mariana eligió «1 · La recepción», 23/12/2026):** a la izquierda, un panel negro con la mascota y «Mientras tú atiendes,
-Tiqsi da las citas»; a la derecha, el formulario. En el móvil, lo negro va arriba. Vale igual para
+Tiqsi da las citas»; a la derecha, el formulario. En el móvil y la tableta, lo negro va arriba. Vale igual para
 crear la cuenta con el enlace, el error y la sesión caducada.
 **Descartadas:** 2 · El mostrador (todo negro, con el timbre apoyado en la tarjeta) y 3 · En claro
 (sin tarjeta, con la marca arriba).

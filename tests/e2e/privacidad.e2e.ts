@@ -102,7 +102,7 @@ afterAll(async () => {
 async function entrar(p: Page, url: string, email: string) {
   await p.goto(url);
   await p.getByLabel('Email').fill(email);
-  await p.getByLabel('Contraseña').fill(PASSWORD);
+  await p.getByLabel('Contraseña', { exact: true }).fill(PASSWORD);
   await p.getByRole('button', { name: 'Entrar' }).click();
 }
 

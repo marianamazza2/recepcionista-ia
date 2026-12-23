@@ -237,20 +237,21 @@ describe('de la invitación a la primera cita', () => {
 
   it('2. el cliente abre el enlace, confirma su email con el código y crea su cuenta', async () => {
     await portal.goto(enlace);
-    await expect.poll(() => portal.getByLabel('Código del email').isVisible(), ESPERA).toBe(true);
+    await expect.poll(() => portal.getByLabel('Código que te hemos enviado').isVisible(), ESPERA).toBe(true);
     expect(await portal.locator('h1').textContent()).toContain(NOMBRE);
-    // El email se tapa: se ve a dónde fue el código, no el correo entero.
-    expect(await portal.textContent('body')).not.toContain(EMAIL_CLIENTE);
+    // PC-35: el email que puso Mariana sale escrito y no se puede cambiar.
+    expect(await portal.getByLabel('Tu email').inputValue()).toBe(EMAIL_CLIENTE);
+    expect(await portal.getByLabel('Tu email').getAttribute('readonly')).not.toBeNull();
     await portal.screenshot({ path: join(CAPTURAS, '2-portal-crear-cuenta.png'), fullPage: true });
 
     // Un código que no es: no crea nada y lo dice.
-    await portal.getByLabel('Código del email').fill('000000');
-    await portal.getByLabel('Tu contraseña').fill(PASSWORD_CLIENTE);
+    await portal.getByLabel('Código que te hemos enviado').fill('000000');
+    await portal.getByLabel('Elige tu contraseña').fill(PASSWORD_CLIENTE);
     await portal.getByLabel('Repítela').fill(PASSWORD_CLIENTE);
     await portal.getByRole('button', { name: 'Crear mi cuenta' }).click();
     await expect.poll(() => portal.getByRole('alert').textContent(), ESPERA).toContain('Ese código no es');
 
-    await portal.getByLabel('Código del email').fill(codigoDelEmail());
+    await portal.getByLabel('Código que te hemos enviado').fill(codigoDelEmail());
     await portal.getByRole('button', { name: 'Crear mi cuenta' }).click();
     await expect.poll(() => portal.getByLabel('Escribe tu mensaje').isVisible(), ESPERA).toBe(true);
     // PC-23: la primera vez sale la guía; aquí se salta (entera, en guia.e2e.ts).
@@ -504,7 +505,7 @@ describe('de la invitación a la primera cita', () => {
     const movil = await (await navegador.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })).newPage();
     await movil.goto(`${servidores.panelUrl}/portal/`);
     await movil.getByLabel('Email').fill(EMAIL_CLIENTE);
-    await movil.getByLabel('Contraseña').fill(PASSWORD_CLIENTE);
+    await movil.getByLabel('Contraseña', { exact: true }).fill(PASSWORD_CLIENTE);
     await movil.getByRole('button', { name: 'Entrar' }).click();
     // PC-25: con el alta terminada se entra por el Inicio, con una sola fila arriba y sin barra abajo.
     await expect.poll(() => movil.url(), ESPERA).toMatch(/#\/inicio$/);

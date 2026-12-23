@@ -17,7 +17,8 @@ El panel usa Supabase Auth (PI-01), pero el portal no puede (D-87):
 - crear usuarios desde el servidor pide la `SUPABASE_SERVICE_ROLE_KEY`, que
   **no puede ir a Vercel** (§6 del `AGENTS.md` raíz);
 - el alta con la clave anon sería **registro público**, y PC-11 dice que el
-  enlace de invitación es la **única** puerta;
+  enlace de invitación es la **única** puerta (su email sale puesto y la cuenta
+  es siempre de ese email, PC-35);
 - y la cuenta pertenece a **un negocio**, que es dato nuestro.
 
 Así que: contraseña con `scrypt` (sal de 16 bytes, parámetros dentro del hash

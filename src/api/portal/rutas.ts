@@ -162,7 +162,8 @@ export function createPortalApi(deps: PortalDeps): (req: Request, ctx: ContextoP
         if (!r.ok) return json({ error: 'enlace_no_valido', mensaje: TEXTO_ENLACE_MAL }, 404);
         const n = await leerNegocio(deps.sql, r.invitacion.businessId);
         if (!n) return json({ error: 'enlace_no_valido', mensaje: TEXTO_ENLACE_MAL }, 404);
-        // PC-02: el código va al email de la invitación, no al que se escriba aquí.
+        // PC-02: el código va al email de la invitación, no al que se escriba aquí. Se devuelve
+        // entero (PC-35): sale ya escrito en la pantalla y no se puede cambiar.
         const codigo = nuevoCodigo();
         const guardado = await guardarCodigoPortal(deps.sql, r.invitacion, codigo, deps.now?.());
         if (!guardado) {
@@ -174,7 +175,7 @@ export function createPortalApi(deps: PortalDeps): (req: Request, ctx: ContextoP
         } catch (err) {
           onError(err);
         }
-        return json({ negocio: n.nombre, email: taparEmail(r.invitacion.email), codigoEstado: estado });
+        return json({ negocio: n.nombre, email: r.invitacion.email, codigoEstado: estado });
       }
 
       // --- Fase 7: la vuelta de Google al conectar el calendario (PG-04) ----------------
@@ -409,13 +410,6 @@ export function createPortalApi(deps: PortalDeps): (req: Request, ctx: ContextoP
       return json({ error: 'error_interno', mensaje: 'Algo ha fallado y no se ha guardado. Inténtalo de nuevo.' }, 500);
     }
   };
-}
-
-/** "contacto@clinicaolea.es" → "c******@clinicaolea.es": se ve a dónde va sin enseñarlo entero. */
-export function taparEmail(email: string): string {
-  const [usuario = '', dominio = ''] = email.split('@');
-  const visible = usuario.slice(0, 1);
-  return `${visible}${'*'.repeat(Math.max(1, usuario.length - 1))}@${dominio}`;
 }
 
 function textoDelCodigo(resultado: string, quedan?: number): string {

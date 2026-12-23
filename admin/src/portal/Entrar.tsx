@@ -1,15 +1,26 @@
 // =============================================================================
-// Entrar al portal y crear la cuenta con el enlace (Fase 9 · 9.2, PC-02, PC-11)
+// Entrar al portal y crear la cuenta con el enlace (PC-02, PC-11, PC-33, PC-35)
 // =============================================================================
 // Dos pantallas y ninguna más: no hay registro abierto. El enlace de
 // invitación es la única puerta; a partir de la segunda vez se entra con email
 // y contraseña.
+//
+//   · La primera vez (PC-35): el email lo puso Mariana, sale escrito y no se
+//     cambia; el código que llega a ese correo confirma que es suyo.
+//   · `Recepcion` es el marco de todas (PC-33): lo negro con la mascota a la
+//     izquierda (arriba en el móvil y la tableta) y el formulario al lado.
+//
+// Lo lee el cliente: español de España, de tú.
 // =============================================================================
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 
-import { abrirInvitacion, crearCuenta, entrar, sesionCaducada } from './api';
-import { Aviso, useAccion } from '../ui';
+import { abrirInvitacion, crearCuenta, entrar, ErrorApi, sesionCaducada } from './api';
+import { Aviso, Mascota, useAccion } from '../ui';
+
+const CAMPO = 'campo !min-h-12 !px-3.5';
+const BOTON = 'tq-boton !min-h-13 w-full !text-base';
+const ENLACE = 'min-h-11 cursor-pointer text-[15px] font-medium underline underline-offset-4 disabled:text-suave';
 
 export function Entrar() {
   const [email, setEmail] = useState('');
@@ -20,28 +31,29 @@ export function Entrar() {
     void a.hacer(() => entrar(email.trim(), password), '');
   };
   return (
-    <Marco titulo="Tu portal">
-      {sesionCaducada() ? (
-        <p role="status" className="mt-3 rounded-bloque bg-fondo px-3 py-2">Tu sesión ha caducado. Vuelve a entrar y seguimos donde lo dejaste.</p>
-      ) : null}
-      <form onSubmit={enviar}>
-        <label className="etiqueta mt-5" htmlFor="email">Email</label>
-        <input id="email" className="campo" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
-        <label className="etiqueta mt-3" htmlFor="password">Contraseña</label>
-        <input id="password" className="campo" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-        <button type="submit" className="tq-boton mt-5 w-full" disabled={a.ocupado}>{a.ocupado ? 'Entrando…' : 'Entrar'}</button>
-        <Aviso error={a.error} />
+    <Recepcion titulo="Entra en tu portal">
+      <form onSubmit={enviar} className="flex flex-col gap-4.5">
+        {sesionCaducada() ? (
+          <p role="status" className="rounded-bloque bg-fondo-cerrado px-4 py-3.5">Tu sesión ha caducado. Vuelve a entrar y seguimos donde lo dejaste.</p>
+        ) : null}
+        <div>
+          <label className="etiqueta" htmlFor="email">Email</label>
+          <input id="email" className={CAMPO} type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        </div>
+        <Contrasena etiqueta="Contraseña" autoComplete="current-password" valor={password} poner={setPassword} />
+        <div>
+          <button type="submit" className={BOTON} disabled={a.ocupado}>{a.ocupado ? 'Entrando…' : 'Entrar'}</button>
+          <Aviso error={a.error} />
+        </div>
       </form>
-      <p className="mt-5 text-sm text-suave">
-        ¿Es tu primera vez? Entra con el enlace que te ha pasado MAZZMKT: es el único modo de crear tu cuenta.
-      </p>
-    </Marco>
+      <p className="text-suave">¿Es tu primera vez? Entra con el enlace que te ha pasado MAZZMKT.</p>
+    </Recepcion>
   );
 }
 
 /** Con el enlace: se manda el código al email de la invitación y se crea la cuenta. */
 export function CrearCuenta({ token }: { token: string }) {
-  const [paso, setPaso] = useState<'abriendo' | 'codigo' | 'roto'>('abriendo');
+  const [paso, setPaso] = useState<'abriendo' | 'codigo' | 'roto' | 'fallo'>('abriendo');
   const [negocio, setNegocio] = useState('');
   const [correo, setCorreo] = useState('');
   const [codigo, setCodigo] = useState('');
@@ -49,26 +61,33 @@ export function CrearCuenta({ token }: { token: string }) {
   const [repetida, setRepetida] = useState('');
   const [fallo, setFallo] = useState<string | null>(null);
   const a = useAccion();
+  const otro = useAccion();
+
+  const abrir = useCallback(async (sigue: () => boolean) => {
+    setPaso('abriendo');
+    setFallo(null);
+    try {
+      const r = await abrirInvitacion(token);
+      if (!sigue()) return;
+      setNegocio(r.negocio);
+      setCorreo(r.email);
+      setFallo(r.codigoEstado === 'fallido' ? SIN_CODIGO : null);
+      setPaso('codigo');
+    } catch (e) {
+      if (!sigue()) return;
+      const enlaceMal = e instanceof ErrorApi && e.status === 404;
+      setFallo(e instanceof ErrorApi ? e.message : 'No hay conexión. Compruébala y vuelve a intentarlo.');
+      setPaso(enlaceMal ? 'roto' : 'fallo');
+    }
+  }, [token]);
 
   useEffect(() => {
     let vivo = true;
-    abrirInvitacion(token).then(
-      (r) => {
-        if (!vivo) return;
-        setNegocio(r.negocio);
-        setCorreo(r.email);
-        setPaso('codigo');
-      },
-      (e: unknown) => {
-        if (!vivo) return;
-        setFallo(e instanceof Error ? e.message : 'Este enlace ya no sirve.');
-        setPaso('roto');
-      },
-    );
+    void abrir(() => vivo);
     return () => {
       vivo = false;
     };
-  }, [token]);
+  }, [abrir]);
 
   const crear = (e: FormEvent) => {
     e.preventDefault();
@@ -79,43 +98,97 @@ export function CrearCuenta({ token }: { token: string }) {
     setFallo(null);
     void a.hacer(() => crearCuenta(token, codigo.trim(), password), '');
   };
+  const enviarOtro = () => {
+    setFallo(null);
+    void otro.hacer(async () => {
+      // Abrir el enlace otra vez manda un código nuevo y anula el anterior.
+      const r = await abrirInvitacion(token);
+      if (r.codigoEstado === 'fallido') throw new ErrorApi(502, SIN_CODIGO, { ...r });
+      setCodigo('');
+    }, 'Te hemos enviado otro código. El anterior ya no vale.');
+  };
 
-  if (paso === 'abriendo') return <Marco titulo="Un momento…"><p className="mt-3 text-sm text-suave">Comprobando tu enlace.</p></Marco>;
+  if (paso === 'abriendo') return <Recepcion titulo="Un momento…" sub="Comprobando tu enlace." />;
   if (paso === 'roto') {
     return (
-      <Marco titulo="Este enlace ya no sirve">
-        <p className="mt-3 text-sm text-suave">{fallo}</p>
-        <p className="mt-3 text-sm text-suave">Si ya tienes cuenta, <a className="underline" href="#/">entra con tu email y tu contraseña</a>.</p>
-      </Marco>
+      <Recepcion titulo="Este enlace ya no sirve" sub={fallo}>
+        <p className="text-suave">Si ya tienes cuenta, <a className="text-negro" href="#/">entra con tu email y tu contraseña</a>.</p>
+      </Recepcion>
+    );
+  }
+  if (paso === 'fallo') {
+    return (
+      <Recepcion titulo="No hemos podido abrir tu enlace" sub={fallo}>
+        <button type="button" className={BOTON} onClick={() => void abrir(() => true)}>Volver a intentarlo</button>
+      </Recepcion>
     );
   }
   return (
-    <Marco titulo={`Bienvenida al portal de ${negocio}`}>
-      <p className="mt-2 text-sm text-suave">
-        Te hemos mandado un código a <strong>{correo}</strong>. Escríbelo aquí y elige tu contraseña: con esas dos cosas entrarás a partir de ahora.
-      </p>
-      <form onSubmit={crear}>
-        <label className="etiqueta mt-5" htmlFor="codigo">Código del email</label>
-        <input id="codigo" className="campo font-mono tracking-widest" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required value={codigo} onChange={(e) => setCodigo(e.target.value)} />
-        <label className="etiqueta mt-3" htmlFor="password">Tu contraseña</label>
-        <input id="password" className="campo" type="password" autoComplete="new-password" required minLength={10} value={password} onChange={(e) => setPassword(e.target.value)} />
-        <p className="mt-1 text-sm text-suave">Al menos 10 caracteres.</p>
-        <label className="etiqueta mt-3" htmlFor="repetida">Repítela</label>
-        <input id="repetida" className="campo" type="password" autoComplete="new-password" required value={repetida} onChange={(e) => setRepetida(e.target.value)} />
-        <button type="submit" className="tq-boton mt-5 w-full" disabled={a.ocupado}>{a.ocupado ? 'Creando…' : 'Crear mi cuenta'}</button>
-        <Aviso error={fallo ?? a.error} />
+    <Recepcion titulo={`Bienvenida al portal de ${negocio}`} sub="Confirma que eres tú con el código y elige tu contraseña. Solo se hace la primera vez.">
+      <form onSubmit={crear} className="flex flex-col gap-4.5">
+        <div>
+          <label className="etiqueta" htmlFor="email">Tu email</label>
+          <input id="email" className={`${CAMPO} !border-transparent !bg-fondo-cerrado`} type="email" autoComplete="username" readOnly aria-describedby="email-ayuda" value={correo} />
+          <p id="email-ayuda" className="!mt-1.5 text-sm text-suave">Con él entrarás siempre. ¿No es el tuyo? Díselo a MAZZMKT.</p>
+        </div>
+        <div>
+          <label className="etiqueta" htmlFor="codigo">Código que te hemos enviado</label>
+          <input id="codigo" className={`${CAMPO} font-mono !tracking-[0.2em]`} inputMode="numeric" autoComplete="one-time-code" maxLength={6} required aria-describedby="codigo-ayuda" value={codigo} onChange={(e) => setCodigo(e.target.value)} />
+          <p id="codigo-ayuda" className="!mt-1.5 text-sm text-suave">Está en tu correo y caduca en 10 minutos.</p>
+          <button type="button" className={ENLACE} disabled={otro.ocupado} onClick={enviarOtro}>{otro.ocupado ? 'Enviando…' : 'Enviar otro código'}</button>
+          <Aviso error={otro.error} ok={otro.ok} />
+        </div>
+        <Contrasena etiqueta="Elige tu contraseña" autoComplete="new-password" minimo={10} ayuda="Al menos 10 caracteres." valor={password} poner={setPassword} />
+        <div>
+          <label className="etiqueta" htmlFor="repetida">Repítela</label>
+          <input id="repetida" className={CAMPO} type="password" autoComplete="new-password" required value={repetida} onChange={(e) => setRepetida(e.target.value)} />
+        </div>
+        <div>
+          <button type="submit" className={BOTON} disabled={a.ocupado}>{a.ocupado ? 'Creando…' : 'Crear mi cuenta'}</button>
+          <Aviso error={fallo ?? a.error} />
+        </div>
       </form>
-    </Marco>
+    </Recepcion>
   );
 }
 
-function Marco({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+const SIN_CODIGO = 'No hemos podido enviarte el código. Pide otro en un momento.';
+
+/** Una contraseña, con el botón para comprobar lo que se ha escrito. */
+function Contrasena({ etiqueta, autoComplete, minimo, ayuda, valor, poner }: { etiqueta: string; autoComplete: string; minimo?: number; ayuda?: string; valor: string; poner: (v: string) => void }) {
+  const [vista, setVista] = useState(false);
   return (
-    <main className="flex min-h-screen items-center justify-center px-4 py-10">
-      <div className="tq-tarjeta w-full max-w-sm">
-        <h1 className="text-lg font-semibold">{titulo}</h1>
-        {children}
+    <div>
+      <label className="etiqueta" htmlFor="password">{etiqueta}</label>
+      <div className="relative">
+        <input id="password" className={`${CAMPO} !pr-22`} type={vista ? 'text' : 'password'} autoComplete={autoComplete} required minLength={minimo} aria-describedby={ayuda ? 'password-ayuda' : undefined} value={valor} onChange={(e) => poner(e.target.value)} />
+        <button type="button" aria-label={vista ? 'Ocultar la contraseña' : 'Ver la contraseña'} className={`${ENLACE} absolute right-0.5 top-0.5 min-w-16 rounded-campo px-3 !text-sm`} onClick={() => setVista((v) => !v)}>{vista ? 'Ocultar' : 'Ver'}</button>
       </div>
-    </main>
+      {ayuda ? <p id="password-ayuda" className="!mt-1.5 text-sm text-suave">{ayuda}</p> : null}
+    </div>
+  );
+}
+
+/** El marco del acceso (PC-33). Partido en dos desde 1024 px; por debajo, lo negro va arriba. */
+function Recepcion({ titulo, sub, children }: { titulo: string; sub?: string | null; children?: ReactNode }) {
+  return (
+    <div className="flex min-h-dvh flex-col bg-negro lg:flex-row lg:bg-fondo lg:p-4">
+      <header className="px-6 pb-8 pt-7 text-blanco lg:flex lg:min-w-0 lg:flex-1 lg:flex-col lg:justify-between lg:gap-10 lg:rounded-hoja lg:bg-negro lg:p-11">
+        <p className="mx-auto max-w-[400px] text-texto-suave-sobre-negro lg:!mx-0 lg:text-base"><span className="font-medium text-blanco">Tiqsi</span> by MAZZMKT</p>
+        <div className="mx-auto flex max-w-[400px] flex-row-reverse items-end justify-between gap-4 pt-5 lg:mx-0 lg:max-w-[520px] lg:flex-col lg:items-start lg:gap-10 lg:pt-0">
+          <span className="shrink-0 lg:-ml-1 lg:[&>svg]:size-[220px]"><Mascota tam={92} /></span>
+          <p className="tq-titular !text-[28px] lg:!text-[52px]">Mientras tú atiendes, Tiqsi da las citas.</p>
+        </div>
+      </header>
+      <main className="flex min-w-0 flex-1 justify-center rounded-t-hoja bg-fondo px-6 pb-10 pt-8 lg:items-center lg:rounded-none lg:p-11">
+        <div className="flex w-full max-w-[400px] flex-col gap-6 lg:gap-7">
+          <div>
+            <h1 className="tq-titular !text-[30px] [overflow-wrap:anywhere] lg:!text-[38px]">{titulo}</h1>
+            {sub ? <p className="!mt-2.5 text-base text-suave">{sub}</p> : null}
+          </div>
+          {children}
+        </div>
+      </main>
+    </div>
   );
 }

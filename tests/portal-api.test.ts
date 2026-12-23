@@ -120,10 +120,8 @@ describe('el enlace de invitación (PC-02)', () => {
     const token = (inv.body.enlace as string).split('/').pop()!;
     const abierto = await portal('POST', 'invitacion', { token });
     expect(abierto.status).toBe(200);
-    // El email se tapa: se ve a dónde va el código, no el correo entero.
-    expect(abierto.body).toMatchObject({ negocio: 'Invitación Test' });
-    expect(abierto.body.email).not.toBe(correo);
-    expect(abierto.body.email).toContain('@ejemplo.test');
+    // PC-35: el email que puso Mariana sale entero, ya escrito en la pantalla.
+    expect(abierto.body).toMatchObject({ negocio: 'Invitación Test', email: correo });
     expect(ultimoCodigo(correo)).toMatch(/^\d{6}$/);
   });
 
@@ -179,8 +177,10 @@ describe('el enlace de invitación (PC-02)', () => {
     expect((await portal('POST', 'cuenta', { token, codigo: ultimoCodigo(correo), password: 'una-contraseña-larga' })).status).toBe(400);
     // Con un código nuevo, sí.
     await portal('POST', 'invitacion', { token });
-    const ok = await portal('POST', 'cuenta', { token, codigo: ultimoCodigo(correo), password: 'una-contraseña-larga' });
+    // PC-35: aunque la petición traiga otro email, la cuenta es del que puso Mariana.
+    const ok = await portal('POST', 'cuenta', { token, codigo: ultimoCodigo(correo), password: 'una-contraseña-larga', email: 'otra@ejemplo.test' });
     expect(ok.status).toBe(201);
+    expect(ok.body.email).toBe(correo);
   });
 
   it('la contraseña corta se rechaza con un mensaje claro y no crea nada', async () => {
