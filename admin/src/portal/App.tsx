@@ -230,7 +230,8 @@ function Dentro({ sesion, ruta }: { sesion: SesionPortal; ruta: string[] }) {
           </div>
         </header>
         {/* Con la guía abierta, sitio abajo en el móvil para que el cartel no tape la última sección. */}
-        <main className={`min-h-0 flex-1 ${vista === 'agente' ? '' : 'overflow-y-auto'} ${guia && vista === 'portal' ? 'max-md:pb-[60vh]' : ''}`}>
+        {/* relative: sin él, un campo oculto (sr-only) de la ficha estira la página entera y el índice de Configuración esconde la barra de arriba. */}
+        <main className={`relative min-h-0 flex-1 ${vista === 'agente' ? '' : 'overflow-y-auto'} ${guia && vista === 'portal' ? 'max-md:pb-[60vh]' : ''}`}>
           {vista === 'agente' ? contenido : <div className="mx-auto max-w-6xl px-4 py-6">{contenido}</div>}
         </main>
       </div>

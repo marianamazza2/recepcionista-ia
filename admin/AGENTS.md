@@ -155,9 +155,10 @@ pantalla.
     `src/portal/CartelGuia.tsx` (el cartel). Señala por `data-guia` (el marco
     del portal) o por el `id` de una sección de la ficha: si cambiás uno de
     esos, cambialo también en `guia.ts`. Lo visto se guarda en la cuenta
-    (`POST /api/portal/guia`), nunca en el navegador. Para llevar una sección
-    a la vista se mueve `main`, no `scrollIntoView`, que esconde la barra de
-    arriba. Su aspecto es provisional hasta el rediseño.
+    (`POST /api/portal/guia`), nunca en el navegador. Su aspecto es provisional hasta el rediseño.
+20. **En el portal solo se mueve `main`**; la página entera, nunca: así la barra
+    de arriba no desaparece. Por eso `main` es `relative`: sin eso, un campo
+    oculto (`sr-only`) de la ficha estira la página.
 
 ## Tests
 

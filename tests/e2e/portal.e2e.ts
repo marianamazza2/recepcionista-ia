@@ -654,7 +654,17 @@ describe('de la invitación a la primera cita', () => {
     await portal.setViewportSize({ width: 390, height: 844 });
     const ancho = (await docs.getByLabel('Título del documento').first().boundingBox())!.width;
     expect(ancho).toBeGreaterThan(250);
+    // Solo se mueve el contenido, no la página: la barra de arriba sigue ahí al saltar a una sección.
+    const barraFija = async () => {
+      expect(await portal.locator('html').evaluate((e) => { const h = e as unknown as { scrollHeight: number; clientHeight: number }; return h.scrollHeight - h.clientHeight; })).toBe(0);
+      expect((await portal.getByLabel('Tu perfil').boundingBox())!.y).toBeGreaterThanOrEqual(0);
+    };
+    await barraFija();
     await portal.setViewportSize({ width: 1280, height: 900 });
+    await portal.getByRole('button', { name: 'Google Calendar', exact: true }).click();
+    await expect.poll(async () => (await portal.locator('#google').boundingBox())!.y, ESPERA).toBeLessThan(700);
+    await barraFija();
+    await portal.screenshot({ path: join(CAPTURAS, '15-portal-barra-fija.png') });
     await pregunta.getByRole('button', { name: 'Es 45 € (lo de mi configuración)' }).click();
     await expect.poll(() => pregunta.isVisible(), ESPERA).toBe(false);
 
