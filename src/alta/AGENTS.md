@@ -110,7 +110,9 @@ Lo que no se puede romper se comprueba en el código, aquí:
   pequeño (`MODELO_TITULOS`), en paralelo al turno. Sin titulador (tests,
   e2e) es el primer mensaje recortado. El servidor de desarrollo y Vercel lo
   conectan.
-- **El agente no saluda**, salvo al empezar el primer paso del alta (PC-36): el Asistente abre con «¿Qué quieres cambiar?» y las
+- **El agente no saluda**, salvo al empezar el primer paso del alta (PC-36). Con los
+  botones, esa bienvenida es `bienvenidaDelAlta` (`prompt.ts`), sin llamar a la IA; `ABREN_UN_PASO` tiene que coincidir con
+  `admin/src/portal/pedir.ts` (hay test). El Asistente abre con «¿Qué quieres cambiar?» y las
   sugerencias (PC-25). Para el cliente se llama «Asistente», nunca «Agente».
 - **Una respuesta fija también va al historial como mensaje del asistente.**
   Este chat no deriva tras un error (el de las clientas sí, PA-06): si el

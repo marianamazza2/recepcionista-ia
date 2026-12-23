@@ -29,9 +29,8 @@ const ESPERA = { timeout: 10_000 };
 const CAPTURAS = process.env.PORTAL_CAPTURAS ?? join(tmpdir(), 'recepcionista-portal-e2e');
 const puerto = 5500 + Math.floor(Math.random() * 90);
 // Solo lo usa la prueba de PC-36: una vez en el ordenador y otra en el móvil.
-const BIENVENIDA = 'Te damos la bienvenida, Clínica Brisa. Vamos a comenzar configurando los datos del local. Dime el nombre de tu empresa. Ahora mismo tengo «Clínica Brisa»: ¿lo dejo así?';
+const BIENVENIDA = 'Te damos la bienvenida, comenzaremos configurando los datos del local. Dime el nombre de tu empresa, ahora mismo tengo «Clínica Brisa»: ¿lo dejo así?';
 const modelo = new ModeloSimulado([
-  texto(BIENVENIDA),
   texto('¿Cuál es la dirección del local?'),
   herramientas({
     name: 'proponer_resumen',
@@ -44,7 +43,6 @@ const modelo = new ModeloSimulado([
   texto('¿Está todo bien?'),
   herramientas({ name: 'guardar_negocio', input: { nombre: 'Clínica Brisa', direccion: 'Calle Mayor 12, 08001 Barcelona', telefono: '910000123', sector: 'Estética', zona_horaria: 'Europe/Madrid' } }),
   texto('Ya tenemos los datos del local. ¿Quieres que continuemos con los servicios?'),
-  texto(BIENVENIDA),
 ]);
 let servidores: Awaited<ReturnType<typeof iniciarServidores>>;
 let navegador: Browser;
@@ -170,10 +168,13 @@ it('«Completar» abre el Asistente en ese paso, y al guardarlo queda hecho en e
   };
   await respuesta(p, 'Dime el nombre de tu empresa');
   await foto(p, 'completar-1');
-  // Lo que se manda es el paso que pulsó, y el guion llega con sus preguntas.
-  expect(JSON.stringify(modelo.peticiones.at(-1)!.messages)).toContain('Quiero cargar los datos de mi negocio.');
+  // La bienvenida, en un solo mensaje y con el texto exacto; la pone el código, sin IA.
+  expect(await p.locator('[data-rol=asistente]').allInnerTexts()).toEqual([BIENVENIDA]);
+  expect(modelo.peticiones).toHaveLength(0);
   await escribir('Sí, déjalo así');
   await respuesta(p, '¿Cuál es la dirección del local?');
+  // A la IA le llega el paso que pulsó y lo que ya se le ha dicho.
+  expect(JSON.stringify(modelo.peticiones.at(-1)!.messages)).toMatch(/Quiero cargar los datos de mi negocio.*comenzaremos configurando/);
   await escribir('Calle Mayor 12, 08001 Barcelona');
   await p.getByRole('button', { name: 'Sí, guardar' }).click(ESPERA);
   await respuesta(p, '¿Quieres que continuemos con los servicios?');
@@ -260,3 +261,90 @@ it('la ayuda del menú: con el ratón, con el teclado, con Esc y, en una tableta
   await t.context().close();
   expect(errores).toEqual([]);
 }, 60_000);
+
+it('la Agenda enseña el calendario desde el primer día, con un solo aviso de lo que falta (PC-27)', async () => {
+  const api = (metodo: string, camino: string, body: unknown) => fetch(`${servidores.panelUrl}/api/portal/negocio/${camino}`, { method: metodo, headers: { authorization: `Bearer ${sesion}`, 'content-type': 'application/json' }, body: JSON.stringify(body) }).then((r) => r.json() as Promise<any>);
+  const aviso = (p: Page) => p.getByRole('region', { name: 'Lo que falta para apuntar citas' });
+  const horas = (p: Page) => p.locator('[data-guia="agenda"] [data-desde]');
+  /** Lo que diga el aviso, sin «Cerrado», con el calendario a la vista y sin poder apuntar nada. */
+  const comprobar = async (p: Page, dice: string, n: string) => {
+    await aviso(p).waitFor(ESPERA);
+    expect(await aviso(p).locator('p').innerText()).toBe(dice);
+    expect(await p.getByText(/Cerrado|está cerrado|No trabaja/).count(), n).toBe(0);
+    expect((await horas(p).first().boundingBox())!.height, n).toBeGreaterThan(500);
+    expect((await aviso(p).boundingBox())!.y, 'encima del calendario').toBeLessThan((await horas(p).first().boundingBox())!.y);
+    expect(await p.evaluate('document.documentElement.scrollWidth - window.innerWidth'), n).toBeLessThanOrEqual(0);
+    await foto(p, `agenda-${n}`);
+    for (const donde of [horas(p).first(), p.getByRole('button', { name: 'Nueva cita', exact: true })]) {
+      await p.evaluate('document.activeElement.blur()');
+      await donde.click();
+      await expect.poll(() => aviso(p).evaluate((e: any) => e === e.ownerDocument.activeElement), ESPERA).toBe(true);
+      expect(await p.getByRole('dialog').count(), n).toBe(0);
+    }
+    await foto(p, `agenda-${n}-pinchada`);
+  };
+  const [ordenador, movil] = [{ viewport: { width: 1360, height: 900 } }, { viewport: { width: 390, height: 844 } }];
+  const todo = 'Para apuntar citas faltan tus servicios, tu equipo y tus horarios. Empieza por tus servicios.';
+
+  const p = await abrir(ordenador, 'agenda');
+  await comprobar(p, todo, 'vacia-dia');
+  await p.getByRole('button', { name: 'Semana', exact: true }).click();
+  await expect.poll(() => horas(p).count(), ESPERA).toBe(7);
+  await comprobar(p, todo, 'vacia-semana');
+  await p.context().close();
+  const m = await abrir(movil, 'agenda');
+  await comprobar(m, todo, 'vacia-movil');
+  // «Nueva cita» desde una dirección directa tampoco abre el formulario.
+  await m.context().close();
+  const directa = await abrir(ordenador, 'agenda/nueva');
+  await expect.poll(() => aviso(directa).evaluate((e: any) => e === e.ownerDocument.activeElement), ESPERA).toBe(true);
+  expect(await directa.getByRole('dialog').count()).toBe(0);
+  // La franja es solo un dibujo: no se guarda ningún horario.
+  expect((await sql`select 1 from public.business_hours where business_id = ${id}`).length).toBe(0);
+  // El botón abre el Asistente en lo siguiente que toca.
+  await aviso(directa).getByRole('button', { name: 'Pídeselo al Asistente' }).click();
+  await expect.poll(() => directa.getByText('Quiero empezar a dar de alta mis servicios.').count(), ESPERA).toBeGreaterThan(0);
+  await directa.context().close();
+
+  // Con servicios y equipo, solo falta el horario.
+  const srv = await api('POST', 'servicios', { nombre: 'Limpieza facial', descripcion: null, duracionMin: 60, bufferMin: 0, precio: 55, precioVisible: true, activo: true });
+  await api('POST', 'profesionales', { nombre: 'Núria', activo: true, servicioIds: [srv.servicios[0].id] });
+  for (const [o, n] of [[ordenador, 'sin-horario'], [movil, 'sin-horario-movil']] as const) {
+    const q = await abrir(o, 'agenda');
+    await comprobar(q, 'Todavía no has cargado los horarios.', n);
+    expect(await q.getByRole('region', { name: 'El día' }).innerText()).toMatch(/Núria[\s\S]*Sin horario/);
+    await q.context().close();
+  }
+
+  // Con el horario puesto, el aviso se va; y un día cerrado de verdad lo sigue diciendo.
+  await api('PUT', 'horario', { staffId: null, tramos: [1, 2, 3, 4, 5].map((weekday) => ({ weekday, apertura: '10:00', cierre: '19:00' })) });
+  const q = await abrir(ordenador, 'agenda');
+  const irA = async (f: string) => q.getByLabel('Ir a otro día').fill(f);
+  await irA('2030-10-20');
+  await q.getByText('Cerrado', { exact: true }).waitFor(ESPERA);
+  expect(await aviso(q).count()).toBe(0);
+  // Sin servicios activos: el calendario es el de verdad, pero apuntar lleva al aviso.
+  await sql`update public.services set activo = false where business_id = ${id}`;
+  await q.reload();
+  await aviso(q).waitFor(ESPERA);
+  await irA('2030-10-16');
+  await q.getByRole('button', { name: 'Nueva cita con Núria a las 10:00' }).click(ESPERA);
+  expect(await q.getByRole('dialog').count()).toBe(0);
+  expect(await aviso(q).locator('p').innerText()).toBe('Todavía no has cargado tus servicios.');
+  // Sin equipo pero con horario: se dibuja el del local, y el domingo sigue cerrado.
+  await sql`update public.services set activo = true where business_id = ${id}`;
+  await sql`update public.staff set activo = false where business_id = ${id}`;
+  await q.reload();
+  await irA('2030-10-16');
+  await expect.poll(() => horas(q).first().getAttribute('data-desde'), ESPERA).toBe('600');
+  expect(await aviso(q).locator('p').innerText()).toBe('Todavía no has dado de alta a tu equipo.');
+  await irA('2030-10-20');
+  await q.getByText('Cerrado', { exact: true }).waitFor(ESPERA);
+  // Un festivo de todo el local, también.
+  await sql`insert into public.time_off (business_id, desde, hasta, motivo) values (${id}, '2030-10-16 00:00+02', '2030-10-17 00:00+02', 'Fiesta')`;
+  await q.reload();
+  await irA('2030-10-16');
+  await q.getByText('Cerrado', { exact: true }).waitFor(ESPERA);
+  await q.context().close();
+  expect(errores).toEqual([]);
+}, 90_000);

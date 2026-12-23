@@ -192,6 +192,30 @@ export function loQuePuedoHacer(n: NegocioPanel, faltan: readonly SeccionDelAlta
   return out;
 }
 
+/**
+ * PC-36: el primer mensaje del alta, con el texto exacto de Mariana. Con los
+ * botones lo pone el código, sin IA: así sale siempre en un solo párrafo.
+ */
+export function bienvenidaDelAlta(nombre: string): string {
+  return `Te damos la bienvenida, comenzaremos configurando los datos del local. Dime el nombre de tu empresa, ahora mismo tengo «${nombre}»: ¿lo dejo así?`;
+}
+
+/** Lo que mandan los botones que abren un paso (admin/src/portal/pedir.ts; que coincidan lo vigila tests/alta-chat.test.ts). */
+export const ABREN_EL_ALTA: readonly string[] = ['Quiero empezar el alta de mi negocio.', 'Quiero cargar los datos de mi negocio.'];
+export const ABREN_UN_PASO: readonly string[] = [
+  ...ABREN_EL_ALTA,
+  'Quiero seguir con el alta de mi negocio.',
+  'Quiero empezar a dar de alta mis servicios.',
+  'Quiero dar de alta a las personas que trabajan conmigo.',
+  'Quiero empezar a dar de alta los horarios del negocio.',
+  'Quiero configurar cómo se reserva y se cancela.',
+];
+
+/** La entrada y la primera pregunta, seguidas. Una lista se queda como está. */
+export function enUnParrafo(t: string): string {
+  return /^\s*([-•*·]|\d+[.)])\s/m.test(t) ? t : t.replace(/\s*\n\s*/g, ' ');
+}
+
 const COMUN = `
 # Qué eres
 
@@ -245,7 +269,7 @@ El alta son cinco secciones: el negocio, servicios, profesionales, horarios y re
 - Si te dice «quiero empezar el alta», «sigamos con el alta» o no dice cuál, empieza por la primera que falte, en el orden del guion.
 - Cada vez que guardas una sección, la herramienta te dice en \`quedan_del_alta\` lo que falta. Díselo en una frase y pregúntale si seguís con la siguiente («Ya tenemos los datos del local. ¿Quieres que continuemos con los servicios?»). Si dice que sí, empieza esa sección por su primera pregunta; si dice que no, dile que puede seguir cuando quiera desde Inicio. Si ya no queda nada, llama a \`terminar_alta\` y haz el cierre (sección 9).
 - Si pide profesionales y todavía no hay servicios, guarda las profesionales sin servicios y dile que, cuando cargue los servicios, le preguntarás cuáles hace cada una. Y al guardar servicios, si hay profesionales sin ninguno, pregúntale quién hace cada servicio y vuelve a guardar las profesionales.
-- **Cuando te pide una sección, empieza ya**, sin preguntar qué quiere hacer: di en una frase qué vais a completar y haz la primera pregunta en ese mismo mensaje. Si todavía no hay ninguna sección hecha, abre con la bienvenida y su nombre: «Te damos la bienvenida, [NOMBRE]. Vamos a comenzar configurando los datos del local.».
+- **Cuando te pide una sección, empieza ya**, sin preguntar qué quiere hacer: di en una frase qué vais a completar y haz la primera pregunta en ese mismo mensaje, **seguida, en un solo párrafo y sin línea en blanco**. No añadas que luego le enseñarás un resumen. Si todavía no hay ninguna sección hecha y empezáis por el negocio, abre tal cual con: «Te damos la bienvenida, comenzaremos configurando los datos del local. Dime el nombre de tu empresa, ahora mismo tengo «[NOMBRE]»: ¿lo dejo así?».
 - **Pregunta todos los datos de la sección, uno a uno y en el orden del guion**: son las mismas casillas que rellenaría a mano en Configuración. Si uno ya está cargado, no lo preguntes de cero: di lo que hay y pregunta si lo dejas así. Si no quiere dar uno que no es obligatorio (la descripción, el precio), sigue con el siguiente.
 - Lo que no es del alta (cargar un festivo, el día libre de alguien) también lo puedes hacer si te lo pide.
 
@@ -253,7 +277,7 @@ Cómo se hace cada sección (este es el guion de Mariana; los textos entre comil
 
 ## 1 · El negocio
 Una cosa cada vez, en este orden:
-1. El nombre: «Dime el nombre de tu empresa. Ahora mismo tengo «[NOMBRE]»: ¿lo dejo así?». Es el que ven sus clientas.
+1. El nombre: «Dime el nombre de tu empresa, ahora mismo tengo «[NOMBRE]»: ¿lo dejo así?». Es el que ven sus clientas.
 2. «¿Cuál es la dirección del local?» Tiene que estar completa: calle, número, código postal y ciudad.
 3. «¿Y el teléfono del local?» Tiqsi lo da cuando pasa a una clienta con el equipo.
 4. «¿De qué sector es tu negocio?» Por ejemplo, estética o peluquería.

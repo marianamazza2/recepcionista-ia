@@ -23,6 +23,8 @@ import { createSql } from '../src/db/client.js';
 import { crearNegocio, leerNegocio } from '../src/db/negocios.js';
 import { cadenaDelChat, estadoDelAlta, mensajesDelChat } from '../src/db/portal.js';
 import { costeDelMes, informeConsumo } from '../src/db/usage.js';
+import { PEDIDOS } from '../admin/src/portal/pedir.js';
+import { ABREN_EL_ALTA, ABREN_UN_PASO } from '../src/alta/prompt.js';
 import { herramientas, ModeloSimulado, texto, type Guion } from './helpers/modelo-simulado.js';
 
 vi.setConfig({ testTimeout: Number(process.env.TEST_TIMEOUT_MS ?? 120_000) }); // contra la nube, más (tests/AGENTS.md)
@@ -369,18 +371,52 @@ describe('el alta por chat (PC-03)', () => {
   it('PC-36: el guion pregunta cada casilla en el orden de Configuración y propone seguir', async () => {
     const id = await negocioNuevo(`Guion ${randomUUID().slice(0, 6)}`);
     const m = new ModeloSimulado([texto('Te damos la bienvenida.')]);
-    await hablar(id, m, 'Quiero cargar los datos de mi negocio.');
+    await hablar(id, m, 'Vamos con mi negocio');
     const prompt = (m.peticiones[0]!.system as { text: string }[])[0]!.text;
     const enOrden = (...trozos: string[]) => {
       const donde = trozos.map((x) => prompt.indexOf(x));
       expect(donde).not.toContain(-1);
       expect(donde).toEqual([...donde].sort((a, b) => a - b));
     };
-    enOrden('## 1 · El negocio', 'Dime el nombre de tu empresa', '¿Cuál es la dirección del local?', '¿Y el teléfono del local?', '¿De qué sector es tu negocio?', 'La zona horaria, con la que', '## 2 · Servicios');
+    enOrden('## 1 · El negocio', '1. El nombre: «Dime el nombre de tu empresa,', '¿Cuál es la dirección del local?', '¿Y el teléfono del local?', '¿De qué sector es tu negocio?', 'La zona horaria, con la que', '## 2 · Servicios');
     enOrden('## 2 · Servicios', '¿Cuál es el servicio que quieres dar de alta?', '¿Qué precio tiene', '¿Cuántos minutos dura?', '¿Cuántos minutos de margen', '¿Cómo quieres que lo explique Tiqsi?', '## 3 · Profesionales');
     expect(prompt).toContain('¿Quieres que continuemos con los servicios?');
     expect(prompt).toContain('Zona horaria: Europe/Madrid.');
     expect(prompt).not.toContain('Nunca le preguntes el nombre');
+  });
+
+  it('PC-36: con los botones, la bienvenida es un solo mensaje con el texto exacto, sin IA, y el chat sigue', async () => {
+    // Lo que mandan los botones del portal es lo que reconoce el servidor.
+    const abren = (['empezar', 'negocio', 'seguir', 'servicios', 'profesionales', 'horario', 'reglas'] as const).map((k) => PEDIDOS[k].mensaje);
+    expect([...ABREN_UN_PASO].sort()).toEqual([...abren].sort());
+    expect(ABREN_EL_ALTA).toEqual([PEDIDOS.empezar.mensaje, PEDIDOS.negocio.mensaje]);
+    for (const pedido of ABREN_EL_ALTA) {
+      const nombre = `Brisa ${randomUUID().slice(0, 6)}`;
+      const id = await negocioNuevo(nombre);
+      const m = new ModeloSimulado([texto('¿Cuál es la dirección del local?')]);
+      const r = await hablar(id, m, pedido);
+      expect(r.respuesta).toBe(`Te damos la bienvenida, comenzaremos configurando los datos del local. Dime el nombre de tu empresa, ahora mismo tengo «${nombre}»: ¿lo dejo así?`);
+      expect(r.aviso).toBeUndefined();
+      expect(m.peticiones).toHaveLength(0);
+      // El historial queda bien: el siguiente mensaje sí va a la IA, con la bienvenida como suya.
+      expect((await hablar(id, m, 'Sí')).respuesta).toBe('¿Cuál es la dirección del local?');
+      expect(m.peticiones[0]!.messages.map((x) => x.role)).toEqual(['user', 'system', 'assistant', 'user', 'system']);
+    }
+  });
+
+  it('PC-36: al abrir otro paso, la entrada y la pregunta van en un párrafo; las listas no se tocan', async () => {
+    const abrir = async (contesta: string, pedido: string) => {
+      const id = await negocioNuevo(`Paso ${randomUUID().slice(0, 6)}`);
+      return (await hablar(id, new ModeloSimulado([texto(contesta)]), pedido)).respuesta;
+    };
+    expect(await abrir('Comencemos con los servicios.\n\n¿Cuál es el primero?', PEDIDOS.servicios.mensaje)).toBe('Comencemos con los servicios. ¿Cuál es el primero?');
+    expect(await abrir('Falta:\n- El equipo\n- El horario', PEDIDOS.seguir.mensaje)).toBe('Falta:\n- El equipo\n- El horario');
+    // Lo que escribe la persona no se toca.
+    expect(await abrir('Una cosa.\n\nOtra.', 'Hola')).toBe('Una cosa.\n\nOtra.');
+    // Con algún paso hecho ya no hay bienvenida.
+    const id = await negocioNuevo(`Hecho ${randomUUID().slice(0, 6)}`);
+    await sql`insert into portal.alta (business_id, secciones_hechas) values (${id}, '{servicios}') on conflict (business_id) do update set secciones_hechas = '{servicios}'`;
+    expect((await hablar(id, new ModeloSimulado([texto('Vamos con los datos del local.')]), PEDIDOS.negocio.mensaje)).respuesta).toBe('Vamos con los datos del local.');
   });
 
   it('PC-18: el alta va por temas, en cualquier orden y en chats distintos', async () => {

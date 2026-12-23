@@ -137,7 +137,7 @@ describe('la guía de la primera vez (PC-23)', () => {
     await expect.poll(() => p.url(), ESPERA).toMatch(/#\/inicio$/);
     await siguiente(p);
     await p.getByRole('dialog').getByRole('button', { name: 'Empezar el alta' }).click();
-    await p.getByText('Dime de qué sector es tu negocio.').waitFor(ESPERA);
+    await p.getByText('Te damos la bienvenida, comenzaremos configurando').waitFor(ESPERA);
     expect(await p.getByRole('dialog').count()).toBe(0);
     await expect.poll(() => vista(c), ESPERA).toEqual({ e: true, p: false });
   });

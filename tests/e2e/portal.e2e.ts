@@ -64,7 +64,6 @@ const resumen = (seccion: string, titulo: string, lineas: { etiqueta: string; va
 
 const modelo = new ModeloSimulado([
   // --- El chat del alta (el guion de Mariana, sección por sección) ------------
-  texto('Dime de qué sector es tu negocio.'),
   texto('Ahora continuamos con la dirección del local.'),
   texto('¿Y el teléfono del local?'),
   resumen('negocio', 'Te confirmo', [

@@ -1970,9 +1970,13 @@ Asistente empieza ese paso sin rodeos y pregunta **las mismas casillas que Confi
 Cambia PC-08 (la zona horaria sí se pregunta) y lo del nombre en el guion del alta.
 
 **Detalles de construcción** (23/12/2026):
-- **Lo que ya está cargado se confirma,** no se pregunta de cero: «Ahora mismo tengo «Estética Aurora»: ¿lo dejo así?».
+- **Lo que ya está cargado se confirma,** no se pregunta de cero: «ahora mismo tengo «Estética Aurora»: ¿lo dejo así?».
 - **Que Tiqsi pueda decir el precio** no es otra pregunta: se avisa al pedir el precio y puede decir que no.
   Cambiar después otra cosa del servicio ya no lo vuelve a enseñar.
+- **La bienvenida, en un solo mensaje** (Mariana, 23/12/2026), tal cual: «Te damos la bienvenida, comenzaremos configurando los
+  datos del local. Dime el nombre de tu empresa, ahora mismo tengo «Clínica Brisa»: ¿lo dejo así?». Al entrar con «Completar» o
+  «Empezar el alta» la pone el código, sin IA. Si lo pide escribiendo, la dice la IA con el mismo guion.
+- **Al abrir los demás pasos,** la entrada y la primera pregunta también van en un párrafo. Las listas y los resúmenes, no.
 - **Dos ajustes de reservas** (cada cuánto se ofrecen horas y si el margen de la última cita cabe antes de
   cerrar) ya vienen puestos (PC-12): salen en el resumen, y se cambian si lo pide.
 
@@ -2225,6 +2229,17 @@ mira la semana, pincha el jueves a las 14:15, apunta a Berta con Inés y sigue v
 ✅ **La ficha de la cita, más limpia** (Mariana, 23/12/2026). A la vista, lo que se toca: el nombre, el servicio, el día y las
 horas, «Llamar» y «Cancelar cita». El teléfono, el email y quién la reservó van plegados en «Ver más información». Las
 notas y el estado (completada, no se presentó) siguen a la vista si los hay: plegados, nadie los leería a tiempo.
+
+✅ **El calendario se ve desde el primer día** (Mariana, 23/12/2026: «el calendario tiene que estar cargado de todos modos, es
+la vista de esta pantalla»; construido en local ese día), en el día, en la semana y en el móvil. Antes, sin equipo, había
+solo una tarjeta y ponía «Cerrado».
+- **Un solo aviso encima**, con todo lo que falta para apuntar citas (servicios, equipo y horarios) y un botón que abre el
+  Asistente en lo siguiente que toca, en el orden del alta. *Ejemplo:* «Para apuntar citas faltan tus servicios, tu equipo y
+  tus horarios. Empieza por tus servicios.» Si falta una cosa: «Todavía no has cargado los horarios.».
+- **Pinchar un hueco o «Nueva cita»** mientras falte algo no abre el formulario: resalta el aviso.
+- **Sin horario** se dibuja una franja neutra de 9 a 20. Es solo un dibujo: no se guarda ni es el horario del negocio. Si ya
+  está el horario y falta el equipo, se dibuja el del local.
+- **«Cerrado»** solo sale cuando el horario ya está y ese día no se abre, o es festivo.
 
 Las reglas de siempre no cambian: nada fuera de horario, en festivo ni encima de otra cita
 (PI-14), y lo decide la base.

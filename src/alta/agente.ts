@@ -23,6 +23,8 @@
 //   · Portal nuevo · N.6: los botones «Sí, guardar» y «Cambiar algo» mandan un
 //     mensaje como si lo escribiera. Si el resumen del botón ya no es el
 //     último o ya se contestó (dos pestañas, doble clic), no se hace nada;
+//   · PC-36: la bienvenida del alta, cuando se abre con un botón, la pone el
+//     código (sin IA) y al abrir cualquier paso todo va en un párrafo;
 //   · Fase 5: las herramientas de documentos reciben quién los lee
 //     (`lector`, de serie el mismo modelo) y el chat, para encontrar sus adjuntos.
 // =============================================================================
@@ -39,11 +41,11 @@ import { listarDocumentos } from '../db/conocimiento.js';
 import { leerNegocio, type NegocioPanel } from '../db/negocios.js';
 import { expandirAdjuntos, marcaDeAdjunto } from './adjuntos.js';
 import { ligarAdjuntos, MAX_ADJUNTOS_POR_MENSAJE, type AdjuntoResumido } from '../db/adjuntos.js';
-import { cadenaDelChat, chatDelMensaje, continuarChat, crearChat, esElResumenPendiente, estadoDelAlta, recortarTitulo, renombrarChat, type SeccionDelAlta } from '../db/portal.js';
+import { cadenaDelChat, chatDelMensaje, continuarChat, crearChat, esElResumenPendiente, estadoDelAlta, recortarTitulo, renombrarChat, SECCIONES_DEL_ALTA, type SeccionDelAlta } from '../db/portal.js';
 import { costePortalDelMes, eventosDelTurno, registrarUso, topeAlcanzado, type LlamadaRegistrada } from '../db/usage.js';
 import { conLockDeConversacion, filasDelTurno, findUserMessage } from '../db/widget.js';
 import { contextoDelDia, definiciones, ejecutar, GUARDAN, type ContextoPortal, type Resumen } from './herramientas.js';
-import { promptDelPortal, type ModoChat } from './prompt.js';
+import { ABREN_EL_ALTA, ABREN_UN_PASO, bienvenidaDelAlta, enUnParrafo, promptDelPortal, type ModoChat } from './prompt.js';
 
 type MessageParam = Anthropic.Beta.BetaMessageParam;
 
@@ -392,7 +394,7 @@ async function ejecutarTurno(
   const usage = vacio();
   const yaGastado = total(await usageAcumulado(sql, businessId, conversationId));
 
-  const fija = async (texto: string, motivo: string, aviso: RespuestaPortal['aviso'] = 'error'): Promise<RespuestaPortal> => {
+  const fija = async (texto: string, motivo: string, aviso: RespuestaPortal['aviso'] | null = 'error'): Promise<RespuestaPortal> => {
     // A diferencia del agente de las clientas (que tras un error deriva y no
     // vuelve a llamar al modelo, PA-06), este chat sigue. La respuesta fija va
     // también al historial como mensaje del asistente: si no, el turno queda
@@ -403,13 +405,16 @@ async function ejecutarTurno(
     await appendMessages(sql, businessId, conversationId, [{ rol: 'assistant', contenido: texto, mensajes: delAsistente, extra: { respuesta_fija: motivo } }]);
     await registrar(deps, businessId, conversationId, p.externalId, motivo);
     const estado = await estadoDelAlta(sql, businessId);
-    return { respuesta: texto, resumen, guardado, altaTerminada: estado.terminadaAt !== null, seccion: estado.seccion, faltan: estado.faltan, modo, chat: { id: p.chatId, titulo: '' }, aviso };
+    return { respuesta: texto, resumen, guardado, altaTerminada: estado.terminadaAt !== null, seccion: estado.seccion, faltan: estado.faltan, modo, chat: { id: p.chatId, titulo: '' }, ...(aviso ? { aviso } : {}) };
   };
 
   // PC-22: llegado el tope del mes del chat del portal, no se llama al modelo.
   const portal = await costePortalDelMes(sql, businessId);
   if (topeAlcanzado(portal.costeUsd, portal.topeUsd)) return fija(TEXTO_TOPE_PORTAL, 'tope_portal', 'tope_portal');
 
+  // PC-36: el primer mensaje de un chat que se abre con un botón del alta. La bienvenida la pone el código.
+  const abrePaso = modo === 'alta' && historial.length === 0 && !continuacion && mandados.length === 0 && ABREN_UN_PASO.includes(p.texto);
+  if (abrePaso && ABREN_EL_ALTA.includes(p.texto) && p.faltan.length === SECCIONES_DEL_ALTA.length) return fija(bienvenidaDelAlta(p.ficha.nombre), 'bienvenida', null);
 
   for (let vuelta = 0; ; vuelta++) {
     if (yaGastado + total(usage) >= LIMITES_PORTAL.maxTokensConversacion) {
@@ -495,6 +500,8 @@ async function ejecutarTurno(
       continue;
     }
 
+    // La entrada de un paso y su primera pregunta, en un solo párrafo; los resúmenes, como estén.
+    if (abrePaso && !resumen && fila.contenido) fila.contenido = enUnParrafo(fila.contenido);
     await appendMessages(sql, businessId, conversationId, [fila]);
     if (respuesta.stop_reason !== 'end_turn' && respuesta.stop_reason !== 'stop_sequence') {
       return fija(TEXTO_ERROR, respuesta.stop_reason === 'refusal' ? 'rechazo' : 'corte');
