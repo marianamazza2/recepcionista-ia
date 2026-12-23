@@ -1123,6 +1123,12 @@ export interface EjecucionHerramienta {
  * Ejecuta una herramienta. Nunca lanza: lo inesperado vuelve como error para
  * que el agente lo explique con palabras y no se quede callado.
  */
+/** Las que guardan algo en su configuración: con una de estas, el portal dice «Guardado». */
+export const GUARDAN: ReadonlySet<string> = new Set([
+  'guardar_negocio', 'guardar_servicios', 'guardar_profesionales', 'guardar_horarios', 'guardar_reglas', 'cambiar_recordatorios', 'cambiar_servicio',
+  'cerrar_dia', 'quitar_dia_de_la_semana', 'turno_suelto', 'guardar_documento', 'resolver_dato_documento', 'borrar_documento',
+]);
+
 export async function ejecutar(
   nombre: string,
   input: unknown,

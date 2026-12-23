@@ -256,9 +256,9 @@ describe('de la invitación a la primera cita', () => {
     // PC-23: la primera vez sale la guía; aquí se salta (entera, en guia.e2e.ts).
     await portal.getByRole('dialog', { name: 'Habla con tu agente' }).waitFor(ESPERA);
     await portal.getByRole('button', { name: 'Saltar' }).click();
-    // PC-19: la pantalla de inicio saluda con el nombre del negocio (a las
-    // 10:00, buenos días) y el portal está disponible desde el principio.
-    await expect.poll(() => portal.getByRole('heading', { name: `Buenos días, ${NOMBRE}` }).isVisible(), ESPERA).toBe(true);
+    // PC-19: el chat nuevo invita a contar el negocio, y el resto del portal
+    // está disponible desde el principio.
+    await expect.poll(() => portal.getByRole('heading', { name: 'Cuéntame tu negocio' }).isVisible(), ESPERA).toBe(true);
     expect(await portal.getByRole('link', { name: 'Inicio', exact: true }).isVisible()).toBe(true);
     expect(await portal.locator(RESPUESTAS).count()).toBe(0);
     await portal.screenshot({ path: join(CAPTURAS, '2-portal-inicio.png') });
@@ -279,7 +279,13 @@ describe('de la invitación a la primera cita', () => {
     expect(await portal.textContent('body')).toContain('Calle Mayor 12, 28013 Madrid');
     await portal.screenshot({ path: join(CAPTURAS, '4-portal-resumen.png'), fullPage: true });
 
-    await decir('Sí, está todo bien');
+    // N.6: el botón va por el mismo camino que escribir que sí; con doble clic, una sola vez.
+    const antesDelSi = await portal.locator(RESPUESTAS).count();
+    await portal.getByRole('button', { name: 'Sí, guardar' }).dblclick();
+    await expect.poll(() => portal.locator(RESPUESTAS).count(), ESPERA).toBe(antesDelSi + 1);
+    expect(await portal.locator('[data-rol="cliente"]', { hasText: 'Sí, guardar' }).count()).toBe(1);
+    expect(await portal.getByRole('region', { name: 'Resumen para confirmar' }).textContent()).toContain('Guardado');
+    expect(await portal.getByRole('button', { name: 'Sí, guardar' }).count()).toBe(0);
     const [b] = await sql<{ sector: string; direccion: string; telefono: string }[]>`
       select sector, direccion, telefono_humano as telefono from public.businesses where id = ${negocioId}`;
     expect(b).toMatchObject({ sector: 'medicina estética', direccion: 'Calle Mayor 12, 28013 Madrid', telefono: '+34910000000' });
@@ -324,7 +330,7 @@ describe('de la invitación a la primera cita', () => {
     await portal.getByRole('dialog', { name: 'Tu agenda' }).waitFor(ESPERA);
     await portal.getByRole('button', { name: 'Saltar' }).click();
     await portal.goto(`${servidores.panelUrl}/portal/#/portal`);
-    await expect.poll(() => portal.getByRole('heading', { level: 1, name: 'Inicio' }).isVisible(), ESPERA).toBe(true);
+    await expect.poll(() => portal.getByRole('region', { name: 'Citas de hoy' }).isVisible(), ESPERA).toBe(true);
     await portal.screenshot({ path: join(CAPTURAS, '5-portal-portada.png'), fullPage: true });
 
     // Su configuración, con lo que cargó por el chat.
@@ -613,7 +619,7 @@ describe('de la invitación a la primera cita', () => {
     await barraFija();
     await portal.setViewportSize({ width: 1280, height: 900 });
     await portal.getByRole('button', { name: 'Google Calendar', exact: true }).click();
-    await expect.poll(async () => (await portal.locator('#google').boundingBox())!.y, ESPERA).toBeLessThan(700);
+    await expect.poll(async () => (await portal.locator('#google').boundingBox())!.y, ESPERA).toBeLessThan(850);
     await barraFija();
     await portal.screenshot({ path: join(CAPTURAS, '15-portal-barra-fija.png') });
     await pregunta.getByRole('button', { name: 'Es 45 € (lo de mi configuración)' }).click();

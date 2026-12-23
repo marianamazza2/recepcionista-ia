@@ -174,7 +174,7 @@ function Dentro({ sesion, ruta }: { sesion: SesionPortal; ruta: string[] }) {
             <Chat
               key={claveChat}
               chatId={chatId === recienCreado.current ? null : chatId}
-              saludo={historial.saludo}
+              pregunta={alta.terminada ? '¿Qué quieres cambiar?' : 'Cuéntame tu negocio'}
               sugerencias={sugerencias(alta)}
               mensajeInicial={pedido ? PEDIDOS[pedido].mensaje : undefined}
               alCrear={(id) => {

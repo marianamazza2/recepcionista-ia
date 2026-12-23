@@ -34,7 +34,7 @@
 
 import { randomUUID } from 'node:crypto';
 
-import { AdjuntosNoValidos, ChatNoEncontrado, turnoDelPortal, type PortalChatDeps } from '../../alta/agente.js';
+import { AdjuntosNoValidos, ChatNoEncontrado, ResumenAntiguo, turnoDelPortal, type PortalChatDeps } from '../../alta/agente.js';
 import { saludoDelPortal } from '../../alta/prompt.js';
 import { utcToLocal } from '../../core/time.js';
 import { normalizarEmail } from '../../core/email.js';
@@ -330,6 +330,7 @@ export function createPortalApi(deps: PortalDeps): (req: Request, ctx: ContextoP
           if (adjuntos !== undefined && (!Array.isArray(adjuntos) || adjuntos.some((x) => typeof x !== 'string' || !/^[0-9a-f-]{36}$/.test(x)))) {
             return json({ error: 'no_valido', mensaje: 'Los archivos no son válidos.' }, 400);
           }
+          const resumenId = e.uuidOpcional('resumenId', 'el resumen');
           const r = await turnoDelPortal(chatDeps, {
             businessId: sesion.businessId,
             // PC-21: con archivos, el texto puede ir vacío.
@@ -337,10 +338,12 @@ export function createPortalApi(deps: PortalDeps): (req: Request, ctx: ContextoP
             ...(Array.isArray(adjuntos) ? { adjuntos: adjuntos as string[] } : {}),
             clientMessageId: e.valor('clientMessageId') === undefined ? randomUUID() : e.uuid('clientMessageId', 'el id del mensaje'),
             chatId: e.uuidOpcional('chatId', 'el chat'),
+            boton: resumenId ? { resumenId, respuesta: e.valor('cambiar') === true ? 'cambiar' : 'guardar' } : null,
           });
           return json(r);
         } catch (err) {
           if (err instanceof ChatNoEncontrado) return json({ error: 'no_encontrado', mensaje: 'Ese chat ya no existe. Abre uno nuevo.' }, 404);
+          if (err instanceof ResumenAntiguo) return json({ error: 'resumen_antiguo', mensaje: err.message }, 409);
           if (err instanceof AdjuntosNoValidos) return json({ error: 'adjuntos_no_validos', mensaje: err.message }, 400);
           throw err;
         }

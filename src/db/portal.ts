@@ -519,11 +519,30 @@ export async function hayConfirmacion(
          where m.business_id = ${businessId}::uuid
            and m.conversation_id = ${conversationId}::uuid
            and m.rol = 'user'
+           and not coalesce(m.tool_calls ? 'cambiar', false) -- «Cambiar algo» no es un sí
            and (m.created_at, m.id) > (p.created_at, p.id)
       ) as confirmada
         from propuesta`,
   );
   return r?.confirmada ?? false;
+}
+
+/** ¿Es el último resumen de la conversación y sigue sin contestar? (los botones del resumen, N.6) */
+export async function esElResumenPendiente(sql: Sql, businessId: string, conversationId: string, resumenId: string): Promise<boolean> {
+  const [r] = await inTenant(
+    sql,
+    businessId,
+    (tx) => tx<{ vale: boolean }[]>`
+      select p.tool_calls -> 'resumen' ->> 'id' = ${resumenId}
+             and not exists (select 1 from public.messages m
+                              where m.business_id = ${businessId}::uuid and m.conversation_id = ${conversationId}::uuid
+                                and m.rol = 'user' and (m.created_at, m.id) > (p.created_at, p.id)) as vale
+        from public.messages p
+       where p.business_id = ${businessId}::uuid and p.conversation_id = ${conversationId}::uuid and p.tool_calls ? 'propuesta'
+       order by p.created_at desc, p.id desc
+       limit 1`,
+  );
+  return r?.vale ?? false;
 }
 
 // -----------------------------------------------------------------------------
@@ -704,6 +723,16 @@ export function recortarTitulo(t: string): string {
   return limpio.length <= 80 ? limpio : `${limpio.slice(0, 77).trimEnd()}…`;
 }
 
+export interface MensajeDelChat {
+  rol: 'cliente' | 'asistente';
+  texto: string;
+  adjuntos?: { id: string; nombre: string; tipo: string }[];
+  /** PC-03: el resumen que se enseñó con este mensaje, con su id. */
+  resumen?: unknown;
+  /** Lo que se guardó justo antes de este mensaje. */
+  guardado?: string[];
+}
+
 /**
  * Lo que el portal enseña de un chat: los mensajes del cliente y del agente,
  * de todas sus conversaciones, y (PC-21) los archivos que iban con cada uno.
@@ -712,23 +741,45 @@ export async function mensajesDelChat(
   sql: Sql,
   businessId: string,
   conversaciones: string[],
-): Promise<{ rol: 'cliente' | 'asistente'; texto: string; adjuntos?: { id: string; nombre: string; tipo: string }[] }[]> {
+): Promise<MensajeDelChat[]> {
   if (conversaciones.length === 0) return [];
   const filas = await inTenant(
     sql,
     businessId,
-    (tx) => tx<{ rol: 'user' | 'assistant'; contenido: string | null; adjuntos: { id: string; nombre: string; tipo: string }[] | null }[]>`
-      select m.rol, m.contenido, m.tool_calls -> 'adjuntos' as adjuntos
+    (tx) => tx<{ rol: 'user' | 'assistant' | 'tool'; contenido: string | null; adjuntos: MensajeDelChat['adjuntos'] | null; resumen: unknown; guardado: string[] | null }[]>`
+      select m.rol, m.contenido, m.tool_calls -> 'adjuntos' as adjuntos, m.tool_calls -> 'resumen' as resumen, m.tool_calls -> 'guardado' as guardado
         from public.messages m
         join unnest(${conversaciones}::uuid[]) with ordinality as c(id, orden) on c.id = m.conversation_id
-       where m.business_id = ${businessId}::uuid and m.rol in ('user', 'assistant')
+       where m.business_id = ${businessId}::uuid
+         and (m.rol in ('user', 'assistant') or m.tool_calls ? 'resumen' or m.tool_calls ? 'guardado')
        order by c.orden, m.created_at, m.id`,
   );
-  return filas
-    .filter((f) => f.contenido || (f.adjuntos && f.adjuntos.length))
-    .map((f) => ({
-      rol: f.rol === 'user' ? ('cliente' as const) : ('asistente' as const),
+  // El resumen y lo guardado los dejan las herramientas, justo antes de lo que dice el asistente: van con ese mensaje.
+  const out: MensajeDelChat[] = [];
+  let resumen: unknown = null;
+  let guardado: string[] = [];
+  for (const f of filas) {
+    if (f.rol === 'tool') {
+      if (f.resumen) resumen = f.resumen;
+      if (f.guardado) guardado = [...guardado, ...f.guardado];
+      continue;
+    }
+    if (f.rol === 'user') {
+      resumen = null;
+      guardado = [];
+    }
+    if (!f.contenido && !f.adjuntos?.length) continue;
+    out.push({
+      rol: f.rol === 'user' ? 'cliente' : 'asistente',
       texto: f.contenido ?? '',
-      ...(f.adjuntos && f.adjuntos.length ? { adjuntos: f.adjuntos } : {}),
-    }));
+      ...(f.adjuntos?.length ? { adjuntos: f.adjuntos } : {}),
+      ...(f.rol === 'assistant' && resumen ? { resumen } : {}),
+      ...(f.rol === 'assistant' && guardado.length ? { guardado } : {}),
+    });
+    if (f.rol === 'assistant') {
+      resumen = null;
+      guardado = [];
+    }
+  }
+  return out;
 }
