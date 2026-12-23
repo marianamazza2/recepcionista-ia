@@ -156,6 +156,18 @@ describe('la demo en el navegador', () => {
     expect(await widget(pagina, '.m.clienta').first().textContent()).toBe(PRIMER_MENSAJE);
   });
 
+  it('en el móvil el aviso se lee entero, con su enlace (PL-03)', async () => {
+    const movil = await (await navegador.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true })).newPage();
+    await abrirWidget(movil);
+    const caja = (await widget(movil, '.aviso').boundingBox())!;
+    expect(caja.x).toBeGreaterThanOrEqual(0);
+    expect(caja.x + caja.width).toBeLessThanOrEqual(375);
+    expect(caja.y + caja.height).toBeLessThanOrEqual(812);
+    expect(await widget(movil, '.aviso').evaluate((e) => e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight + 1)).toBe(true);
+    expect(await widget(movil, '.aviso a').isVisible()).toBe(true);
+    if (process.env.WIDGET_CAPTURAS) await movil.screenshot({ path: `${process.env.WIDGET_CAPTURAS}/aviso-movil.png` });
+  });
+
   it('desde otro navegador no se ve', async () => {
     const otro = await (await navegador.newContext()).newPage();
     await abrirWidget(otro);

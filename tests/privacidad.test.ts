@@ -12,6 +12,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import type { EmailProvider } from '../src/adapters/email/types.js';
 import { EmailDePrueba } from '../src/adapters/email/prueba.js';
+import { HERRAMIENTAS_ALTA } from '../src/alta/herramientas.js';
 import { createApi } from '../src/api/app.js';
 import { textoParaPegar } from '../src/cli/texto-privacidad.js';
 import { enviarConfirmacion } from '../src/citas/confirmacion.js';
@@ -20,9 +21,11 @@ import { AJUSTES_DE_SERIE } from '../src/core/agent.js';
 import { buildSystemPrompt } from '../src/core/prompt.js';
 import { borrarClienta } from '../src/db/borrado.js';
 import { createSql } from '../src/db/client.js';
+import { findOrCreateCustomer } from '../src/db/customers.js';
 import { guardarPersonaPanel } from '../src/db/personas.js';
 import { crearInvitacion, invitacionPorToken, crearCuentaConInvitacion, abrirSesion } from '../src/db/portal.js';
 import { datosEnHerramientas, tapador } from '../src/db/tapar.js';
+import { leerConversacion } from '../src/db/visor.js';
 import { AuthFalsa } from './helpers/auth-falsa.js';
 import { createTestBusiness, deleteTestBusiness, type TestBusiness } from './helpers/fixtures.js';
 import { ModeloSimulado } from './helpers/modelo-simulado.js';
@@ -307,6 +310,18 @@ describe('PL-06 y PL-10: borrar a una clienta', () => {
     }
   });
 
+  it('si vuelve con el mismo email y el mismo móvil, es una clienta nueva', async () => {
+    const datos = { telefono: '+34699666777', nombre: 'Irene', email: 'irene@example.test' };
+    const { customer: antes } = await findOrCreateCustomer(sql, A.businessId, datos);
+    await cita(A, antes.id, 'pasada');
+    expect((await portal('POST', `clientas/${antes.id}/borrar`, {})).status).toBe(200);
+    const { customer: ahora, nueva } = await findOrCreateCustomer(sql, A.businessId, datos);
+    expect(nueva).toBe(true);
+    expect(await existe(antes.id)).toBe(false);
+    const [n] = await sql<[{ n: number }]>`select count(*)::int as n from public.appointments where customer_id = ${ahora.id}`;
+    expect(n.n).toBe(0);
+  });
+
   it('si reservó mientras tanto, la base se niega (RA013)', async () => {
     const id = await clienta(A, 'Marta', 'marta@example.test');
     await cita(A, id, 'por venir');
@@ -337,6 +352,13 @@ describe('PC-02: cada negocio, lo suyo', () => {
   });
 });
 
+describe('PL-01 y PC-02: el chat del portal', () => {
+  it('no tiene con qué cambiar la fecha del contrato, ni ver, descargar o borrar clientas', () => {
+    for (const h of HERRAMIENTAS_ALTA) expect(JSON.stringify(h.definicion)).not.toMatch(/contrato|clientas?_id|customer/i);
+    expect(HERRAMIENTAS_ALTA.map((h) => h.name).filter((x) => /client|contrat|privac|acces/.test(x))).toEqual([]);
+  });
+});
+
 describe('PL-07: el texto para su web', () => {
   it('del archivo se toma solo lo que se pega', () => {
     expect(textoParaPegar('# Borrador\n\n## Texto para pegar\n\n**Chat**\n\nHola [clínica].\n\n---\n\n## Preguntas\nNo.')).toBe('Chat\n\nHola [clínica].');
@@ -345,6 +367,14 @@ describe('PL-07: el texto para su web', () => {
 });
 
 describe('PL-09: leer un chat en la base, sin saber quién es', () => {
+  it('queda apuntada con su motivo, y sin motivo no se lee', async () => {
+    const conv = await chat(A, A.customerId, 'hola');
+    const quien = { persona: 'MAZZMKT (consulta directa)', origen: 'base' as const };
+    expect((await leerConversacion(sql, A.businessId, conv, { ...quien, motivo: 'no le deja reservar' }))!.lineas).toHaveLength(1);
+    expect((await portal('GET', 'privacidad')).body.accesos[0]).toMatchObject({ ...quien, motivo: 'no le deja reservar' });
+    await expect(leerConversacion(sql, A.businessId, conv, { ...quien, motivo: '' })).rejects.toThrow();
+  });
+
   it('tapa nombre, email y teléfono en lo que se dice y en las herramientas', () => {
     const conocido = datosEnHerramientas([{ email: 'ana.ruiz@example.test', telefono: '600 111 222', nombre: 'Ana Ruiz' }, { servicio: 'Láser', nombre: 'Láser' }]);
     const t = tapador(conocido);
