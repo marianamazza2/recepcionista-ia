@@ -2012,6 +2012,14 @@ explican poco y las dos tarjetas tienen tamaños distintos, con un hueco debajo 
   lo que hay cargado y «Cambiar», como hasta ahora.
 - **En el móvil,** los pasos se pliegan y sale abierto el siguiente. Se abre uno y se cierra el anterior.
 
+**⚠️ Por confirmar · la línea de tiempo (idea de Mariana, 23/12/2026).** En el sitio de la barra de
+progreso, una línea con tres puntos: **1 · Completas los 5 pasos** (el tramo se llena con cada paso),
+**2 · Lo envías a revisión** y **3 · Publicamos el chat en tu web**. Lo hecho lleva un check y lo de
+ahora va resaltado. En tableta y móvil, nombres cortos: «5 pasos», «Revisión», «En tu web».
+*Ejemplo:* Estética Aurora lo envía, ve el 1 y el 2 con check y sabe que solo falta publicar. Por eso
+sigue a la vista después de enviarlo, en «Por tu parte está todo listo», hasta que se publica.
+*Alternativa:* que desaparezca al enviarlo; ocupa menos, pero no se sabe en qué punto está.
+
 **Descartado por Mariana (23/12/2026):** las tres etapas dentro del recuadro negro (tú, MAZZMKT,
 Tiqsi), porque ocupaban mucho. «Y después» también desaparece: que MAZZMKT revisa y publica se
 cuenta al cerrar el alta.
