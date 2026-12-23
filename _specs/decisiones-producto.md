@@ -2116,10 +2116,10 @@ pantalla de robot**. El molinillo se elimina del portal y ella lo reemplaza:
   menú ni «Guardando». No va en el chat nuevo, la franja de Configuración, la Agenda, los
   botones ni junto a cada mensaje. Tampoco al marcar la última llamada: la celebración es solo confeti (PC-24).
 - **Al entrar en el Inicio, suena** (Mariana, 23/12/2026; construida en local): con el alta terminada, el
-  timbre del recuadro negro da dos toques, como quien avisa, se queda **recta** y se le va dibujando la sonrisa. Los ojos son los
-  alargados del logo; antes, ahí, los tenía entornados y estaba inclinada. *Ejemplo:* Aurora abre el portal y Tiqsi
+  timbre del recuadro negro da dos toques, como quien avisa, y se queda **recta, idéntica al logo**. La sonrisa que se le
+  dibujaba al final se quitó el mismo día (Mariana: «borrar la sonrisa del tiqsi […] así queda tal cual es el logo»). *Ejemplo:* Aurora abre el portal y Tiqsi
   «suena» para contarle que ha reservado 22 citas. Es una vez por entrada, sin sonido de verdad. Quien tiene
-  pedido «menos movimiento» en su ordenador o móvil la ve quieta y ya sonriendo.
+  pedido «menos movimiento» en su ordenador o móvil la ve quieta.
 - En la web de MAZZMKT, el molinillo sigue igual.
 
 **En la web de las clínicas no sale:** en su chat manda la marca de la clínica (Mariana,
