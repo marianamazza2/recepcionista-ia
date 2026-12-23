@@ -20,8 +20,8 @@ configuraciones. Spec completo en [`_specs/`](_specs/).
 el 22/12): probada con un Google inventado, con una cuenta de pruebas de Google de
 verdad, contra la base de la nube y en la web publicada (58 de 58 pruebas OK, con
 los emails repetidos el 23/12). Ver [Google Calendar](#google-calendar-fase-7).
-**En curso: el RGPD** (PL-01 a PL-14), construido y probado en local el
-23/12/2026; falta la nube. Ver [Protección de datos](#protección-de-datos-rgpd).
+**En curso: el RGPD** (PL-01 a PL-14), construido el
+23/12/2026, con la base de la nube al día; falta mergear. Ver [Protección de datos](#protección-de-datos-rgpd).
 **Fase 6 (recordatorios) cerrada el 10/12/2026.** Antes, **Fase 9**
 (portal del cliente y alta por chat) cerrada el 20/11/2026, en local y en la nube, con el portal publicado en
 https://recepcionista-ia-api.vercel.app/portal/ (solo con el enlace de
@@ -155,8 +155,8 @@ tests/                   tests TypeScript (motor, herramientas, prompt, loop, wi
 | `20261113130000_borrado_y_avisos` | PD-13: `app.borrar_conversaciones_vencidas()` (el texto del chat caduca a los 6 meses; la conversación, la ficha, las citas y el consumo se quedan) y `app.borrar_clienta()` (derecho de supresión: su texto fuera, sus conversaciones desligadas, su ficha anónima y sus citas en pie). PI-20: `app.profesional_trabaja_algun_dia()` y `negocio_lo_que_falta()` ya no cuenta a quien no trabaja ningún día. Aplicada en local y en la nube (13/11/2026: SQL 14/14 y TypeScript 222/222 por los dos modos del pooler) |
 | `20261122120000_adjuntos_del_portal` | Fase 9b: `portal.adjuntos` (fotos y PDF del chat del portal, PC-21) y el borrado de PD-13 que también se los lleva. Aplicada en local y en la nube (22/11/2026: SQL 17/17 y TypeScript 266/266 en la nube, en los dos modos del pooler) |
 | `20261121120000_chats_del_portal` | Fase 9b: `conversations.titulo`, `oculta_at` y `continua_de` (varios chats en el portal, PC-17) y `portal.alta.secciones_hechas` (el alta por temas, PC-18). Aplicada en local y en la nube (21/11/2026: SQL 16/16 y TypeScript 261/261 en la nube; el portal publicado, probado con un negocio inventado) |
-| `20261223130000_motivos_de_acceso` | RGPD (PL-14): el motivo de leer un chat en la base, de una lista fija, y quién lo leyó, fijo. **Aplicada solo en local** (23/12/2026) |
-| `20261223120000_proteccion_de_datos` | RGPD: `businesses.contrato_firmado_el` (PL-01) y `negocio_lo_que_falta` con contrato y privacidad (PL-07); `accesos_conversacion` y `borrados_clientas`, que no se editan (RA014); `panel.textos`; `borrada_at` y `contenido_borrado_at`; `app.borrar_clienta` entera (RA013 con citas por venir, PL-10) y `app.borrado_nocturno`. **Aplicada solo en local** (23/12/2026) |
+| `20261223130000_motivos_de_acceso` | RGPD (PL-14): el motivo de leer un chat en la base, de una lista fija, y quién lo leyó, fijo. En local y en la nube (23/12/2026) |
+| `20261223120000_proteccion_de_datos` | RGPD: `businesses.contrato_firmado_el` (PL-01) y `negocio_lo_que_falta` con contrato y privacidad (PL-07); `accesos_conversacion` y `borrados_clientas`, que no se editan (RA014); `panel.textos`; `borrada_at` y `contenido_borrado_at`; `app.borrar_clienta` entera (RA013 con citas por venir, PL-10) y `app.borrado_nocturno`. En local y en la nube (23/12/2026) |
 | `20261221120000_google_calendar` | Fase 7: `google_conexiones` (el `state` del OAuth, solo su hash), `calendario_entradas` (una por cita, id fijo), `calendario_cola` (la escribe el trigger `app.encolar_calendario`, D-113), `calendario_ocupado` (PG-05) y `calendario_avisos`; estado de la conexión en `integrations`; `appointments.reprogramada_desde` y `cancelada_desde`; `businesses.google_bloquear_ocupado`; `p_duracion_min` en `slot_es_valido` y `book_appointment` (PG-10) y `RA012`. Aplicada en local (21/12/2026) y en la nube (22/12/2026: SQL 20/20 y las 326 pruebas TypeScript, repartidas entre los dos modos del pooler) |
 | `20261119120000_portal_cliente` | Fase 9: esquema `portal` (invitaciones con hash y caducidad, códigos, cuentas, sesiones y estado del alta), `staff_turnos_sueltos` (PC-06) y `conversations.alta` (PC-14); `tramos_efectivos` y `slot_es_valido` aplican los turnos sueltos. Aplicada en local y en la nube (20/11/2026: SQL 15/15 y TypeScript 256/256 por los dos modos del pooler) |
 
@@ -431,8 +431,9 @@ Con el RGPD caducan también, a los 6 meses, el contenido de los emails y SMS y
 el resumen de las derivaciones (queda el motivo). La fila del email se queda:
 de ella dependen no repetir recordatorios y el recuento de envíos.
 
-En la nube **todavía no corre solo**: `--programar` lo deja puesto cada noche a
-las 03:15 UTC dentro de la base, y espera el visto bueno de Mariana.
+En la nube **corre solo** cada noche a las 03:15 UTC, dentro de la base (pg_cron,
+tarea `borrado-nocturno`), desde el 23/12/2026 y con el visto bueno de Mariana.
+Lo pone `--programar` y lo quita `--desprogramar`.
 
 ---
 
@@ -631,7 +632,8 @@ proyecto de Google (`tiqsi-518410`, en modo de prueba) son
 
 ## Protección de datos (RGPD)
 
-Reglas PL-01 a PL-14. Construido en local el 23/12/2026.
+Reglas PL-01 a PL-14. Construido el 23/12/2026; la base de la nube ya lo tiene, la
+web publicada lo tendrá al mergear.
 
 - **Activar** un negocio exige la fecha de firma del contrato (la pone Mariana en
   el panel) y el enlace a su política de privacidad. Lo impide la base.
@@ -832,12 +834,11 @@ tests siguen en Aurora.
 | Pendiente | Fase |
 |---|---|
 | SMS (apagado desde PW-18; los recordatorios van por email, PN-02) | si un negocio lo pide (PW-07) |
-| Encender el borrado de cada noche en la nube (PL-06; construido) | con el RGPD, con visto bueno |
 | Avisar a la clínica por email cuando su recepcionista no puede terminar (PN-11) | su propio PR, después del RGPD |
 | Documentos del negocio y búsqueda (base de conocimiento, PB-01 a PB-09) y tope del chat del portal (PC-22) | 5: publicada y cerrada (PR #12, 9/12/2026) |
 | Recordatorios (y el proveedor de email real, PC-15) | 6: publicada y cerrada (PR #14 y #15, 10/12/2026). Resend conectado desde `avisos.mazzmkt.com`; la tarea corre en la nube cada 15 minutos |
 | Las citas en el Google Calendar del negocio (PG-01 a PG-11; la agenda sigue en Tiqsi, no es un `GoogleCalendarAdapter`) | 7: publicada y cerrada (PR #17, 23/12/2026; 58 de 58 pruebas OK). Ver [Google Calendar (Fase 7)](#google-calendar-fase-7) |
-| RGPD de los datos de salud: contrato de encargado, aviso de privacidad, registro de accesos (PD-11) | construido y probado en local (23/12/2026); faltan la nube y el abogado. Ver [Protección de datos](#protección-de-datos-rgpd) |
+| RGPD de los datos de salud: contrato de encargado, aviso de privacidad, registro de accesos (PD-11) | construido (23/12/2026); faltan mergear y el abogado. Ver [Protección de datos](#protección-de-datos-rgpd) |
 | WhatsApp (empresa dada de alta y verificación en Meta) | 8, después del RGPD |
 | Supabase Pro (el gratuito se pausa tras unos días sin uso) | antes del primer cliente real |
 

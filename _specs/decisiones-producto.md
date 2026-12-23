@@ -2856,8 +2856,9 @@ proveedores que usamos (Supabase, Vercel, Anthropic, Resend, Google) son
 **Decididas por Mariana el 23/12/2026** («todas ok»), tal como se propusieron.
 **Construidas en local el 23/12/2026** (PL-01, 03, 05, 06, 07, 09, 10, 11, 12 y
 14; las demás son contratos, papeles y forma de trabajar): spec en
-`_specs/fase-rgpd-proteccion-de-datos.md`. En la nube, cuando Mariana dé el visto
-bueno.
+`_specs/fase-rgpd-proteccion-de-datos.md`. La base de la
+nube está al día y el borrado de cada noche (PL-06), encendido desde ese día; la
+web publicada lo tendrá al mergear.
 Son reglas de producto, no asesoría legal: antes de la primera clínica real las
 revisa un abogado de protección de datos, y si él pide algo distinto, se cambian.
 

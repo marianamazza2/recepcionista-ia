@@ -126,6 +126,10 @@ El proyecto se construye en fases cerradas (maestro §11). Cada fase:
    bloque para copiar, al abrir el PR y cada vez que cambie lo que lleva. No
    se usa `gh` ni se le pide `gh auth login`.
 
+**Cada tema, en su sesión** (Mariana, 23/12/2026): si un tema tiene su sesión de
+Claude Code, todo su trabajo se hace ahí, también lo que quede en la nube. La
+sesión general solo contesta consultas, lanza trabajo y le cuenta los resultados.
+
 No se adelanta trabajo de fases futuras: lo que está "fuera del alcance" de la
 fase en curso no se hace (por ejemplo, no se declara una herramienta que
 todavía no hace nada).

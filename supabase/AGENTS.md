@@ -154,8 +154,9 @@ un solo aviso abierto por tipo y cita (`calendario_avisos`). Se prueba en
 ni se editan ni se borran (RA014), salvo los accesos de más de un año o al irse
 su negocio. De un email o SMS se borra el **contenido**, nunca la fila
 (`contenido_borrado_at`): el índice único de los recordatorios depende de ella.
-`app.borrado_nocturno()` es lo que correrá cada noche en la nube (pg_cron,
-`npm run borrado -- --programar`), solo con el visto bueno de Mariana.
+`app.borrado_nocturno()` corre cada noche en la nube (pg_cron, tarea `borrado-nocturno`,
+`npm run borrado -- --programar`) desde el 23/12/2026: quien la cambie cambia lo
+que se borra solo, sin vuelta atrás.
 
 ## Cómo se aplica (sin Docker)
 
