@@ -1501,13 +1501,13 @@ escribe el spec de la fase, ella lo aprueba y entonces se construye.
 | PC-22 | Tope del chat del portal | El chat del portal (el alta y los cambios de después) tiene **su propio tope al mes**, aparte del de las clientas. De serie, **5 US$** (unos 100 mensajes). Al 80 %, aviso a Mariana; al llegar, el chat se pausa hasta el mes siguiente y **Configuración a mano sigue funcionando** | Sí (lo cambia Mariana) | ✅ decidida 23/11/2026 |
 | PC-15 | Proveedor de email antes del primer cliente | Se elige y se conecta **antes de mandar el primer enlace a un cliente real** (la cuenta se confirma con un código al email) | — | ✅ decidida 18/11/2026 |
 | PC-16 | Dónde ve el negocio sus citas | Una **agenda visual en su portal**, en esta fase: el día con una columna por profesional y la semana; pinchar un hueco para cargar una cita y una cita para verla o cancelarla. La agenda del panel interno pasa a ser igual de visual. Su Google Calendar, en la Fase 7; su programa de gestión, cuando un cliente lo traiga | — | ✅ decidida 18/11/2026 |
-| PC-23 | Guía para quien entra por primera vez | Carteles cortos en dos momentos: al entrar por primera vez (4) y al terminar el alta (5). Se pueden saltar y volver a ver desde el círculo | — | ✅ decidida 23/12/2026 |
+| PC-23 | Guía para quien entra por primera vez | Carteles cortos en dos momentos: al entrar por primera vez (4) y al terminar el alta (5). Se pueden saltar y volver a ver desde el círculo. Con el diseño nuevo, 4 y 4 (⚠️) | — | ✅ decidida 23/12/2026 (rediseño por confirmar) |
 | PC-24 | El Inicio del portal | Con el alta terminada, el Inicio cuenta **qué ha hecho Tiqsi**: lo reservado desde el último cierre, las citas de hoy, quién espera una llamada y la semana en tres cifras. Durante el alta, los pasos que faltan | — | ✅ decidida 23/12/2026 (diseño aprobado, sin construir) |
 | PC-25 | Un solo menú | Desaparece «Agente \| Portal». Menú fijo: **Inicio, Agenda, Asistente y Configuración**. Durante el alta se entra por el Asistente; después, por el Inicio | — | ✅ decidida 23/12/2026 (diseño aprobado, sin construir) |
 | PC-26 | Configuración en cuatro grupos | Las 13 secciones seguidas pasan a **Tu negocio, Equipo y horarios, Lo que sabe Tiqsi, y Web y conexiones**, cada grupo en su pantalla. No se quita ningún ajuste | — | ✅ decidida 23/12/2026 (diseño aprobado, sin construir) |
 | PC-27 | Cómo se ve la Agenda | Un color por persona; el detalle de la cita y «Nueva cita» se abren en un **panel al lado**, sin tapar el día. En el móvil, lista del día | — | ✅ decidida 23/12/2026 (diseño aprobado, sin construir) |
 | PC-28 | El aspecto de Tiqsi | **«El negro es Tiqsi; el color es tu agenda.»** Blanco y negro de MAZZMKT; color solo para las personas del equipo y para avisar de algo. Un design system único para todas las pantallas | — | ✅ decidida 23/12/2026 (diseño en revisión, sin construir) |
-| PC-29 | La mascota de Tiqsi | Un **timbre de recepción con pantalla de robot**, en blanco y negro. Sustituye al molinillo en el portal, solo donde ya estaba: como mucho una por pantalla. Falta decidir si sale en la web de las clínicas | — | ✅ decidida 23/12/2026 (sin construir) |
+| PC-29 | La mascota de Tiqsi | Un **timbre de recepción con pantalla de robot**, en blanco y negro. Es el logo del menú (⚠️) y sustituye al molinillo en el portal. Como personaje, como mucho una por pantalla. Falta decidir si sale en la web de las clínicas | — | ✅ decidida 23/12/2026 (sin construir) |
 
 ### PC-01 · Dos altas distintas · ✅ decidida el 05/11/2026
 
@@ -1951,15 +1951,18 @@ tiene una foto, lo que sea, lo tira ahí.»* Aceptó las seis propuestas:
 **Problema.** Tiqsi no tenía cara propia: lo acompañaba el molinillo, que es de MAZZMKT.
 **Regla (Mariana, 23/12/2026):** la mascota de Tiqsi es un **timbre de recepción con
 pantalla de robot**. El molinillo se elimina del portal y ella lo reemplaza:
-- **Solo donde ya estaba:** la banda del Inicio (también durante el alta), el chat nuevo, la
-  franja «También puedes pedirlo» de Configuración y «Guardando».
-- **No se reparte por las pantallas.** Como mucho una por pantalla; «Guardando» es la única
-  que puede sumarse. No va en el menú, la Agenda, los botones ni junto a cada mensaje.
-- El resto del diseño no cambia. *Ejemplo:* en el Inicio ocupa el mismo hueco y tamaño que
-  tenía el molinillo.
+- **Como personaje:** la banda del Inicio (también durante el alta), el primer cartel de la
+  guía (PC-23) y «Guardando».
+- **No se reparte por las pantallas.** Como mucho una por pantalla, sin contar el logo del
+  menú ni «Guardando». No va en el chat nuevo, la franja de Configuración, la Agenda, los
+  botones ni junto a cada mensaje.
 - En la web de MAZZMKT, el molinillo sigue igual.
 
 **⚠️ Por confirmar:**
+- **El logo en el menú** (idea de Mariana, 23/12/2026). *Ejemplo:* arriba a la izquierda, en
+  vez de «Tiqsi» en grande, el timbre pequeño y debajo «Tiqsi by MAZZMKT». *Propuesta:* sí; y,
+  como ya sale ahí, se quita del chat nuevo y de la franja de Configuración. *Alternativa:*
+  dejar el nombre escrito.
 - **La web de las clínicas.** *Ejemplo:* la clienta de Estética Aurora vería la mascota
   junto a cada respuesta. *Propuesta:* de momento, solo en el portal; en su web manda la
   marca de la clínica. *Alternativa:* que salga en el chat, y cada clínica pueda quitarla.
@@ -2138,6 +2141,19 @@ recorridos cortos, cada uno en el momento en que sirve:
 - **Si lo que señala no está en pantalla,** el cartel sale igual, en el centro.
 - **Que Mariana mire el negocio en su panel** no la marca: el panel no usa la cuenta
   del cliente.
+
+**⚠️ Por confirmar: la guía con el diseño nuevo** (23/12/2026, sin construir). Mariana pide
+pasarla al aspecto de PC-28; de paso, los carteles se adaptan al menú de PC-25:
+- **Al entrar (4):** el chat, donde Tiqsi se presenta · las sugerencias · el menú (en lugar de
+  «Agente | Portal») · lo que falta del alta.
+- **Al terminar el alta (4 en vez de 5):** Agenda · Festivos y ausencias · Lo que sabe Tiqsi ·
+  El chat en tu web y Google Calendar. *Ejemplo:* en la Configuración de PC-26 el chat y
+  Google están en la misma tarjeta, y serían dos carteles señalando lo mismo. *Propuesta:*
+  juntarlos. *Alternativa:* dejar cinco.
+- **Habla Tiqsi**, en primera persona. *Ejemplo:* «Hola, soy Tiqsi. Cuéntame aquí cómo es tu
+  negocio». *Alternativa:* textos neutros, como ahora.
+- Se repite desde el nombre del negocio, abajo a la izquierda (PC-25). Lo demás no cambia.
+- **Diseño:** «Tiqsi · Portal», en Design, página «6 · Guía».
 
 ### PC-22 · Tope del chat del portal · ✅ decidida el 23/11/2026
 
