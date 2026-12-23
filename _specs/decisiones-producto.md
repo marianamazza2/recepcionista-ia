@@ -2249,6 +2249,22 @@ Durante el alta enseña los pasos que faltan: ver PC-30.
 - **Quien no dejó teléfono** no sale en la lista: solo lo ve Mariana en su panel.
 - **«Hecho» vale para los dos:** también queda resuelta en el panel de Mariana (PI-07).
 
+**En el ordenador, una sola fila** (Mariana, 23/12/2026): del recuadro negro se ve solo la primera
+fila de reservas (cuatro en una pantalla ancha, menos si es más estrecha) y el botón **«Ver todas»**, que
+abre el resto; «Ver menos» lo recoge. *Ejemplo:* con 22 reservas, Aurora ve cuatro y llega a sus citas de
+hoy sin bajar tanto. Antes salían seis, en dos filas, y el botón decía «Ver las 22».
+
+**⚠️ Por confirmar · las tres tarjetas del ordenador** (pedido por Mariana, 23/12/2026):
+- **Problema.** «Hoy» enseña todas las citas y se alarga; a la derecha queda un hueco vacío. *Ejemplo:* con
+  12 citas, Aurora baja por 11 que ya pasaron hasta llegar a la siguiente.
+- **Propuesta (B · La semana, en una franja):** las tres cifras de la semana, en una franja a todo el ancho;
+  debajo, «Hoy» y «Esperan tu llamada», iguales de ancho y de alto. «Hoy» enseña cuatro citas alrededor de la
+  siguiente y «Ver las 12 en la agenda»; «Esperan tu llamada», dos y «Ver todas» si hay más.
+- **Sin información,** ninguna tarjeta desaparece: cada una dice qué saldrá ahí. La semana, en vez de tres
+  ceros, dice «Esta semana, sin actividad todavía».
+- **Alternativas:** **A · Lo que toca ahora** (como hoy, con «Hoy» más corta y las dos de la derecha a su misma
+  altura) y **C · Tres tarjetas iguales** (una al lado de otra; los nombres y botones van más apretados).
+
 **En el móvil, más corto** (23/12/2026, por el mismo motivo): las reservas de Tiqsi se
 despliegan con «Ver cuáles», «Hoy» enseña las tres próximas citas con el enlace a la Agenda, y
 la semana va en una fila. «Esperan tu llamada» no se pliega: es lo urgente.

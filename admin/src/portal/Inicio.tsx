@@ -10,14 +10,15 @@
 //     cierre (o, si no hay nada, lo de la semana), quién espera una llamada,
 //     las citas de hoy y la semana. Todo llega contado del servidor.
 //
-// En el móvil, la versión corta: las reservas se despliegan con «Ver cuáles»,
+// En el ordenador, de lo reservado se ve una sola fila; el resto, con «Ver
+// todas». En el móvil, la versión corta: las reservas se despliegan con «Ver cuáles»,
 // «Hoy» enseña las tres próximas y la semana va en una fila. «Esperan tu
 // llamada» no se pliega y va antes: es lo urgente.
 //
 // Lo lee el cliente: español de España, de tú.
 // =============================================================================
 
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 
 import { api, type EstadoAlta, type InicioDia, type SesionPortal } from './api';
 import { Pantalla } from './Marco';
@@ -160,10 +161,31 @@ function DiaADia({ sesion, saludo }: PropsInicio) {
   );
 }
 
+// La rejilla de las reservas: el ancho mínimo de cada cita y el hueco entre dos.
+const ANCHO_RESERVA = 200;
+const HUECO_RESERVA = 28;
+
+/** Cuántas citas caben en una fila, según el ancho que tenga ahora la lista. */
+function useCabenEnFila() {
+  const lista = useRef<HTMLUListElement>(null);
+  const [caben, setCaben] = useState(4);
+  useLayoutEffect(() => {
+    const ul = lista.current;
+    if (!ul) return;
+    const medir = () => setCaben(Math.max(1, Math.floor((ul.clientWidth + HUECO_RESERVA) / (ANCHO_RESERVA + HUECO_RESERVA))));
+    medir();
+    const o = new ResizeObserver(medir);
+    o.observe(ul);
+    return () => o.disconnect();
+  });
+  return { lista, caben };
+}
+
 /** Lo reservado desde el cierre; sin nada, lo de la semana. */
 function Reservado({ d, estado }: { d: InicioDia; estado: SesionPortal['negocio']['estado'] }) {
   const movil = useMovil();
   const [abierto, setAbierto] = useState(false);
+  const { lista: filas, caben } = useCabenEnFila();
   const hoy = d.ahora.fecha;
   const xs = d.desdeElCierre;
   if (estado === 'trial' && d.semana.reservas === 0 && xs.length === 0) {
@@ -174,8 +196,8 @@ function Reservado({ d, estado }: { d: InicioDia; estado: SesionPortal['negocio'
     return <Banda etiqueta="Lo que ha hecho Tiqsi" encima="Esta semana" titular={n === 0 ? 'Todavía no hay reservas nuevas' : `Tiqsi ha reservado ${citas(n)}`} noche />;
   }
   const cuando = `${diaPasado(d.cierre.fecha, hoy)} a las ${d.cierre.hora}`;
-  // En el ordenador, dos filas como mucho; el resto, con el botón.
-  const ver = movil ? (abierto ? xs : []) : abierto ? xs : xs.slice(0, 6);
+  // En el ordenador, una sola fila; el resto, con «Ver todas» (Mariana, 23/12/2026).
+  const ver = movil ? (abierto ? xs : []) : abierto ? xs : xs.slice(0, caben);
   return (
     <Banda etiqueta="Mientras estaba cerrado" encima={movil ? `Desde ${cuando}` : `Desde que cerraste ${cuando}`} titular={`Tiqsi ha reservado ${citas(xs.length)}`} noche>
       {movil ? (
@@ -184,7 +206,7 @@ function Reservado({ d, estado }: { d: InicioDia; estado: SesionPortal['negocio'
         </button>
       ) : null}
       {ver.length > 0 ? (
-        <ul className="mt-7 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-x-7 max-md:mt-5" aria-label="Citas reservadas">
+        <ul ref={filas} className="mt-7 grid max-md:mt-5" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(${ANCHO_RESERVA}px, 1fr))`, columnGap: HUECO_RESERVA }} aria-label="Citas reservadas">
           {ver.map((r) => (
             <li key={r.id} className="flex flex-col gap-[3px] border-t border-negro-suave py-3.5">
               <span className="text-base font-semibold">{r.clienta}</span>
@@ -195,7 +217,7 @@ function Reservado({ d, estado }: { d: InicioDia; estado: SesionPortal['negocio'
           ))}
         </ul>
       ) : null}
-      {!movil && xs.length > 6 ? <button type="button" aria-expanded={abierto} className="tq-boton tq-boton--sobre-negro mt-3" onClick={() => setAbierto((a) => !a)}>{abierto ? 'Ver menos' : `Ver las ${xs.length}`}</button> : null}
+      {!movil && xs.length > caben ? <button type="button" aria-expanded={abierto} className="tq-boton tq-boton--sobre-negro mt-3" onClick={() => setAbierto((a) => !a)}>{abierto ? 'Ver menos' : 'Ver todas'}</button> : null}
     </Banda>
   );
 }

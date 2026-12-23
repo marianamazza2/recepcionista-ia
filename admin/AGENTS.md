@@ -120,6 +120,8 @@ pantalla.
     **El acceso** (`portal/Entrar.tsx`, PC-33): todo va en el marco `Recepcion`.
     La primera vez, el email viene del enlace y no se edita (PC-35). La contraseña
     olvidada (`#/recuperar`, PC-34) nunca dice si un email tiene cuenta.
+    En el ordenador, el recuadro negro del Inicio enseña una fila de reservas y «Ver todas»
+    (PC-24): cuántas caben lo mide `useCabenEnFila`; lo cubre `tests/e2e/inicio.e2e.ts`.
     **El Inicio del alta** (PC-30) lleva una línea de tiempo (`LineaDeTiempo`:
     completar, revisión, publicar), que sigue después de enviarlo, y ofrece el Asistente o Configuración; guardar
     a mano vuelve a pedir el estado del alta (`pedir` en `App.tsx`), porque
