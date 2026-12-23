@@ -220,6 +220,25 @@ a.tq-boton--secundario,a.tq-boton--sobre-negro,a.tq-boton--texto{color:var(--neg
 .tq-datos dt{color:var(--texto-suave)}
 .tq-datos dd{font-weight:600;overflow-wrap:anywhere}
 .tq-acciones{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+/* Configuración (PC-26): elegir, marcar y rellenar. */
+.tq-opcion{min-height:44px;padding:8px 16px;border:1px solid var(--borde);border-radius:22px;background:var(--blanco);color:var(--negro);font:500 15px/1.25 var(--font-texto);cursor:pointer}
+.tq-opcion:hover{border-color:var(--negro)}
+.tq-opcion[aria-pressed=true]{background:var(--negro);border-color:var(--negro);color:var(--blanco)}
+.tq-casilla{display:flex;align-items:center;gap:12px;min-height:44px;padding:6px 0;cursor:pointer}
+.tq-casilla input{width:22px;height:22px;flex:none;accent-color:var(--negro)}
+.tq-numero{width:68px;min-height:44px;margin:0 6px;border:1px solid var(--borde);border-radius:var(--radio-campo);background:var(--blanco);text-align:center;font:400 16px/1 var(--font-texto)}
+.tq-hora{flex:1;min-width:0;min-height:44px;padding:0 8px;border:1px solid var(--borde);border-radius:var(--radio-campo);background:var(--blanco);font:400 16px/1 var(--font-texto)}
+:is(.tq-numero,.tq-hora):hover{border-color:var(--negro)}
+.tq-reglas{display:flex;flex-direction:column}
+.tq-reglas>*{padding:12px 0;border-top:1px solid var(--linea);margin:0}
+.tq-reglas>*:first-child{border-top:0;padding-top:0}
+.tq-reglas>div{display:flex;flex-direction:column;gap:10px}
+.tq-reglas>*:last-child{border-top:0;padding-top:0;padding-bottom:0}
+.tq-boton--archivo{position:relative;overflow:hidden}
+.tq-boton--archivo input{position:absolute;inset:0;opacity:0;font-size:0;cursor:pointer}
+.tq-boton--archivo:focus-within{outline:3px solid var(--negro);outline-offset:2px}
+.tq-boton--archivo[aria-disabled=true]{background:var(--local);border-color:var(--local);color:var(--texto-suave);cursor:not-allowed}
+@media(max-width:767px){.tq-hundido .tq-hundido{padding:12px 0}.tq-hora::-webkit-calendar-picker-indicator{display:none}.tq-hora{text-align:center}}
 /* La agenda (PC-27): el bloque de una cita, un hueco libre y lo ocupado en Google. */
 .tq-bloque{position:absolute;z-index:1;display:flex;flex-direction:column;padding:3px 10px;border:2px solid transparent;border-radius:var(--radio-campo);text-align:left;overflow:hidden;cursor:pointer}
 .tq-bloque:hover{border-color:currentColor}

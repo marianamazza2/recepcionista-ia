@@ -25,7 +25,7 @@ export function App() {
 
   const [primera, id, seccion, sub] = ruta;
   return (
-    <div className="min-h-screen">
+    <div className="tq min-h-screen bg-fondo">
       <header className="sticky top-0 z-10 border-b border-slate-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-3">
           <a href="#/" className="font-semibold">Recepcionista IA · Panel</a>

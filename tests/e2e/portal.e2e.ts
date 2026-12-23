@@ -335,8 +335,12 @@ describe('de la invitación a la primera cita', () => {
 
     // Su configuración, con lo que cargó por el chat.
     await portal.goto(`${servidores.panelUrl}/portal/#/configuracion`);
-    // El servicio se ve en su campo editable (el texto suelto no lo incluye).
-    await expect.poll(() => portal.locator('#servicios').getByLabel('Nombre').first().inputValue(), ESPERA).toBe('Limpieza facial');
+    // La portada dice lo que hay puesto (PC-26) y lleva a cada sección.
+    const portada = portal.getByRole('region', { name: 'Tu negocio' });
+    await expect.poll(() => portada.getByRole('link', { name: /^Datos del local/ }).textContent(), ESPERA).toContain('Calle Mayor 12, 28013 Madrid');
+    await portal.screenshot({ path: join(CAPTURAS, '6-portal-configuracion-portada.png'), fullPage: true });
+    await portada.getByRole('link', { name: /^Servicios/ }).click();
+    await expect.poll(() => portal.locator('#servicios').getByRole('button', { name: /^Limpieza facial/ }).isVisible(), ESPERA).toBe(true);
     expect(await portal.locator('#datos').getByLabel('Dirección').inputValue()).toBe('Calle Mayor 12, 28013 Madrid');
     // PC-09: ni el tope, ni activar, ni la clave del widget.
     const texto = (await portal.textContent('body'))!;
@@ -358,16 +362,16 @@ describe('de la invitación a la primera cita', () => {
     await panel.goto(`${servidores.panelUrl}/panel/#/negocios/${negocioId}/portal`);
     await expect.poll(() => panel.getByText('Terminó el alta el', { exact: false }).isVisible(), ESPERA).toBe(true);
     // PC-05: lo que ve él, y editable.
-    await expect.poll(() => panel.locator('#servicios').getByLabel('Nombre').first().inputValue(), ESPERA).toBe('Limpieza facial');
+    await expect.poll(() => panel.locator('#servicios').getByRole('button', { name: /^Limpieza facial/ }).isVisible(), ESPERA).toBe(true);
     await panel.getByRole('button', { name: 'Marcar como revisada' }).click();
     await expect.poll(() => panel.getByRole('status').first().textContent(), ESPERA).toContain('revisada');
     await panel.screenshot({ path: join(CAPTURAS, '8-panel-su-portal.png'), fullPage: true });
 
     // El dominio del chat lo pone el cliente en su portal (PC-12); aquí lo
     // ponemos desde el portal, como haría él.
-    await portal.goto(`${servidores.panelUrl}/portal/#/configuracion`);
-    await portal.locator('#chat').getByLabel('Dominios donde aparece (uno por línea)').fill('localhost');
-    await portal.locator('#chat').getByLabel('Política de privacidad (enlace)').fill('https://portal-e2e.test/privacidad'); // PL-07
+    await portal.goto(`${servidores.panelUrl}/portal/#/configuracion/web`);
+    await portal.locator('#chat').getByLabel('Webs donde aparece, una por línea').fill('localhost');
+    await portal.locator('#chat').getByLabel('Enlace a tu política de privacidad').fill('https://portal-e2e.test/privacidad'); // PL-07
     await portal.locator('#chat').getByRole('button', { name: 'Guardar' }).click();
     await expect.poll(() => portal.locator('#chat').getByRole('status').textContent(), ESPERA).toBe('Guardado');
 
@@ -541,8 +545,21 @@ describe('de la invitación a la primera cita', () => {
     await expect.poll(() => movil.getByRole('button', { name: /10:00 Clienta del Portal/ }).isVisible(), ESPERA).toBe(true);
     await movil.screenshot({ path: join(CAPTURAS, 'movil-2-agenda.png'), fullPage: true });
 
-    await movil.goto(`${servidores.panelUrl}/portal/#/configuracion`);
-    await expect.poll(() => movil.locator('#servicios').getByLabel('Nombre').first().inputValue(), ESPERA).toBe('Limpieza facial');
+    await movil.goto(`${servidores.panelUrl}/portal/#/configuracion/negocio`);
+    // PC-26: plegadas; abrir una cierra la anterior y lo escrito no se pierde.
+    const datos = movil.getByRole('button', { name: /^Datos del local/ });
+    const servicios = movil.getByRole('button', { name: /^Servicios/ });
+    await datos.click();
+    await movil.getByLabel('Dirección').fill('Calle Sin Guardar 1');
+    await servicios.click();
+    expect(await datos.getAttribute('aria-expanded')).toBe('false');
+    expect(await datos.textContent()).toContain('Sin guardar');
+    await expect.poll(() => movil.locator('#servicios').getByRole('button', { name: /^Limpieza facial/ }).isVisible(), ESPERA).toBe(true);
+    await datos.click();
+    expect(await movil.getByLabel('Dirección').inputValue()).toBe('Calle Sin Guardar 1');
+    // Un enlace directo abre su sección.
+    await movil.goto(`${servidores.panelUrl}/portal/#/configuracion/negocio/reglas`);
+    await expect.poll(() => movil.getByRole('button', { name: /^Reservas y cancelación/ }).getAttribute('aria-expanded'), ESPERA).toBe('true');
     await movil.screenshot({ path: join(CAPTURAS, 'movil-3-configuracion.png'), fullPage: true });
     await movil.evaluate(() => { const g = globalThis as unknown as { scrollTo: (x: number, y: number) => void; document: { querySelector: (q: string) => { scrollTop: number } | null } }; g.scrollTo(0, 0); const m = g.document.querySelector('main'); if (m) m.scrollTop = 0; });
     await movil.screenshot({ path: join(CAPTURAS, 'movil-3b-configuracion-arriba.png') });
@@ -611,19 +628,25 @@ describe('de la invitación a la primera cita', () => {
   });
 
   it('12. sube un PDF en Documentos, contesta qué precio vale y Mariana lo ve y lo borra (Fase 5)', async () => {
-    await portal.goto(`${servidores.panelUrl}/portal/#/configuracion`);
+    await portal.goto(`${servidores.panelUrl}/portal/#/configuracion/sabe`);
     const docs = portal.locator('#documentos');
     await expect.poll(() => docs.isVisible(), ESPERA).toBe(true);
     expect(await docs.textContent()).toContain('No subas datos de tus clientas');
     await docs.getByLabel('Elegir un documento').setInputFiles({ name: 'carta.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n1 0 obj<</Type /Page>>endobj\n%%EOF\n') });
-    await expect.poll(() => docs.getByText('Precios y cuidados de los tratamientos faciales').isVisible(), ESPERA).toBe(true);
+    await expect.poll(() => docs.getByRole('button', { name: /^Carta de tratamientos/ }).isVisible(), ESPERA).toBe(true);
     // PB-04: su carta dice 50 € y su configuración 45 €.
-    const pregunta = docs.getByRole('group', { name: 'Dato que no coincide: el precio de Limpieza facial' });
+    const pregunta = docs.getByRole('group', { name: 'Un dato no coincide: el precio de Limpieza facial' });
     expect(await pregunta.textContent()).toContain('¿Cuál es el correcto?');
     await portal.screenshot({ path: join(CAPTURAS, '14-portal-documentos.png'), fullPage: true });
     // En el móvil, el título del documento a todo el ancho (plan de pruebas, caso 56).
     await portal.setViewportSize({ width: 390, height: 844 });
-    const ancho = (await docs.getByLabel('Título del documento').first().boundingBox())!.width;
+    // Plegado, avisa de lo que hay que revisar sin abrirlo (PC-26).
+    const plegado = portal.getByRole('button', { name: /^Documentos/ });
+    expect(await plegado.textContent()).toContain('Hay un precio que revisar');
+    await plegado.click();
+    await docs.getByRole('button', { name: /^Carta de tratamientos/ }).click();
+    expect(await docs.getByText('Precios y cuidados de los tratamientos faciales').isVisible()).toBe(true);
+    const ancho = (await docs.getByLabel('Título').first().boundingBox())!.width;
     expect(ancho).toBeGreaterThan(250);
     // Solo se mueve el contenido, no la página: la barra de arriba sigue ahí al saltar a una sección.
     const barraFija = async () => {
@@ -632,20 +655,22 @@ describe('de la invitación a la primera cita', () => {
     };
     await barraFija();
     await portal.setViewportSize({ width: 1280, height: 900 });
-    await portal.getByRole('button', { name: 'Google Calendar', exact: true }).click();
+    await portal.goto(`${servidores.panelUrl}/portal/#/configuracion/web/google`);
     await expect.poll(async () => (await portal.locator('#google').boundingBox())!.y, ESPERA).toBeLessThan(850);
     await barraFija();
     await portal.screenshot({ path: join(CAPTURAS, '15-portal-barra-fija.png') });
-    await pregunta.getByRole('button', { name: 'Es 45 € (lo de mi configuración)' }).click();
+    await portal.goto(`${servidores.panelUrl}/portal/#/configuracion/sabe/documentos`);
+    await pregunta.getByRole('button', { name: '45 €, el de tu configuración' }).click();
     await expect.poll(() => pregunta.isVisible(), ESPERA).toBe(false);
 
     // Mariana lo ve igual en su panel y lo borra.
     await panel.goto(`${servidores.panelUrl}/panel/#/negocios/${negocioId}/ficha`);
     await panel.reload();
     const enPanel = panel.locator('#documentos');
-    await expect.poll(() => enPanel.getByLabel('Título del documento').first().inputValue(), ESPERA).toBe('Carta de tratamientos');
-    panel.once('dialog', (d) => void d.accept());
-    await enPanel.getByRole('button', { name: 'Borrar' }).click();
-    await expect.poll(() => enPanel.getByLabel('Título del documento').count(), ESPERA).toBe(0);
+    await expect.poll(() => enPanel.getByRole('button', { name: /^Carta de tratamientos/ }).isVisible(), ESPERA).toBe(true);
+    await enPanel.getByRole('button', { name: /^Carta de tratamientos/ }).click();
+    await enPanel.getByRole('button', { name: 'Borrar', exact: true }).click();
+    await enPanel.getByRole('button', { name: 'Sí, borrarlo' }).click();
+    await expect.poll(() => enPanel.getByRole('button', { name: /^Carta de tratamientos/ }).count(), ESPERA).toBe(0);
   });
 });

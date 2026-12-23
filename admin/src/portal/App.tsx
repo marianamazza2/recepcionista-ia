@@ -15,7 +15,7 @@
 //   #/asistente           un chat nuevo: la pregunta y las sugerencias
 //   #/chat/:id            un chat del historial
 //   #/nuevo/:pedido       un chat nuevo con ese mensaje ya enviado (pedir.ts)
-//   #/configuracion       la ficha, sin el tope ni activar (PC-09)
+//   #/configuracion/…     la portada y sus cuatro pantallas (Configuracion.tsx, PC-26)
 //   #/privacidad          los datos de una clienta y quién leyó chats (PL-05, PL-07, PL-10)
 //   #/portal              la dirección de antes: lleva al Inicio
 //
@@ -27,6 +27,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { api, alCambiarSesion, guardarSesion, sesionGuardada, type Historial, type SesionPortal } from './api';
 import { Chat } from './Chat';
 import { ColumnaChats, TarjetaChats } from './Chats';
+import { Configuracion } from './Configuracion';
 import { CrearCuenta, Entrar } from './Entrar';
 import { Guia } from './CartelGuia';
 import { recorridoQueToca, type GuiaVista, type Recorrido } from './guia';
@@ -36,7 +37,6 @@ import { esPedido, PEDIDOS, sugerencias, VACIO, type Pedido, type SeccionAlta } 
 import type { Negocio } from '../api';
 import { ProveedorNegocio } from '../negocio-api';
 import { Agenda } from '../paginas/Agenda';
-import { Ficha } from '../paginas/Ficha';
 import { Privacidad } from '../paginas/Privacidad';
 import { Aviso, Cargando, Icono, ir, useCarga, useMovil, useRuta } from '../ui';
 
@@ -104,6 +104,11 @@ function Dentro({ sesion, ruta }: { sesion: SesionPortal; ruta: string[] }) {
   useEffect(() => {
     if (ruta[0] !== pantalla) window.location.replace(`#/${pantalla}`);
   }, [ruta, pantalla]);
+
+  // La vuelta de Google cae en su sección, que es la que dice cómo ha ido (PG-04).
+  useEffect(() => {
+    if (pantalla === 'configuracion' && ruta.length === 1 && new URLSearchParams(window.location.search).has('google')) window.location.replace('#/configuracion/web/google');
+  }, [pantalla, ruta]);
 
   // El chat se vuelve a montar al cambiar de chat, salvo cuando el chat nuevo
   // que está en pantalla acaba de recibir su id (sigue siendo el mismo).
@@ -197,7 +202,7 @@ function Dentro({ sesion, ruta }: { sesion: SesionPortal; ruta: string[] }) {
         {pantalla === 'agenda' ? (
           <Agenda negocio={n} Marco={Pantalla} nueva={ruta[1] === 'nueva'} alCerrar={() => ruta[1] && ir('agenda')} />
         ) : pantalla === 'configuracion' ? (
-          <Pantalla titulo={titulo} acciones={<a className="tq-boton tq-boton--secundario" href="#/privacidad">Privacidad</a>}><Ficha negocio={n} poner={poner} /></Pantalla>
+          <Configuracion negocio={n} poner={poner} ruta={ruta.slice(1)} />
         ) : pantalla === 'privacidad' ? (
           <Pantalla titulo={titulo} volver={{ a: '#/configuracion', texto: 'Configuración' }}><Privacidad negocio={n} /></Pantalla>
         ) : (

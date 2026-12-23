@@ -8,8 +8,8 @@
 // sesión caducó y el email ya puesto (aceptación Fase 4, caso 74).
 // =============================================================================
 
-import { cuerpoDe } from './cuerpo';
-import { ErrorApi } from './error-api';
+import { cuerpoDe } from './cuerpo.js';
+import { ErrorApi } from './error-api.js';
 
 export interface Sesion {
   accessToken: string;
@@ -54,7 +54,7 @@ export function alCambiarSesion(f: (s: Sesion | null) => void): () => void {
 }
 
 // Lo comparten el panel y el portal (admin/src/error-api.ts).
-export { ErrorApi } from './error-api';
+export { ErrorApi } from './error-api.js';
 
 async function crudo(metodo: string, ruta: string, body?: unknown, token?: string): Promise<Response> {
   // Fase 5: un archivo (Documentos) va en binario; lo demás, en JSON.
@@ -178,8 +178,6 @@ export interface Servicio {
   precioVisible: boolean;
   activo: boolean;
   citasFuturas: number;
-  /** PC-27: su puesto por orden de alta, que decide su color. */
-  orden: number;
 }
 
 export interface Profesional {
@@ -188,6 +186,8 @@ export interface Profesional {
   activo: boolean;
   servicioIds: string[];
   citasFuturas: number;
+  /** PC-27: su puesto por orden de alta, que decide su color. */
+  orden: number;
 }
 
 export interface Tramo {

@@ -35,6 +35,7 @@ import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type 
 import type { Agenda as AgendaDatos, CitaAgenda, DiaAgenda, Negocio } from '../api';
 import { carriles } from '../carriles';
 import { diaLargo, diaSemana, lunesDe, masDias, mayuscula, nombreMes, numero } from '../fechas';
+import { horaCorta } from '../horario';
 import { huecosLibres, minutos, hhmm } from '../huecos';
 import { useApiNegocio } from '../negocio-api';
 import { Aviso, Cargando, Icono, PanelLateral, Persona, Selector, colorDePersona, telefonoEscrito, useAccion, useCarga, useMovil } from '../ui';
@@ -69,8 +70,6 @@ type Abierto = { ver: string; aviso?: string } | { nueva: Hueco } | null;
 const deTramo = (t: { desde: string; hasta: string }) => [minutos(t.desde), minutos(t.hasta)] as const;
 const vivas = (d: DiaAgenda) => d.citas.filter((c) => c.estado !== 'cancelada');
 const cuantas = (n: number) => (n === 1 ? '1 cita' : `${n} citas`);
-/** «9 a 20», «9:30 a 14». */
-const horaCorta = (h: string) => `${Number(h.slice(0, 2))}${h.slice(3) === '00' ? '' : `:${h.slice(3)}`}`;
 const etiquetaCita = (c: CitaAgenda) => `${c.horaInicio} ${c.clienta.nombre ?? c.clienta.telefono}, ${c.servicio}, con ${c.profesional}${c.estado === 'cancelada' ? ', cancelada' : ''}`;
 
 /** De qué hora a qué hora se dibuja: lo que abarcan los tramos y las citas, en horas enteras. */

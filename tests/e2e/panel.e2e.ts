@@ -110,7 +110,8 @@ afterAll(async () => {
 });
 
 const seccion = (id: string) => panel.locator(`#${id}`);
-const filaNueva = (id: string) => seccion(id).locator('.space-y-3 > div').last();
+/** Desde N.9 el horario y «Qué hace» son de quien esté elegido en la semana. */
+const elegir = (quien: string) => seccion('equipo').getByRole('button', { name: new RegExp(`^${quien}`) }).click();
 
 describe('el panel en el navegador', () => {
   it('sin cuenta solo se ve "Entrar"; con una contraseña mala no entra', async () => {
@@ -131,59 +132,64 @@ describe('el panel en el navegador', () => {
     negocioId = /negocios\/([0-9a-f-]{36})/.exec(panel.url())![1]!;
     expect(await seccion('publicar').getByRole('group', { name: 'Falta para activar' }).textContent()).toContain('Un servicio activo');
 
-    await seccion('datos').getByLabel('Teléfono del local').fill('+34910000777');
+    await seccion('datos').getByLabel('Teléfono').fill('+34910000777');
     await seccion('datos').getByRole('button', { name: 'Guardar' }).click();
     await expect.poll(() => seccion('datos').getByRole('status').textContent(), ESPERA).toBe('Guardado');
 
-    await filaNueva('servicios').getByLabel('Nombre').fill('Corte');
-    await filaNueva('servicios').getByRole('button', { name: 'Añadir' }).click();
-    await expect.poll(() => seccion('servicios').locator('.space-y-3 > div').count(), ESPERA).toBe(2);
+    await seccion('servicios').getByRole('button', { name: 'Añadir' }).click();
+    const nuevo = seccion('servicios').getByRole('group', { name: 'Servicio nuevo' });
+    await nuevo.getByLabel('Nombre').fill('Corte');
+    await nuevo.getByRole('button', { name: 'Añadir' }).click();
+    await expect.poll(() => seccion('servicios').getByRole('button', { name: /^Corte/ }).count(), ESPERA).toBe(1);
     // Caso 27: mientras nadie lo hace, el panel lo marca.
-    expect(await seccion('servicios').textContent()).toContain('Ninguna profesional activa lo hace');
+    expect(await seccion('servicios').textContent()).toContain('No lo hace nadie, así que no se ofrece');
 
-    await filaNueva('profesionales').getByLabel('Nombre').fill('Nora');
-    await filaNueva('profesionales').getByLabel('Corte').check();
-    await filaNueva('profesionales').getByRole('button', { name: 'Añadir' }).click();
-    await expect.poll(() => seccion('profesionales').locator('.space-y-3 > div').count(), ESPERA).toBe(2);
-    expect(await seccion('servicios').textContent()).not.toContain('Ninguna profesional activa lo hace');
+    await seccion('equipo').getByRole('button', { name: 'Añadir a alguien' }).click();
+    const alguien = seccion('equipo').getByRole('group', { name: 'Alguien nuevo' });
+    await alguien.getByLabel('Nombre').fill('Nora');
+    await alguien.getByRole('button', { name: 'Corte' }).click();
+    await alguien.getByRole('button', { name: 'Añadir' }).click();
+    // Al añadirla queda elegida, con su horario debajo.
+    await expect.poll(() => panel.getByRole('heading', { name: 'Horario de Nora' }).isVisible(), ESPERA).toBe(true);
+    expect(await seccion('servicios').textContent()).not.toContain('No lo hace nadie');
 
-    // Horario del local: un tramo el martes y "Copiar a…" los días laborables.
-    const local = panel.getByRole('group', { name: 'Horario del local' });
-    await local.locator('div.flex', { hasText: 'Martes' }).first().getByRole('button', { name: '+ tramo' }).click();
-    await local.locator('div.flex', { hasText: 'Martes' }).first().getByRole('button', { name: 'Copiar a…' }).click();
-    await local.getByRole('group', { name: 'Copiar el martes a otros días' }).getByRole('button', { name: 'Días laborables' }).click();
-    await local.screenshot({ path: join(CAPTURAS, '0-copiar-horario.png') });
-    await local.getByRole('group', { name: 'Copiar el martes a otros días' }).getByRole('button', { name: 'Copiar', exact: true }).click();
-    await local.getByRole('button', { name: 'Guardar horario' }).click();
-    await expect.poll(() => local.getByRole('status').textContent(), ESPERA).toBe('Guardado');
+    // Horario del local: horas el martes y "Copiar un día a otros" a los laborables.
+    await elegir('El local');
+    const horario = seccion('horario');
+    await horario.getByRole('group', { name: 'Martes' }).getByRole('button', { name: 'Poner horas' }).click();
+    await horario.getByRole('button', { name: 'Copiar un día a otros' }).click();
+    const copiar = horario.getByRole('group', { name: 'Copiar un día a otros' });
+    await copiar.getByLabel('Copiar el').selectOption({ label: 'Martes' });
+    await copiar.getByRole('button', { name: 'De lunes a viernes' }).click();
+    await horario.screenshot({ path: join(CAPTURAS, '0-copiar-horario.png') });
+    await copiar.getByRole('button', { name: 'Copiar', exact: true }).click();
+    await horario.getByRole('button', { name: 'Guardar horario' }).click();
+    await expect.poll(() => horario.getByRole('status').textContent(), ESPERA).toBe('Guardado');
     const tramosLocal = await sql<{ weekday: number }[]>`
       select weekday from public.business_hours where business_id = ${negocioId} and staff_id is null order by weekday`;
     expect(tramosLocal.map((t) => t.weekday)).toEqual([1, 2, 3, 4, 5]);
 
     // PI-18: un horario propio el sábado (el local cierra) avisa antes de guardar.
-    const propio = panel.getByRole('group', { name: 'Horario propio de Nora' });
-    await propio.locator('div.flex', { hasText: 'Sábado' }).first().getByRole('button', { name: '+ tramo' }).click();
-    await propio.getByLabel('Sábado, apertura').fill('15:00');
-    await propio.getByLabel('Sábado, cierre').fill('20:00');
+    await elegir('Nora');
+    await horario.getByRole('group', { name: 'Sábado' }).getByRole('button', { name: 'Poner horas' }).click();
+    await horario.getByLabel('Sábado, desde').fill('15:00');
+    await horario.getByLabel('Sábado, hasta').fill('20:00');
     // PI-19: el viernes Nora no trabaja, aunque el local abra.
-    await propio.getByLabel('Viernes, cómo trabaja').selectOption('libre');
-    expect(await propio.getByLabel('Sábado, cómo trabaja').inputValue()).toBe('propias');
-    expect(await propio.getByLabel('Lunes, cómo trabaja').inputValue()).toBe('local');
+    await horario.getByRole('button', { name: 'No trabaja el viernes' }).click();
+    expect(await horario.getByRole('group', { name: 'Viernes' }).textContent()).toContain('No trabaja');
     // Visible en pantalla antes de guardar, no solo en la confirmación.
-    await expect.poll(() => propio.getByRole('note', { name: 'Aviso de horario' }).textContent(), ESPERA).toContain('Fuera del horario del local: sábado 15:00–20:00.');
-    const avisos: string[] = [];
-    panel.once('dialog', (d) => {
-      avisos.push(d.message());
-      void d.dismiss();
-    });
-    await propio.getByRole('button', { name: 'Guardar horario' }).click();
-    await expect.poll(() => avisos.length, ESPERA).toBe(1);
-    expect(avisos[0]).toBe('Nora trabajaría fuera del horario del local: sábado 15:00–20:00. ¿Guardar igual?');
+    await expect.poll(() => horario.getByRole('note', { name: 'Aviso de horario' }).textContent(), ESPERA).toContain('Fuera del horario del local: sábado de 15 a 20.');
+    const seguro = horario.getByRole('alertdialog', { name: 'Fuera del horario del local' });
+    await horario.getByRole('button', { name: 'Guardar horario' }).click();
+    await seguro.waitFor(ESPERA);
+    expect(await seguro.textContent()).toContain('Nora trabajaría fuera del horario del local: sábado de 15 a 20. ¿Lo guardamos así?');
+    await horario.screenshot({ path: join(CAPTURAS, '1-pregunta-pi18.png') });
+    await seguro.getByRole('button', { name: 'No', exact: true }).click();
     const sinGuardar = await sql`select 1 from public.business_hours where business_id = ${negocioId} and staff_id is not null`;
     expect(sinGuardar).toHaveLength(0);
-    panel.once('dialog', (d) => void d.accept());
-    await propio.getByRole('button', { name: 'Guardar horario' }).click();
-    await expect.poll(() => propio.getByRole('status').textContent(), ESPERA).toBe('Guardado');
+    await horario.getByRole('button', { name: 'Guardar horario' }).click();
+    await seguro.getByRole('button', { name: 'Sí, guardar' }).click();
+    await expect.poll(() => horario.getByRole('status').textContent(), ESPERA).toBe('Guardado');
     const [sabado] = await sql<{ apertura: string; cierre: string }[]>`
       select to_char(hora_apertura, 'HH24:MI') as apertura, to_char(hora_cierre, 'HH24:MI') as cierre
         from public.business_hours where business_id = ${negocioId} and staff_id is not null and weekday = 6`;
@@ -191,14 +197,14 @@ describe('el panel en el navegador', () => {
     const libres = await sql<{ weekday: number }[]>`select weekday from public.staff_dias_libres where business_id = ${negocioId}`;
     expect(libres.map((l) => l.weekday)).toEqual([5]);
     // Y sigue visible con lo ya guardado (al volver a la ficha más tarde).
-    expect(await propio.getByRole('note', { name: 'Aviso de horario' }).isVisible()).toBe(true);
-    await propio.screenshot({ path: join(CAPTURAS, '1-aviso-pi18.png') });
+    expect(await horario.getByRole('note', { name: 'Aviso de horario' }).isVisible()).toBe(true);
+    await horario.screenshot({ path: join(CAPTURAS, '1-aviso-pi18.png') });
     // Y arriba, en "Publicar", junto a lo que falta: para revisar, sin impedir activar.
     const revisar = panel.getByRole('group', { name: 'Para revisar' });
-    await expect.poll(() => revisar.textContent(), ESPERA).toContain('Nora trabaja fuera del horario del local: sábado 15:00–20:00');
+    await expect.poll(() => revisar.textContent(), ESPERA).toContain('Nora trabaja fuera del horario del local: sábado de 15 a 20');
     await panel.locator('#publicar').screenshot({ path: join(CAPTURAS, '1-publicar.png') });
 
-    await seccion('chat').getByLabel('Dominios donde aparece (uno por línea)').fill('localhost');
+    await seccion('chat').getByLabel('Webs donde aparece, una por línea').fill('localhost');
     const png = join(CAPTURAS, 'logo-grande.png');
     writeFileSync(png, pngGrande());
     await seccion('chat').locator('input[type=file]').setInputFiles(png);
@@ -215,9 +221,9 @@ describe('el panel en el navegador', () => {
   it('Fase 6: los recordatorios se ajustan en la ficha (con el dominio propio, que solo ve el panel)', async () => {
     const rec = seccion('recordatorios');
     await rec.scrollIntoViewIfNeeded();
-    expect(await rec.getByLabel('Mandar recordatorios a sus clientas').isChecked()).toBe(true);
-    expect(await rec.getByLabel('Cuántas horas antes').inputValue()).toBe('24');
-    await rec.getByLabel('Cuántas horas antes').fill('48');
+    expect(await rec.getByLabel('Mandar un email antes de cada cita').isChecked()).toBe(true);
+    expect(await rec.getByLabel('Horas antes de la cita').inputValue()).toBe('24');
+    await rec.getByLabel('Horas antes de la cita').fill('48');
     await rec.getByLabel('Email del negocio').fill('Hola@Panel-E2E.test');
     await rec.getByLabel('Dominio propio del remitente').fill('panel-e2e.test');
     await rec.getByRole('button', { name: 'Guardar' }).click();
@@ -249,7 +255,7 @@ describe('el panel en el navegador', () => {
     expect(await falta.textContent()).toMatch(/La fecha de firma del contrato.*El enlace a su política de privacidad/);
     expect(await seccion('publicar').getByRole('button', { name: 'Activar' }).isDisabled()).toBe(true);
     await seccion('publicar').screenshot({ path: join(CAPTURAS, 'rgpd-falta-contrato.png') });
-    await seccion('chat').getByLabel('Política de privacidad (enlace)').fill('https://panel-e2e.test/privacidad');
+    await seccion('chat').getByLabel('Enlace a su política de privacidad').fill('https://panel-e2e.test/privacidad');
     await seccion('chat').getByRole('button', { name: 'Guardar' }).click();
     await expect.poll(() => falta.textContent(), ESPERA).not.toContain('política de privacidad');
     // Una fecha futura se rechaza con palabras.
@@ -332,44 +338,48 @@ describe('el panel en el navegador', () => {
 
   it('PI-21: un festivo o una ausencia encima de citas sale en un cartel; no guardar, cancelar o dejar', async () => {
     await panel.goto(`${servidores.panelUrl}/panel/#/negocios/${negocioId}/ficha`);
-    const fest = seccion('festivos');
+    const fest = seccion('especiales');
+    const abrir = () => fest.getByRole('button', { name: 'Añadir un día' }).click();
+    const form = fest.getByRole('form', { name: 'Un día especial' });
+    const anadir = () => form.getByRole('button', { name: 'Añadir', exact: true }).click();
     const cartel = fest.getByRole('alertdialog', { name: 'Citas afectadas' });
     const estados = async () =>
       (await sql<{ estado: string }[]>`select estado from public.appointments where business_id = ${negocioId} and start_at::date = '2030-10-15' order by start_at`).map((x) => x.estado);
 
     // Festivo del local el 15: las dos citas de ese día. «No guardar» no guarda nada.
-    await fest.getByLabel('Desde el día').fill('2030-10-15');
-    await fest.getByRole('button', { name: 'Añadir' }).click();
+    await abrir();
+    await fest.getByLabel('Día', { exact: true }).fill('2030-10-15');
+    await anadir();
     await cartel.waitFor(ESPERA);
     expect(await cartel.textContent()).toContain('Hay 2 citas afectadas');
-    expect(await cartel.textContent()).toContain('¿Las dejamos programadas o las cancelo?');
+    expect(await cartel.textContent()).toContain('¿Las dejamos en pie o las cancelamos?');
     await fest.screenshot({ path: join(CAPTURAS, '6-citas-afectadas.png') });
     await cartel.getByRole('button', { name: 'No guardar' }).click();
-    expect(await fest.textContent()).toContain('No hay próximos');
+    expect(await sql`select 1 from public.time_off where business_id = ${negocioId}`).toHaveLength(0);
 
     // Ausencia de Nora de 12:00 a 13:30: solo la cita de las 12:15. Cancelarla manda el email.
     const antes = email.enviados.length;
+    await form.getByRole('button', { name: 'Alguien no viene' }).click();
     await fest.getByLabel('Quién').selectOption({ label: 'Nora' });
     await fest.getByLabel('Solo unas horas').check();
-    await fest.getByLabel('Día').fill('2030-10-15');
+    await fest.getByLabel('Día', { exact: true }).fill('2030-10-15');
     await fest.getByLabel('De', { exact: true }).fill('12:00');
     await fest.getByLabel('A', { exact: true }).fill('13:30');
-    await fest.getByRole('button', { name: 'Añadir' }).click();
+    await anadir();
     await cartel.waitFor(ESPERA);
     expect(await cartel.textContent()).toContain('Hay 1 cita afectada');
-    await cartel.getByRole('button', { name: /Cancelarlas/ }).click();
-    await expect.poll(() => fest.getByRole('status').textContent(), ESPERA).toContain('cada clienta con email recibe un aviso');
+    await cartel.getByRole('button', { name: 'Cancelarla' }).click();
+    await expect.poll(() => fest.getByRole('status').textContent(), ESPERA).toContain('a cada clienta con email le llega un aviso');
     expect(await estados()).toEqual(['confirmada', 'cancelada']);
     expect(email.enviados.slice(antes).some((s) => s.para === 'clienta.local@example.com' && /cancelad/i.test(s.asunto))).toBe(true);
 
     // Festivo del local el 15 otra vez: queda la de las 10:00. Se deja.
-    await fest.getByLabel('Quién').selectOption({ label: 'El local (festivo)' });
-    await fest.getByLabel('Solo unas horas').uncheck();
-    await fest.getByLabel('Desde el día').fill('2030-10-15');
-    await fest.getByRole('button', { name: 'Añadir' }).click();
+    await abrir();
+    await fest.getByLabel('Día', { exact: true }).fill('2030-10-15');
+    await anadir();
     await cartel.waitFor(ESPERA);
-    await cartel.getByRole('button', { name: 'Dejarlas programadas' }).click();
-    await expect.poll(() => fest.getByRole('status').textContent(), ESPERA).toContain('siguen programadas');
+    await cartel.getByRole('button', { name: 'Dejarla en pie' }).click();
+    await expect.poll(() => fest.getByRole('status').textContent(), ESPERA).toContain('siguen en pie');
     expect(await estados()).toEqual(['confirmada', 'cancelada']);
   });
 
@@ -381,7 +391,7 @@ describe('el panel en el navegador', () => {
     await panel.screenshot({ path: join(CAPTURAS, '5-consumo.png'), fullPage: true });
   });
 
-  it('PI-20: una profesional sin ningún día sale en ámbar y el negocio deja de poder activarse', async () => {
+  it('PI-20: una profesional sin ningún día sale con un aviso y el negocio deja de poder activarse', async () => {
     const url = `${servidores.panelUrl}/panel/#/negocios/${negocioId}/ficha`;
     // Nora se queda sin un solo día: fuera su tramo propio del sábado y todos
     // los días del local marcados "no trabaja" (PI-19).
@@ -393,13 +403,15 @@ describe('el panel en el navegador', () => {
       on conflict do nothing`;
 
     await panel.goto(url);
+    await seccion('equipo').waitFor(ESPERA);
+    await elegir('Nora');
     await expect
-      .poll(() => seccion('profesionales').textContent(), ESPERA)
+      .poll(() => seccion('hace').textContent(), ESPERA)
       .toContain('no trabaja ningún día, así que no tiene huecos');
     await expect
       .poll(() => seccion('publicar').textContent(), ESPERA)
       .toContain('profesional activa que haga algún servicio y trabaje algún día');
-    await seccion('profesionales').screenshot({ path: join(CAPTURAS, '6-pi20-ambar.png') });
+    await seccion('hace').screenshot({ path: join(CAPTURAS, '6-pi20-ambar.png') });
 
     // Y la base tampoco la deja activar, aunque alguien se salte el panel (PI-03).
     await sql`update public.businesses set estado = 'pausado' where id = ${negocioId}`;
@@ -416,7 +428,8 @@ describe('el panel en el navegador', () => {
     await sql`update public.businesses set estado = 'activo' where id = ${negocioId}`;
     await panel.reload();   // la misma URL con el mismo hash no recarga sola
     await expect.poll(() => seccion('publicar').textContent(), ESPERA).toContain('Tiene lo mínimo para atender');
-    await expect.poll(() => seccion('profesionales').textContent(), ESPERA).not.toContain('no trabaja ningún día');
+    await elegir('Nora');
+    await expect.poll(() => seccion('hace').textContent(), ESPERA).not.toContain('no trabaja ningún día');
   });
 
   it('PI-22: dos pestañas en la misma sección: gana la primera que guarda; la segunda avisa y no pisa', async () => {
