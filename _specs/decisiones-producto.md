@@ -2193,7 +2193,7 @@ desplazarse; así se mueve y, desde su borde de abajo, se alarga o se acorta.
 
 ✅ **Al pinchar una cita se edita** (Mariana, 23/12/2026), en el móvil y en el ordenador: el día, cuándo empieza y cuándo
 termina. Cambiar cuándo empieza la mueve entera, con lo que dura. Se ve ya en su sitio mientras se cambia, y no se guarda
-hasta «Guardar cambios», que avisa de que a la clienta le llega un email. Si se cierra sin guardar, pregunta. La
+hasta «Guardar y avisar», que avisa de que a la clienta le llega un email. Si se cierra sin guardar, pregunta. La
 profesional y el servicio no se cambian ahí (PR-05). *Ejemplo:* Berta pide pasar de las 10 a las 12 y Aurora, desde el
 móvil, pincha su cita y pone las 12:00.
 
@@ -2203,11 +2203,19 @@ otra vez lo quita, y «Todas» vuelve a enseñar a todo el equipo. En su color, 
 *Ejemplo:* Aurora toca «Marta» y «Lucía» en la semana y desaparecen las citas de Inés; arriba lee «14 de 22 citas».
 - Lo elegido sigue al cambiar de día o de vista. Al volver a entrar en la Agenda, sale todo el equipo.
 - En la semana, el gris de fuera de horario es el de quien se ve.
+- Al apuntar pinchando la semana, la cita sale con alguien de lo elegido que esté libre a esa hora.
 - Si se apunta una cita a alguien que no está elegido, se añade al filtro para que la cita nueva no quede escondida.
 
 ✅ **El aviso a la clienta, destacado** (Mariana, 23/12/2026: «que diga IMPORTANTE con rojo»). Al mover una cita, cambiar lo
 que dura, editarla o cancelarla, antes de confirmar sale un recuadro en rojo suave: «IMPORTANTE. Paula recibirá un email
-con el cambio». Si no tiene email: «tendrás que avisarle tú».
+con el cambio». Si no tiene email: «tendrás que avisarle tú». El botón también lo dice: «Confirmar y avisar», «Guardar y
+avisar» o «Cancelarla y avisar»; al lado, «No cambiar». Al mover o estirar una cita, el recuadro va lo primero, antes
+del horario.
+
+✅ **La vista la elige quien mira** (Mariana, 23/12/2026). En la semana también se apunta una cita pinchando el calendario, y
+abrir, apuntar o cambiar una cita no pasa al día: solo se cambia de vista con «Día | Semana» o pinchando el nombre del
+día. Al pinchar en la semana, la cita sale con alguien que esté libre a esa hora, y se puede cambiar. *Ejemplo:* Aurora
+mira la semana, pincha el jueves a las 14:15, apunta a Berta con Inés y sigue viendo la semana.
 
 ✅ **La ficha de la cita, más limpia** (Mariana, 23/12/2026). A la vista, lo que se toca: el nombre, el servicio, el día y las
 horas, «Llamar» y «Cancelar cita». El teléfono, el email y quién la reservó van plegados en «Ver más información». Las
@@ -2217,8 +2225,7 @@ Las reglas de siempre no cambian: nada fuera de horario, en festivo ni encima de
 (PI-14), y lo decide la base.
 
 **Detalles confirmados** («el resto todo ok», 23/12/2026):
-- **En la semana,** pinchar una cita lleva a su día, con la cita abierta. Desde el 23/12/2026 también se
-  arrastra (ver arriba); las citas nuevas se apuntan en el día.
+- **En la semana,** pinchar una cita llevaba a su día. Desde el 23/12/2026 se abre ahí mismo (ver arriba).
 - **En el móvil**, el día era una lista por horas. Desde el 23/12/2026 es el mismo calendario (ver arriba).
 - **Los días cerrados** no salen en la semana, salvo que alguien trabaje ese día.
 

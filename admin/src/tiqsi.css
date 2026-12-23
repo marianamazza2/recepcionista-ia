@@ -256,6 +256,8 @@ a.tq-boton--contorno{color:var(--blanco);border-color:var(--blanco)}
 .tq-bloque:hover{border-color:currentColor}
 .tq-bloque--cancelada{background:var(--blanco);color:var(--texto-suave);border-color:var(--borde);text-decoration:line-through}
 .tq-hueco{position:absolute;inset-inline:0;display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:0 14px;border:0;border-radius:var(--radio-campo);background:none;color:var(--texto-suave);font:400 15px/1.4 var(--font-texto);cursor:pointer}
+.tq-hueco-semana{position:absolute;inset-inline:0;width:100%;padding:0;border:0;border-radius:var(--radio-campo);background:none;cursor:pointer}
+.tq-hueco-semana>span{position:absolute;inset-inline:0;display:flex;align-items:center;gap:4px;height:36px;padding:0 7px;border-radius:var(--radio-campo);background:var(--fondo);font:500 12px/1 var(--font-mono);pointer-events:none}
 .tq-hueco:hover{background:var(--fondo);color:var(--negro)}
 .tq-ocupado{background:repeating-linear-gradient(135deg,var(--linea) 0 6px,var(--blanco) 6px 12px);color:var(--texto-suave)}
 .tq-filtro{min-height:44px;flex:none;padding:0 15px;border:2px solid transparent;border-radius:var(--radio-pildora);font:600 15px/1 var(--font-texto);cursor:pointer}

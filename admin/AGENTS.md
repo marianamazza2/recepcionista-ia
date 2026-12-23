@@ -114,10 +114,11 @@ pantalla.
     hay algo escrito; lo cubre `tests/e2e/agenda.e2e.ts`. Una cita se
     mueve y cambia de duración arrastrándola (`arrastre.ts`): solo dice dónde se soltó;
     `Confirmar` pregunta y llama a `citas/:id/mover` con `duracionMin`. Nunca se guarda
-    sin ese sí: sale un email. En la semana, pinchar una cita lleva a su día. Al
+    sin ese sí: sale un email. La semana hace lo
+    mismo que el día (`HuecoSemana` para apuntar) y nada saca de la vista elegida. Al
     pincharla se editan su día y sus horas (`Detalle`), por la misma ruta. Los
     nombres de arriba filtran por persona (`Filtro`, varias a la vez) en las tres vistas;
-    las cuentas salen de `seVe`. En el móvil es
+    las cuentas salen de `seVe`, y en la semana se apunta con alguien de lo elegido. En el móvil es
     la misma rejilla (`Dia movil`) y se coge con el dedo, manteniendo pulsado.
 11. **El portal tiene un solo menú** (PC-25, `portal/Marco.tsx`): Inicio,
     Agenda, Asistente y Configuración; la cuenta, en el nombre del negocio. En
