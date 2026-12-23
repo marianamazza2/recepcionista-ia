@@ -839,6 +839,7 @@ tests siguen en Aurora.
 | Encender el borrado de cada noche en la nube (PL-06; construido) | con el RGPD, con visto bueno |
 | Avisar a la clínica por email cuando su recepcionista no puede terminar (PN-11) | su propio PR, después del RGPD |
 | Guía para quien entra por primera vez (PC-23) | construida y probada en local (23/12/2026), en la rama del rediseño; falta su aspecto definitivo y la nube. [`_specs/guia-primera-vez.md`](_specs/guia-primera-vez.md) |
+| El portal nuevo (PC-23 a PC-29) | diseño y reglas aprobados (23/12/2026), sin construir. [`_specs/portal-rediseno.md`](_specs/portal-rediseno.md) |
 | Documentos del negocio y búsqueda (base de conocimiento, PB-01 a PB-09) y tope del chat del portal (PC-22) | 5: publicada y cerrada (PR #12, 9/12/2026) |
 | Recordatorios (y el proveedor de email real, PC-15) | 6: publicada y cerrada (PR #14 y #15, 10/12/2026). Resend conectado desde `avisos.mazzmkt.com`; la tarea corre en la nube cada 15 minutos |
 | Las citas en el Google Calendar del negocio (PG-01 a PG-11; la agenda sigue en Tiqsi, no es un `GoogleCalendarAdapter`) | 7: publicada y cerrada (PR #17, 23/12/2026; 58 de 58 pruebas OK). Ver [Google Calendar (Fase 7)](#google-calendar-fase-7) |
