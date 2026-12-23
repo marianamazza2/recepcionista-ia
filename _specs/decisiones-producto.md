@@ -2036,6 +2036,10 @@ cuatro grupos, y cada línea dice lo que hay puesto ahora. Cada grupo abre su pa
 - **Web y conexiones:** el chat en tu web, recordatorios y Google Calendar.
 - «Lo que falta» deja de ser una sección: está en el Inicio (PC-24).
 
+**La zona horaria** se elige de una lista de ciudades, en vez de escribir «Europe/Madrid».
+**Las listas largas** enseñan las primeras filas y «Ver los 12 servicios»; al tocar una, se
+edita ahí mismo. (Aprobadas con sus pantallas, 23/12/2026.)
+
 Es solo la forma de enseñarlo: ajustes, permisos (PC-09) y reglas son los mismos, y nada
 cambia en el panel de Mariana.
 
@@ -2044,17 +2048,11 @@ cambia en el panel de Mariana.
   vez y vale para todos los días que se trabaja por la mañana y por la tarde; quien
   necesite otra cosa un día, se la pide al asistente. *Alternativa:* una pausa distinta
   en cada día, como ahora.
-- **La zona horaria se elige de una lista.** *Ejemplo:* hoy Aurora tiene que escribir
-  «Europe/Madrid» a mano, y un error movería sus citas. *Propuesta:* una lista con el nombre
-  de la ciudad. *Alternativa:* escribirla, como ahora.
-- **Listas cortas.** *Ejemplo:* Aurora tiene 12 servicios. *Propuesta:* se ven los 6 primeros
-  y «Ver los 12 servicios»; al tocar uno, se edita ahí mismo. *Alternativa:* todos a la vista.
 - **El color de cada persona.** *Ejemplo:* Núria sale en azul aquí, en el Inicio y en la
   Agenda. *Propuesta:* lo pone Tiqsi solo. *Alternativa:* lo elige el negocio.
 
-**Diseño:** «Tiqsi · Portal», página «3 · Configuración», en Design. La portada y Equipo
-y horarios están aprobadas; Tu negocio, Lo que sabe Tiqsi, y Web y conexiones se dibujaron
-el 23/12/2026 y **esperan la revisión de Mariana**.
+**Diseño:** «Tiqsi · Portal», página «3 · Configuración», en Design. Las cinco pantallas
+están aprobadas por Mariana (23/12/2026: «sí, las tres», por las tres últimas).
 
 ### PC-25 · Un solo menú · ✅ decidida 23/12/2026 (diseño aprobado, sin construir)
 
