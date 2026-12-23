@@ -2154,11 +2154,12 @@ Sustituye al botón «Mover»; en la ventana de la cita quedan «Llamar» y «Ca
 - **Si no cabe**, dice por qué y la cita se queda como estaba.
 - **La que se mueve no deja una «cancelada»** en su sitio de antes: ya no se enseña ahí.
 
+✅ **Preguntar al soltarla** (Mariana, 23/12/2026: «Sí, que pregunte»). Cada cambio le manda un email a la clienta
+(PW-09, PG-10) y soltar una cita sin querer es fácil. Al soltarla se ve ya en su sitio nuevo y una ventana pregunta
+«¿Mover la cita?» (o «¿Cambiar la duración?»); hasta que se dice que sí, no cambia nada ni sale ningún email.
+*Ejemplo:* Aurora roza la cita de Berta, pulsa «Dejarla como estaba» y Berta no recibe nada.
+
 ⚠️ **Por confirmar (Mariana), construido así:**
-- **Preguntar al soltarla.** *Problema:* cada cambio le manda un email a la clienta (PW-09, PG-10), y soltar una
-  cita sin querer es fácil. *Ejemplo:* Aurora roza la cita de Berta y Berta recibe «tu cita ha cambiado».
-  *Propuesta:* al soltarla se ve ya en su sitio nuevo y una ventana pregunta «¿Mover la cita?»; hasta que dice que
-  sí, no cambia nada ni sale ningún email. *Alternativa:* guardarla al soltar, sin preguntar.
 - **En el móvil.** *Problema:* el día es una lista, sin horas donde arrastrar. *Ejemplo:* Aurora, desde el
   móvil, no podría pasar una cita de las 10 a las 12. *Propuesta:* solo ahí, la cita conserva «Mover».
   *Alternativa:* quitarlo también, y mover citas solo desde el ordenador o la tableta.
