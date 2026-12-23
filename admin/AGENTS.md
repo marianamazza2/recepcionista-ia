@@ -114,7 +114,8 @@ pantalla.
     hay algo escrito; lo cubre `tests/e2e/agenda.e2e.ts`. Una cita se
     mueve y cambia de duración arrastrándola (`arrastre.ts`): solo dice dónde se soltó;
     `Confirmar` pregunta y llama a `citas/:id/mover` con `duracionMin`. Nunca se guarda
-    sin ese sí: sale un email. En la semana, pinchar una cita lleva a su día. En el móvil, una lista.
+    sin ese sí: sale un email. En la semana, pinchar una cita lleva a su día. En el móvil,
+    una lista, y ahí no se mueven citas.
 11. **El portal tiene un solo menú** (PC-25, `portal/Marco.tsx`): Inicio,
     Agenda, Asistente y Configuración; la cuenta, en el nombre del negocio. En
     el móvil, una fila arriba y el menú tras la hamburguesa. Al entrar: el

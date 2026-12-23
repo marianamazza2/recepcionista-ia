@@ -20,7 +20,7 @@
 //     alarga o se acorta desde su borde de abajo (../arrastre.ts). Al soltarla
 //     se confirma, porque a la clienta le llega un email. Es el mismo camino
 //     que al moverla en Google (PG-10). En el móvil no hay rejilla donde
-//     arrastrar: ahí la cita conserva su botón «Mover»;
+//     arrastrar: ahí no se mueven citas (Mariana, 23/12/2026);
 //   · en el móvil, el día es una lista por horas; al elegir a una persona salen
 //     también sus huecos libres;
 //   · PG-05: lo ocupado en el Google del negocio, rayado y sin títulos. No
@@ -76,7 +76,7 @@ interface Borrador extends Hueco {
   min: number;
   clienta: string;
 }
-type Abierto = { ver: string; aviso?: string } | { nueva: Hueco } | { cambio: Cambio } | null;
+type Abierto = { ver: string } | { nueva: Hueco } | { cambio: Cambio } | null;
 
 const deTramo = (t: { desde: string; hasta: string }) => [minutos(t.desde), minutos(t.hasta)] as const;
 const vivas = (d: DiaAgenda) => d.citas.filter((c) => c.estado !== 'cancelada');
@@ -290,19 +290,12 @@ export function Agenda({ negocio: n, Marco, nueva, alCerrar }: { negocio: Negoci
                 key={cita.id}
                 cita={cita}
                 fecha={dia.fecha}
-                avisoInicial={abierto.aviso}
-                // Mover una cita crea otra y cancela la de antes: el panel sigue a la nueva.
-                alMover={(id, f) => {
-                  setElegida(f);
-                  recargar();
-                  setAbierto({ ver: id, aviso: 'Cita movida' });
-                }}
                 alCancelar={recargar}
                 cerrar={cerrar}
               />
             ) : (
-              // Recién guardada o movida: aparece en cuanto vuelve la agenda.
-              <Aviso ok={abierto.aviso ?? null} />
+              // Desde la semana: aparece en cuanto vuelve la agenda.
+              <Cargando />
             )}
           </Ventana>
         ) : null}
@@ -599,11 +592,9 @@ function CabezaPanel({ titulo, sub, cerrar }: { titulo: string; sub?: string; ce
   );
 }
 
-function Detalle({ cita: c, fecha, avisoInicial: aviso, alMover, alCancelar, cerrar }: { cita: CitaAgenda; fecha: string; avisoInicial?: string | undefined; alMover: (id: string, fecha: string) => void; alCancelar: () => void; cerrar: () => void }) {
+function Detalle({ cita: c, fecha, alCancelar, cerrar }: { cita: CitaAgenda; fecha: string; alCancelar: () => void; cerrar: () => void }) {
   const { pedir, ver } = useApiNegocio();
-  const movil = useMovil();
-  const [paso, setPaso] = useState<'mover' | 'cancelar' | null>(null);
-  const [destino, setDestino] = useState({ fecha, hora: c.horaInicio });
+  const [cancelando, setCancelando] = useState(false);
   const a = useAccion();
   const nombre = c.clienta.nombre ?? 'Sin nombre';
   const datos: [string, string | null][] = [
@@ -613,21 +604,15 @@ function Detalle({ cita: c, fecha, avisoInicial: aviso, alMover, alCancelar, cer
     ['Estado', ESTADO[c.estado] ?? null],
     ['Notas', c.notas],
   ];
-  const mover = () =>
-    a.hacer(async () => {
-      const r = await pedir<{ id: string }>('POST', `citas/${c.id}/mover`, destino);
-      alMover(r.id, destino.fecha);
-    });
   const cancelar = () =>
     a.hacer(async () => {
       await pedir('POST', `citas/${c.id}/cancelar`);
-      setPaso(null);
+      setCancelando(false);
       alCancelar();
     });
   return (
     <>
       <CabezaPanel titulo={nombre} sub={c.servicio} cerrar={cerrar} />
-      {aviso && c.estado !== 'cancelada' ? <Aviso ok={aviso} /> : null}
       <div className={`rounded-[14px] px-[18px] py-4 ${c.estado === 'cancelada' ? 'bg-fondo text-suave line-through' : colorDePersona(c.orden)}`}>
         <p className="tq-titulo-tarjeta">{c.horaInicio} a {c.horaFin}</p>
         <p className="!mt-1 text-[15px] font-medium">{mayuscula(diaLargo(fecha))}, con {c.profesional}</p>
@@ -636,23 +621,10 @@ function Detalle({ cita: c, fecha, avisoInicial: aviso, alMover, alCancelar, cer
         {datos.map(([k, v]) => (v ? <div key={k}><dt>{k}</dt><dd>{v}</dd></div> : null))}
       </dl>
       {c.estado === 'cancelada' ? <p role="status" className="font-semibold">{c.canceladaDesde === 'google_calendar' ? 'Cancelada desde Google Calendar.' : 'Cita cancelada.'} El hueco vuelve a estar libre.</p> : null}
-      {paso === null ? (
+      {!cancelando ? (
         <div className="tq-acciones">
-          {movil && c.estado === 'confirmada' ? <button type="button" className="tq-boton" onClick={() => { setDestino({ fecha, hora: c.horaInicio }); setPaso('mover'); }}>Mover</button> : null}
           {c.clienta.telefono ? <a className="tq-boton tq-boton--secundario !border-negro" href={`tel:${c.clienta.telefono}`}>Llamar</a> : null}
-          {c.estado === 'confirmada' ? <button type="button" className="tq-boton tq-boton--peligro-texto" onClick={() => setPaso('cancelar')}>Cancelar cita</button> : null}
-        </div>
-      ) : paso === 'mover' ? (
-        <div className="flex flex-col gap-3.5 rounded-[14px] bg-fondo p-4">
-          <div className="grid grid-cols-[4fr_3fr] gap-2">
-              <label className="min-w-0"><span className="etiqueta">Día</span><input className="campo !px-2.5" type="date" value={destino.fecha} onChange={(e) => setDestino({ ...destino, fecha: e.target.value })} /></label>
-              <label className="min-w-0"><span className="etiqueta">Hora</span><input className="campo !px-2.5" type="time" value={destino.hora} onChange={(e) => setDestino({ ...destino, hora: e.target.value })} /></label>
-          </div>
-          {a.error ? <p role="alert" className="font-semibold text-peligro">{a.error}</p> : null}
-          <div className="flex gap-2">
-            <button type="button" className="tq-boton" disabled={a.ocupado || !destino.fecha || !destino.hora || (destino.fecha === fecha && destino.hora === c.horaInicio)} onClick={() => void mover()}>Moverla aquí</button>
-            <button type="button" className="tq-boton tq-boton--secundario" onClick={() => setPaso(null)}>Volver</button>
-          </div>
+          {c.estado === 'confirmada' ? <button type="button" className="tq-boton tq-boton--peligro-texto" onClick={() => setCancelando(true)}>Cancelar cita</button> : null}
         </div>
       ) : (
         <div role="alertdialog" aria-label="Cancelar la cita" className="flex flex-col gap-3.5 rounded-[14px] bg-fondo p-4">
@@ -660,7 +632,7 @@ function Detalle({ cita: c, fecha, avisoInicial: aviso, alMover, alCancelar, cer
           {a.error ? <p role="alert" className="font-semibold text-peligro">{a.error}</p> : null}
           <div className="tq-acciones">
             <button type="button" className="tq-boton tq-boton--peligro" disabled={a.ocupado} onClick={() => void cancelar()}>Sí, cancelarla</button>
-            <button type="button" className="tq-boton tq-boton--secundario" onClick={() => setPaso(null)}>No</button>
+            <button type="button" className="tq-boton tq-boton--secundario" onClick={() => setCancelando(false)}>No</button>
           </div>
         </div>
       )}

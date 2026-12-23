@@ -290,7 +290,7 @@ export function Ventana({ nombre, clave, ancla, cerrar, children }: { nombre: st
       colocar();
     };
     colocar();
-    // Si crece (un aviso, «Mover»), no se sale por abajo.
+    // Si crece (un aviso, una pregunta), no se sale por abajo.
     const o = new ResizeObserver(colocar);
     o.observe(d);
     window.addEventListener('resize', alCambiar);

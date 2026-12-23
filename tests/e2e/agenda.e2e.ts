@@ -341,7 +341,7 @@ it('en la semana se lleva a otro día; las canceladas y las pasadas no se mueven
   expect(errores).toEqual([]);
 });
 
-it('con el dedo se mantiene pulsada; en el móvil, donde no hay rejilla, la cita conserva «Mover»', async () => {
+it('con el dedo se mantiene pulsada; en el móvil, donde no hay rejilla, la cita solo se llama o se cancela', async () => {
   const p = await abrir(1024, 760);
   const b = (await bloque(p).boundingBox())!;
   const cdp = await p.context().newCDPSession(p);
@@ -365,10 +365,9 @@ it('con el dedo se mantiene pulsada; en el móvil, donde no hay rejilla, la cita
   const m = await abrir(390, 844);
   await bloque(m).click();
   const cita = m.getByRole('dialog', { name: 'La cita' });
-  await cita.getByRole('button', { name: 'Mover' }).click();
-  await cita.getByLabel('Hora').fill('12:00');
-  await cita.getByRole('button', { name: 'Moverla aquí' }).click();
-  await cita.getByText('Cita movida').waitFor(ESPERA);
+  await cita.waitFor(ESPERA);
+  expect(await cita.locator('.tq-acciones').innerText()).toMatch(/^Llamar\s*Cancelar cita$/);
+  await foto(m, 'movil-cita');
   await m.context().close();
   expect(errores).toEqual([]);
 });

@@ -2159,10 +2159,10 @@ Sustituye al botón «Mover»; en la ventana de la cita quedan «Llamar» y «Ca
 «¿Mover la cita?» (o «¿Cambiar la duración?»); hasta que se dice que sí, no cambia nada ni sale ningún email.
 *Ejemplo:* Aurora roza la cita de Berta, pulsa «Dejarla como estaba» y Berta no recibe nada.
 
-⚠️ **Por confirmar (Mariana), construido así:**
-- **En el móvil.** *Problema:* el día es una lista, sin horas donde arrastrar. *Ejemplo:* Aurora, desde el
-  móvil, no podría pasar una cita de las 10 a las 12. *Propuesta:* solo ahí, la cita conserva «Mover».
-  *Alternativa:* quitarlo también, y mover citas solo desde el ordenador o la tableta.
+✅ **En el móvil no se mueven citas** (Mariana, 23/12/2026: «Quítalo también»). El día es una lista, sin horas donde
+arrastrar, y tampoco hay botón «Mover»: la cita se llama o se cancela. Para moverla o cambiar lo que dura, el
+ordenador o la tableta. *Ejemplo:* Aurora está fuera y Berta pide pasar de las 10 a las 12; lo cambia al llegar al
+ordenador.
 
 Las reglas de siempre no cambian: nada fuera de horario, en festivo ni encima de otra cita
 (PI-14), y lo decide la base.
@@ -3209,7 +3209,7 @@ elige las 13:00 y «Moverla aquí». La clienta recibe «Tu cita ha cambiado» y
 entrada de Google se mueve sola.
 
 **Desde el 23/12/2026 (PC-27)** se mueve arrastrándola en el calendario, y estirando su borde de abajo cambia
-lo que dura. Las reglas y el email son los mismos. En el móvil sigue el botón «Mover».
+lo que dura. Las reglas y el email son los mismos. En el móvil no se mueven citas.
 
 ### PG-13 a PG-18 · los detalles · ✅ decididas (21/12/2026)
 
