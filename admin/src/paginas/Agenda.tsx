@@ -100,7 +100,7 @@ function tituloSemana(a: string, b: string): string {
   return `${numero(a)}${a.slice(0, 7) === b.slice(0, 7) ? '' : ` de ${nombreMes(a)}`} al ${numero(b)} de ${nombreMes(b)}`;
 }
 
-export function Agenda({ negocio: n, Marco, nueva, alCerrar }: { negocio: Negocio; Marco: (p: PropsMarcoAgenda) => ReactNode; /** Abrir directamente «Nueva cita». */ nueva?: boolean; alCerrar?: () => void }) {
+export function Agenda({ negocio: n, Marco, nueva, ver, alCerrar }: { negocio: Negocio; Marco: (p: PropsMarcoAgenda) => ReactNode; /** Abrir directamente «Nueva cita». */ nueva?: boolean; /** Abrir directamente esta cita, de esta semana. */ ver?: string; alCerrar?: () => void }) {
   const { pedir, pedirAlAgente } = useApiNegocio();
   const movil = useMovil();
   const [elegida, setElegida] = useState<string | null>(null);
@@ -151,6 +151,21 @@ export function Agenda({ negocio: n, Marco, nueva, alCerrar }: { negocio: Negoci
     if (nueva && listo && !yaAbierta.current && activas.length > 0) {
       yaAbierta.current = true;
       nuevaCita();
+    }
+  });
+
+  // Una cita de hoy, pinchada en el Inicio.
+  const yaVista = useRef<string | null>(null);
+  useEffect(() => {
+    if (!ver || !listo || yaVista.current === ver) return;
+    yaVista.current = ver;
+    const suyo = datos.dias.find((d) => d.citas.some((c) => c.id === ver));
+    if (suyo) {
+      setElegida(suyo.fecha);
+      setAbierto({ ver });
+    } else {
+      // La movieron a otra semana mientras el Inicio estaba abierto.
+      setGuardada('Esa cita ya no está en esta semana.');
     }
   });
 

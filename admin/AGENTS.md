@@ -122,7 +122,8 @@ pantalla.
     la misma rejilla (`Dia movil`) y se coge con el dedo, manteniendo pulsado.
 11. **El portal tiene un solo menú** (PC-25, `portal/Marco.tsx`): Inicio,
     Agenda, Asistente y Configuración; la cuenta, en el nombre del negocio. En
-    el móvil, una fila arriba y el menú tras la hamburguesa. Al entrar: el
+    el móvil, una fila arriba y el menú tras la hamburguesa. Una cita de «Hoy»
+    abre `#/agenda/cita/:id`: la Agenda con esa cita abierta, no otra ficha. Al entrar: el
     Asistente durante el alta, el Inicio después (`portal/Inicio.tsx`, PC-24).
     Cada opción dice para qué es (PC-31): una frase por opción en `MENU`, al
     lado con ratón o teclado y escrita debajo donde no hay ratón

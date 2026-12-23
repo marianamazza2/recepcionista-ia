@@ -12,7 +12,7 @@
 //
 // En el ordenador, de lo reservado se ve una sola fila; el resto, con «Ver
 // todas»; debajo, la semana en una franja y, a la par, «Hoy» (cuatro citas
-// alrededor de la siguiente) y «Esperan tu llamada» (dos). Sin información,
+// alrededor de la siguiente; pulsar una la abre en la Agenda) y «Esperan tu llamada» (dos). Sin información,
 // cada tarjeta dice qué saldrá ahí. En el móvil, la versión corta: las reservas se despliegan con «Ver cuáles»,
 // «Hoy» enseña las tres próximas y la semana va en una fila. «Esperan tu
 // llamada» no se pliega y va antes: es lo urgente.
@@ -307,16 +307,18 @@ function Hoy({ d }: { d: InicioDia }) {
       {ver.length === 0 ? <p className="text-suave">Ya no quedan citas hoy.</p> : null}
       <ul>
         {ver.map((c) => (
-          <li key={c.id} className="grid grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-3.5 border-t border-linea py-3">
-            <span className={`font-mono font-medium ${c.pasada ? 'text-suave' : ''}`}>{c.hora}</span>
-            <span className="flex min-w-0 flex-col gap-0.5">
-              <span className={`flex flex-wrap items-center gap-2.5 text-base font-semibold [overflow-wrap:anywhere] ${c.pasada ? 'text-suave' : ''}`}>
-                {c.clienta}
-                {c.siguiente ? <span className="rounded-full bg-negro px-2.5 py-[3px] text-[13px] font-medium text-blanco">Siguiente</span> : null}
+          <li key={c.id} className="border-t border-linea py-1">
+            <a href={`#/agenda/cita/${c.id}`} className="-mx-3 grid grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-3.5 rounded-xl px-3 py-2 no-underline hover:bg-fondo">
+              <span className={`font-mono font-medium ${c.pasada ? 'text-suave' : ''}`}>{c.hora}</span>
+              <span className="flex min-w-0 flex-col gap-0.5">
+                <span className={`flex flex-wrap items-center gap-2.5 text-base font-semibold [overflow-wrap:anywhere] ${c.pasada ? 'text-suave' : ''}`}>
+                  {c.clienta}
+                  {c.siguiente ? <span className="rounded-full bg-negro px-2.5 py-[3px] text-[13px] font-medium text-blanco">Siguiente</span> : null}
+                </span>
+                <span className="text-suave">{c.servicio}</span>
               </span>
-              <span className="text-suave">{c.servicio}</span>
-            </span>
-            <Persona nombre={c.profesional} orden={c.orden} />
+              <Persona nombre={c.profesional} orden={c.orden} />
+            </a>
           </li>
         ))}
       </ul>
