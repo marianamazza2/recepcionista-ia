@@ -40,7 +40,7 @@ const correo = new EmailDePrueba({ silencioso: true });
 
 async function abrir(width = 1360, height = 900): Promise<Page> {
   const yo = (await (await fetch(`${servidores.panelUrl}/api/portal/yo`, { headers: { authorization: `Bearer ${sesion}` } })).json()) as object;
-  const ctx = await navegador.newContext({ reducedMotion: 'reduce', viewport: { width, height } });
+  const ctx = await navegador.newContext({ reducedMotion: 'reduce', viewport: { width, height }, ...(width < 768 ? { hasTouch: true, isMobile: true } : {}) });
   await ctx.addInitScript((s) => sessionStorage.setItem('recepcionista-portal:sesion', s), JSON.stringify({ sessionToken: sesion, ...yo }));
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errores.push(e.message));
@@ -155,7 +155,7 @@ it('cabe entera en cualquier columna, hora y tamaño de ventana', async () => {
 it('pinchar fuera o Esc la cierra; con algo escrito, pregunta, y otro hueco la lleva allí', async () => {
   const p = await abrir();
   const titulo = p.locator('h1').filter({ visible: true });
-  const pregunta = ventana(p).getByRole('alertdialog', { name: 'Descartar la cita' });
+  const pregunta = ventana(p).getByRole('alertdialog', { name: 'Descartar' });
   await pinchar(p, 'Lucía', '09:00', '12:00');
   await titulo.click();
   await expect.poll(() => ventana(p).count(), ESPERA).toBe(0);
@@ -180,7 +180,7 @@ it('pinchar fuera o Esc la cierra; con algo escrito, pregunta, y otro hueco la l
   }
   await p.keyboard.press('Escape');
   await foto(p, 'descartar');
-  await pregunta.getByRole('button', { name: 'Descartarla' }).click();
+  await pregunta.getByRole('button', { name: 'Descartar' }).click();
   await expect.poll(() => ventana(p).count(), ESPERA).toBe(0);
   expect(await borrador(p).count()).toBe(0);
   await p.context().close();
@@ -341,33 +341,98 @@ it('en la semana se lleva a otro día; las canceladas y las pasadas no se mueven
   expect(errores).toEqual([]);
 });
 
-it('con el dedo se mantiene pulsada; en el móvil, donde no hay rejilla, la cita solo se llama o se cancela', async () => {
-  const p = await abrir(1024, 760);
-  const b = (await bloque(p).boundingBox())!;
+/** Un dedo de verdad: mantener pulsado, mover y soltar. */
+async function conElDedo(p: Page, x: number, y: number) {
   const cdp = await p.context().newCDPSession(p);
-  const dedo = (type: 'touchStart' | 'touchMove' | 'touchEnd', y = 0) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: b.x + 40, y }] });
-  // Deslizar sin esperar es desplazarse: no coge la cita.
-  await dedo('touchStart', b.y + 20);
-  await dedo('touchMove', b.y + 60);
-  await dedo('touchMove', b.y + 90);
-  expect(await borrador(p).count()).toBe(0);
-  await dedo('touchEnd');
-  await p.waitForTimeout(100);
-  await dedo('touchStart', b.y + 20);
-  await borrador(p).waitFor(ESPERA);
-  await dedo('touchMove', b.y + 20 + HORA / 2);
-  await dedo('touchMove', b.y + 20 + HORA);
-  await dedo('touchEnd');
-  await confirmar(p).waitFor(ESPERA);
-  expect(await confirmar(p).innerText()).toContain('11:00 a 12:00');
-  await p.context().close();
+  const dedo = (type: 'touchStart' | 'touchMove' | 'touchEnd', dx = 0, dy = 0) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: x + dx, y: y + dy }] });
+  return dedo;
+}
 
+it('con el dedo, igual en la tableta y en el móvil: mantener pulsada la mueve o la alarga; deslizar solo desplaza', async () => {
+  for (const [w, h] of [[1024, 760], [390, 844]] as const) {
+    const p = await abrir(w, h);
+    const b = (await bloque(p).boundingBox())!;
+    let dedo = await conElDedo(p, b.x + 30, b.y + 20);
+    await dedo('touchStart');
+    await dedo('touchMove', 0, 30);
+    await dedo('touchMove', 0, 60);
+    expect(await borrador(p).count()).toBe(0);
+    await dedo('touchEnd');
+    await p.waitForTimeout(100);
+
+    await dedo('touchStart');
+    await borrador(p).waitFor(ESPERA);
+    await dedo('touchMove', 0, HORA / 2);
+    await dedo('touchMove', 0, HORA);
+    if (w === 390) await foto(p, 'movil-arrastrando');
+    await dedo('touchEnd');
+    await confirmar(p).waitFor(ESPERA);
+    expect(await confirmar(p).innerText()).toContain('11:00 a 12:00');
+    await confirmar(p).getByRole('button', { name: 'Dejarla como estaba' }).click();
+
+    const c = (await bloque(p).boundingBox())!;
+    dedo = await conElDedo(p, c.x + 30, c.y + c.height - 4);
+    await dedo('touchStart');
+    await borrador(p).waitFor(ESPERA);
+    await dedo('touchMove', 0, HORA / 4);
+    await dedo('touchMove', 0, HORA / 2);
+    await dedo('touchEnd');
+    await confirmar(p).waitFor(ESPERA);
+    expect(await confirmar(p).innerText()).toContain('10:00 a 11:30');
+    if (w === 390) await foto(p, 'movil-confirmar');
+    await confirmar(p).getByRole('button', { name: 'Cambiar' }).click();
+    await p.getByText('Duración cambiada. Ya tiene su email.').waitFor(ESPERA);
+    expect((await enBase())[0]!.fin).toEqual(a('11:30'));
+    await sql`update public.appointments set end_at = ${a('11:00')} where business_id = ${n.businessId} and estado = 'confirmada'`;
+    await p.context().close();
+  }
+  expect(errores).toEqual([]);
+});
+
+it('al pincharla se editan su día y sus horas, en el ordenador y en el móvil', async () => {
+  for (const [w, h, hora] of [[1360, 900, '12:15'], [390, 844, '15:30']] as const) {
+    const p = await abrir(w, h);
+    await bloque(p).click();
+    const cita = p.getByRole('dialog', { name: 'La cita' });
+    await foto(p, `editar-${w}`);
+    expect(await cita.getByRole('button', { name: 'Guardar cambios' }).count()).toBe(0);
+    // Cambiar cuándo empieza la mueve con lo que dura; se ve ya en su sitio.
+    await cita.getByLabel('Empieza').fill(hora);
+    expect(await cita.getByLabel('Termina').inputValue()).toBe(`${Number(hora.slice(0, 2)) + 1}${hora.slice(2)}`);
+    expect(await borrador(p).innerText()).toContain(hora);
+    // Sin guardar, pregunta antes de perderlo.
+    await p.keyboard.press('Escape');
+    await cita.getByRole('button', { name: 'Seguir con ella' }).click();
+    // Terminar antes de empezar, no.
+    await cita.getByLabel('Termina').fill('09:00');
+    await cita.getByText('Tiene que terminar después de empezar.').waitFor(ESPERA);
+    expect(await cita.getByRole('button', { name: 'Guardar cambios' }).isDisabled()).toBe(true);
+    await cita.getByLabel('Termina').fill('19:00');
+    await foto(p, `editando-${w}`);
+    await cita.getByRole('button', { name: 'Guardar cambios' }).click();
+    await bloque(p, hora).waitFor(ESPERA);
+    await p.getByText('Cita movida. Ya tiene su email.').waitFor(ESPERA);
+    expect(await enBase()).toEqual([{ inicio: a(hora), fin: a('19:00'), staff: n.staffId }]);
+
+    // A otro día, de otra semana: la agenda va con ella. Y fuera de horario, lo dice y no se mueve.
+    await bloque(p, hora).click();
+    await cita.getByLabel('Día').fill('2030-10-26');
+    await cita.getByRole('button', { name: 'Guardar cambios' }).click();
+    await cita.getByRole('alert').waitFor(ESPERA);
+    await cita.getByLabel('Día').fill('2030-10-24');
+    await cita.getByLabel('Termina').fill('18:00');
+    await cita.getByRole('button', { name: 'Guardar cambios' }).click();
+    await p.locator('h1').filter({ hasText: 'Jueves, 24 de octubre', visible: true }).waitFor(ESPERA);
+    await bloque(p, hora).waitFor(ESPERA);
+    expect(await enBase()).toEqual([{ inicio: a(hora, '2030-10-24'), fin: a('18:00', '2030-10-24'), staff: n.staffId }]);
+    await sql`update public.appointments set start_at = ${a('10:00')}, end_at = ${a('11:00')} where business_id = ${n.businessId} and estado = 'confirmada'`;
+    await p.context().close();
+  }
+  // En el móvil, pinchar un hueco apunta la cita a esa hora.
   const m = await abrir(390, 844);
-  await bloque(m).click();
-  const cita = m.getByRole('dialog', { name: 'La cita' });
-  await cita.waitFor(ESPERA);
-  expect(await cita.locator('.tq-acciones').innerText()).toMatch(/^Llamar\s*Cancelar cita$/);
-  await foto(m, 'movil-cita');
+  await pinchar(m, 'Lucía', '09:00', '12:30');
+  await ventana(m).waitFor(ESPERA);
+  expect(await ventana(m).getByLabel('Hora').inputValue()).toBe('12:30');
   await m.context().close();
   expect(errores).toEqual([]);
 });

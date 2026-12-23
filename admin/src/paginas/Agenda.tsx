@@ -19,10 +19,11 @@
 //   · la cita se mueve arrastrándola (en la semana, también a otro día) y se
 //     alarga o se acorta desde su borde de abajo (../arrastre.ts). Al soltarla
 //     se confirma, porque a la clienta le llega un email. Es el mismo camino
-//     que al moverla en Google (PG-10). En el móvil no hay rejilla donde
-//     arrastrar: ahí no se mueven citas (Mariana, 23/12/2026);
-//   · en el móvil, el día es una lista por horas; al elegir a una persona salen
-//     también sus huecos libres;
+//     que al moverla en Google (PG-10);
+//   · al pinchar una cita también se editan su día y sus horas, y se ve en vivo;
+//   · en el móvil es la misma rejilla, del día elegido en la tira de arriba, con
+//     una columna por persona o solo la que se elija. La cita se coge
+//     manteniendo el dedo encima;
 //   · PG-05: lo ocupado en el Google del negocio, rayado y sin títulos. No
 //     impide apuntar una cita a mano;
 //   · la cancelada sigue tachada en su sitio y el hueco queda libre; si fue
@@ -108,6 +109,8 @@ export function Agenda({ negocio: n, Marco, nueva, alCerrar }: { negocio: Negoci
   // Hay algo escrito en «Nueva cita»: nada la cierra sin preguntar antes.
   const escrito = useRef(false);
   const [descartar, setDescartar] = useState<{ seguir: () => void } | null>(null);
+  // Lo que se está cambiando en la ventana de una cita, para verlo ya en su sitio.
+  const [editada, setEditada] = useState<Cambio | null>(null);
   const hoyAqui = new Intl.DateTimeFormat('en-CA', { timeZone: n.timezone }).format(new Date());
   const lunes = lunesDe(elegida ?? hoyAqui);
   const pedirSemana = () => pedir<AgendaDatos>('GET', `agenda?fecha=${lunes}&dias=7`);
@@ -166,6 +169,7 @@ export function Agenda({ negocio: n, Marco, nueva, alCerrar }: { negocio: Negoci
     escrito.current = false;
     setDescartar(null);
     setBorrador(null);
+    setEditada(null);
     setAbierto(null);
   }
   /** Lo que cerraría «Nueva cita»: si hay algo escrito, primero se pregunta. */
@@ -193,7 +197,14 @@ export function Agenda({ negocio: n, Marco, nueva, alCerrar }: { negocio: Negoci
 
   const cita = abierto && 'ver' in abierto ? dia.citas.find((c) => c.id === abierto.ver) : undefined;
   // La cita que se arrastra, o la que se acaba de soltar y espera el sí.
-  const cambio = arrastre.enCurso ?? (abierto && 'cambio' in abierto ? abierto.cambio : null);
+  const cambio = arrastre.enCurso ?? (abierto && 'cambio' in abierto ? abierto.cambio : editada);
+  /** Ya está guardado: la agenda al día, sin que la cita salte atrás mientras vuelve. */
+  const alGuardar = async (aviso: string, f: string) => {
+    if (lunesDe(f) === lunes) await pedirSemana().then(poner, recargar);
+    quitar();
+    setElegida(f);
+    setGuardada(aviso);
+  };
   const agarrar: Agarre = {
     cambio,
     coger: arrastre.coger,
@@ -239,7 +250,15 @@ export function Agenda({ negocio: n, Marco, nueva, alCerrar }: { negocio: Negoci
       <div data-guia="agenda">
         <div>
           {movil ? (
-            <Lista dias={visibles.some((d) => d.fecha === dia.fecha) ? visibles : [...visibles, dia].sort((a, b) => a.fecha.localeCompare(b.fecha))} dia={dia} hoy={hoy} personas={columnas} quien={quien} setQuien={setQuien} huecosDe={huecosDe} irA={irA} abrir={verCita} nueva={nuevaCita} />
+            <>
+              <Tira dias={visibles.some((d) => d.fecha === dia.fecha) ? visibles : [...visibles, dia].sort((a, b) => a.fecha.localeCompare(b.fecha))} dia={dia} hoy={hoy} personas={columnas} quien={quien} setQuien={setQuien} irA={irA} />
+              {cerrado ? <p className="!my-6 text-center text-base text-suave">Este día está cerrado.</p> : <Dia movil dia={dia} personas={columnas.some((p) => p.id === quien) ? columnas.filter((p) => p.id === quien) : columnas} ahora={dia.fecha === hoy ? ahora : null} elegida={cita?.id ?? null} borrador={borrador?.fecha === dia.fecha ? borrador : null} huecosDe={huecosDe} agarrar={agarrar} abrir={verCita} nueva={nuevaCita} />}
+              <div className="mt-4 flex items-center justify-between">
+                <button type="button" className="tq-boton tq-boton--texto" onClick={() => irA(masDias(dia.fecha, -7))}><Icono n="atras" tam={16} />Semana anterior</button>
+                {dia.fecha === hoy ? null : <button type="button" className="tq-boton tq-boton--texto" onClick={() => irA(hoy)}>Hoy</button>}
+                <button type="button" className="tq-boton tq-boton--texto" onClick={() => irA(masDias(dia.fecha, 7))}>Semana siguiente<Icono n="adelante" tam={16} /></button>
+              </div>
+            </>
           ) : semana ? (
             <Semana dias={visibles} hoy={hoy} personas={datos.profesionales} agarrar={agarrar} irA={(f) => { irA(f); setVista('dia'); }} abrir={(f, c) => { setElegida(f); setVista('dia'); setAbierto({ ver: c.id }); }} />
           ) : columnas.length > 0 ? (
@@ -277,13 +296,7 @@ export function Agenda({ negocio: n, Marco, nueva, alCerrar }: { negocio: Negoci
                 key={JSON.stringify(abierto)}
                 cambio={abierto.cambio}
                 cerrar={cerrar}
-                alGuardar={async (aviso) => {
-                  // Hasta que vuelve la agenda sigue dibujada en su sitio nuevo: no salta atrás.
-                  // Ya está movida: si esto falla, no es un error del cambio.
-                  await pedirSemana().then(poner, recargar);
-                  quitar();
-                  setGuardada(aviso);
-                }}
+                alGuardar={alGuardar}
               />
             ) : cita ? (
               <Detalle
@@ -291,6 +304,14 @@ export function Agenda({ negocio: n, Marco, nueva, alCerrar }: { negocio: Negoci
                 cita={cita}
                 fecha={dia.fecha}
                 alCancelar={recargar}
+                editable={agarrar.sePuede(cita, dia.fecha)}
+                alCambiar={(x) => {
+                  escrito.current = x !== null;
+                  setEditada(x);
+                }}
+                alGuardar={alGuardar}
+                descartar={descartar}
+                noDescartar={() => setDescartar(null)}
                 cerrar={cerrar}
               />
             ) : (
@@ -375,16 +396,16 @@ function Columna({ fecha, persona, desde, hasta, tramos, ocupado, children }: { 
   );
 }
 
-function Horas({ desde, hasta }: { desde: number; hasta: number }) {
+function Horas({ movil, desde, hasta }: { movil?: boolean; desde: number; hasta: number }) {
   return (
     <div className="relative" aria-hidden="true">
-      {horasEntre(desde, hasta).map((m) => <span key={m} className="absolute right-2.5 -translate-y-1/2 font-mono text-xs text-suave" style={{ top: (m - desde) * PX }}>{hhmm(m)}</span>)}
+      {horasEntre(desde, hasta).map((m) => <span key={m} className={`absolute -translate-y-1/2 font-mono text-xs text-suave ${movil ? 'right-1' : 'right-2.5'}`} style={{ top: (m - desde) * PX }}>{hhmm(m)}</span>)}
     </div>
   );
 }
 
 /** Una cita en la rejilla, en el color de su persona. */
-function Bloque({ c, fecha, agarrar, desde, lugar, elegida, semana, abrir }: { c: CitaAgenda; fecha: string; agarrar: Agarre; desde: number; lugar: { carril: number; de: number }; elegida?: boolean; semana?: boolean; abrir: () => void }) {
+function Bloque({ c, fecha, agarrar, desde, lugar, elegida, semana, estrecho = semana, abrir }: { c: CitaAgenda; fecha: string; agarrar: Agarre; desde: number; lugar: { carril: number; de: number }; elegida?: boolean; semana?: boolean; /** Poco sitio: la hora y el nombre de pila. */ estrecho?: boolean | undefined; abrir: () => void }) {
   const [a, b] = deTramo({ desde: c.horaInicio, hasta: c.horaFin });
   const alto = Math.max(22, (b - a) * PX - 2);
   const cancelada = c.estado === 'cancelada';
@@ -395,14 +416,15 @@ function Bloque({ c, fecha, agarrar, desde, lugar, elegida, semana, abrir }: { c
       type="button"
       aria-label={etiquetaCita(c)}
       aria-pressed={semana ? undefined : elegida}
-      className={`tq-bloque ${cancelada ? 'tq-bloque--cancelada' : colorDePersona(c.orden)} ${elegida ? '!border-negro' : ''} ${semana ? '!px-[7px] !py-1' : ''} ${agarrar.cambio?.cita.id === c.id ? 'opacity-40' : ''}`}
+      className={`tq-bloque ${cancelada ? 'tq-bloque--cancelada' : colorDePersona(c.orden)} ${elegida ? '!border-negro' : ''} ${estrecho ? '!px-[7px] !py-1' : ''} ${agarrar.cambio?.cita.id === c.id ? 'opacity-40' : ''}`}
       style={{ top: (a - desde) * PX + 1, height: alto, left: `${(lugar.carril / lugar.de) * 100}%`, width: `${100 / lugar.de}%` }}
       onPointerDown={suelta ? (e) => agarrar.coger(e, c, fecha) : undefined}
       onClick={(e) => !agarrar.esArrastre(e.detail) && abrir()}
     >
-      {semana ? (
+      {estrecho ? (
         <>
-          <span className="font-mono text-xs font-medium leading-[1.4]">{c.horaInicio}</span>
+          {/* En una cita corta solo cabe una línea: el nombre; la hora la da la rejilla. */}
+          {alto >= 42 ? <span className="font-mono text-xs font-medium leading-[1.4]">{c.horaInicio}</span> : null}
           <span className="w-full truncate text-sm font-semibold leading-[1.3]">{nombre.split(' ')[0]}</span>
         </>
       ) : (
@@ -432,9 +454,11 @@ const mudanza = (x: Cambio) => ({ hora: x.hora, min: x.min, clienta: x.cita.clie
 
 type HuecosDe = (p: Persona) => { desde: number; hasta: number }[];
 
-function Dia({ dia, personas, ahora, elegida, borrador, huecosDe, agarrar, abrir, nueva }: { dia: DiaAgenda; personas: Persona[]; ahora: number | null; elegida: string | null; borrador: Borrador | null; huecosDe: HuecosDe; agarrar: Agarre; abrir: (c: CitaAgenda) => void; nueva: (h: Hueco) => void }) {
+function Dia({ movil, dia, personas, ahora, elegida, borrador, huecosDe, agarrar, abrir, nueva }: { movil?: boolean; dia: DiaAgenda; personas: Persona[]; ahora: number | null; elegida: string | null; borrador: Borrador | null; huecosDe: HuecosDe; agarrar: Agarre; abrir: (c: CitaAgenda) => void; nueva: (h: Hueco) => void }) {
   const { desde, hasta } = franja([dia]);
-  const columnas: CSSProperties = { gridTemplateColumns: `56px repeat(${personas.length}, minmax(0, 1fr))`, minWidth: 56 + personas.length * 158 };
+  const [margen, ancho] = movil ? [44, 96] : [56, 158];
+  const columnas: CSSProperties = { gridTemplateColumns: `${margen}px repeat(${personas.length}, minmax(0, 1fr))`, minWidth: margen + personas.length * ancho };
+  const hueco = movil ? 'gap-1' : 'gap-2';
   /** Con el ratón, la hora de donde se pinchó, de cuarto en cuarto; con el teclado, la primera libre. */
   const horaDe = (e: MouseEvent<HTMLButtonElement>, h: { desde: number; hasta: number }) => {
     if (e.detail === 0 || h.hasta - h.desde <= 60) return hhmm(h.desde);
@@ -442,21 +466,21 @@ function Dia({ dia, personas, ahora, elegida, borrador, huecosDe, agarrar, abrir
     return hhmm(Math.max(h.desde, Math.min(h.hasta - 15, Math.floor(m / 15) * 15)));
   };
   return (
-    <section aria-label="El día" className="overflow-x-auto rounded-2xl bg-blanco pb-7 pl-2 pr-5 pt-5">
-      <div className="mb-[18px] grid gap-2" style={columnas}>
+    <section aria-label="El día" className={`overflow-x-auto rounded-2xl bg-blanco ${movil ? 'px-2 pb-5 pt-3.5' : 'pb-7 pl-2 pr-5 pt-5'}`}>
+      <div className={`mb-[18px] grid ${hueco}`} style={columnas}>
         <span />
         {personas.map((p) => {
           const tramos = dia.tramos.filter((t) => t.staffId === p.id);
           return (
             <div key={p.id} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-              <h2 className="min-w-0"><Persona nombre={p.nombre} orden={p.orden} /></h2>
-              <span className="text-[13px] text-suave">{tramos.length ? tramos.map((t) => `${horaCorta(t.desde)} a ${horaCorta(t.hasta)}`).join(', ') : 'No trabaja'}</span>
+              <h2 className="min-w-0"><Persona nombre={movil && personas.length > 1 ? p.nombre.split(' ')[0]! : p.nombre} orden={p.orden} /></h2>
+              <span className={`text-[13px] text-suave ${movil && personas.length > 1 && tramos.length ? 'tq-solo-lector' : ''}`}>{tramos.length ? tramos.map((t) => `${horaCorta(t.desde)} a ${horaCorta(t.hasta)}`).join(', ') : 'No trabaja'}</span>
             </div>
           );
         })}
       </div>
-      <div className="relative grid gap-2" style={columnas}>
-        <Horas desde={desde} hasta={hasta} />
+      <div className={`relative grid ${hueco}`} style={columnas}>
+        <Horas movil={movil ?? false} desde={desde} hasta={hasta} />
         {personas.map((p) => {
           const citas = dia.citas.filter((c) => c.staffId === p.id);
           const lugar = carriles(citas);
@@ -467,7 +491,7 @@ function Dia({ dia, personas, ahora, elegida, borrador, huecosDe, agarrar, abrir
                   <Icono n="mas" tam={20} />
                 </button>
               ))}
-              {citas.map((c) => <Bloque key={c.id} c={c} fecha={dia.fecha} agarrar={agarrar} desde={desde} lugar={lugar.get(c.id) ?? { carril: 0, de: 1 }} elegida={c.id === elegida} abrir={() => abrir(c)} />)}
+              {citas.map((c) => <Bloque key={c.id} c={c} fecha={dia.fecha} agarrar={agarrar} desde={desde} lugar={lugar.get(c.id) ?? { carril: 0, de: 1 }} estrecho={movil === true && personas.length > 1} elegida={c.id === elegida} abrir={() => abrir(c)} />)}
               {agarrar.cambio?.fecha === dia.fecha && agarrar.cambio.cita.staffId === p.id ? <EnBorrador b={mudanza(agarrar.cambio)} orden={p.orden} desde={desde} hasta={hasta} /> : null}
               {borrador?.staffId === p.id && borrador.hora && minutos(borrador.hora) >= desde && minutos(borrador.hora) < hasta ? <EnBorrador b={borrador} orden={p.orden} desde={desde} hasta={hasta} /> : null}
             </Columna>
@@ -519,11 +543,9 @@ function Semana({ dias, hoy, personas, agarrar, irA, abrir }: { dias: DiaAgenda[
 // El día en el móvil
 // -----------------------------------------------------------------------------
 
-function Lista({ dias, dia, hoy, personas, quien, setQuien, huecosDe, irA, abrir, nueva }: { dias: DiaAgenda[]; dia: DiaAgenda; hoy: string; personas: Persona[]; quien: string | null; setQuien: (id: string | null) => void; huecosDe: HuecosDe; irA: (f: string) => void; abrir: (c: CitaAgenda) => void; nueva: (h: Hueco) => void }) {
+/** Los días de la semana y de quién se ven las citas. */
+function Tira({ dias, dia, hoy, personas, quien, setQuien, irA }: { dias: DiaAgenda[]; dia: DiaAgenda; hoy: string; personas: Persona[]; quien: string | null; setQuien: (id: string | null) => void; irA: (f: string) => void }) {
   const persona = personas.find((p) => p.id === quien);
-  const citas = dia.citas.filter((c) => !persona || c.staffId === persona.id);
-  const huecos = persona ? huecosDe(persona) : [];
-  const filas = [...citas.map((c) => ({ m: minutos(c.horaInicio), c, h: null })), ...huecos.map((h) => ({ m: h.desde, c: null, h }))].sort((a, b) => a.m - b.m);
   // Pasar el dedo por los días cambia de semana.
   const toque = useRef(0);
   const alSoltar = (e: TouchEvent) => {
@@ -531,7 +553,7 @@ function Lista({ dias, dia, hoy, personas, quien, setQuien, huecosDe, irA, abrir
     if (Math.abs(d) > 60) irA(masDias(dia.fecha, d > 0 ? -7 : 7));
   };
   return (
-    <div className="flex flex-col gap-4">
+    <div className="mb-4 flex flex-col gap-4">
       <div role="group" aria-label="Días" className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${dias.length}, minmax(0, 1fr))` }} onTouchStart={(e) => { toque.current = e.touches[0]?.clientX ?? 0; }} onTouchEnd={alSoltar}>
         {dias.map((d) => (
           <button key={d.fecha} type="button" aria-label={`Ver el ${diaLargo(d.fecha)}`} aria-pressed={d.fecha === dia.fecha} aria-current={d.fecha === hoy ? 'date' : undefined} className={`flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-[14px] ${d.fecha === dia.fecha ? 'bg-negro text-blanco' : 'bg-blanco'}`} onClick={() => irA(d.fecha)}>
@@ -546,32 +568,6 @@ function Lista({ dias, dia, hoy, personas, quien, setQuien, huecosDe, irA, abrir
           {personas.map((p) => <button key={p.id} type="button" aria-pressed={p.id === quien} className={`tq-filtro ${colorDePersona(p.orden)} ${p.id === quien ? '!border-negro' : ''}`} onClick={() => setQuien(p.id)}>{p.nombre}</button>)}
         </div>
       ) : null}
-      <ul className="flex flex-col gap-2" aria-label="Citas del día">
-        {filas.map(({ c, h }) => (
-          <li key={c?.id ?? `h${h!.desde}`}>
-            {c ? (
-              <button type="button" aria-label={etiquetaCita(c)} className={`tq-fila-cita ${c.estado === 'cancelada' ? 'tq-bloque--cancelada' : colorDePersona(c.orden)}`} onClick={() => abrir(c)}>
-                <span className="font-mono text-[15px] font-medium">{c.horaInicio}</span>
-                <span className="flex min-w-0 flex-col gap-px"><span className="truncate text-base font-semibold">{c.clienta.nombre ?? c.clienta.telefono}</span><span className="truncate text-[15px]">{c.canceladaDesde === 'google_calendar' ? 'Cancelada desde Google Calendar' : c.servicio}</span></span>
-                <span className="text-sm font-medium">{c.profesional}</span>
-              </button>
-            ) : (
-              <button type="button" className="tq-fila-cita !min-h-[52px] !border !border-dashed !border-borde !py-0" onClick={() => nueva({ fecha: dia.fecha, hora: hhmm(h!.desde), staffId: persona!.id })}>
-                <span className="font-mono text-[15px] font-medium">{hhmm(h!.desde)}</span>
-                <span className="text-[15px]">Libre hasta las {hhmm(h!.hasta)}</span>
-                <Icono n="mas" tam={20} />
-              </button>
-            )}
-          </li>
-        ))}
-      </ul>
-      {filas.length === 0 ? <p className="!my-6 text-center text-base text-suave">{dia.tramos.length === 0 ? 'Este día está cerrado.' : 'No hay citas este día.'}</p> : null}
-      {dia.ocupado.length ? <p className="text-sm text-suave">Ocupado en Google: {dia.ocupado.map((o) => `${o.desde} a ${o.hasta}`).join(', ')}.</p> : null}
-      <div className="flex items-center justify-between">
-        <button type="button" className="tq-boton tq-boton--texto" onClick={() => irA(masDias(dia.fecha, -7))}><Icono n="atras" tam={16} />Semana anterior</button>
-        {dia.fecha === hoy ? null : <button type="button" className="tq-boton tq-boton--texto" onClick={() => irA(hoy)}>Hoy</button>}
-        <button type="button" className="tq-boton tq-boton--texto" onClick={() => irA(masDias(dia.fecha, 7))}>Semana siguiente<Icono n="adelante" tam={16} /></button>
-      </div>
     </div>
   );
 }
@@ -592,10 +588,40 @@ function CabezaPanel({ titulo, sub, cerrar }: { titulo: string; sub?: string; ce
   );
 }
 
-function Detalle({ cita: c, fecha, alCancelar, cerrar }: { cita: CitaAgenda; fecha: string; alCancelar: () => void; cerrar: () => void }) {
+interface PropsDetalle {
+  cita: CitaAgenda;
+  fecha: string;
+  /** Aún se puede cambiar de hora. */
+  editable: boolean;
+  /** Lo que se va cambiando, para verlo en el calendario; null, nada. */
+  alCambiar: (x: Cambio | null) => void;
+  alGuardar: AlGuardar;
+  descartar: { seguir: () => void } | null;
+  noDescartar: () => void;
+  alCancelar: () => void;
+  cerrar: () => void;
+}
+
+function Detalle({ cita: c, fecha, editable, alCambiar, alGuardar, descartar, noDescartar, alCancelar, cerrar }: PropsDetalle) {
   const { pedir, ver } = useApiNegocio();
   const [cancelando, setCancelando] = useState(false);
   const a = useAccion();
+  const [f, setF] = useState({ fecha, desde: c.horaInicio, hasta: c.horaFin });
+  const g = useGuardarCambio(alGuardar);
+  const completo = f.fecha !== '' && f.desde !== '' && f.hasta !== '';
+  const min = completo ? minutos(f.hasta) - minutos(f.desde) : 0;
+  const distinta = f.fecha !== fecha || f.desde !== c.horaInicio || f.hasta !== c.horaFin;
+  const cambio: Cambio = { cita: c, de: fecha, fecha: f.fecha, hora: f.desde, min };
+  const pon = (x: Partial<typeof f>) => {
+    g.olvidar();
+    const y = { ...f, ...x };
+    // Como en Google: cambiar cuándo empieza la mueve entera, con lo que dura.
+    if (x.desde && f.desde && f.hasta) y.hasta = hhmm(Math.min(24 * 60 - 1, minutos(x.desde) + Math.max(5, minutos(f.hasta) - minutos(f.desde))));
+    setF(y);
+    const igual = y.fecha === fecha && y.desde === c.horaInicio && y.hasta === c.horaFin;
+    const dura = y.desde && y.hasta ? minutos(y.hasta) - minutos(y.desde) : 0;
+    alCambiar(igual ? null : { cita: c, de: fecha, fecha: y.fecha, hora: y.desde || c.horaInicio, min: Math.max(15, dura) });
+  };
   const nombre = c.clienta.nombre ?? 'Sin nombre';
   const datos: [string, string | null][] = [
     ['Teléfono', c.clienta.telefono ? telefonoEscrito(c.clienta.telefono) : null],
@@ -612,16 +638,43 @@ function Detalle({ cita: c, fecha, alCancelar, cerrar }: { cita: CitaAgenda; fec
     });
   return (
     <>
-      <CabezaPanel titulo={nombre} sub={c.servicio} cerrar={cerrar} />
-      <div className={`rounded-[14px] px-[18px] py-4 ${c.estado === 'cancelada' ? 'bg-fondo text-suave line-through' : colorDePersona(c.orden)}`}>
-        <p className="tq-titulo-tarjeta">{c.horaInicio} a {c.horaFin}</p>
-        <p className="!mt-1 text-[15px] font-medium">{mayuscula(diaLargo(fecha))}, con {c.profesional}</p>
-      </div>
+      <CabezaPanel titulo={nombre} sub={editable ? `${c.servicio}, con ${c.profesional}` : c.servicio} cerrar={cerrar} />
+      {editable ? (
+        <form
+          className="flex flex-col gap-3"
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (distinta && min >= 5) g.guardar(cambio);
+          }}
+        >
+          <div className={`flex flex-col gap-3 rounded-[14px] p-4 ${colorDePersona(c.orden)}`}>
+            <label><span className="etiqueta">Día</span><input className="campo" type="date" value={f.fecha} onChange={(e) => pon({ fecha: e.target.value })} /></label>
+            <div className="grid grid-cols-2 gap-2.5">
+              <label className="min-w-0"><span className="etiqueta">Empieza</span><input className="campo !px-2.5" type="time" value={f.desde} onChange={(e) => pon({ desde: e.target.value })} /></label>
+              <label className="min-w-0"><span className="etiqueta">Termina</span><input className="campo !px-2.5" type="time" value={f.hasta} onChange={(e) => pon({ hasta: e.target.value })} /></label>
+            </div>
+          </div>
+          {distinta && !descartar ? (
+            <>
+              <p className={completo && min < 5 ? 'font-semibold text-peligro' : 'text-suave'}>{completo && min < 5 ? 'Tiene que terminar después de empezar.' : avisoEmail(c)}</p>
+              {g.error ? <p role="alert" className="font-semibold text-peligro">{g.error}</p> : null}
+              <button type="submit" className="tq-boton !min-h-12" disabled={g.ocupado || !completo || min < 5}>{g.ocupado ? 'Guardando' : 'Guardar cambios'}</button>
+            </>
+          ) : null}
+        </form>
+      ) : (
+        <div className={`rounded-[14px] px-[18px] py-4 ${c.estado === 'cancelada' ? 'bg-fondo text-suave line-through' : colorDePersona(c.orden)}`}>
+          <p className="tq-titulo-tarjeta">{c.horaInicio} a {c.horaFin}</p>
+          <p className="!mt-1 text-[15px] font-medium">{mayuscula(diaLargo(fecha))}, con {c.profesional}</p>
+        </div>
+      )}
+      {descartar ? <Descartar titulo="¿Descartar los cambios?" texto="La cita se queda como estaba." descartar={descartar} no={noDescartar} /> : null}
       <dl className="tq-datos tq-datos--panel">
         {datos.map(([k, v]) => (v ? <div key={k}><dt>{k}</dt><dd>{v}</dd></div> : null))}
       </dl>
       {c.estado === 'cancelada' ? <p role="status" className="font-semibold">{c.canceladaDesde === 'google_calendar' ? 'Cancelada desde Google Calendar.' : 'Cita cancelada.'} El hueco vuelve a estar libre.</p> : null}
-      {!cancelando ? (
+      {distinta ? null : !cancelando ? (
         <div className="tq-acciones">
           {c.clienta.telefono ? <a className="tq-boton tq-boton--secundario !border-negro" href={`tel:${c.clienta.telefono}`}>Llamar</a> : null}
           {c.estado === 'confirmada' ? <button type="button" className="tq-boton tq-boton--peligro-texto" onClick={() => setCancelando(true)}>Cancelar cita</button> : null}
@@ -640,20 +693,44 @@ function Detalle({ cita: c, fecha, alCancelar, cerrar }: { cita: CitaAgenda; fec
   );
 }
 
-/** Se ha soltado en otro sitio: antes de guardarlo se pregunta, porque a la clienta le llega un email. */
-function Confirmar({ cambio: x, cerrar, alGuardar }: { cambio: Cambio; cerrar: () => void; alGuardar: (aviso: string) => Promise<void> }) {
+type AlGuardar = (aviso: string, fecha: string) => Promise<void>;
+
+const avisoEmail = (c: CitaAgenda) => (c.clienta.email ? `A ${(c.clienta.nombre ?? '').split(' ')[0] || 'la clienta'} le llegará un email con el cambio.` : 'No tiene email: avísale tú.');
+
+/** Mover o cambiar lo que dura: lo mismo al soltarla que al escribirlo en su ventana. */
+function useGuardarCambio(alGuardar: AlGuardar) {
   const { pedir } = useApiNegocio();
   const a = useAccion();
+  const [visto, setVisto] = useState(false);
+  const guardar = (x: Cambio) => {
+    setVisto(true);
+    void a.hacer(async () => {
+      const r = await pedir<{ email: string | null }>('POST', `citas/${x.cita.id}/mover`, { fecha: x.fecha, hora: x.hora, duracionMin: x.min });
+      const hecho = x.fecha !== x.de || x.hora !== x.cita.horaInicio ? 'Cita movida.' : 'Duración cambiada.';
+      await alGuardar(r.email === null || r.email === 'fallido' ? `${hecho} No hemos podido avisarle por email.` : `${hecho} Ya tiene su email.`, x.fecha);
+    });
+  };
+  return { guardar, ocupado: a.ocupado, error: visto ? a.error : null, olvidar: () => setVisto(false) };
+}
+
+function Descartar({ titulo, texto, descartar, no }: { titulo: string; texto: string; descartar: { seguir: () => void }; no: () => void }) {
+  return (
+    <div role="alertdialog" aria-label="Descartar" className="flex flex-col gap-3.5 rounded-[14px] bg-fondo p-4">
+      <p className="text-base"><strong className="font-semibold">{titulo}</strong><br />{texto}</p>
+      <div className="tq-acciones">
+        <button type="button" autoFocus className="tq-boton" onClick={no}>Seguir con ella</button>
+        <button type="button" className="tq-boton tq-boton--peligro-texto" onClick={descartar.seguir}>Descartar</button>
+      </div>
+    </div>
+  );
+}
+
+/** Se ha soltado en otro sitio: antes de guardarlo se pregunta, porque a la clienta le llega un email. */
+function Confirmar({ cambio: x, cerrar, alGuardar }: { cambio: Cambio; cerrar: () => void; alGuardar: AlGuardar }) {
+  const a = useGuardarCambio(alGuardar);
   const c = x.cita;
-  const nombre = (c.clienta.nombre ?? '').split(' ')[0];
   const sitio = x.fecha !== x.de || x.hora !== c.horaInicio;
   const fin = hhmm(minutos(x.hora) + x.min);
-  const guardar = () =>
-    a.hacer(async () => {
-      const r = await pedir<{ email: string | null }>('POST', `citas/${c.id}/mover`, { fecha: x.fecha, hora: x.hora, duracionMin: x.min });
-      const hecho = sitio ? 'Cita movida.' : 'Duración cambiada.';
-      await alGuardar(r.email === null || r.email === 'fallido' ? `${hecho} No hemos podido avisarle por email.` : `${hecho} Ya tiene su email.`);
-    });
   return (
     <>
       <CabezaPanel titulo={sitio ? '¿Mover la cita?' : '¿Cambiar la duración?'} sub={[c.clienta.nombre, c.servicio].filter(Boolean).join(', ')} cerrar={cerrar} />
@@ -661,11 +738,11 @@ function Confirmar({ cambio: x, cerrar, alGuardar }: { cambio: Cambio; cerrar: (
         <p className="tq-titulo-tarjeta">{x.hora} a {fin}</p>
         <p className="!mt-1 text-[15px] font-medium">{mayuscula(diaLargo(x.fecha))}, con {c.profesional}</p>
       </div>
-      <p className="text-suave">Antes: {x.fecha !== x.de ? `${diaLargo(x.de)}, ` : ''}{c.horaInicio} a {c.horaFin}.{c.clienta.email ? ` A ${nombre || 'la clienta'} le llegará un email con el cambio.` : ' No tiene email: avísale tú.'}</p>
+      <p className="text-suave">Antes: {x.fecha !== x.de ? `${diaLargo(x.de)}, ` : ''}{c.horaInicio} a {c.horaFin}. {avisoEmail(c)}</p>
       {a.error ? <p role="alert" className="font-semibold text-peligro">{a.error}</p> : null}
       <div className="tq-acciones">
         {/* Si no cabe ahí, insistir no sirve: se deja como estaba y se arrastra a otro sitio. */}
-        {a.error ? null : <button type="button" autoFocus className="tq-boton" disabled={a.ocupado} onClick={() => void guardar()}>{a.ocupado ? 'Guardando' : sitio ? 'Mover' : 'Cambiar'}</button>}
+        {a.error ? null : <button type="button" autoFocus className="tq-boton" disabled={a.ocupado} onClick={() => a.guardar(x)}>{a.ocupado ? 'Guardando' : sitio ? 'Mover' : 'Cambiar'}</button>}
         <button type="button" className="tq-boton tq-boton--secundario" disabled={a.ocupado} onClick={cerrar}>Dejarla como estaba</button>
       </div>
     </>
@@ -752,13 +829,7 @@ function NuevaCita({ negocio: n, hueco, cerrar, alCambiar, descartar, noDescarta
       <label><span className="etiqueta">Notas, si quieres</span><input className="campo" autoComplete="off" value={f.notas} onChange={pon('notas')} /></label>
       {falta || a.error ? <p role="alert" className="font-semibold text-peligro">{falta ?? a.error}</p> : null}
       {descartar ? (
-        <div role="alertdialog" aria-label="Descartar la cita" className="flex flex-col gap-3.5 rounded-[14px] bg-fondo p-4">
-          <p className="text-base"><strong className="font-semibold">¿Descartar esta cita?</strong><br />Lo que has escrito se perderá.</p>
-          <div className="tq-acciones">
-            <button type="button" autoFocus className="tq-boton" onClick={noDescartar}>Seguir con ella</button>
-            <button type="button" className="tq-boton tq-boton--peligro-texto" onClick={descartar.seguir}>Descartarla</button>
-          </div>
-        </div>
+        <Descartar titulo="¿Descartar esta cita?" texto="Lo que has escrito se perderá." descartar={descartar} no={noDescartar} />
       ) : (
         <button type="submit" className="tq-boton !min-h-12" disabled={a.ocupado || !staff || !f.fecha || !f.hora}>{a.ocupado ? 'Guardando' : 'Guardar cita'}</button>
       )}

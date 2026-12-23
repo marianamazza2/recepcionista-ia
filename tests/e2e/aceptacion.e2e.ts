@@ -410,7 +410,7 @@ describe('1, 4, 16 y Agenda en el móvil', () => {
     await p.context().close();
   });
 
-  it('el domingo cerrado no sale; con alguien de turno extra, sí. En el móvil, una lista, y al elegir a alguien, sus huecos', async () => {
+  it('el domingo cerrado no sale; con alguien de turno extra, sí. En el móvil, la misma rejilla, de todas o de quien se elija', async () => {
     // Dos personas, y Núria trabaja un domingo suelto. Semana del 14 al 20 de octubre de 2030.
     const [n] = await sql<{ id: string }[]>`select id from public.staff where business_id = ${B} limit 1`;
     await sql`insert into public.staff (business_id, nombre) values (${B}, 'Olga')`;
@@ -432,11 +432,13 @@ describe('1, 4, 16 y Agenda en el móvil', () => {
 
     const m = await abrir(B, MOVIL, 'agenda');
     await m.locator('input[type=date]').first().fill('2030-10-20');
-    const lista = m.getByRole('list', { name: 'Citas del día' });
-    await m.getByText('No hay citas este día.').waitFor(ESPERA);
-    expect(await lista.getByRole('button').count()).toBe(0);
+    const hueco = m.getByRole('button', { name: /^Nueva cita con .* a las 10:00/ });
+    await hueco.waitFor(ESPERA);
+    // Una columna por persona; al elegir a una, solo la suya.
+    expect(await m.locator('[data-persona]').count()).toBe(2);
     await m.getByRole('group', { name: 'De quién' }).getByRole('button').nth(1).click();
-    await lista.getByRole('button', { name: /10:00.*Libre hasta las 14:00/ }).click();
+    await expect.poll(() => m.locator('[data-persona]').count(), ESPERA).toBe(1);
+    await hueco.click();
     await m.getByRole('button', { name: 'Cerrar', exact: true }).waitFor(ESPERA);
     await m.context().close();
   });

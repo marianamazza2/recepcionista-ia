@@ -8,7 +8,7 @@
 //
 //   · cada columna lleva data-dia y, si es de una persona, data-persona: la
 //     cita nunca cambia de persona (PR-05), así que esas otras no la reciben;
-//   · con el dedo hay que mantener pulsado, para no estorbar al desplazarse;
+//   · con el dedo hay que mantener pulsado (la cita o su borde), para no estorbar al desplazarse;
 //   · Esc, o soltarla donde estaba, la deja como estaba.
 // =============================================================================
 
@@ -111,7 +111,7 @@ export function useArrastre({ px, alEmpezar, alSoltar }: { px: number; alEmpezar
       if (!activo) {
         if (Math.hypot(punto.x - origen.x, punto.y - origen.y) < UMBRAL) return;
         // Con el dedo, moverse antes de tiempo es desplazarse por la pantalla.
-        if (dedo && !estirar) return fin();
+        if (dedo) return fin();
         empezar();
       }
       calcular();
@@ -130,7 +130,12 @@ export function useArrastre({ px, alEmpezar, alSoltar }: { px: number; alEmpezar
     };
     // Con la cita ya cogida, el dedo la mueve a ella y no a la pantalla.
     const quieto = (ev: Event) => activo && ev.preventDefault();
-    const pulsacion = dedo && !estirar ? setTimeout(empezar, PULSACION_MS) : undefined;
+    const pulsacion = dedo
+      ? setTimeout(() => {
+          navigator.vibrate?.(10);
+          empezar();
+        }, PULSACION_MS)
+      : undefined;
     const fin = () => {
       clearTimeout(pulsacion);
       cancelAnimationFrame(cuadro);
