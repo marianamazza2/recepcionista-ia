@@ -48,7 +48,7 @@ Las propuestas de los recordatorios (PN-01 a PN-10, Fase 6) están al final: ✅
 
 Las de Google Calendar (PG-01 a PG-11, Fase 7) están al final: ✅ **todas decididas** el 15/12/2026.
 
-Las de protección de datos (PL-01 a PL-12, RGPD, PD-11) están al final: ✅ **todas decididas** el 23/12/2026.
+Las de protección de datos (PL-01 a PL-14, RGPD, PD-11) están al final: ✅ **decididas** el 23/12/2026, salvo **PL-14**, ⚠️ por confirmar.
 
 ---
 
@@ -2829,6 +2829,8 @@ revisa un abogado de protección de datos, y si él pide algo distinto, se cambi
 | PL-10 | Borrar a una clienta con citas por venir | El portal avisa; si se confirma, se cancelan con su email y luego se borran sus datos | ✅ 23/12/2026 |
 | PL-11 | Si no sale el email de cancelación al borrar | La cita se cancela, pero los datos no se borran hasta que la clínica la avise y vuelva a pulsar «Borrar» | ✅ 23/12/2026 |
 | PL-12 | La lista «Derivaciones» del panel | Enseña solo el motivo; el resumen se lee al abrir la conversación, que queda apuntada | ✅ 23/12/2026 |
+| PL-13 | Soporte a las clínicas | Escriben al email de soporte; se mira, y Mariana revisa y manda la respuesta. Nada automático | ✅ 23/12/2026 |
+| PL-14 | El motivo que ve la clínica al leer un chat desde la base | Propuesta: Mariana aprueba la frase antes de que se lea | ⚠️ por confirmar |
 
 ### Qué se guarda y quién lo recibe hoy (comprobado el 22/12/2026)
 
@@ -2993,6 +2995,28 @@ portal de Aurora no aparece nada.
 es. El resumen se lee al abrir la conversación, que sí queda apuntada.
 **Alternativa descartada.** Apuntar cada vez que se abre la lista: deja rastro, pero
 llena el registro de la clínica de entradas que no dicen nada.
+
+### PL-13 · Soporte a las clínicas · ✅ decidida el 23/12/2026
+
+**Problema.** Cuando una clínica tiene una duda, a veces hay que mirar la base
+para contestarle, y lo que se encuentra puede llevar datos de más o estar mal
+explicado.
+*Ejemplo:* Aurora escribe porque a María no le dejó reservar.
+**Decidido.** La clínica escribe al **email de soporte de MAZZMKT**. Se mira qué
+pasó, y **Mariana revisa y manda la respuesta**. Ni el sistema ni Claude Code
+mandan a la clínica, por su cuenta, nada de lo que se vio en la base.
+
+### PL-14 · El motivo que ve la clínica al leer un chat desde la base · ⚠️ por confirmar
+
+**Problema.** Por PL-09, al leer un chat desde la base queda una línea en el
+portal de la clínica: quién, cuándo y el motivo. Sale en cuanto se lee, y el
+motivo es una frase escrita que Mariana no ha visto antes (PL-13).
+*Ejemplo:* Aurora abre su portal y lee «fallo al reservar» antes de que Mariana
+le haya contestado.
+**Propuesta.** Claude Code le enseña la frase a Mariana y solo lee el chat cuando
+ella la aprueba.
+**Alternativa.** Que el portal enseñe solo quién y cuándo («MAZZMKT, soporte»), y el
+motivo quede guardado para MAZZMKT: menos que revisar, pero la clínica ve menos.
 
 ### PL-09 · Mirar la base directamente · ✅ decidida el 23/12/2026
 
