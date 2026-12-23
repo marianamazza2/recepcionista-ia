@@ -87,7 +87,9 @@ vez se quitan las citas (fallos falsos, 22/12/2026).
      restos de ejecuciones anteriores). `npm run agent:eval` usa otro
      prefijo (`+34998…`) para que un `npm test` a la vez no le borre nada;
    - **fechas fijas de 2030** y reloj inyectado (`now: () => AHORA`), nunca
-     el día de hoy;
+     el día de hoy. Lo que se mide con el `now()` de Postgres (la antelación mínima)
+     no se puede fijar: el negocio de prueba se pone en `zonaAMediodia()`, para que
+     «dentro de un rato» no cruce la medianoche según la hora a la que se corra;
    - lo que escribe consumo (`usage_events`) se borra **antes** que su
      conversación: si no, queda suelto y cuenta en el informe del negocio
      (`deleteTestCustomers` ya lo hace);

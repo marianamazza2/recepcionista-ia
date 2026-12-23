@@ -132,6 +132,17 @@ export async function deleteTestBusiness(sql: Sql, businessId: string): Promise<
   await sql`delete from public.businesses where id = ${businessId}`;
 }
 
+/**
+ * Una zona horaria en la que ahora mismo son las 12 y pico. La antelación mínima
+ * se mide con el reloj de Postgres, que no se puede fijar: con el negocio en esta
+ * zona, «dentro de un rato» cae siempre en el mismo día. En Madrid, a partir de
+ * las 22:00, esa cita cruzaba la medianoche y era «fuera de horario», con razón.
+ */
+export function zonaAMediodia(): string {
+  const horas = 12 - new Date().getUTCHours(); // en Etc/GMT el signo va al revés: Etc/GMT-5 es UTC+5
+  return horas === 0 ? 'Etc/GMT' : `Etc/GMT${horas > 0 ? '-' : '+'}${Math.abs(horas)}`;
+}
+
 const HORA_MADRID = new Intl.DateTimeFormat('es-ES', {
   timeZone: 'Europe/Madrid',
   hour: '2-digit',

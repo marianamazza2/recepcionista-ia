@@ -22,6 +22,7 @@ import { createConversation } from '../src/db/conversations.js';
 import {
   AURORA,
   createTestBusiness,
+  zonaAMediodia,
   deleteTestBusiness,
   deleteTestCustomers,
   telefonoDeTest,
@@ -473,8 +474,10 @@ describe('crear_reserva', () => {
 
   describe('PD-05: antelación mínima (contra el reloj real de la base)', () => {
     let negocio: TestBusiness;
+    const zona = zonaAMediodia();
     beforeAll(async () => {
       negocio = await createTestBusiness(sql, 'test-fase2-antelacion');
+      await sql`update public.businesses set timezone = ${zona} where id = ${negocio.businessId}`;
     });
     afterAll(async () => {
       await deleteTestBusiness(sql, negocio.businessId);
@@ -496,14 +499,14 @@ describe('crear_reserva', () => {
       // El siguiente inicio de la rejilla a más de 30 min: está entre 30 y 60 min.
       const media = 30 * 60_000;
       const inicio = new Date(Math.ceil((ahora.getTime() + media) / media) * media);
-      const { fecha, hora } = (await import('../src/core/time.js')).utcToLocal(inicio, TZ);
+      const { fecha, hora } = (await import('../src/core/time.js')).utcToLocal(inicio, zona);
       const r = await executeTool('crear_reserva', { servicio: 'Servicio 60 + 15', fecha, hora }, ctx);
       const e = datos(r);
       expect(e.motivo).toBe('antelacion_insuficiente');
       expect(e.mensaje).toContain('2 h');
       expect(e.alternativas.length).toBeGreaterThan(0);
       for (const h of e.alternativas) {
-        expect(localToUtc(h.fecha, h.hora, TZ).getTime() - ahora.getTime()).toBeGreaterThanOrEqual(2 * 3600_000);
+        expect(localToUtc(h.fecha, h.hora, zona).getTime() - ahora.getTime()).toBeGreaterThanOrEqual(2 * 3600_000);
       }
     });
   });
