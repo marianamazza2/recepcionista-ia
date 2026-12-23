@@ -1507,7 +1507,7 @@ escribe el spec de la fase, ella lo aprueba y entonces se construye.
 | PC-26 | Configuración en cuatro grupos | Las 13 secciones seguidas pasan a **Tu negocio, Equipo y horarios, Lo que sabe Tiqsi, y Web y conexiones**, cada grupo en su pantalla. No se quita ningún ajuste | — | ✅ decidida 23/12/2026 (diseño aprobado, sin construir) |
 | PC-27 | Cómo se ve la Agenda | Un color por persona; el detalle de la cita y «Nueva cita» se abren en un **panel al lado**, sin tapar el día. En el móvil, lista del día | — | ✅ decidida 23/12/2026 (diseño aprobado, sin construir) |
 | PC-28 | El aspecto de Tiqsi | **«El negro es Tiqsi; el color es tu agenda.»** Blanco y negro de MAZZMKT; color solo para las personas del equipo y para avisar de algo. Un design system único para todas las pantallas | — | ✅ decidida 23/12/2026 (diseño en revisión, sin construir) |
-| PC-29 | La mascota de Tiqsi | Tiqsi tiene cara propia: una mascota en blanco y negro que es también su logotipo. Será un timbre de recepción mezclado con un robot; falta elegir la versión, si sustituye al molinillo en el portal y si sale en la web de las clínicas | — | ⚠️ por confirmar |
+| PC-29 | La mascota de Tiqsi | Un **timbre de recepción con pantalla de robot**, en blanco y negro. Sustituye al molinillo en el portal, solo donde ya estaba: como mucho una por pantalla. Falta decidir si sale en la web de las clínicas | — | ✅ decidida 23/12/2026 (sin construir) |
 
 ### PC-01 · Dos altas distintas · ✅ decidida el 05/11/2026
 
@@ -1946,27 +1946,27 @@ tiene una foto, lo que sea, lo tira ahí.»* Aceptó las seis propuestas:
    el agente ve datos de personas que no son del negocio (una lista de
    clientas, un historial), no los usa y lo avisa.
 
-### PC-29 · La mascota de Tiqsi · ⚠️ por confirmar
+### PC-29 · La mascota de Tiqsi · ✅ decidida 23/12/2026 (sin construir)
 
-**Problema.** Tiqsi no tiene logotipo ni cara: en el portal va escrito y lo acompaña el
-molinillo, que es de MAZZMKT. *Ejemplo:* en la pestaña del navegador no hay nada que diga
-«esto es Tiqsi».
-**Decidido (Mariana, 23/12/2026):** Tiqsi tendrá una mascota, con cara de asistente pero
-distinta, con gracia, relacionada con la marca y que la gente quiera. El nombre significa
-inicio, comienzo, nacimiento.
+**Problema.** Tiqsi no tenía cara propia: lo acompañaba el molinillo, que es de MAZZMKT.
+**Regla (Mariana, 23/12/2026):** la mascota de Tiqsi es un **timbre de recepción con
+pantalla de robot**. El molinillo se elimina del portal y ella lo reemplaza:
+- **Solo donde ya estaba:** la banda del Inicio (también durante el alta), el chat nuevo, la
+  franja «También puedes pedirlo» de Configuración y «Guardando».
+- **No se reparte por las pantallas.** Como mucho una por pantalla; «Guardando» es la única
+  que puede sumarse. No va en el menú, la Agenda, los botones ni junto a cada mensaje.
+- El resto del diseño no cambia. *Ejemplo:* en el Inicio ocupa el mismo hueco y tamaño que
+  tenía el molinillo.
+- En la web de MAZZMKT, el molinillo sigue igual.
 
-**⚠️ Falta decidir:**
-- **Cuál.** Mariana elige el timbre de recepción, mezclado con un robot (23/12/2026).
-  *Propuesta:* el timbre con pantalla por cara, como logotipo, y el mismo con cuerpo y
-  manos para los momentos grandes. *Alternativa:* el timbre con ojos de luz, sin pantalla.
-- **El molinillo.** *Ejemplo:* los dos tienen ojos, y juntos en el Inicio compiten.
-  *Propuesta:* en el portal lo sustituye la mascota; en la web de MAZZMKT sigue igual.
-  *Alternativa:* se queda solo como señal de carga, sin ojos.
+**⚠️ Por confirmar:**
 - **La web de las clínicas.** *Ejemplo:* la clienta de Estética Aurora vería la mascota
   junto a cada respuesta. *Propuesta:* de momento, solo en el portal; en su web manda la
   marca de la clínica. *Alternativa:* que salga en el chat, y cada clínica pueda quitarla.
 
-**Diseño:** «Tiqsi · Portal», en Design, página «5 · Mascota».
+**Pendiente antes de usarla como logotipo oficial:** comprobar que no se parezca a una marca
+registrada.
+**Diseño:** «Tiqsi · Portal», en Design, página «5 · Mascota»; y `Mascota` en el design system.
 
 ### PC-28 · El aspecto de Tiqsi · ✅ decidida 23/12/2026 (diseño en revisión, sin construir)
 
@@ -1979,7 +1979,7 @@ sin ser idéntica, y todas las pantallas del portal salen de **un solo design sy
   de quién es una cita, o que algo se cancela o está mal.
 - El color nunca va solo: el nombre o el aviso está siempre escrito.
 - Letras: Inter Tight (títulos), DM Sans (textos) e IBM Plex Mono (horas).
-- El molinillo de MAZZMKT sale grande una vez por pantalla y gira mientras Tiqsi trabaja.
+- La mascota sustituye al molinillo de MAZZMKT (PC-29).
 - Hay seis colores de persona; desde la séptima se repiten.
 
 **⚠️ Por confirmar al revisar el diseño:**
