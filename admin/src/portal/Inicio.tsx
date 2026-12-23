@@ -13,7 +13,8 @@
 // En el ordenador, de lo reservado se ve una sola fila; el resto, con «Ver
 // todas»; debajo, la semana en una franja y, a la par, «Hoy» (cuatro citas
 // alrededor de la siguiente; pulsar una la abre en la Agenda) y «Esperan tu llamada» (dos). Sin información,
-// cada tarjeta dice qué saldrá ahí. En el móvil, la versión corta: las reservas se despliegan con «Ver cuáles»,
+// cada tarjeta dice qué saldrá ahí; y al marcar la última llamada, Tiqsi lo
+// celebra. En el móvil, la versión corta: las reservas se despliegan con «Ver cuáles»,
 // «Hoy» enseña las tres próximas y la semana va en una fila. «Esperan tu
 // llamada» no se pliega y va antes: es lo urgente.
 //
@@ -27,7 +28,7 @@ import { Pantalla } from './Marco';
 import { NOMBRE_SECCION, SECCIONES_ALTA, type SeccionAlta } from './pedir';
 import type { Negocio } from '../api';
 import { diaDeCita, diaLargo, diaPasado, haceCuanto, lista, mayuscula } from '../fechas';
-import { Aviso, Cargando, Icono, Mascota, Persona, telefonoEscrito, useAccion, useMovil, type NombreIcono } from '../ui';
+import { Aviso, Cargando, Icono, Mascota, Persona, telefonoEscrito, TiqsiContenta, useAccion, useMovil, type NombreIcono } from '../ui';
 
 export interface PropsInicio {
   sesion: SesionPortal;
@@ -237,6 +238,28 @@ function Vacia({ etiqueta, icono, titulo, enFila, children }: { etiqueta: string
   );
 }
 
+/**
+ * Nadie espera: Tiqsi, contenta. Al marcar la última con «Hecho» lo celebra una vez, con
+ * confeti; al volver a entrar está tranquila (en el móvil no sale, para no alargar).
+ */
+function NadieEspera({ celebra, movil }: { celebra: boolean; movil: boolean }) {
+  const titulo = useRef<HTMLHeadingElement>(null);
+  // El botón «Hecho» acaba de desaparecer: quien va con teclado o lector sigue aquí.
+  useEffect(() => {
+    if (celebra) titulo.current?.focus({ preventScroll: true });
+  }, [celebra]);
+  return (
+    <section aria-label="Esperan tu llamada" className="tq-tarjeta flex flex-col">
+      <div className="flex items-center gap-3.5">
+        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-fondo"><Icono n="llamar" /></span>
+        <h2 ref={titulo} tabIndex={-1} className="tq-titulo-tarjeta">Nadie espera tu llamada</h2>
+      </div>
+      <p className="!mt-3 text-suave">{celebra ? '¡Buen trabajo! Has terminado con todas las llamadas.' : 'Si Tiqsi no puede resolver algo, la clienta sale aquí con su teléfono.'}</p>
+      {celebra || !movil ? <div className="flex flex-1 items-center justify-center pt-6"><TiqsiContenta celebra={celebra} tam={movil ? 104 : 128} /></div> : null}
+    </section>
+  );
+}
+
 /** En el ordenador, cuántas llamadas se ven sin pulsar «Ver todas». */
 const LLAMADAS = 2;
 
@@ -244,15 +267,20 @@ function Esperan({ d, poner }: { d: InicioDia; poner: (d: InicioDia) => void }) 
   const { ocupado, error, hacer } = useAccion();
   const movil = useMovil();
   const [todas, setTodas] = useState(false);
+  const [celebra, setCelebra] = useState(false);
   const n = d.esperan.length;
   const ver = movil || todas ? d.esperan : d.esperan.slice(0, LLAMADAS);
   const hecho = (id: string) => hacer(async () => {
     await api('POST', `esperan/${id}/hecho`);
-    poner({ ...d, esperan: d.esperan.filter((e) => e.id !== id) });
+    const quedan = d.esperan.filter((e) => e.id !== id);
+    setCelebra(quedan.length === 0);
+    poner({ ...d, esperan: quedan });
   });
-  if (n === 0) {
-    return <Vacia etiqueta="Esperan tu llamada" icono="llamar" titulo="Nadie espera tu llamada"><p className="!mt-1.5 text-suave">Si Tiqsi no puede resolver algo, la clienta sale aquí con su teléfono.</p></Vacia>;
-  }
+  // Si vuelve a esperar alguien, la fiesta se acabó: la próxima vez se celebra de nuevo.
+  useEffect(() => {
+    if (n > 0) setCelebra(false);
+  }, [n]);
+  if (n === 0) return <NadieEspera celebra={celebra} movil={movil} />;
   return (
     <section aria-label="Esperan tu llamada" className="tq-tarjeta">
       <div className="flex min-h-8 items-center justify-between gap-4">
