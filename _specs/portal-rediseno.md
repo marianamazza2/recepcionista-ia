@@ -32,14 +32,14 @@ Que el negocio entre y sepa en segundos qué ha hecho Tiqsi, qué tiene hoy y a 
 ## TAREAS
 
 - **N.1 · Base visual.** Tokens del design system en `admin/src/estilos.css` y las piezas comunes en `admin/src/ui.tsx`. Las letras se sirven desde nuestro servidor, no desde Google: el portal no manda la IP de nadie a un tercero.
-- **N.2 · Menú y marco (PC-25).** Inicio, Agenda, Asistente y Configuración; la cuenta en el nombre del negocio; en el móvil, abajo. Al entrar: el Asistente durante el alta, el Inicio después. Las direcciones antiguas (`#/chat/…`, `#/privacidad`, `?google=…`) siguen llevando a su sitio.
+- **N.2 · Menú y marco (PC-25).** Inicio, Agenda, Asistente y Configuración; la cuenta en el nombre del negocio. **En el móvil, hamburguesa:** una sola fila arriba (título, acciones y ☰ siempre la última), que se esconde al bajar y vuelve al subir, y el menú a pantalla completa con la cuenta abajo. Sin barra abajo. Se cierra con la cruz, con Esc y con la flecha de volver del móvil. Al entrar: el Asistente durante el alta, el Inicio después. Las direcciones antiguas (`#/chat/…`, `#/privacidad`, `?google=…`) siguen llevando a su sitio.
 - **N.3 · Datos del Inicio (PC-24).** Una ruta nueva, `GET /api/portal/inicio`, con el negocio de la sesión (PC-02). El último cierre y «con el local cerrado» salen de la base, con el horario y los festivos del local, nunca del navegador. Cuentan solo las citas de `origen = 'agente'` y nunca las de prueba. Test SQL y de API.
 - **N.4 · «Esperan tu llamada».** Nombre, teléfono y motivo de la lista fija; nunca el resumen (PL-12). Solo quien dejó teléfono. «Hecho» usa `resolverDerivacion`, la misma del panel (PC-05).
-- **N.5 · Pantalla de Inicio**, día a día y durante el alta.
+- **N.5 · Pantalla de Inicio**, día a día y durante el alta. En el móvil, la versión corta (PC-24); el Inicio del alta lleva la misma fila de arriba.
 - **N.6 · Asistente.** Chats y búsqueda dentro; botones «Sí, guardar» y «Cambiar algo». El botón manda un mensaje del cliente por el mismo camino que si lo escribiera: la confirmación la sigue comprobando el código, no el modelo.
 - **N.7 · Agenda (PC-27).** Panel al lado, «Nueva cita» siempre visible, la semana lleva al día, lista en el móvil, días cerrados fuera de la semana.
 - **N.8 · Color por persona.** Lo da la API por orden de alta en el negocio, contando también a las desactivadas, para que no cambie cuando alguien se va. Sin columna nueva.
-- **N.9 · Configuración (PC-26).** La portada y sus cuatro pantallas, sobre las mismas rutas de `src/api/admin/negocio.ts`. Zona horaria en lista. La pausa única se guarda como dos tramos en cada día que toque.
+- **N.9 · Configuración (PC-26).** La portada y sus cuatro pantallas (en el móvil, con las secciones plegadas: pieza `Seccion`; abrir una cierra la anterior sin perder lo escrito, y un enlace directo o la guía la abre), sobre las mismas rutas de `src/api/admin/negocio.ts`. Zona horaria en lista. La pausa única se guarda como dos tramos en cada día que toque.
 - **N.10 · Guía (PC-23).** Carteles y anclas nuevas; se repite desde la cuenta.
 - **N.11 · El panel de Mariana** toma el mismo aspecto, con lo suyo (topes, contrato, activar) donde estaba.
 - **N.12 · Pruebas y documentación.** `AGENTS.md` afectados, `README.md`, manual y capturas.
@@ -85,12 +85,16 @@ Que el negocio entre y sepa en segundos qué ha hecho Tiqsi, qué tiene hoy y a 
 | 24 | Dos clientes distintos, uno al lado del otro | Mismo aspecto en los dos |
 | 25 | Conectar Google y volver | Cae en Web y conexiones, con su mensaje |
 | 26 | La guía entera, en ordenador y móvil | 4 y 4 carteles, cada uno señala lo suyo |
-| 27 | Cerrar sesión en el móvil | Al final de Configuración, funciona |
+| 27 | Cerrar sesión en el móvil | Abajo en el menú, funciona |
 | 28 | Todo con teclado, y con letra grande | Se llega a todo y nada se corta |
 | 29 | Móvil pequeño, tableta y pantalla ancha | Sin moverse de lado |
 | 30 | La API tarda o falla en el Inicio | Se dice con palabras y el resto del portal sigue |
 | 31 | El panel de Mariana entero | Funciona todo; el portal no ve topes ni activar (PC-09) |
 | 32 | Pedir el Inicio de otro negocio o sin sesión | No hay por dónde; 401 sin sesión |
+| 33 | En el móvil, escribir en una sección y abrir otra | Se cierra la anterior, dice «Sin guardar» y no se pierde nada |
+| 34 | Un documento con un precio que no coincide, en el móvil | Se ve en el resumen, sin abrir |
+| 35 | Abrir el menú del móvil y cerrarlo con la cruz, Esc y volver | Se vuelve a donde se estaba |
+| 36 | Escribir en el Asistente con el teclado del móvil abierto | Se ven la conversación y la caja |
 
 **Tus pruebas (Mariana):** _añade aquí las que quieras._
 

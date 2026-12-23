@@ -2043,6 +2043,15 @@ cambia en el panel de Mariana.
   Una pausa distinta un día concreto se le pide al Asistente.
 - **El color de cada persona** lo pone Tiqsi solo; el negocio no lo elige.
 
+**En el móvil, las secciones se pliegan** (Mariana, 23/12/2026: «es todo muy largo… que se
+colapsen»):
+- **La portada** son los cuatro grupos y Privacidad, uno por fila: cabe en una pantalla.
+- **Dentro de cada grupo**, cada sección va plegada y dice lo que hay puesto ahora («12
+  servicios, de 25 a 120 €»). Se abre una y se cierra la anterior.
+- **Si algo pide atención**, se ve sin abrir: «3 documentos. Hay un precio que revisar».
+- **Plegar no borra lo escrito:** si falta guardar, la sección dice «Sin guardar».
+- En el ordenador siguen abiertas: ahí hay sitio.
+
 **Diseño:** «Tiqsi · Portal», página «3 · Configuración», en Design. Las cinco pantallas
 están aprobadas por Mariana (23/12/2026: «sí, las tres», por las tres últimas).
 
@@ -2054,7 +2063,7 @@ un chat vacío, y «Agente» se confundía con la recepcionista que atiende a la
 **Regla (Mariana, 23/12/2026: «me parecen bien todas las propuestas»).** Cambia el
 selector de PC-19 y el sitio del historial de PC-17:
 - **Menú fijo**, igual en todas las pantallas: Inicio, Agenda, Asistente y
-  Configuración. En el ordenador, a la izquierda; en el móvil, abajo.
+  Configuración. En el ordenador, a la izquierda; en el móvil, detrás de una hamburguesa.
 - El chat del portal se llama **«Asistente»**, nunca «Agente».
 - **Al entrar:** durante el alta, el Asistente; con el alta terminada, el Inicio.
 - **Los chats** (historial, búsqueda y «Nuevo chat») viven dentro del Asistente.
@@ -2065,8 +2074,16 @@ selector de PC-19 y el sitio del historial de PC-17:
 **Detalles confirmados** («el resto todo ok», 23/12/2026):
 - **El resumen lleva botones** «Sí, guardar» y «Cambiar algo». Escribir que sí sigue
   valiendo (PC-03 no cambia).
-- **En el móvil, la cuenta** (email, guía, cerrar sesión) va al final de Configuración.
+- **En el móvil, la cuenta** (email, guía, cerrar sesión) va abajo en el menú, como en el
+  ordenador.
 - **Privacidad** está dentro de Configuración.
+
+**En el móvil, hamburguesa y no barra abajo** (Mariana, 23/12/2026: «como es una web y no una
+app, le quitará espacio al alto»):
+- **Problema.** La barra de abajo ocupaba 80 px fijos, además de los del navegador.
+  *Ejemplo:* con el teclado abierto, en el Asistente queda muy poco sitio para leer el chat.
+- **Regla.** Una sola fila arriba: el título, sus botones y la hamburguesa a la derecha. Se
+  esconde al bajar y vuelve al subir. El menú se abre a pantalla completa.
 
 **Al construirlo:** la guía de primera vez (PC-23) señala «Agente | Portal» y el círculo;
 hay que cambiar esos carteles.
@@ -2095,6 +2112,10 @@ hace MAZZMKT (revisar, contrato y publicar).
 - **Sin reservas desde el cierre**, el recuadro negro cuenta lo de la semana.
 - **Quien no dejó teléfono** no sale en la lista: solo lo ve Mariana en su panel.
 - **«Hecho» vale para los dos:** también queda resuelta en el panel de Mariana (PI-07).
+
+**En el móvil, más corto** (23/12/2026, por el mismo motivo): las reservas de Tiqsi se
+despliegan con «Ver cuáles», «Hoy» enseña las tres próximas citas con el enlace a la Agenda, y
+la semana va en una fila. «Esperan tu llamada» no se pliega: es lo urgente.
 
 **Diseño:** «Tiqsi · Portal», página «1 · Inicio», en Design. El menú es el de PC-25.
 
@@ -2138,7 +2159,8 @@ construir). Toma el aspecto de PC-28 y los carteles se adaptan al menú de PC-25
   Google están en la misma tarjeta, y serían dos carteles señalando lo mismo.
 - **Habla Tiqsi**, en primera persona. *Ejemplo:* «Hola, soy Tiqsi. Cuéntame aquí cómo es tu
   negocio».
-- Se repite desde el nombre del negocio, abajo a la izquierda (PC-25). Lo demás no cambia.
+- Se repite desde el nombre del negocio, abajo a la izquierda (en el móvil, desde el menú).
+  En el móvil, el cartel del menú señala la hamburguesa (PC-25). Lo demás no cambia.
 - **Diseño:** «Tiqsi · Portal», en Design, página «6 · Guía».
 
 ### PC-22 · Tope del chat del portal · ✅ decidida el 23/11/2026
