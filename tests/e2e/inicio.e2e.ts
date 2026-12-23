@@ -5,7 +5,8 @@
 // quepan las que quepan, y «Ver todas» abre el resto; si caben todas, no hay
 // botón. En el móvil siguen plegadas tras «Ver cuáles».
 // Debajo, la semana en una franja y «Hoy» y «Esperan tu llamada» a la par; y
-// las tres tarjetas sin información, que dicen qué saldrá ahí.
+// las tres tarjetas sin información, que dicen qué saldrá ahí. Pulsar una cita
+// de «Hoy» la abre en la Agenda.
 // Negocio inventado y modelo simulado: sin coste.
 // =============================================================================
 
@@ -221,5 +222,53 @@ it('sin información, cada tarjeta sigue en su sitio y dice qué saldrá ahí', 
   expect(await region(m, 'Esperan tu llamada').getByRole('listitem').count()).toBe(3);
   await foto(m, 'tarjetas-movil');
   await m.context().close();
+  expect(errores).toEqual([]);
+});
+
+it('pulsar una cita de «Hoy» la abre en la Agenda, en el ordenador, en el móvil y con el teclado', async () => {
+  const [c] = await sql<{ id: string }[]>`
+    insert into public.appointments (business_id, staff_id, service_id, customer_id, start_at, end_at, origen)
+    select ${n.businessId}, ${n.staffId}, ${n.serviceId}, ${n.customerId}, d, d + interval '1 hour', 'manual'
+      from (select (date_trunc('day', now() at time zone timezone) + interval '18 hours') at time zone timezone as d from public.businesses where id = ${n.businessId}) x
+    returning id`;
+  try {
+    for (const [ancho, como] of [[1360, 'raton'], [1360, 'teclado'], [390, 'raton']] as const) {
+      // Que cuente como por venir a cualquier hora a la que corra el test: en el móvil las pasadas no salen.
+      const p = await conDatos(ancho, (d) => ({ hoy: d.hoy.map((x: object) => ({ ...x, pasada: false })) }));
+      const fila = region(p, 'Citas de hoy').getByRole('listitem').getByRole('link');
+      expect(await fila.count()).toBe(1);
+      expect((await fila.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      await fila.hover();
+      await foto(p, `hoy-pulsable-${ancho}`);
+      if (como === 'raton') await fila.click();
+      else {
+        await fila.focus();
+        await p.keyboard.press('Enter');
+      }
+      const ventana = p.getByRole('dialog', { name: 'La cita' });
+      await ventana.getByText('Clienta del negocio').first().waitFor(ESPERA);
+      expect(p.url()).toContain(`#/agenda/cita/${c!.id}`);
+      const [v, w] = [(await ventana.boundingBox())!, p.viewportSize()!];
+      expect(v.y >= 0 && v.y + v.height <= w.height && v.x >= 0 && v.x + v.width <= w.width, 'entera en pantalla').toBe(true);
+      await p.screenshot({ path: join(CAPTURAS, `inicio-cita-abierta-${ancho}.png`) });
+      // Al cerrarla se queda en la Agenda, y no se vuelve a abrir sola.
+      await p.keyboard.press('Escape');
+      await ventana.waitFor({ ...ESPERA, state: 'detached' });
+      await expect.poll(() => p.url(), ESPERA).toMatch(/#\/agenda$/);
+      // Y desde el Inicio se puede volver a abrir la misma.
+      await p.goto(`${servidores.panelUrl}/portal/#/inicio`);
+      await fila.click();
+      await ventana.waitFor(ESPERA);
+      await p.context().close();
+    }
+    // Una que ya no está esta semana: la Agenda lo dice, sin quedarse cargando.
+    const q = await conDatos(1360, () => ({ hoy: hoy(0) }));
+    await region(q, 'Citas de hoy').getByRole('link', { name: /Ana Torres/ }).click();
+    await q.getByText('Esa cita ya no está en esta semana.').waitFor(ESPERA);
+    expect(await q.getByRole('dialog').count()).toBe(0);
+    await q.context().close();
+  } finally {
+    await sql`delete from public.appointments where id = ${c!.id}`;
+  }
   expect(errores).toEqual([]);
 });

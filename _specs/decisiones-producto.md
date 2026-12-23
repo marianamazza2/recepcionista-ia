@@ -2310,6 +2310,10 @@ hoy sin bajar tanto. Antes salían seis, en dos filas, y el botón decía «Ver 
 - **«Hoy» enseña cuatro citas** alrededor de la siguiente (una de antes y las que vienen; al acabar el día, las
   últimas) y «Ver las 12 en la agenda». **«Esperan tu llamada» enseña dos** y «Ver todas» si hay más; el
   número de arriba siempre es el total.
+- **Pulsar una cita de «Hoy» la abre en la Agenda** (Mariana, 23/12/2026: «se tiene que poder hacer click en cada
+  una de ellas»), con su ventana ya abierta (PC-27), también en el móvil. *Ejemplo:* Aurora ve a Berta a las 18:00,
+  la pulsa y desde ahí la llama o le cambia la hora. Al cerrarla, se queda en la Agenda. Si ya no está en esta
+  semana, la Agenda lo dice.
 - **Sin información, ninguna tarjeta desaparece** (también en el móvil): cada una dice qué saldrá ahí. La
   semana, en vez de tres ceros, dice «Esta semana, sin actividad todavía».
 - **Descartadas:** **A · Lo que toca ahora** (sin citas quedaba una tarjeta grande vacía) y **C · Tres
