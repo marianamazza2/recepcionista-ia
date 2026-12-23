@@ -133,7 +133,7 @@ describe('el panel en el navegador', () => {
 
     await seccion('datos').getByLabel('Teléfono del local').fill('+34910000777');
     await seccion('datos').getByRole('button', { name: 'Guardar' }).click();
-    await expect.poll(() => seccion('datos').getByRole('status').textContent(), ESPERA).toBe('Guardado.');
+    await expect.poll(() => seccion('datos').getByRole('status').textContent(), ESPERA).toBe('Guardado');
 
     await filaNueva('servicios').getByLabel('Nombre').fill('Corte');
     await filaNueva('servicios').getByRole('button', { name: 'Añadir' }).click();
@@ -155,7 +155,7 @@ describe('el panel en el navegador', () => {
     await local.screenshot({ path: join(CAPTURAS, '0-copiar-horario.png') });
     await local.getByRole('group', { name: 'Copiar el martes a otros días' }).getByRole('button', { name: 'Copiar', exact: true }).click();
     await local.getByRole('button', { name: 'Guardar horario' }).click();
-    await expect.poll(() => local.getByRole('status').textContent(), ESPERA).toBe('Guardado.');
+    await expect.poll(() => local.getByRole('status').textContent(), ESPERA).toBe('Guardado');
     const tramosLocal = await sql<{ weekday: number }[]>`
       select weekday from public.business_hours where business_id = ${negocioId} and staff_id is null order by weekday`;
     expect(tramosLocal.map((t) => t.weekday)).toEqual([1, 2, 3, 4, 5]);
@@ -183,7 +183,7 @@ describe('el panel en el navegador', () => {
     expect(sinGuardar).toHaveLength(0);
     panel.once('dialog', (d) => void d.accept());
     await propio.getByRole('button', { name: 'Guardar horario' }).click();
-    await expect.poll(() => propio.getByRole('status').textContent(), ESPERA).toBe('Guardado.');
+    await expect.poll(() => propio.getByRole('status').textContent(), ESPERA).toBe('Guardado');
     const [sabado] = await sql<{ apertura: string; cierre: string }[]>`
       select to_char(hora_apertura, 'HH24:MI') as apertura, to_char(hora_cierre, 'HH24:MI') as cierre
         from public.business_hours where business_id = ${negocioId} and staff_id is not null and weekday = 6`;
@@ -204,7 +204,7 @@ describe('el panel en el navegador', () => {
     await seccion('chat').locator('input[type=file]').setInputFiles(png);
     await expect.poll(() => seccion('chat').textContent(), ESPERA).toContain('se ha reducido a 256 × 256');
     await seccion('chat').getByRole('button', { name: 'Guardar' }).click();
-    await expect.poll(() => seccion('chat').getByRole('status').textContent(), ESPERA).toBe('Guardado.');
+    await expect.poll(() => seccion('chat').getByRole('status').textContent(), ESPERA).toBe('Guardado');
 
     const [b] = await sql<{ logo: string | null }[]>`select widget_logo as logo from public.businesses where id = ${negocioId}`;
     expect(b!.logo).toMatch(/^data:image\/(png|webp);base64,/);
@@ -221,7 +221,7 @@ describe('el panel en el navegador', () => {
     await rec.getByLabel('Email del negocio').fill('Hola@Panel-E2E.test');
     await rec.getByLabel('Dominio propio del remitente').fill('panel-e2e.test');
     await rec.getByRole('button', { name: 'Guardar' }).click();
-    await expect.poll(() => rec.getByRole('status').textContent(), ESPERA).toBe('Guardado.');
+    await expect.poll(() => rec.getByRole('status').textContent(), ESPERA).toBe('Guardado');
     const [b] = await sql<{ h: number; e: string; d: string }[]>`
       select recordatorio_horas as h, email_negocio as e, dominio_remitente as d from public.businesses where id = ${negocioId}`;
     expect(b).toEqual({ h: 48, e: 'hola@panel-e2e.test', d: 'panel-e2e.test' });
@@ -238,7 +238,7 @@ describe('el panel en el navegador', () => {
     await expect.poll(() => seccion('chat').textContent(), { timeout: 5000 }).toContain('El archivo no parece una imagen.');
     expect(await seccion('chat').locator('img').getAttribute('src')).toBe(antes!.logo);
     await seccion('chat').getByRole('button', { name: 'Guardar' }).click();
-    await expect.poll(() => seccion('chat').getByRole('status').textContent(), ESPERA).toBe('Guardado.');
+    await expect.poll(() => seccion('chat').getByRole('status').textContent(), ESPERA).toBe('Guardado');
     const [despues] = await sql<{ logo: string }[]>`select widget_logo as logo from public.businesses where id = ${negocioId}`;
     expect(despues!.logo).toBe(antes!.logo);
     await seccion('chat').screenshot({ path: join(CAPTURAS, '15-logo-conservado.png') });
@@ -259,7 +259,7 @@ describe('el panel en el navegador', () => {
     await expect.poll(() => seccion('publicar').getByRole('alert').textContent(), ESPERA).toBe('La fecha de firma no puede ser futura ni anterior a 2026.');
     await fecha.fill('2026-12-01');
     await seccion('publicar').getByRole('button', { name: 'Guardar la fecha' }).click();
-    await expect.poll(() => seccion('publicar').getByRole('status').textContent(), ESPERA).toBe('Guardado.');
+    await expect.poll(() => seccion('publicar').getByRole('status').textContent(), ESPERA).toBe('Guardado');
     await seccion('publicar').screenshot({ path: join(CAPTURAS, 'rgpd-contrato-puesto.png') });
   });
 

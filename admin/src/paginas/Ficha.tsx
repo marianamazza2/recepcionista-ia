@@ -449,7 +449,7 @@ function FilaServicio({ negocio: n, poner, servicio: s }: Props & { servicio: Se
     void a.hacer(async () => {
       poner(await pedir(s ? 'PUT' : 'POST', s ? `servicios/${s.id}` : 'servicios', body));
       if (!s) setF(SERVICIO_NUEVO);
-    }, s ? 'Guardado.' : 'Servicio añadido.');
+    }, s ? 'Guardado' : 'Servicio añadido.');
   };
   return (
     <div className={`rounded-md border p-3 ${s && !s.activo ? 'border-dashed border-slate-300 bg-slate-50' : 'border-slate-200'}`}>
@@ -508,7 +508,7 @@ function FilaProfesional({ negocio: n, poner, profesional: p }: Props & { profes
     void a.hacer(async () => {
       poner(await pedir(p ? 'PUT' : 'POST', p ? `profesionales/${p.id}` : 'profesionales', { nombre: f.nombre, activo, servicioIds: f.servicioIds, ...(p ? { version: n.versiones.profesionales[p.id] } : {}) }));
       if (!p) setF({ nombre: '', servicioIds: [] });
-    }, p ? 'Guardado.' : 'Profesional añadida.');
+    }, p ? 'Guardado' : 'Profesional añadida.');
   };
   const alternar = (id: string) => setF({ ...f, servicioIds: f.servicioIds.includes(id) ? f.servicioIds.filter((x) => x !== id) : [...f.servicioIds, id] });
   return (

@@ -363,7 +363,7 @@ describe('de la invitación a la primera cita', () => {
     await portal.locator('#chat').getByLabel('Dominios donde aparece (uno por línea)').fill('localhost');
     await portal.locator('#chat').getByLabel('Política de privacidad (enlace)').fill('https://portal-e2e.test/privacidad'); // PL-07
     await portal.locator('#chat').getByRole('button', { name: 'Guardar' }).click();
-    await expect.poll(() => portal.locator('#chat').getByRole('status').textContent(), ESPERA).toBe('Guardado.');
+    await expect.poll(() => portal.locator('#chat').getByRole('status').textContent(), ESPERA).toBe('Guardado');
 
     // Y activar es de Mariana.
     // Recargar: lo que el cliente cambió en su portal se ve al volver a cargar.
