@@ -1960,7 +1960,7 @@ le faltan los horarios.
   dirección y teléfono, un servicio, una persona o el horario del local.
 - **Reservas y cancelación** ya viene con valores puestos, así que cuenta al pulsar «Guardar» en
   esa sección, aunque no se cambie nada.
-- **Con los cinco hechos,** el Inicio dice «Ya está todo lo que Tiqsi necesita» y enseña **«Enviar
+- **Con los cinco hechos,** el Inicio dice «Envía tu configuración a revisión» y enseña **«Enviar
   a revisión»**. Si a un paso le quitaron los datos después, no se envía y dice cuál falta. Hace lo mismo
   que decírselo al asistente: a MAZZMKT le llega el aviso (PC-13).
 
@@ -2012,19 +2012,19 @@ explican poco y las dos tarjetas tienen tamaños distintos, con un hueco debajo 
   lo que hay cargado y «Cambiar», como hasta ahora.
 - **En el móvil,** los pasos se pliegan y sale abierto el siguiente. Se abre uno y se cierra el anterior.
 
-**⚠️ Por confirmar · la línea de tiempo (idea de Mariana, 23/12/2026).** En el sitio de la barra de
+**✅ La línea de tiempo (idea de Mariana, decidida y construida en local el 23/12/2026).** En el sitio de la barra de
 progreso, una línea con tres puntos: **1 · Completas los 5 pasos** (el tramo se llena con cada paso),
 **2 · Lo envías a revisión** y **3 · Publicamos el chat en tu web**. Lo hecho lleva un check y lo de
 ahora va resaltado. En tableta y móvil, nombres cortos: «5 pasos», «Revisión», «En tu web».
 *Ejemplo:* Estética Aurora lo envía, ve el 1 y el 2 con check y sabe que solo falta publicar. Por eso
 sigue a la vista después de enviarlo, en «Por tu parte está todo listo», hasta que se publica.
-*Alternativa:* que desaparezca al enviarlo; ocupa menos, pero no se sabe en qué punto está.
+Si antes de publicar ya hay citas reservadas por Tiqsi, el recuadro pasa a enseñarlas, como el día a día (PC-24).
+*Alternativa descartada:* que desaparezca al enviarlo; ocupa menos, pero no se sabe en qué punto está.
 
-**Con los cinco hechos, el texto lo pidió Mariana (23/12/2026; en Design, falta construirlo):** el título
-pasa a ser «Envía tu configuración a revisión» y debajo: «Ya has completado los 5 pasos. Ahora solo te
+**Con los cinco hechos, el texto lo pidió Mariana (23/12/2026; construido en local):** el título
+es «Envía tu configuración a revisión» y debajo: «Ya has completado los 5 pasos. Ahora solo te
 queda enviar la información a revisión: MAZZMKT repasa contigo la configuración y el contrato de
-protección de datos y, por último, publica el chat en tu web». Sustituye a «Ya está todo lo que Tiqsi
-necesita» (PC-32).
+protección de datos y, por último, publica el chat en tu web».
 
 **Descartado por Mariana (23/12/2026):** las tres etapas dentro del recuadro negro (tú, MAZZMKT,
 Tiqsi), porque ocupaban mucho. «Y después» también desaparece: que MAZZMKT revisa y publica se

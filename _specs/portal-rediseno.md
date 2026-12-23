@@ -43,7 +43,7 @@ Que el negocio entre y sepa en segundos qué ha hecho Tiqsi, qué tiene hoy y a 
 - **N.10 · Guía (PC-23).** Carteles y anclas nuevas; se repite desde la cuenta.
 - **N.11 · El panel de Mariana** toma el mismo aspecto, con lo suyo (topes, contrato, activar) donde estaba.
 - **N.12 · Pruebas y documentación.** `AGENTS.md` afectados, `README.md`, manual y capturas.
-- **N.13 · El alta, más clara (PC-30 a PC-32).** Añadida por Mariana el 23/12/2026: el Inicio del alta con dos caminos, lo hecho a mano cuenta y se envía a revisión, la ayuda del menú y el engranaje. Diseño: `https://claude.ai/artifact/2PpxE4suezSMki8ms9PXBK`.
+- **N.13 · El alta, más clara (PC-30 a PC-32).** Añadida por Mariana el 23/12/2026: el Inicio del alta con dos caminos, lo hecho a mano cuenta y se envía a revisión, la línea de tiempo hasta publicar, la ayuda del menú y el engranaje. Diseño: `https://claude.ai/artifact/2PpxE4suezSMki8ms9PXBK`.
 
 **Orden:** N.1 → N.2 → N.3 → N.4 → N.5 → N.6 → N.8 → N.7 → N.9 → N.10 → N.11 → N.12 → N.13.
 

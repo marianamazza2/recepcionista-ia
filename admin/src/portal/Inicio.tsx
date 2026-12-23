@@ -4,7 +4,8 @@
 // Dos pantallas en la misma dirección:
 //   · Durante el alta (PC-30): qué hay que completar, con el Asistente o a mano,
 //     y los cinco pasos. Hechos los cinco, el botón que lo envía a revisión
-//     (PC-32): lo mismo que decírselo al Asistente.
+//     (PC-32): lo mismo que decírselo al Asistente. Una línea de tiempo dice en
+//     qué punto está, y sigue a la vista después de enviarlo.
 //   · Con el alta terminada, qué ha hecho Tiqsi: lo reservado desde el último
 //     cierre (o, si no hay nada, lo de la semana), quién espera una llamada,
 //     las citas de hoy y la semana. Todo llega contado del servidor.
@@ -54,6 +55,42 @@ function Banda({ etiqueta, encima, titular, debajo, ancha, noche, children }: { 
       </div>
       {children}
     </section>
+  );
+}
+
+const CAMINO = [
+  { largo: 'Completas los 5 pasos', corto: '5 pasos' },
+  { largo: 'Lo envías a revisión', corto: 'Revisión' },
+  { largo: 'Publicamos el chat en tu web', corto: 'En tu web' },
+];
+
+/** El camino hasta publicar (PC-30). El primer tramo es el progreso de los cinco pasos. */
+function LineaDeTiempo({ hechas, enviada = false }: { hechas: number; enviada?: boolean }) {
+  const total = SECCIONES_ALTA.length;
+  const actual = enviada ? 2 : hechas === total ? 1 : 0;
+  const rayita = (llena: boolean, clave: number) => <span key={clave} className={`h-1 flex-1 rounded-full ${llena ? 'bg-blanco' : 'bg-blanco/25'}`} />;
+  return (
+    <ol aria-label="El camino hasta publicar" className="mt-7 flex max-md:mt-5">
+      {CAMINO.map((c, i) => {
+        const hecho = i < actual;
+        return (
+          <li key={c.corto} aria-current={i === actual ? 'step' : undefined} className={i < 2 ? 'min-w-0 flex-1' : 'shrink-0'}>
+            <div className={`flex items-center gap-1.5 md:gap-2.5 ${i < 2 ? 'pr-1.5 md:pr-2.5' : ''}`}>
+              {hecho ? (
+                <span role="img" aria-label="Hecho" className="inline-flex h-7.5 w-7.5 shrink-0 items-center justify-center rounded-full bg-blanco text-negro"><Icono n="hecho" tam={16} /></span>
+              ) : (
+                <span className={`inline-flex h-7.5 w-7.5 shrink-0 items-center justify-center rounded-full text-sm font-semibold ${i === actual ? 'border-2 border-blanco' : 'border border-borde text-texto-suave-sobre-negro'}`}>{i + 1}</span>
+              )}
+              {i === 0 ? <span role="img" aria-label={`${hechas} de ${total} pasos hechos`} className="flex flex-1 gap-1">{SECCIONES_ALTA.map((_, k) => rayita(k < hechas, k))}</span> : null}
+              {i === 1 ? <span aria-hidden="true" className="flex flex-1">{rayita(hecho, 0)}</span> : null}
+            </div>
+            <p className={`!mt-2.5 whitespace-nowrap text-sm lg:text-[15px] ${i === actual ? 'font-semibold' : 'font-medium'} ${i > actual ? 'text-texto-suave-sobre-negro' : ''}`}>
+              <span className="lg:hidden">{c.corto}</span><span className="max-lg:hidden">{c.largo}</span>
+            </p>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
@@ -130,7 +167,7 @@ function Reservado({ d, estado }: { d: InicioDia; estado: SesionPortal['negocio'
   const hoy = d.ahora.fecha;
   const xs = d.desdeElCierre;
   if (estado === 'trial' && d.semana.reservas === 0 && xs.length === 0) {
-    return <Banda etiqueta="Tu alta" titular="Por tu parte está todo listo" debajo="MAZZMKT revisa contigo la configuración y el contrato de protección de datos, y publica el chat en tu web." />;
+    return <Banda etiqueta="Tu alta" titular="Por tu parte está todo listo" debajo="MAZZMKT revisa contigo la configuración y el contrato de protección de datos, y publica el chat en tu web."><LineaDeTiempo hechas={SECCIONES_ALTA.length} enviada /></Banda>;
   }
   if (!d.cierre || xs.length === 0) {
     const n = d.semana.reservas;
@@ -290,19 +327,17 @@ function Alta({ sesion, alta, saludo, negocio, alTerminar }: PropsInicio) {
   // En el móvil los pasos se pliegan: sale abierto el siguiente, y de uno en uno.
   const [elegido, setElegido] = useState<SeccionAlta | null | undefined>(undefined);
   const abierto = elegido === undefined ? siguiente : elegido;
-  const titular = nada ? 'Configura tu negocio en 5 pasos' : faltan === 0 ? 'Ya está todo lo que Tiqsi necesita' : faltan === 1 ? 'Te queda 1 de los 5 pasos' : `Te quedan ${faltan} de los 5 pasos`;
+  const titular = nada ? 'Configura tu negocio en 5 pasos' : faltan === 0 ? 'Envía tu configuración a revisión' : faltan === 1 ? 'Te queda 1 de los 5 pasos' : `Te quedan ${faltan} de los 5 pasos`;
   const debajo = nada
     ? 'Tiqsi los necesita para atender a tus clientas. Puedes completarlos hablando con el asistente o rellenarlos a mano en Configuración.'
     : faltan === 0
-      ? 'Envíalo a revisión. MAZZMKT repasa contigo la configuración y el contrato de protección de datos, y publica el chat en tu web.'
+      ? 'Ya has completado los 5 pasos. Ahora solo te queda enviar la información a revisión: MAZZMKT repasa contigo la configuración y el contrato de protección de datos y, por último, publica el chat en tu web.'
       : 'Sigue donde lo dejaste, hablando con el asistente o a mano en Configuración. Lo que ya has hecho está guardado.';
   const grande = '!min-h-12 !px-[22px] !text-base max-md:w-full';
   return (
     <Pantalla titulo={movil ? saludo : `${saludo}, ${sesion.negocio.nombre}`} sub={nada ? 'Vamos a preparar tu recepcionista' : 'Tu recepcionista está casi lista'}>
       <Banda etiqueta="Tu alta" titular={titular} debajo={debajo} ancha>
-        <div role="img" aria-label={`${hechas.length} de ${total} pasos hechos`} className="my-7 flex gap-1.5 max-md:my-5">
-          {SECCIONES_ALTA.map((s, i) => <span key={s} className={`h-1.5 flex-1 rounded-full ${i < hechas.length ? 'bg-blanco' : 'bg-blanco/25'}`} />)}
-        </div>
+        <div className="mb-7 max-md:mb-5"><LineaDeTiempo hechas={hechas.length} /></div>
         {faltan === 0 ? (
           <>
             <button type="button" className={`tq-boton tq-boton--sobre-negro ${grande}`} disabled={envio.ocupado} onClick={() => void envio.hacer(async () => { await api('POST', 'alta/terminar'); await alTerminar(); })}>Enviar a revisión</button>

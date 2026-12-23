@@ -117,7 +117,8 @@ pantalla.
     Cada opción dice para qué es (PC-31): una frase por opción en `MENU`, al
     lado con ratón o teclado y escrita debajo donde no hay ratón
     (`@media (hover: none)`); va con `position: fixed` porque el menú recorta.
-    **El Inicio del alta** (PC-30) ofrece el Asistente o Configuración; guardar
+    **El Inicio del alta** (PC-30) lleva una línea de tiempo (`LineaDeTiempo`:
+    completar, revisión, publicar), que sigue después de enviarlo, y ofrece el Asistente o Configuración; guardar
     a mano vuelve a pedir el estado del alta (`pedir` en `App.tsx`), porque
     puede completar un paso (PC-32: lo decide el servidor, no la pantalla).
     Los chats viven dentro del Asistente (`portal/Chats.tsx`, PC-17). Lo vacío

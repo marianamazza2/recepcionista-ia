@@ -46,6 +46,15 @@ async function abrir(opciones: BrowserContextOptions, ruta = 'inicio'): Promise<
 const foto = (p: Page, n: string) => p.screenshot({ path: join(CAPTURAS, `alta-${n}.png`), fullPage: true });
 const banda = (p: Page) => p.getByRole('region', { name: 'Tu alta' });
 const pasos = (p: Page) => p.getByRole('region', { name: 'Lo que necesitas completar en Tiqsi' });
+const camino = (p: Page) => banda(p).getByRole('list', { name: 'El camino hasta publicar' });
+/** Los puntos con check, el de ahora y el progreso de la línea de tiempo (PC-30). */
+const enElCamino = async (p: Page) => [await camino(p).getByRole('img', { name: 'Hecho', exact: true }).count(), (await camino(p).locator('[aria-current=step]').innerText()).split('\n').at(-1), await camino(p).getByRole('img', { name: /pasos hechos/ }).getAttribute('aria-label')];
+const cabe = async (p: Page, ancho: number) => {
+  await p.setViewportSize({ width: ancho, height: 900 });
+  expect(await p.evaluate('document.documentElement.scrollWidth - window.innerWidth'), `${ancho}`).toBeLessThanOrEqual(0);
+  // Los nombres de la línea ni se pisan ni se salen del recuadro.
+  expect(await p.evaluate(`(() => { const ol = document.querySelector('[aria-label="El camino hasta publicar"]'); const fin = ol.getBoundingClientRect().right; const t = [...ol.querySelectorAll('p > span')].map((e) => e.getBoundingClientRect()).filter((r) => r.width > 0); return t.length === 3 && t.every((r, i) => r.right <= (t[i + 1] ? t[i + 1].left - 4 : fin + 0.5)); })()`), `línea a ${ancho}`).toBe(true);
+};
 const alInicio = (p: Page) => p.getByRole('link', { name: 'Inicio', exact: true }).click();
 
 beforeAll(async () => {
@@ -77,6 +86,7 @@ it('se rellena entero en Configuración, los pasos se marcan solos y se envía a
   expect(await banda(p).getByRole('link', { name: 'Asistente' }).getAttribute('href')).toBe('#/nuevo/empezar');
   expect(await pasos(p).getByRole('listitem').count()).toBe(5);
   expect(await p.getByText('Y después').count()).toBe(0);
+  expect(await enElCamino(p)).toEqual([0, 'Completas los 5 pasos', '0 de 5 pasos hechos']);
   await foto(p, '1-nueva');
 
   await banda(p).getByRole('link', { name: 'Configuración' }).click();
@@ -105,7 +115,13 @@ it('se rellena entero en Configuración, los pasos se marcan solos y se envía a
   await p.locator('form.tq-reglas').getByRole('button', { name: 'Guardar' }).click();
   await guardado('reglas');
   await alInicio(p);
-  await banda(p).getByRole('heading', { name: 'Ya está todo lo que Tiqsi necesita' }).waitFor(ESPERA);
+  await banda(p).getByRole('heading', { name: 'Envía tu configuración a revisión' }).waitFor(ESPERA);
+  expect(await enElCamino(p)).toEqual([1, 'Lo envías a revisión', '5 de 5 pasos hechos']);
+  for (const ancho of [320, 390, 768, 1024]) {
+    await cabe(p, ancho);
+    if (ancho === 390) await foto(p, 'movil-completa');
+  }
+  await p.setViewportSize({ width: 1360, height: 900 });
   await foto(p, '3-completa');
 
   // Si falla, lo dice y se puede repetir.
@@ -115,6 +131,13 @@ it('se rellena entero en Configuración, los pasos se marcan solos y se envía a
   await banda(p).getByRole('button', { name: 'Enviar a revisión' }).click();
   await p.getByRole('heading', { name: 'Por tu parte está todo listo' }).waitFor(ESPERA);
   expect((await sql`select 1 from portal.alta where business_id = ${id} and terminada_at is not null and revisada_at is null`).length).toBe(1);
+  // La línea sigue a la vista después de enviarlo, con lo que falta.
+  expect(await enElCamino(p)).toEqual([2, 'Publicamos el chat en tu web', '5 de 5 pasos hechos']);
+  await foto(p, '4-enviada');
+  for (const ancho of [320, 390, 768, 1024]) {
+    await cabe(p, ancho);
+    if (ancho === 390) await foto(p, 'movil-enviada');
+  }
   await p.context().close();
 }, 60_000);
 
@@ -122,10 +145,10 @@ it('a medias cabe en todos los anchos, y en el móvil los pasos se abren de uno 
   await sql`insert into portal.alta (business_id, secciones_hechas) values (${id}, '{negocio,servicios,profesionales}') on conflict (business_id) do update set secciones_hechas = excluded.secciones_hechas`;
   const p = await abrir({ viewport: { width: 1360, height: 900 } });
   await banda(p).getByRole('heading', { name: 'Te quedan 2 de los 5 pasos' }).waitFor(ESPERA);
+  expect(await enElCamino(p)).toEqual([0, 'Completas los 5 pasos', '3 de 5 pasos hechos']);
   await foto(p, '2-medias');
   for (const width of [320, 390, 768, 1024, 1920]) {
-    await p.setViewportSize({ width, height: 900 });
-    expect(await p.evaluate('document.documentElement.scrollWidth - window.innerWidth'), `${width}`).toBeLessThanOrEqual(0);
+    await cabe(p, width);
     expect(await p.evaluate(`[...document.querySelectorAll('main a, main button')].filter((e) => { const h = e.getBoundingClientRect().height; return h > 0 && h < 43.5; }).map((e) => e.textContent)`), `${width}`).toEqual([]);
   }
   await p.context().close();
