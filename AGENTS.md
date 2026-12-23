@@ -175,7 +175,9 @@ npm run agent:eval          # escenarios con el modelo real (cuesta céntimos)
 npm run alta:eval           # el chat del alta y del portal con el modelo real (≈ 1 US$ el escenario largo)
 npm run dev                 # demo del widget (:4310 web, :4311 servidor), panel (:4312/panel/) y portal del cliente (:4312/portal/), con la API real
 npm run consumo -- --negocio estetica-aurora  # consumo del mes y % del tope
-npm run borrado             # qué texto de chat caduca (PD-13); con --si lo borra
+npm run borrado             # qué caduca (PD-13, PL-06); con --si lo borra; --programar, la tarea de cada noche en la nube (con visto bueno)
+npm run conversacion -- --conv <id> --motivo "Fallo al reservar"   # leer un chat de una clínica en la base: lo apunta y tapa sus datos (PL-09)
+npm run texto:privacidad -- --archivo …        # cargar el texto de privacidad para la web de la clínica (PL-07)
 npm run recordatorios -- --ensayo   # Fase 6: qué recordatorios saldrían ahora; sin --ensayo, una pasada; --programar, la tarea en la nube (con visto bueno)
 npm run panel:cuenta -- --email …              # crear una cuenta del panel (pide la contraseña en la Terminal)
 npm run build:widget        # genera widget/dist/widget.js
@@ -242,7 +244,12 @@ Postgres sin avisar.**
   «Tu código para el portal de Prueba Google»: una marca ajena junto a un
   código de acceso. Desde entonces, reglas en
   [`src/adapters/AGENTS.md`](src/adapters/AGENTS.md#antes-de-mandar-un-email-de-verdad).
-- Datos de salud: el RGPD está abierto (PD-11). No se añaden datos sensibles a
+- **Leer el chat de una clínica (PL-09, PL-13):** solo ante una incidencia
+  concreta que pida Mariana y con `npm run conversacion`, nunca con una consulta
+  a mano. Es una clínica todo negocio con `contrato_firmado_el`. Lo que se
+  encuentre se le cuenta a Mariana: a la clínica le contesta ella.
+- Los borradores legales (`docs/rgpd/`) no se suben: el repositorio es público.
+- Datos de salud (PL-03): no se piden ni se apuntan. No se añaden datos sensibles a
   emails, SMS, logs ni prompts más allá de lo que ya está decidido.
 
 ## 7. Estilo común
@@ -289,7 +296,7 @@ excepción:
 1. **Arquitectura:** capas, carpetas, dependencias entre módulos, interfaces
    (`BookingAdapter`, `EmailProvider`, `SmsProvider`, `runAgentTurn`), stack, cómo se guarda o
    se protege un dato.
-2. **Reglas de negocio:** una regla PD/PR/PA/PW/PI nueva o cambiada, sobre todo
+2. **Reglas de negocio:** una regla PD/PR/PA/PW/PI/PC/PB/PN/PG/PL nueva o cambiada, sobre todo
    si cambia dónde se aplica (código, base o prompt) o qué hay que testear.
 3. **Forma de trabajo:** comandos, flujo de fases, cómo se testea o se
    verifica, convenciones de código, qué se puede hacer sin preguntar.

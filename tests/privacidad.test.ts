@@ -6,6 +6,7 @@
 // cancelación), el archivo con sus datos, el registro de accesos y el tapado de
 // los chats leídos en la base. Sin coste de API.
 
+import { spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -393,6 +394,34 @@ describe('PL-09: leer un chat en la base, sin saber quién es', () => {
     expect((await portal('GET', 'privacidad')).body.accesos[0]).toMatchObject({ persona: 'MAZZMKT (consulta directa)', origen: 'base', motivo: 'Fallo al reservar' });
     for (const motivo of ['', 'María no puede reservar']) {
       await expect(leerConversacion(sql, A.businessId, conv, { origen: 'base', motivo: motivo as MotivoDeAcceso })).rejects.toThrow();
+    }
+  });
+
+  it('la skill consultar-base no enseña el chat de una clínica, ni nada que diga quién es', async () => {
+    const id = await clienta(A, 'Zulema', 'zulema@example.test');
+    const conv = await chat(A, id, 'soy Zulema', 'salud: Zulema toma Sintrom');
+    await cita(A, id, 'pasada');
+    const [n] = await sql<[{ slug: string; firma: Date | null }]>`select slug, contrato_firmado_el as firma from public.businesses where id = ${A.businessId}`;
+    const mirar = (q: string, v: string) => spawnSync('.claude/skills/consultar-base/consulta.sh', [q, v], { encoding: 'utf8', env: { ...process.env, NUBE: '' } });
+    try {
+      await sql`update public.businesses set contrato_firmado_el = '2026-12-01' where id = ${A.businessId}`;
+      for (const q of ['conversacion', 'resultados']) {
+        const r = mirar(q, `conv=${conv}`);
+        expect(r.status).toBe(3);
+        expect(r.stdout).toBe('');
+        expect(r.stderr).toContain('npm run conversacion');
+      }
+      for (const q of ['conversaciones', 'citas', 'derivaciones', 'emails', 'sms']) {
+        const r = mirar(q, `negocio=${n.slug}`);
+        expect(r.status).toBe(0);
+        expect(r.stdout).not.toMatch(/Zulema|zulema|Sintrom|@/);
+      }
+      // Un negocio de prueba (sin contrato) sigue igual.
+      await sql`update public.businesses set contrato_firmado_el = null where id = ${A.businessId}`;
+      expect(mirar('conversacion', `conv=${conv}`).stdout).toContain('soy Zulema');
+      expect(mirar('derivaciones', `negocio=${n.slug}`).stdout).toContain('Sintrom');
+    } finally {
+      await sql`update public.businesses set contrato_firmado_el = ${n.firma} where id = ${A.businessId}`;
     }
   });
 

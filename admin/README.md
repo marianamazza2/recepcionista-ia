@@ -19,7 +19,8 @@ origen que la API:
 | `#/negocios/:id/ficha` | Publicar (lo que falta, activar/pausar —el widget solo aparece activo, PI-16—, código del widget, cambiar la clave) y los bloques del cuestionario de alta: negocio, servicios, profesionales, horarios (cada día de cada profesional: como el local, no trabaja u horas propias, PI-19; "Copiar a…" entre días y el aviso de PI-18), festivos, reglas, preguntas frecuentes y el chat en su web | PI-03, PI-04, PI-05, PI-08, PI-09, PI-10, PI-12, PI-16, PI-18, PI-19 |
 | `#/negocios/:id/probar` | Conversar con el agente del negocio, también en prueba (cuesta lo mismo, descuenta del tope y queda como prueba) | PI-13, PI-15 |
 | `#/negocios/:id/conversaciones(/:cid)` | Lista (todas, derivadas, pruebas) y una conversación con sus herramientas | PI-06 |
-| `#/negocios/:id/derivaciones` | Pendientes, con enlace a la conversación y "Resuelta" | PI-07 |
+| `#/negocios/:id/derivaciones` | Pendientes (solo el motivo), con enlace a la conversación y "Resuelta" | PI-07, PL-12 |
+| `#/negocios/:id/privacidad` | Quién leyó cada conversación, y buscar, descargar o borrar a una clienta. También en el portal (`#/privacidad`) | PL-05, PL-06, PL-10 |
 | `#/negocios/:id/agenda` | Las citas del día; cargar una a mano o cancelarla | PR-04, PI-14, PW-10 |
 | `#/consumo` | El mes de todos los negocios, con las pruebas aparte y el % del tope | PI-11 |
 

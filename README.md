@@ -16,13 +16,13 @@ configuraciones. Spec completo en [`_specs/`](_specs/).
 > esquema está como está y las trampas conocidas (zonas horarias, buffers,
 > `service_role` y RLS).
 
-**Estado: Fase 7 (Google Calendar) publicada el 22/12/2026** (PR #17),
-probada con un Google inventado, con una cuenta de pruebas de Google de verdad,
-contra la base de la nube y en la web publicada (plan de pruebas: 57 de 58 OK).
-Falta repetir los emails en la web publicada: Resend pausó la cuenta el
-22/12/2026 y la reactivó el 23/12/2026. En curso: el RGPD
-(PL-01 a PL-10 decididas el 23/12/2026; spec escrito, sin construir). Ver [Google Calendar (Fase
-7)](#google-calendar-fase-7). **Fase 6 (recordatorios) cerrada el 10/12/2026.** Antes, **Fase 9**
+**Estado: Fase 7 (Google Calendar) cerrada el 23/12/2026** (PR #17, publicada
+el 22/12): probada con un Google inventado, con una cuenta de pruebas de Google de
+verdad, contra la base de la nube y en la web publicada (58 de 58 pruebas OK, con
+los emails repetidos el 23/12). Ver [Google Calendar](#google-calendar-fase-7).
+**En curso: el RGPD** (PL-01 a PL-14), construido y probado en local el
+23/12/2026; falta la nube. Ver [Protección de datos](#protección-de-datos-rgpd).
+**Fase 6 (recordatorios) cerrada el 10/12/2026.** Antes, **Fase 9**
 (portal del cliente y alta por chat) cerrada el 20/11/2026, en local y en la nube, con el portal publicado en
 https://recepcionista-ia-api.vercel.app/portal/ (solo con el enlace de
 invitación o con cuenta). Probada con los 76 casos del plan de aceptación,
@@ -85,9 +85,9 @@ reservas (Fase 1).
 
 ```
 supabase/
-├── migrations/          20 migraciones, versionadas y en orden de dependencias
+├── migrations/          31 migraciones, versionadas y en orden de dependencias
 ├── seed.sql             "Estética Aurora" (tests) y "Clínica Olea" (demo)
-└── tests/               tests SQL de aserción (12 archivos, 255 aserciones)
+└── tests/               tests SQL de aserción (21 archivos)
 scripts/
 ├── run-sql-tests.sh     runner de los tests SQL
 └── con-supabase.sh      ejecutar un comando contra la nube
@@ -114,9 +114,11 @@ src/
 ├── dev/                 npm run dev: la demo y el panel en local
 └── cli/
     ├── chat.ts          npm run chat: conversar por la Terminal
-    ├── eval.ts          npm run agent:eval: los 15 escenarios con el modelo real y el juez de tono
+    ├── eval.ts          npm run agent:eval: los 25 escenarios con el modelo real y el juez de tono
     ├── consumo.ts       npm run consumo: el informe de consumo de un negocio
-    ├── borrado.ts       npm run borrado: retención del chat y borrar a una clienta (PD-13)
+    ├── borrado.ts       npm run borrado: retención, datos de una clienta, borrarla y la tarea de cada noche (PD-13, PL-06)
+    ├── conversacion.ts  npm run conversacion: leer el chat de una clínica, apuntado y sin sus datos (PL-09, PL-14)
+    ├── texto-privacidad.ts  npm run texto:privacidad: cargar el texto para la web de la clínica (PL-07)
     ├── panel-cuenta.ts  npm run panel:cuenta: crear una cuenta del panel
     └── build-widget.ts  npm run build:widget: genera widget/dist/widget.js
 widget/                  el chat embebible (TypeScript sin dependencias)
@@ -153,6 +155,8 @@ tests/                   tests TypeScript (motor, herramientas, prompt, loop, wi
 | `20261113130000_borrado_y_avisos` | PD-13: `app.borrar_conversaciones_vencidas()` (el texto del chat caduca a los 6 meses; la conversación, la ficha, las citas y el consumo se quedan) y `app.borrar_clienta()` (derecho de supresión: su texto fuera, sus conversaciones desligadas, su ficha anónima y sus citas en pie). PI-20: `app.profesional_trabaja_algun_dia()` y `negocio_lo_que_falta()` ya no cuenta a quien no trabaja ningún día. Aplicada en local y en la nube (13/11/2026: SQL 14/14 y TypeScript 222/222 por los dos modos del pooler) |
 | `20261122120000_adjuntos_del_portal` | Fase 9b: `portal.adjuntos` (fotos y PDF del chat del portal, PC-21) y el borrado de PD-13 que también se los lleva. Aplicada en local y en la nube (22/11/2026: SQL 17/17 y TypeScript 266/266 en la nube, en los dos modos del pooler) |
 | `20261121120000_chats_del_portal` | Fase 9b: `conversations.titulo`, `oculta_at` y `continua_de` (varios chats en el portal, PC-17) y `portal.alta.secciones_hechas` (el alta por temas, PC-18). Aplicada en local y en la nube (21/11/2026: SQL 16/16 y TypeScript 261/261 en la nube; el portal publicado, probado con un negocio inventado) |
+| `20261223130000_motivos_de_acceso` | RGPD (PL-14): el motivo de leer un chat en la base, de una lista fija, y quién lo leyó, fijo. **Aplicada solo en local** (23/12/2026) |
+| `20261223120000_proteccion_de_datos` | RGPD: `businesses.contrato_firmado_el` (PL-01) y `negocio_lo_que_falta` con contrato y privacidad (PL-07); `accesos_conversacion` y `borrados_clientas`, que no se editan (RA014); `panel.textos`; `borrada_at` y `contenido_borrado_at`; `app.borrar_clienta` entera (RA013 con citas por venir, PL-10) y `app.borrado_nocturno`. **Aplicada solo en local** (23/12/2026) |
 | `20261221120000_google_calendar` | Fase 7: `google_conexiones` (el `state` del OAuth, solo su hash), `calendario_entradas` (una por cita, id fijo), `calendario_cola` (la escribe el trigger `app.encolar_calendario`, D-113), `calendario_ocupado` (PG-05) y `calendario_avisos`; estado de la conexión en `integrations`; `appointments.reprogramada_desde` y `cancelada_desde`; `businesses.google_bloquear_ocupado`; `p_duracion_min` en `slot_es_valido` y `book_appointment` (PG-10) y `RA012`. Aplicada en local (21/12/2026) y en la nube (22/12/2026: SQL 20/20 y las 326 pruebas TypeScript, repartidas entre los dos modos del pooler) |
 | `20261119120000_portal_cliente` | Fase 9: esquema `portal` (invitaciones con hash y caducidad, códigos, cuentas, sesiones y estado del alta), `staff_turnos_sueltos` (PC-06) y `conversations.alta` (PC-14); `tramos_efectivos` y `slot_es_valido` aplican los turnos sueltos. Aplicada en local y en la nube (20/11/2026: SQL 15/15 y TypeScript 256/256 por los dos modos del pooler) |
 
@@ -177,7 +181,7 @@ se pisen (`no_overlap_cliente`, y `RA006` desde `book_appointment`).
 - **FK compuestas.** Cada tabla hija declara `UNIQUE (business_id, id)`, y las
   referencias van por `(business_id, …)`. Una cita del negocio A con un
   profesional del negocio B no se puede insertar ni a propósito.
-- **RLS** activo en las 17 tablas, con política por `business_id`.
+- **RLS** activo en las 29 tablas, con política por `business_id`.
 
 El tenant del contexto lo resuelve `app.current_business_id()`: primero el GUC
 `app.business_id` (lo fija el backend con `app.set_business_id()` al abrir la
@@ -229,6 +233,8 @@ el agente no tenga que conocer Postgres:
 | `RA007` | — (panel) | Más de 20 preguntas frecuentes o de 4.000 caracteres (PI-08) | El panel lo dice con palabras |
 | `RA008` | — (panel) | Activar un negocio al que le falta lo mínimo (PI-03) | El panel dice qué falta |
 | `RA012` | `SlotTakenError` | Ocupado en el Google Calendar del negocio (PG-05, solo si lo encendió y la reserva no es a mano) | Como un hueco ocupado: ofrecer otro |
+| `RA013` | — (portal y panel) | Borrar a una clienta con citas por venir (PL-10) | El portal pregunta y las cancela antes |
+| `RA014` | — | Editar o borrar un registro de accesos o de borrados (PL-05, PL-06) | Nada: nadie puede |
 | `23514` | `StaffDoesNotProvideServiceError` | La profesional no hace ese servicio | Proponer otra profesional |
 | `23503` | `InvalidReferenceError` | Algo no es de ese negocio o está inactivo | Error de programación: log y derivar |
 | `22023` | `InvalidRangeError` | Rango de fechas inválido o de más de 31 días | Error de programación |
@@ -267,7 +273,7 @@ psql "$DATABASE_URL" -c "select c.nombre, s.nombre as profesional,
 ### Los escenarios con el modelo real
 
 ```bash
-npm run agent:eval                # los 15 escenarios y el juez de tono (≈ 0,45 US$ con Opus 5)
+npm run agent:eval                # los 25 escenarios y el juez de tono (≈ 1 US$; 1,6 repartidos en paralelo)
 npm run agent:eval -- --solo 3    # solo uno
 npm run alta:eval                 # el chat del alta y del portal con el modelo real (≈ 1 US$ el alta entera)
 npm run agent:eval -- --ver       # con la conversación entera
@@ -397,15 +403,22 @@ avisa desde el 80 %. Cuenta lo que pasa por el widget (no las pruebas por la
 Terminal); las de "Probar el chat" del panel, aparte. Lo mismo, para todos los
 negocios a la vez, en el panel → Consumo.
 
-### Borrar datos (PD-13)
+### Borrar datos (PD-13, PL-06)
+
+Lo normal es que lo haga la clínica desde su portal ([Protección de
+datos](#protección-de-datos-rgpd)). Desde la Terminal:
 
 ```bash
 npm run borrado                                                   # qué se borraría (no borra)
-npm run borrado -- --si                                           # borra el texto de chat vencido
+npm run borrado -- --si                                           # la pasada de cada noche, ahora
 npm run borrado -- --si --meses 12                                # con otra retención
 npm run borrado -- --negocio clinica-olea --clienta maria@x.com   # ensayo para una clienta
-npm run borrado -- --negocio clinica-olea --clienta maria@x.com --si
+npm run borrado -- --negocio clinica-olea --clienta maria@x.com --descargar datos.html
+npm run borrado -- --negocio clinica-olea --clienta maria@x.com --si   # con citas por venir, además --cancelar-citas
+npm run borrado -- --programar                                    # la tarea de cada noche (pg_cron): solo con visto bueno
 ```
+
+Con `RESEND_API_KEY` en `.env`, `--cancelar-citas` manda el email **de verdad**.
 
 Decidido el 13/11/2026 (PD-13): **el texto del chat caduca a los 6 meses**; la
 ficha de la clienta, sus citas y el consumo se guardan siempre. Y si una
@@ -414,9 +427,12 @@ conversaciones desligadas y su ficha anónima, con sus citas en pie para no
 agujerear la agenda del negocio. **Sin `--si` no borra nada.** El borrado es
 real; las copias de seguridad de Supabase lo conservan hasta que rotan.
 
-Todavía **no corre solo**: lo lanza Mariana desde la Terminal. Ponerlo en una
-tarea diaria (un cron de Vercel) toca lo publicado, así que espera su visto
-bueno.
+Con el RGPD caducan también, a los 6 meses, el contenido de los emails y SMS y
+el resumen de las derivaciones (queda el motivo). La fila del email se queda:
+de ella dependen no repetir recordatorios y el recuento de envíos.
+
+En la nube **todavía no corre solo**: `--programar` lo deja puesto cada noche a
+las 03:15 UTC dentro de la base, y espera el visto bueno de Mariana.
 
 ---
 
@@ -613,6 +629,27 @@ proyecto de Google (`tiqsi-518410`, en modo de prueba) son
 `http://localhost:4312/api/portal/google/vuelta` y
 `https://recepcionista-ia-api.vercel.app/api/portal/google/vuelta`.
 
+## Protección de datos (RGPD)
+
+Reglas PL-01 a PL-14. Construido en local el 23/12/2026.
+
+- **Activar** un negocio exige la fecha de firma del contrato (la pone Mariana en
+  el panel) y el enlace a su política de privacidad. Lo impide la base.
+- **Privacidad**, en el portal y en el panel: buscar a una clienta, descargar sus
+  datos o borrarla. Si tiene citas por venir avisa, las cancela con su email y
+  después la borra. Si el email no sale, no la borra todavía (PL-11).
+- **Quién leyó qué:** abrir una conversación en el panel queda apuntado, y la
+  clínica lo ve. Un año, sin poder cambiarlo. Si no se puede apuntar, no se abre.
+  La lista de derivaciones enseña solo el motivo (PL-12).
+- **Leer un chat en la base** de un negocio con contrato: `npm run conversacion
+  -- --conv <id> --motivo "Fallo al reservar"`. Lo apunta en ese registro y tapa
+  el nombre, el teléfono y el email. El motivo sale de una lista fija (PL-14).
+- **El texto para la web de la clínica** no está en el repositorio (es público):
+  se carga con `npm run texto:privacidad -- --archivo <texto.md>`. Hasta entonces
+  la ficha dice que todavía no está listo.
+
+---
+
 ## Ponerla en marcha
 
 ### Con Docker (la vía canónica)
@@ -708,6 +745,7 @@ día en que se corren; la antelación se mide contra `now()`.
 | `10_panel.sql` | Fase 4: `panel.personas` fuera de `public`, con RLS y sin política; preguntas frecuentes y su límite (RA007); conversación de prueba; derivación resuelta; lo que falta y no activar sin ello (RA008); citas a mano: sin rejilla ni antelación, pero nunca fuera de horario, en festivo, en una ausencia por horas, pisando otra cita o el margen |
 | `12_horarios_sin_solape.sql` | Solapes de tramos del local y de una profesional, INSERT y UPDATE; tramos contiguos, medianoche y aislamiento entre horarios, días y negocios |
 | `13_email_y_codigo.sql` | PA-17: email único por negocio, mismo móvil con dos emails, formato y minúsculas, sin email el teléfono sigue único; PA-16: el código solo como hash, 3 intentos, sin cruzar negocios; tipos de email; RLS |
+| `21_proteccion_de_datos.sql` | RGPD: activar sin contrato o sin privacidad y fechas imposibles; los registros no se editan ni se borran antes de un año; el motivo, solo de la lista (PL-14); 6 meses y un día frente a un día menos; no se repiten recordatorios; borrar a una clienta y **buscarla en todas las tablas** sin encontrarla; RA013; aislamiento |
 | `20_google_calendar.sql` | Fase 7: la cola (qué cambios encolan, pasadas sin entrada no, negocio sin conectar no), una sola entrada por cita y por id, la duración propia en el motor y RA012 (encendido o no, manual no), un aviso abierto por tipo y cita, y RLS en las cinco tablas |
 | `19_recordatorios.sql` | Fase 6: valores de serie y restricciones; la hora del recordatorio (PN-01: 24 h de serie, a tiempo de cancelar, nunca de noche, cambio de hora, otra zona); qué citas tocan (confirmadas, con email, sin baja PN-08, negocio con recordatorios encendidos, sin cruzar negocios); nunca dos por cita y hora; cita movida; reintentos y máximo 3 |
 | `14_borrado_y_avisos.sql` | PD-13: el texto vencido se borra y lo reciente no, la conversación y la ficha se quedan, el consumo no se toca, es idempotente; borrar a una clienta deja su ficha anónima y sus citas en pie, y una clienta de otro negocio se rechaza. PI-20: quien no trabaja ningún día no cuenta y el negocio no se activa; un tramo propio la devuelve a la cuenta |
@@ -733,11 +771,13 @@ crea una tabla nueva y se olvida de activarle RLS o de darle política.**
 | `tests/google-calendar.test.ts` | Fase 7, con el Google falso: conectar (PKCE, `state` de un solo uso y caducado (PG-19), tokens cifrados, calendario reutilizado), reservar/mover/cancelar → una entrada al día y sin la clienta, Google caído (PG-08), borrar en Google cancela con su email, borrados en masa (sí y no), mover y cambiar la duración (cabe y no cabe), título, eco y entradas nuevas, permiso retirado, calendario borrado, desconectar, PG-05 (huecos, agenda, todo el día, cita ya reservada), avisos de Google con y sin token, la tarea de 15 minutos y el aislamiento entre negocios |
 | `tests/recordatorios.test.ts` | Fase 6: el texto del recordatorio (sin «confirmar» ni tratamiento); la pasada (sale una vez y a su hora, remitente y «responder a» del negocio, enlace tapado en la base, canceladas, sin email, negocio apagado, fallidos y reintentos, cita movida); los emails en el consumo, fuera del tope (PN-10); la baja y el alta desde el enlace (PN-08); la ruta programada (503, 401, 405, idempotente); Resend con un fetch simulado (A, B con vuelta a A, errores); y lo que añadió el plan de pruebas: completadas, «no vino» y negocio pausado, email sin política ni dirección y con emojis, cancelar desde la página sin otro email, y 200 citas en 5 negocios con el proveedor cayendo a mitad (cada una recibe uno, con su negocio) |
 | `tests/consumo.test.ts` | Eventos de consumo por turno y modelo, mes natural del tope, informe y aviso del 80 % |
+| `tests/privacidad.test.ts` | RGPD: la fecha del contrato, el registro de accesos (si falla, 503 y nada a la vista), derivaciones sin resumen (PL-12), buscar, descargar y borrar a una clienta (citas por venir, email que no sale, a la vez, negocio en pausa), aislamiento y sesiones, los chats leídos en la base (tapado, motivos, la skill consultar-base) |
 | `tests/borrado.test.ts` | PD-13: el texto vencido se borra y el reciente no, la conversación y la ficha se quedan, es idempotente, RA009 con menos de un mes; borrar a una clienta (por email o teléfono) deja su ficha anónima y sus citas en pie, y RA010 si es de otro negocio. PI-20: la cuenta que pinta el ámbar del panel |
 | `tests/vercel-build.test.ts` | La publicación de Vercel: la demo apunta a `PUBLIC_API_URL`, la función (Node 22, Frankfurt, 300 s) y sus rutas, y el archivo empaquetado respondiendo de verdad (dominio permitido y no permitido, 404) |
 | `tests/admin-api.test.ts` | La API del panel con cuentas falsas: 401 en todas las rutas sin cuenta válida, entrar y renovar, alta completa y que el agente reserve, activar incompleto, desactivar un servicio con citas, preguntas frecuentes en el prompt y su límite, cambiar la clave, logo, festivos, horario (también solapes sin perder datos), normalización del teléfono del local, citas a mano (y que el agente al moverlas respeta la rejilla), probar el chat, visor, derivaciones, consumo separado, negocio pausado y aislamiento entre negocios |
 | `tests/panel-horario.test.ts` | Las cuentas de horarios del panel: qué tramos propios caen fuera del horario del local (PI-18) y "Copiar a…" entre días |
 | `tests/e2e/panel.e2e.ts` | `npm run test:e2e`: el panel en Chrome — entrar, alta mínima solo con el panel (horario copiado a los días laborables, el aviso de PI-18 al guardar un horario propio fuera del local, logo grande reducido solo), activar, reservar con su widget en la web de prueba, verlo en el visor, cita a mano en la agenda, consumo y el ámbar de PI-20 (una profesional sin ningún día) |
+| `tests/e2e/privacidad.e2e.ts` | `npm run test:e2e`: Mariana ve las derivaciones sin el resumen y abre un chat, la clínica lo ve en su portal, descarga los datos de una clienta, la borra con una cita por venir, la agenda dice «Clienta borrada», y el móvil |
 | `tests/e2e/google.e2e.ts` | `npm run test:e2e`: Google Calendar con el Google falso — conectar desde el portal (ida y vuelta), la cita en Google, PG-05 rayado en la agenda, mover la cita y la sección en el panel |
 | `tests/e2e/widget.e2e.ts` | `npm run test:e2e`: la demo en Chrome, de escribir a reservar, el email, recargar, otro navegador, cancelar por el enlace, un dominio no permitido y la conversación caducada (PW-12) |
 
@@ -792,11 +832,12 @@ tests siguen en Aurora.
 | Pendiente | Fase |
 |---|---|
 | SMS (apagado desde PW-18; los recordatorios van por email, PN-02) | si un negocio lo pide (PW-07) |
-| Que el borrado de los 6 meses corra solo y alcance a los emails enviados (PL-06) | con el RGPD |
+| Encender el borrado de cada noche en la nube (PL-06; construido) | con el RGPD, con visto bueno |
+| Avisar a la clínica por email cuando su recepcionista no puede terminar (PN-11) | su propio PR, después del RGPD |
 | Documentos del negocio y búsqueda (base de conocimiento, PB-01 a PB-09) y tope del chat del portal (PC-22) | 5: publicada y cerrada (PR #12, 9/12/2026) |
 | Recordatorios (y el proveedor de email real, PC-15) | 6: publicada y cerrada (PR #14 y #15, 10/12/2026). Resend conectado desde `avisos.mazzmkt.com`; la tarea corre en la nube cada 15 minutos |
-| Las citas en el Google Calendar del negocio (PG-01 a PG-11; la agenda sigue en Tiqsi, no es un `GoogleCalendarAdapter`) | 7: publicada (PR #17, 22/12/2026); falta repetir los emails (Resend, reactivado el 23/12/2026). Ver [Google Calendar (Fase 7)](#google-calendar-fase-7) |
-| RGPD de los datos de salud: contrato de encargado, aviso de privacidad, registro de accesos (PD-11) | en curso: PL-01 a PL-10 decididas (23/12/2026); spec en `_specs/fase-rgpd-proteccion-de-datos.md`, sin construir |
+| Las citas en el Google Calendar del negocio (PG-01 a PG-11; la agenda sigue en Tiqsi, no es un `GoogleCalendarAdapter`) | 7: publicada y cerrada (PR #17, 23/12/2026; 58 de 58 pruebas OK). Ver [Google Calendar (Fase 7)](#google-calendar-fase-7) |
+| RGPD de los datos de salud: contrato de encargado, aviso de privacidad, registro de accesos (PD-11) | construido y probado en local (23/12/2026); faltan la nube y el abogado. Ver [Protección de datos](#protección-de-datos-rgpd) |
 | WhatsApp (empresa dada de alta y verificación en Meta) | 8, después del RGPD |
 | Supabase Pro (el gratuito se pausa tras unos días sin uso) | antes del primer cliente real |
 

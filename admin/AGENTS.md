@@ -144,6 +144,13 @@ pantalla.
     cita» (día y hora, misma profesional y servicio) llama a
     `citas/:id/mover`, el mismo camino que usa Google al mover una entrada.
 
+18. **Privacidad (RGPD)**: `paginas/Privacidad.tsx`, la misma en el panel
+    (pestaña) y en el portal (`#/privacidad`). Lo que se busca va en el cuerpo
+    de la petición, nunca en la dirección. Borrar pide confirmación enseñando
+    sus citas por venir (PL-10). La fecha del contrato (PL-01) está en
+    «Publicar» y solo se edita con `ver: panel`. El texto para su web (PL-07)
+    sale de la API, no del código. «Derivaciones» enseña solo el motivo (PL-12).
+
 ## Tests
 
 `npm run test:e2e` incluye `tests/e2e/panel.e2e.ts` y

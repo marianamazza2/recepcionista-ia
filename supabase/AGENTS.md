@@ -62,7 +62,8 @@ supabase/
    desde la Terminal, desde el panel o desde una tarea programada, y es un
    **delete** de verdad, no una marca.
 10. **Errores propios con SQLSTATE `RA0NN`** (el siguiente libre: hoy
-    **RA013**; RA012 es «ocupado en Google», PG-05), con `hint`/mensaje legible. Cada código nuevo se traduce:
+    **RA015**; RA012 es «ocupado en Google», PG-05; RA013, borrar a una clienta con
+    citas por venir, PL-10; RA014, tocar un registro que no se cambia, PL-05), con `hint`/mensaje legible. Cada código nuevo se traduce:
     los del motor de reservas en `src/adapters/booking/errors.ts` (ver
     [`src/adapters/AGENTS.md`](../src/adapters/AGENTS.md)); los del panel
     (RA007 preguntas frecuentes, RA008 activar incompleto, RA011 más de 20
@@ -148,6 +149,13 @@ transacción que cambia la cita, así que ninguna escritura se olvida de
 Google; una sola entrada por cita (índices únicos de `calendario_entradas`) y
 un solo aviso abierto por tipo y cita (`calendario_avisos`). Se prueba en
 `20_google_calendar.sql`.
+
+**RGPD (test 21).** `accesos_conversacion` y `borrados_clientas` son registros:
+ni se editan ni se borran (RA014), salvo los accesos de más de un año o al irse
+su negocio. De un email o SMS se borra el **contenido**, nunca la fila
+(`contenido_borrado_at`): el índice único de los recordatorios depende de ella.
+`app.borrado_nocturno()` es lo que correrá cada noche en la nube (pg_cron,
+`npm run borrado -- --programar`), solo con el visto bueno de Mariana.
 
 ## Cómo se aplica (sin Docker)
 

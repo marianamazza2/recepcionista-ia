@@ -691,7 +691,7 @@ antes de lanzar la fase.
 | # | Tema | Propuesta de serie | ¿Ajuste por negocio? | Estado |
 |---|---|---|---|---|
 | PW-01 | Marca del widget | Solo la del negocio (nombre y color). El nombre del producto no aparece hasta que exista (PD-07) | Color | ✅ decidida 28/10/2026 |
-| PW-02 | Aviso de privacidad e IA | Línea fija antes del primer mensaje: "Chat atendido por inteligencia artificial. Al escribir aceptas nuestra política de privacidad", con enlace. La bienvenida saluda según la hora y dice "asistente virtual IA" | URL de su política de privacidad | ✅ decidida 28/10/2026; texto con la IA, 05/11/2026 |
+| PW-02 | Aviso de privacidad e IA | Línea fija antes del primer mensaje: "Chat atendido por inteligencia artificial. No cuentes aquí datos de salud. Más información en nuestra política de privacidad", con enlace (PL-03). La bienvenida saluda según la hora y dice "asistente virtual IA" | URL de su política de privacidad | ✅ decidida 28/10/2026; texto con la IA, 05/11/2026; texto de hoy, 23/12/2026 |
 | PW-03 | Cuánto dura la conversación en el navegador | Si vuelve antes de **2 h**, la retoma; después, conversación nueva | — | ✅ decidida 28/10/2026 |
 | PW-04 | Tope mensual por negocio | **100 US$/mes** de coste del agente. Al 100 %, mensaje fijo con el teléfono del local; al 80 %, aviso en el informe de consumo | Tope (de serie 100 US$) | ✅ decidida 28/10/2026 |
 | PW-05 | Límites anti-abuso | Mensajes de hasta **1.000 caracteres**; **20 mensajes por conversación y hora**; **10 conversaciones nuevas por hora** desde la misma IP | — | ✅ decidida 28/10/2026 |
@@ -754,8 +754,8 @@ en los dos sitios:
   primera respuesta. Y si le preguntan si es una persona, contesta la verdad,
   sin rodeos.
 
-**Cambia con PL-03 (✅ decidido el 23/12/2026, sin construir):** la línea fija
-pasa a ser *«Chat atendido por inteligencia artificial. No cuentes aquí datos
+**Cambió con PL-03 (✅ decidido y construido el 23/12/2026):** la línea fija
+de hoy es *«Chat atendido por inteligencia artificial. No cuentes aquí datos
 de salud. Más información en nuestra política de privacidad.»*
 
 ### PW-03 · Cuánto dura la conversación en el navegador · ✅ decidida el 28/10/2026
@@ -2834,7 +2834,10 @@ proveedores que usamos (Supabase, Vercel, Anthropic, Resend, Google) son
 **subencargados**. De ese reparto sale todo lo demás.
 
 **Decididas por Mariana el 23/12/2026** («todas ok»), tal como se propusieron.
-**Ninguna está construida:** spec en `_specs/fase-rgpd-proteccion-de-datos.md`.
+**Construidas en local el 23/12/2026** (PL-01, 03, 05, 06, 07, 09, 10, 11, 12 y
+14; las demás son contratos, papeles y forma de trabajar): spec en
+`_specs/fase-rgpd-proteccion-de-datos.md`. En la nube, cuando Mariana dé el visto
+bueno.
 Son reglas de producto, no asesoría legal: antes de la primera clínica real las
 revisa un abogado de protección de datos, y si él pide algo distinto, se cambian.
 

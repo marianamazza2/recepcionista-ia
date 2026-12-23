@@ -2,7 +2,7 @@
 ### Spec de ejecución · Recepcionista IA (Tiqsi)
 **Depende de:** `decisiones-producto.md` (**PL-01 a PL-10**, y las que toca: PD-13, PI-03, PI-06, PW-02), `src/db/AGENTS.md`, `src/api/AGENTS.md`, `supabase/AGENTS.md`, `admin/AGENTS.md`, `widget/AGENTS.md`.
 
-> **Estado (23/12/2026):** PL-01 a PL-10 decididas. Va antes de la Fase 8. Rama `rgpd`, un solo PR.
+> **Estado (23/12/2026):** PL-01 a PL-14 decididas y lo que era de programar, **construido y probado en local** (35 de 35 pruebas; PL-11, PL-12 y PL-14 salieron al construir). Falta la nube (bloque G), con el visto bueno de Mariana. Va antes de la Fase 8. Rama `rgpd`, un solo PR.
 
 ---
 

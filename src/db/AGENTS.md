@@ -15,7 +15,9 @@ Funciones pequeñas y explícitas sobre la librería `postgres`. Sin ORM, sin
 | `visor.ts` | Fase 4: lista y detalle de conversaciones con sus herramientas (PI-06), derivaciones pendientes y resolverlas (PI-07) |
 | `personas.ts` | Fase 4: quién entra al panel (`panel.personas`, PI-01) |
 | `portal.ts` | Fase 9: invitaciones (PC-02), el código que confirma el email, cuentas y sesiones del portal (PC-11) y el estado del alta (PC-03, PC-13). Todo en el esquema `portal`, no en `public`: ahí hay contraseñas y tokens |
-| `borrado.ts` | PD-13 (13/11/2026): retención del texto del chat (6 meses de serie) y borrar a una clienta que lo pide. El borrado real lo hacen dos funciones de Postgres; acá solo se llaman. `buscarClienta` por email o teléfono, para el comando `npm run borrado` |
+| `accesos.ts` | RGPD (PL-05, PL-09, PL-14): quién leyó cada conversación. `apuntarAcceso` va en la MISMA transacción que la lectura: si falla, no se enseña (`AccesoNoApuntado`). Al leer la base, el motivo sale de `MOTIVOS_DE_ACCESO` (la misma lista que en la migración) |
+| `tapar.ts` | RGPD (PL-09): tapa nombre, email y teléfono en un chat leído en la base (`npm run conversacion`) |
+| `borrado.ts` | RGPD (PL-06): buscar clientas, todos sus datos (`datosDeClienta`) y la constancia de los borrados. Para borrar a alguien con citas por venir, `src/citas/clienta.ts`. PD-13 (13/11/2026): retención del texto del chat (6 meses de serie) y borrar a una clienta que lo pide. El borrado real lo hacen dos funciones de Postgres; acá solo se llaman. `buscarClienta` por email o teléfono, para el comando `npm run borrado` |
 
 ## Reglas
 
@@ -37,6 +39,14 @@ Funciones pequeñas y explícitas sobre la librería `postgres`. Sin ORM, sin
   que conexiones, el pooler de Vercel (modo transacción) deja la conexión
   colgada. En local no se ve: lo vigila `tests/consultas-sin-parametros.test.ts`
   en todo `src/` menos `src/cli/`.
+- **Leer lo que escribió una clienta deja registro (PL-05).** Toda función
+  nueva que se lo enseñe a MAZZMKT llama a `apuntarAcceso` en su transacción.
+  Hoy: `leerConversacion` y `datosDeClienta`. Las listas no llevan texto suyo,
+  tampoco el resumen de una derivación (PL-12).
+- **Dato nuevo de una clienta = borrarlo también (PL-06).** Una columna o tabla
+  que guarde su nombre, email, teléfono o lo que cuenta se suma a
+  `app.borrar_clienta`, a `datosDeClienta` y, si caduca, a
+  `app.borrar_conversaciones_vencidas`. El test SQL 21 la busca en todas.
 - **Concurrencia en la base**, no en memoria: `on conflict do nothing` sobre
   las `UNIQUE`, advisory locks de transacción (`pg_advisory_xact_lock`).
   El servidor puede tener varias instancias (Vercel).

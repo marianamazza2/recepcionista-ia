@@ -34,8 +34,9 @@ en [`README.md`](README.md).
 10. `cache-control: no-store` por defecto (lo pone `json`). Solo la config
     pública del widget se cachea.
 11. **El aviso de IA lo pone el código** (`avisoPrivacidad` en `widget.ts`,
-    PW-02, 05/11/2026): *«Chat atendido por inteligencia artificial. Al
-    escribir aceptas nuestra política de privacidad.»*, igual para todos los
+    PW-02 con el texto de PL-03, 23/12/2026): *«Chat atendido por inteligencia
+    artificial. No cuentes aquí datos de salud. Más información en nuestra
+    política de privacidad.»*, igual para todos los
     negocios y sin ajuste para quitarlo (Reglamento europeo de IA, art. 50).
     La bienvenida de cada negocio lo repite («asistente virtual IA», PA-04),
     pero esa sí la escribe el negocio: lo que garantiza el aviso es esta línea.
