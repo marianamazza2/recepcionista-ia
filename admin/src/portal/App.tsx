@@ -190,7 +190,7 @@ function Dentro({ sesion, ruta }: { sesion: SesionPortal; ruta: string[] }) {
     );
   } else {
     const titulo = { inicio: 'Inicio', agenda: 'Agenda', privacidad: 'Privacidad' }[pantalla] ?? 'Configuración';
-    contenido = !n ? (
+    contenido = !n || (pantalla === 'inicio' && !historial && !errorHistorial) ? (
       <Pantalla titulo={titulo}>{error ? <Aviso error={error} /> : <Cargando />}</Pantalla>
     ) : (
       <ProveedorNegocio valor={apiDelPortal}>
@@ -204,7 +204,7 @@ function Dentro({ sesion, ruta }: { sesion: SesionPortal; ruta: string[] }) {
         ) : pantalla === 'privacidad' ? (
           <Pantalla titulo={titulo} volver={{ a: '#/configuracion', texto: 'Configuración' }}><Privacidad negocio={n} /></Pantalla>
         ) : (
-          <Pantalla titulo={titulo}><InicioPortal negocio={n} alta={alta} /></Pantalla>
+          <InicioPortal sesion={sesion} negocio={n} alta={alta} saludo={(historial?.saludo ?? '').split(',')[0] || 'Hola'} />
         )}
       </ProveedorNegocio>
     );

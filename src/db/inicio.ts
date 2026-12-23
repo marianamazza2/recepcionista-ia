@@ -120,7 +120,7 @@ export async function inicioDelPortal(sql: Sql, businessId: string, ahora = new 
         id: c.id,
         hora: local(c.start_at).hora,
         horaFin: local(c.end_at).hora,
-        pasada: c.end_at <= ahora,
+        pasada: c.start_at <= ahora,
         siguiente: c.id === siguiente,
         clienta: nombreDe(c),
         servicio: c.servicio,

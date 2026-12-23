@@ -110,10 +110,13 @@
 @layer components {
 .tq{font-family:var(--font-texto);color:var(--negro);font-size:15px;line-height:1.45}
 .tq :is(h1,h2,h3,p,dl,dd){margin:0}
-.tq a{color:inherit;text-underline-offset:4px}
+:where(.tq) a{color:inherit;text-decoration:underline;text-underline-offset:4px}
+:where(.tq) a:where([class*=tq-boton],[class*=tq-redondo]){text-decoration:none}
 .tq :focus-visible{outline:3px solid var(--negro);outline-offset:2px}
 .tq-sobre-negro :focus-visible{outline-color:var(--blanco)}
 .tq-boton{min-height:44px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--negro);border-radius:var(--radio-pildora);background:var(--negro);color:var(--blanco);font:500 15px/1 var(--font-texto);text-decoration:none;cursor:pointer}
+a.tq-boton{color:var(--blanco)}
+a.tq-boton--secundario,a.tq-boton--sobre-negro,a.tq-boton--texto{color:var(--negro)}
 .tq-boton:hover{background:var(--negro-suave)}
 .tq-boton--secundario{background:var(--blanco);color:var(--negro);border-color:var(--borde)}
 .tq-boton--secundario:hover{background:var(--fondo);border-color:var(--negro)}
@@ -209,8 +212,10 @@
 .tq-chat__tiqsi{max-width:560px}
 .tq-escribir{display:flex;align-items:center;gap:4px;padding:6px;border:1px solid var(--borde);border-radius:var(--radio-pildora);background:var(--blanco)}
 .tq-escribir:focus-within{border-color:var(--negro);box-shadow:0 0 0 2px var(--negro)}
-.tq-escribir input{flex:1;min-width:0;min-height:44px;border:0;outline:0!important;background:none;color:var(--negro);font:400 16px/1.4 var(--font-texto)}
+.tq-escribir :is(input,textarea){min-width:0;flex:1;min-width:0;min-height:44px;border:0;outline:0!important;background:none;color:var(--negro);font:400 16px/1.4 var(--font-texto)}
 .tq-escribir .tq-boton--texto{border-radius:50%}
+.tq-sugerencia{width:100%;min-height:84px;padding:16px 20px;display:flex;flex-direction:column;justify-content:center;gap:4px;border:0;border-radius:var(--radio-bloque);background:var(--blanco);color:var(--negro);text-align:left;font:inherit;cursor:pointer}
+@media(max-width:767px){.tq-sugerencia{min-height:0;padding:12px 16px;gap:2px}}
 .tq-datos>div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--linea)}
 .tq-datos dt{color:var(--texto-suave)}
 .tq-datos dd{font-weight:600;overflow-wrap:anywhere}

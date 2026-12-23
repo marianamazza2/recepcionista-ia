@@ -227,6 +227,12 @@ export const SEMANA: { weekday: number; nombre: string }[] = [
   { weekday: 0, nombre: 'Domingo' },
 ];
 
+/** «634 555 018»: el teléfono como se escribe, sin el prefijo si es de España. */
+export function telefonoEscrito(t: string): string {
+  const es = /^\+34(\d{3})(\d{3})(\d{3})$/.exec(t);
+  return es ? `${es[1]} ${es[2]} ${es[3]}` : t;
+}
+
 export function fechaHora(iso: string, tz?: string): string {
   return new Date(iso).toLocaleString('es-ES', { dateStyle: 'short', timeStyle: 'short', ...(tz ? { timeZone: tz } : {}) });
 }

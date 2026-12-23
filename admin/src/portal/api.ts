@@ -49,6 +49,16 @@ export interface Historial {
   email: string;
 }
 
+/** PC-24: lo que cuenta el Inicio, ya en la hora del negocio. */
+export interface InicioDia {
+  ahora: { fecha: string; hora: string };
+  cierre: { fecha: string; hora: string } | null;
+  desdeElCierre: { id: string; clienta: string; servicio: string; cita: { fecha: string; hora: string }; reservada: { fecha: string; hora: string } }[];
+  hoy: { id: string; hora: string; horaFin: string; pasada: boolean; siguiente: boolean; clienta: string; servicio: string; profesional: string; orden: number }[];
+  esperan: { id: string; nombre: string | null; telefono: string; motivo: string; cuando: { fecha: string; hora: string }; haceMin: number }[];
+  semana: { reservas: number; conLocalCerrado: number; conversaciones: number };
+}
+
 const CLAVE = 'recepcionista-portal:sesion';
 
 export function sesionGuardada(): SesionPortal | null {
@@ -142,6 +152,10 @@ export interface MensajeChat {
   texto: string;
   /** PC-21: los archivos que iban con el mensaje. */
   adjuntos?: AdjuntoChat[];
+  /** PC-03: el resumen que se enseñó con este mensaje. */
+  resumen?: Resumen | null;
+  /** Lo que se guardó justo antes de este mensaje (nombres de herramienta). */
+  guardado?: string[];
 }
 
 /** PC-21: un archivo del chat (imagen o PDF). */
@@ -182,6 +196,8 @@ export async function urlDeAdjunto(id: string): Promise<string> {
 
 /** El bloque que el chat devuelve para confirmar antes de guardar (PC-03). */
 export interface Resumen {
+  /** Los de antes del portal nuevo no lo tienen: se ven, pero sin botones. */
+  id?: string;
   seccion: string;
   titulo: string;
   lineas: { etiqueta: string; valor: string }[];
@@ -191,6 +207,7 @@ export interface Resumen {
 export interface RespuestaChat {
   respuesta: string;
   resumen: Resumen | null;
+  guardado: string[];
   altaTerminada: boolean;
   seccion: number;
   faltan: string[];
