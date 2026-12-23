@@ -1959,16 +1959,30 @@ y al cambiarla se cierran las sesiones abiertas.
 **Alternativa:** que Mariana le mande desde su panel un enlace para cambiarla. Es menos trabajo, pero
 depende de que ella esté disponible.
 
-### PC-33 · El acceso al portal con la cara de Tiqsi · ⚠️ por confirmar
+### PC-35 · El primer acceso, paso a paso · ⚠️ por confirmar
+
+**Lo que dijo Mariana (23/12/2026):** la primera vez se entra siempre con un enlace personal. El email
+ya lo ha puesto ella, sale **autocompletado**, y la persona elige su contraseña.
+**Cómo queda** (concreta PC-02): Mariana escribe el email en su panel y se genera el enlace, que también
+se manda por email → al abrirlo sale el email puesto y **no se puede cambiar**, y llega un código de seis
+cifras a ese correo → escribe el código, elige su contraseña y entra. Después, siempre email y contraseña.
+- Hoy el email sale medio tapado («a*****@ejemplo.es») dentro de una frase; pasa a verse entero.
+- Se añade «Enviar otro código»: hoy hay que volver a abrir el enlace.
+
+**Por decidir: si se mantiene el código.** *Ejemplo:* Mariana pasa el enlace por WhatsApp y Aurora lo
+reenvía a un grupo. **Propuesta:** mantenerlo; sin él, cualquiera del grupo podría crear la cuenta y ver
+la agenda. **Alternativa:** quitarlo; hay un paso menos, pero el enlace vale como una llave.
+
+### PC-33 · El acceso al portal con la cara de Tiqsi · ✅ diseño elegido 23/12/2026 · falta construirlo
 
 **Problema (Mariana, 23/12/2026).** La pantalla para entrar es una tarjeta sola en una página vacía:
 no se ve que es Tiqsi. *Ejemplo:* Clínica Brisa abre el enlace por primera vez y no reconoce la marca.
-**Propuesta (1 · La recepción):** a la izquierda, un panel negro con la mascota y «Mientras tú atiendes,
+**Regla (Mariana eligió «1 · La recepción», 23/12/2026):** a la izquierda, un panel negro con la mascota y «Mientras tú atiendes,
 Tiqsi da las citas»; a la derecha, el formulario. En el móvil, lo negro va arriba. Vale igual para
 crear la cuenta con el enlace, el error y la sesión caducada.
-**Alternativas:** 2 · El mostrador (todo negro, con el timbre apoyado en la tarjeta) y 3 · En claro
+**Descartadas:** 2 · El mostrador (todo negro, con el timbre apoyado en la tarjeta) y 3 · En claro
 (sin tarjeta, con la marca arriba).
-**En las tres:** un botón para ver la contraseña. No cambia quién puede entrar ni cómo (PC-02).
+**Además:** un botón para ver la contraseña. No cambia quién puede entrar ni cómo (PC-02).
 **Diseño:** `https://claude.ai/artifact/2PpxE4suezSMki8ms9PXBK`, páginas «Acceso 1», «Acceso 2» y «Acceso 3».
 
 ### PC-32 · El alta también se puede hacer a mano · ✅ decidida 23/12/2026 · construida en local el 23/12/2026
