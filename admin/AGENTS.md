@@ -146,7 +146,9 @@ pantalla.
     puede completar un paso (PC-32: lo decide el servidor, no la pantalla).
     «Completar» abre el Asistente en ese paso (`#/nuevo/:paso`), que pregunta
     las casillas de esa sección (PC-36, guion en `src/alta/prompt.ts`).
-    Los chats viven dentro del Asistente (`portal/Chats.tsx`, PC-17). Lo vacío
+    Los chats cuelgan de «Asistente» en el menú (PC-25): la flecha y «Nuevo chat» son
+    `ConChats` (`Marco.tsx`) y la lista, `portal/Chats.tsx`. Es la misma en el móvil; quien
+    cambia de pantalla es `navegar`, que allí también cierra el menú. Lo vacío
     ofrece «Pídeselo al Asistente», que abre `#/nuevo/:pedido`; en las secciones
     compartidas sale solo si el contexto trae `pedirAlAgente` (el panel no lo
     pone). El resumen para confirmar lo dibuja `portal/Chat.tsx` con los datos
@@ -216,7 +218,7 @@ pantalla.
     cuándo salen y dónde se colocan; puro, con `tests/guia.test.ts`) y
     `src/portal/CartelGuia.tsx` (el cartel). Señala por `data-guia` (el marco
     del portal) o por el `id` de una tarjeta de Configuración: si cambiás uno
-    de esos, cambialo también en `guia.ts`. Son 4 y 5; los dos
+    de esos, cambialo también en `guia.ts`. Son 5 y 5; los dos
     empiezan en Inicio y siguen el orden del menú (la primera vez, `App.tsx` abre Inicio). Lo visto se guarda en la cuenta
     (`POST /api/portal/guia`), nunca en el navegador.
 20. **En el portal solo se mueve `main`**; la página entera, nunca: así la barra

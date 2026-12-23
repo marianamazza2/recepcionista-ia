@@ -31,8 +31,8 @@ describe('qué recorrido sale solo', () => {
 describe('los carteles', () => {
   it('empiezan en Inicio y siguen el orden del menú; el de entrada acaba en el alta', () => {
     const rutas = (r: 'entrada' | 'portal', terminada = false) => pasosDe(r, { terminada, hechas: [] }).map((x) => x.ruta);
-    expect(rutas('entrada')).toEqual(['inicio', 'inicio', 'inicio', 'asistente']);
-    expect(rutas('entrada', true)).toEqual(['inicio', 'inicio', 'asistente']);
+    expect(rutas('entrada')).toEqual(['inicio', 'inicio', 'agenda', 'asistente', 'configuracion']);
+    expect(rutas('entrada', true)).toEqual(['inicio', 'agenda', 'asistente', 'configuracion']);
     expect(rutas('portal', true)).toEqual(['inicio', 'agenda', 'configuracion', 'configuracion', 'configuracion']);
     expect(finalDe('entrada', NUEVA)).toEqual({ boton: 'Empezar el alta', pedido: 'empezar' });
     expect(finalDe('entrada', { terminada: false, hechas: ['negocio'] })).toEqual({ boton: 'Seguir con el alta', pedido: 'seguir' });

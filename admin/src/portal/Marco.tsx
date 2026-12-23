@@ -7,6 +7,10 @@
 //     guía otra vez y cerrar sesión) se abre pinchando el nombre del negocio.
 //     Cada opción dice para qué es (PC-31): al lado con el ratón o el teclado;
 //     sin ratón (tableta y móvil), escrito debajo del nombre.
+//   · De «Asistente» cuelgan los chats (PC-25), como en ChatGPT: una flecha los
+//     abre y los cierra, si hay alguno, y a la derecha está «Nuevo chat». En el
+//     Asistente salen abiertos; lo que se elija con la flecha se recuerda en
+//     este navegador.
 //   · En el móvil, una sola fila arriba: el título, los botones de la pantalla
 //     y la hamburguesa, siempre la última. Se esconde al bajar y vuelve al
 //     subir. El menú se abre a pantalla completa, con la cuenta abajo, y se
@@ -23,7 +27,8 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode,
 import { createPortal } from 'react-dom';
 
 import { salir, type SesionPortal } from './api';
-import { Icono, Mascota, useMovil, type NombreIcono } from '../ui';
+import { ListaChats, type PropsChats } from './Chats';
+import { Icono, ir, Mascota, useMovil, type NombreIcono } from '../ui';
 
 export type Seccion = 'inicio' | 'agenda' | 'asistente' | 'configuracion';
 
@@ -65,6 +70,7 @@ function Marca() {
 interface PropsMarco {
   sesion: SesionPortal;
   seccion: Seccion;
+  chats: PropsChats;
   verGuia: () => void;
   /** El Asistente lleva su propio desplazamiento: la página no se mueve. */
   quieta?: boolean;
@@ -73,11 +79,12 @@ interface PropsMarco {
   children: ReactNode;
 }
 
-export function Marco({ sesion, seccion, verGuia, quieta, conGuia, children }: PropsMarco) {
+export function Marco({ sesion, seccion, chats, verGuia, quieta, conGuia, children }: PropsMarco) {
   const movil = useMovil();
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [escondida, setEscondida] = useState(false);
   const zona = useRef<HTMLElement>(null);
+  const desplegable = useChatsAbiertos(seccion === 'asistente');
   useAltoVisible();
 
   // La fila de arriba se va al bajar y vuelve al subir (solo en el móvil).
@@ -115,7 +122,10 @@ export function Marco({ sesion, seccion, verGuia, quieta, conGuia, children }: P
         <aside aria-label="Menú" data-guia="menu" className="tq-menu tq-sobre-negro hidden shrink-0 overflow-y-auto md:flex">
           <Marca />
           <nav aria-label="Principal">
-            {MENU.map((opcion) => <Opcion key={opcion[0]} opcion={opcion} actual={opcion[0] === seccion} callada={conGuia ?? false} />)}
+            {MENU.map((opcion) => {
+              const enlace = <Opcion key={opcion[0]} opcion={opcion} actual={opcion[0] === seccion} callada={conGuia ?? false} />;
+              return opcion[0] === 'asistente' ? <ConChats key={opcion[0]} {...chats} {...desplegable} navegar={ir} callada={conGuia ?? false}>{enlace}</ConChats> : enlace;
+            })}
           </nav>
           <Cuenta sesion={sesion} verGuia={verGuia} />
         </aside>
@@ -123,8 +133,89 @@ export function Marco({ sesion, seccion, verGuia, quieta, conGuia, children }: P
           {children}
         </main>
       </div>
-      {menuAbierto ? <MenuMovil sesion={sesion} seccion={seccion} verGuia={verGuia} /> : null}
+      {menuAbierto ? <MenuMovil sesion={sesion} seccion={seccion} chats={{ ...chats, ...desplegable }} verGuia={verGuia} /> : null}
     </Contexto.Provider>
+  );
+}
+
+/** Si la lista de chats está abierta: en el Asistente, sí; fuera, no. Lo que se elija con la flecha manda y se recuerda. */
+const CLAVE_CHATS = 'recepcionista-portal:chats-abiertos';
+interface Desplegable {
+  abiertos: boolean;
+  alternar: () => void;
+}
+function useChatsAbiertos(enAsistente: boolean): Desplegable {
+  const [elegido, setElegido] = useState<string | null>(() => {
+    try {
+      return window.localStorage.getItem(CLAVE_CHATS);
+    } catch {
+      return null;
+    }
+  });
+  const abiertos = elegido === null ? enAsistente : elegido === 'si';
+  const alternar = () => {
+    const v = abiertos ? 'no' : 'si';
+    setElegido(v);
+    try {
+      window.localStorage.setItem(CLAVE_CHATS, v);
+    } catch {
+      // Sin permiso para guardar, vale para esta visita.
+    }
+  };
+  return { abiertos, alternar };
+}
+
+/** Lo que aguanta abierta la ayuda de «Asistente» mientras el ratón cruza sus botones (ms). */
+const AL_CRUZAR = 200;
+
+/** La fila de «Asistente»: su enlace, la flecha, «Nuevo chat» y, debajo, los chats (PC-25). */
+function ConChats({ children, abiertos, alternar, navegar, callada, ...p }: PropsChats & Desplegable & { navegar: (a: string) => void; callada?: boolean; children: ReactNode }) {
+  const [sitio, setSitio] = useState<{ left: number; top: number } | null>(null);
+  const hay = p.chats.length > 0;
+  // Con el ratón espera un poco: quien solo cruza el icono va a leer la ayuda de «Asistente».
+  const espera = useRef(0);
+  useEffect(() => () => window.clearTimeout(espera.current), []);
+  const quitar = () => {
+    window.clearTimeout(espera.current);
+    setSitio(null);
+  };
+  const etiquetar = (boton: HTMLElement) => {
+    const r = boton.getBoundingClientRect();
+    setSitio({ left: r.right, top: r.top + r.height / 2 });
+  };
+  return (
+    <>
+      <div className="tq-asistente">
+        {children}
+        {hay ? (
+          <button type="button" aria-label="Tus chats" aria-expanded={abiertos} aria-controls={abiertos ? 'tus-chats' : undefined} className="tq-asistente__flecha" onClick={alternar}><Icono n="adelante" tam={16} /></button>
+        ) : null}
+        <button
+          type="button"
+          aria-label="Nuevo chat"
+          className="tq-asistente__nuevo"
+          onMouseEnter={(e) => {
+            const boton = e.currentTarget;
+            espera.current = window.setTimeout(() => etiquetar(boton), AL_CRUZAR + 50);
+          }}
+          onMouseLeave={quitar}
+          onFocus={(e) => e.currentTarget.matches(':focus-visible') && etiquetar(e.currentTarget)}
+          onBlur={quitar}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape' && sitio) setSitio(null);
+          }}
+          onClick={() => {
+            quitar();
+            p.nuevoChat();
+            navegar('asistente');
+          }}
+        >
+          <Icono n="nuevo" />
+        </button>
+        {sitio && !callada ? <div aria-hidden="true" className="tq-ayuda tq-ayuda--corta" style={sitio}><p>Nuevo chat</p></div> : null}
+      </div>
+      {hay && abiertos ? <ListaChats {...p} navegar={navegar} /> : null}
+    </>
   );
 }
 
@@ -137,11 +228,24 @@ export function Marco({ sesion, seccion, verGuia, quieta, conGuia, children }: P
 function Opcion({ opcion: [clave, texto, ayuda], actual, callada }: { opcion: (typeof MENU)[number]; actual: boolean; callada: boolean }) {
   const enlace = useRef<HTMLAnchorElement>(null);
   const [sitio, setSitio] = useState<{ left: number; top: number } | null>(null);
+  const espera = useRef(0);
+  useEffect(() => () => window.clearTimeout(espera.current), []);
   const abrir = () => {
-    const r = enlace.current!.getBoundingClientRect();
+    window.clearTimeout(espera.current);
+    // En la fila de «Asistente», al lado del menú y no encima de sus botones.
+    const r = (enlace.current!.closest('.tq-asistente') ?? enlace.current!).getBoundingClientRect();
     setSitio({ left: r.right, top: r.top + r.height / 2 });
   };
-  const cerrar = () => setSitio(null);
+  const cerrar = () => {
+    window.clearTimeout(espera.current);
+    setSitio(null);
+  };
+  // Los botones de «Asistente» están entre el enlace y su ayuda: cruzarlos no la cierra.
+  const alSalir = (e: React.MouseEvent) => {
+    const a = e.relatedTarget;
+    if (a instanceof Element && a.closest('.tq-asistente button')) espera.current = window.setTimeout(cerrar, AL_CRUZAR);
+    else cerrar();
+  };
   const abierta = sitio !== null && !callada;
   useEffect(() => {
     if (!abierta) return;
@@ -152,7 +256,7 @@ function Opcion({ opcion: [clave, texto, ayuda], actual, callada }: { opcion: (t
     return () => document.removeEventListener('keydown', tecla);
   }, [abierta]);
   return (
-    <div onMouseEnter={abrir} onMouseLeave={cerrar}>
+    <div onMouseEnter={abrir} onMouseLeave={alSalir}>
       <a ref={enlace} href={`#/${clave}`} aria-current={actual ? 'page' : undefined} aria-describedby={`ayuda-${clave}`} onFocus={(e) => e.currentTarget.matches(':focus-visible') && abrir()} onBlur={cerrar} onClick={cerrar}>
         <Icono n={clave as NombreIcono} />
         <span>{texto}<small aria-hidden="true">{ayuda}</small></span>
@@ -229,9 +333,15 @@ export function useCerrarFuera(abierto: boolean, caja: RefObject<HTMLElement | n
 }
 
 /** El menú del móvil, a pantalla completa. Detrás, la página queda inerte. */
-function MenuMovil({ sesion, seccion, verGuia }: { sesion: SesionPortal; seccion: Seccion; verGuia: () => void }) {
+function MenuMovil({ sesion, seccion, chats, verGuia }: { sesion: SesionPortal; seccion: Seccion; chats: PropsChats & Desplegable; verGuia: () => void }) {
   const cruz = useRef<HTMLButtonElement>(null);
   const cerrar = () => window.history.back();
+  // El paso del menú se cambia por la pantalla nueva: volver lleva a donde se estaba.
+  const navegar = (a: string) => {
+    const igual = window.location.hash === `#/${a}`;
+    window.location.replace(`#/${a}`);
+    if (igual) cerrarSinVolver();
+  };
   useEffect(() => {
     const app = document.getElementById('app');
     if (app) app.inert = true;
@@ -254,23 +364,24 @@ function MenuMovil({ sesion, seccion, verGuia }: { sesion: SesionPortal; seccion
         <button ref={cruz} type="button" aria-label="Cerrar el menú" className="tq-redondo" onClick={cerrar}><Icono n="cerrar" tam={24} /></button>
       </div>
       <nav aria-label="Principal">
-        {MENU.map(([clave, texto, ayuda]) => (
+        {MENU.map(([clave, texto, ayuda]) => {
+          const enlace = (
           <a
             key={clave}
             href={`#/${clave}`}
             aria-current={clave === seccion ? 'page' : undefined}
             aria-describedby={`ayuda-movil-${clave}`}
             onClick={(e) => {
-              // El paso del menú se cambia por la pantalla nueva: volver lleva a donde se estaba.
               e.preventDefault();
-              window.location.replace(`#/${clave}`);
-              if (clave === seccion) cerrarSinVolver();
+              navegar(clave);
             }}
           >
             <Icono n={clave as NombreIcono} tam={24} />
             <span>{texto}<small id={`ayuda-movil-${clave}`} aria-hidden="true">{ayuda}</small></span>
           </a>
-        ))}
+          );
+          return clave === 'asistente' ? <ConChats key={clave} {...chats} navegar={navegar}>{enlace}</ConChats> : enlace;
+        })}
       </nav>
       <div className="mt-auto flex flex-col border-t border-negro-suave pt-4">
         <div className="px-4 pb-2 text-sm text-texto-suave-sobre-negro">

@@ -200,7 +200,7 @@ const ICONOS = {
   cerrar: <path d="M5 5l10 10M15 5 5 15" />,
   mas: <path d="M10 4v12M4 10h12" />,
   buscar: <><circle cx="8.8" cy="8.8" r="5.2" /><path d="M12.8 12.8 16.5 16.5" /></>,
-  historial: <><circle cx="10" cy="10" r="7" /><path d="M10 6v4l2.6 1.8" /></>,
+  nuevo: <><path d="M9.5 4H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-3.5" /><path d="M14.6 3.4a1.5 1.5 0 0 1 2.1 2.1l-6.1 6.1-2.8.7.7-2.8z" /></>,
   enviar: <path d="M10 16V4M5 9l5-5 5 5" />,
   adelante: <path d="M7.5 4.5 13 10l-5.5 5.5" />,
   atras: <path d="M12.5 4.5 7 10l5.5 5.5" />,

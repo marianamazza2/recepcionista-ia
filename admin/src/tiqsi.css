@@ -214,6 +214,45 @@ a.tq-boton--contorno{color:var(--blanco);border-color:var(--blanco)}
 .tq-menu-abierto nav small{display:block;margin-top:4px;font:400 15px/1.4 var(--font-texto);letter-spacing:0;color:var(--texto-suave-sobre-negro)}
 .tq-menu-abierto nav a{display:flex;align-items:flex-start;gap:16px;min-height:60px;padding:14px 16px;border-radius:var(--radio-bloque);font:600 22px/1.2 var(--font-titulo);letter-spacing:-0.025em;color:var(--blanco);text-decoration:none}
 .tq-menu-abierto nav a[aria-current=page]{background:var(--blanco);color:var(--negro)}
+/* «Asistente» con sus chats (PC-25): el enlace ocupa toda la fila; la flecha y «Nuevo chat» van encima. Sin ratón, los dos a la derecha y la frase de ayuda debajo. */
+.tq-asistente{position:relative;display:flex;align-items:center;border-radius:var(--radio-campo);color:var(--texto-sobre-negro)}
+@media(hover:hover){.tq-asistente:hover{background:var(--negro-suave);color:var(--blanco)}.tq-chats__fila:hover{background:var(--negro-suave)}}
+.tq-asistente:has(a[aria-current=page]){background:var(--blanco);color:var(--negro)}
+.tq-menu nav .tq-asistente a{padding-right:4px;background:none}
+.tq-menu nav .tq-asistente a::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.tq-asistente button{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;flex:none;height:44px;padding:0;border:0;border-radius:var(--radio-campo);background:none;color:inherit;cursor:pointer}
+.tq-asistente button:focus-visible{outline-offset:-3px}
+.tq-asistente:has(a[aria-current=page]) button:focus-visible{outline-color:var(--negro)}
+.tq-asistente__flecha{width:32px}
+.tq-asistente__flecha[aria-expanded=true] svg{transform:rotate(90deg)}
+.tq-asistente__nuevo{width:44px;margin-left:auto}
+.tq-ayuda--corta{width:auto;white-space:nowrap}
+.tq-ayuda--corta p{padding:9px 14px}
+.tq-chats{display:flex;flex-direction:column;flex:none;max-height:max(140px,calc(var(--alto) - 480px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--texto-suave) transparent}
+.tq-chats ul{margin:0;padding:0;list-style:none}
+.tq-chats__fila{position:relative;display:flex;align-items:center;border-radius:var(--radio-campo)}
+nav .tq-chats .tq-chats__fila a{display:flex;flex:1;align-items:center;min-width:0;min-height:40px;padding:0 12px;border-radius:var(--radio-campo);font:400 15px/1.3 var(--font-texto);letter-spacing:0;color:var(--texto-sobre-negro)}
+.tq-chats__fila a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+nav .tq-chats .tq-chats__fila a[aria-current=page]{background:var(--negro-suave);color:var(--blanco);font-weight:600}
+.tq-chats a:focus-visible,.tq-chats button:focus-visible{outline-offset:-3px}
+.tq-chats .tq-chats__buscar input:focus-visible{outline:none}
+.tq-chats__buscar:focus-within{box-shadow:inset 0 0 0 2px var(--blanco);border-radius:var(--radio-campo)}
+.tq-chats__buscar input::-webkit-search-cancel-button{filter:grayscale(1) brightness(2);cursor:pointer}
+.tq-chats__fila>.tq-redondo{width:36px;height:40px}
+@media(hover:hover){.tq-chats__fila>.tq-redondo{position:absolute;right:0;opacity:0;border-radius:var(--radio-campo);background:var(--negro-suave)}.tq-chats__fila:hover>.tq-redondo,.tq-chats__fila>.tq-redondo:focus-visible,.tq-chats__fila>.tq-redondo[aria-expanded=true]{opacity:1}}
+.tq-chats__buscar{position:sticky;top:0;z-index:1;display:flex;flex:none;align-items:center;gap:8px;min-height:40px;padding:0 12px;background:var(--negro);color:var(--texto-suave-sobre-negro)}
+.tq-chats__buscar input{flex:1;min-width:0;height:36px;padding:0;border:0;background:none;color:var(--blanco);font:400 15px/1 var(--font-texto)}
+.tq-chats__buscar input::placeholder{color:var(--texto-suave-sobre-negro);opacity:1}
+.tq-menu-abierto .tq-asistente{align-items:flex-start;border-radius:var(--radio-bloque)}
+.tq-menu-abierto .tq-asistente>a{flex:1}
+.tq-menu-abierto .tq-asistente button,.tq-menu-abierto .tq-chats__fila>.tq-redondo{width:44px;height:44px}
+.tq-menu-abierto .tq-asistente button{position:absolute;top:8px;right:8px}
+.tq-menu-abierto .tq-asistente .tq-asistente__flecha{right:56px}
+.tq-menu-abierto .tq-asistente small{margin-top:14px}
+.tq-menu-abierto .tq-chats{max-height:264px;padding-left:8px}
+nav .tq-chats input,.tq-menu-abierto nav .tq-chats .tq-chats__fila a{font-size:16px}
+.tq-menu-abierto nav .tq-chats .tq-chats__fila a{min-height:44px}
+@media(hover:none){.tq-ayuda--corta{display:none}.tq-chats{max-height:max(140px,calc(var(--alto) - 720px))}.tq-menu nav .tq-asistente a{flex:1;padding-right:12px}.tq-menu .tq-asistente button{position:absolute;top:0;right:0;width:44px}.tq-menu .tq-asistente .tq-asistente__flecha{right:44px}.tq-menu .tq-asistente small{margin-top:12px}}
 .tq-seccion{background:var(--blanco);border-radius:var(--radio-tarjeta);padding:0 var(--esp-20)}
 .tq-seccion h2{margin:0}
 .tq-seccion h2 button{width:100%;min-height:76px;padding:14px 0;border:0;background:transparent;color:var(--negro);text-align:left;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:16px}

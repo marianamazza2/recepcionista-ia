@@ -2312,7 +2312,7 @@ selector de PC-19 y el sitio del historial de PC-17:
 - El chat del portal se llama **«Asistente»**, nunca «Agente».
 - **Al entrar:** durante el alta, el Asistente (la primera vez, el Inicio, donde empieza la guía: PC-23); con el alta
   terminada, el Inicio.
-- **Los chats** (historial, búsqueda y «Nuevo chat») viven dentro del Asistente.
+- **Los chats** (historial, búsqueda y «Nuevo chat») cuelgan de «Asistente» en el menú: ver abajo.
 - **La cuenta** (email, ver la guía otra vez, cerrar sesión) se abre pinchando el nombre
   del negocio, abajo a la izquierda. Desaparecen el círculo y «Ajustes», que no abría
   nada.
@@ -2323,6 +2323,20 @@ selector de PC-19 y el sitio del historial de PC-17:
 - **En el móvil, la cuenta** (email, guía, cerrar sesión) va abajo en el menú, como en el
   ordenador.
 - **Privacidad** está dentro de Configuración.
+
+**Los chats, dentro del menú negro · ✅ pedido por Mariana el 23/12/2026** («tenemos que aplicar lo mismo que hace
+ChatGPT»; construido en local ese día). Cambia el sitio que tenían en PC-17:
+- **Problema.** En el Asistente había dos columnas seguidas, el menú y la lista de chats. *Ejemplo:* con dos chats, Aurora
+  tenía una columna casi vacía al lado de la conversación.
+- **Regla.** La columna desaparece y el chat ocupa ese ancho. Junto a «Asistente», una flecha abre y cierra la lista, solo si
+  ya hay chats; salen debajo, sin iconos. A la derecha de esa fila, el icono de chat nuevo, con la etiqueta «Nuevo chat».
+- **Detalles de construcción** (Mariana los puede cambiar):
+  - Pulsar «Asistente» lo abre; la flecha solo abre y cierra. En el Asistente la lista sale abierta y fuera, cerrada; si se
+    cambia con la flecha, ese navegador lo recuerda.
+  - El icono de chat nuevo se ve siempre, no solo al pasar el ratón.
+  - El más reciente arriba, sin «Hoy» ni «Esta semana». Si no caben, la lista se desplaza sola.
+  - Buscar por el título sale desde seis chats. Renombrar y borrar siguen en «…».
+  - En el móvil, lo mismo dentro del menú. Se quita el reloj de arriba; el icono de chat nuevo se queda también ahí.
 
 **En el móvil, hamburguesa y no barra abajo** (Mariana, 23/12/2026: «como es una web y no una
 app, le quitará espacio al alto»):
@@ -2465,6 +2479,10 @@ comienza en el menú desde asistente en vez desde el inicio»; construido en loc
   los tres de Configuración.
 - **Dónde deja:** saltarla o terminarla deja en la pantalla que se estaba viendo; «Empezar el alta» abre la
   conversación. Recargar a mitad la vuelve a empezar, en Inicio.
+- **Pasa por todo el menú** (Mariana, 23/12/2026: «no entiendo por qué de inicio pasa a asistente en vez de pasar por agenda
+  y no pasa por la configuración»; construido en local). La de entrada son ahora **5**: Inicio · los cinco pasos · Agenda ·
+  Asistente · Configuración, donde termina con «Empezar el alta». Cada cartel abre su pantalla, y se quita el que señalaba el
+  menú. La del final no cambia: no repite el Asistente porque se viene de él.
 - **Tiqsi** no va dibujada en el cartel: ya sale en el recuadro negro que señala (PC-29, una por pantalla).
 - **Las demás veces no cambia PC-25:** durante el alta se entra por el Asistente.
 

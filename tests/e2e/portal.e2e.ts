@@ -474,17 +474,11 @@ describe('de la invitación a la primera cita', () => {
     await expect.poll(() => portal.getByRole('button', { name: 'Cerrar sesión' }).count(), ESPERA).toBe(0);
     expect(portal.url()).toBe(aqui);
     expect(await portal.getByRole('link', { name: 'Asistente', exact: true }).getAttribute('aria-current')).toBe('page');
-    // PC-17: la lupa busca por el título, sin mirar mayúsculas ni tildes.
+    // PC-25: los chats, en el menú, debajo de «Asistente» (entero, en menu-chats.e2e.ts).
     const chats = portal.getByRole('region', { name: 'Tus chats' });
     expect(await chats.locator('li').count()).toBe(2);
-    await chats.getByRole('button', { name: 'Buscar en tus chats' }).click();
-    await chats.getByLabel('Buscar por el título').fill('límpiezá');
-    await expect.poll(() => chats.locator('li').count(), ESPERA).toBe(1);
-    await portal.screenshot({ path: join(CAPTURAS, '12d-portal-buscar-escrito.png') });
     await chats.getByRole('link', { name: /limpieza facial/i }).click();
     expect(portal.url()).toMatch(/#\/chat\/[0-9a-f-]+$/);
-    await chats.getByLabel('Buscar por el título').press('Escape');
-    await expect.poll(() => chats.locator('li').count(), ESPERA).toBe(2);
 
     // El agente de las clientas lo sabe ya: su configuración y su prompt.
     const config = await loadBusinessConfig(sql, { id: negocioId! });
@@ -529,16 +523,13 @@ describe('de la invitación a la primera cita', () => {
     }
     await menu.getByRole('link', { name: 'Asistente' }).click();
     await expect.poll(() => menu.count(), ESPERA).toBe(0);
-    // En el Asistente, la caja abajo del todo y los chats en el reloj.
+    // En el Asistente, la caja abajo del todo y los chats dentro del menú (PC-25).
     const caja = (await movil.getByLabel('Escribe tu mensaje').boundingBox())!;
     expect(caja.y).toBeGreaterThan(844 - 140);
-    await movil.getByRole('button', { name: 'Tus chats' }).click();
+    await movil.getByRole('button', { name: 'Abrir el menú' }).click();
     const chats = movil.getByRole('region', { name: 'Tus chats' });
     await expect.poll(() => chats.locator('li').count(), ESPERA).toBe(2);
     await movil.screenshot({ path: join(CAPTURAS, 'movil-1c-chats.png') });
-    await chats.getByLabel('Buscar por el título').fill('zzz');
-    await expect.poll(() => chats.getByText('Ningún chat con «zzz».').isVisible(), ESPERA).toBe(true);
-    await chats.getByLabel('Buscar por el título').fill('LIMPIEZA');
     await chats.getByRole('link', { name: /limpieza facial/i }).click();
     await expect.poll(() => chats.count(), ESPERA).toBe(0);
     expect(movil.url()).toMatch(/#\/chat\/[0-9a-f-]+$/);

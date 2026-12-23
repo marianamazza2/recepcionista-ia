@@ -2,8 +2,8 @@
 // El portal del cliente: sesión y rutas (Fase 9 · 9.4; portal nuevo · N.2)
 // =============================================================================
 // Un solo menú (PC-25, reemplaza a «Agente | Portal»): Inicio, Agenda,
-// Asistente y Configuración. El marco está en Marco.tsx; los chats, en
-// Chats.tsx. Al entrar: el Asistente durante el alta y el Inicio después.
+// Asistente y Configuración. El marco está en Marco.tsx; los chats, que
+// cuelgan de «Asistente» en el menú, en Chats.tsx. Al entrar: el Asistente durante el alta y el Inicio después.
 //
 //   · La primera vez, una guía de carteles (PC-23; guia.ts y CartelGuia.tsx),
 //     que se repite desde la cuenta. Qué señala: los `data-guia` del portal.
@@ -28,7 +28,6 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 
 import { api, alCambiarSesion, guardarSesion, sesionGuardada, type Historial, type SesionPortal } from './api';
 import { Chat } from './Chat';
-import { ColumnaChats, TarjetaChats } from './Chats';
 import { Configuracion } from './Configuracion';
 import { CrearCuenta, Entrar, Recuperar } from './Entrar';
 import { Guia } from './CartelGuia';
@@ -85,7 +84,6 @@ function Dentro({ sesion, ruta }: { sesion: SesionPortal; ruta: string[] }) {
   const seccion = SECCION[pantalla]!;
   const enAsistente = seccion === 'asistente';
   const movil = useMovil();
-  const [chatsAbiertos, setChatsAbiertos] = useState(false);
   const alEntrar = useRef<{ entradaVista: boolean; terminada: boolean } | null>(null);
   const [guia, setGuia] = useState<Recorrido | null>(null);
   /** Lo visto en esta visita: aunque falle la API, no vuelve a salir hasta la próxima. */
@@ -106,7 +104,6 @@ function Dentro({ sesion, ruta }: { sesion: SesionPortal; ruta: string[] }) {
     void cargarHistorial();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  useEffect(() => setChatsAbiertos(false), [ruta.join('/')]);
   // La dirección dice siempre dónde se está, para que volver y recargar funcionen.
   useEffect(() => {
     if (ruta[0] !== pantalla) window.location.replace(`#/${pantalla}`);
@@ -134,8 +131,6 @@ function Dentro({ sesion, ruta }: { sesion: SesionPortal; ruta: string[] }) {
   const nuevoChat = () => {
     recienCreado.current = null;
     setVez((v) => v + 1);
-    setChatsAbiertos(false);
-    ir('asistente');
   };
 
   // La configuración y la agenda son las del panel, contra /api/portal/negocio/… (PC-05).
@@ -173,19 +168,12 @@ function Dentro({ sesion, ruta }: { sesion: SesionPortal; ruta: string[] }) {
   if (enAsistente) {
     contenido = (
       <div className="flex h-full max-md:flex-col">
-        <ColumnaChats chats={historial?.chats ?? []} chatId={chatId} nuevoChat={nuevoChat} recargar={() => void cargarHistorial()} />
         {movil ? (
           <Cabecera
             titulo="Asistente"
-            acciones={
-              <>
-                <button type="button" aria-label="Tus chats" aria-expanded={chatsAbiertos} className="tq-redondo" onClick={() => setChatsAbiertos((c) => !c)}><Icono n="historial" tam={22} /></button>
-                <button type="button" aria-label="Nuevo chat" className="tq-redondo" onClick={nuevoChat}><Icono n="mas" tam={24} /></button>
-              </>
-            }
+            acciones={<button type="button" aria-label="Nuevo chat" className="tq-redondo" onClick={() => { nuevoChat(); ir('asistente'); }}><Icono n="nuevo" tam={22} /></button>}
           />
-        ) : null}
-        {movil && chatsAbiertos ? <TarjetaChats chats={historial?.chats ?? []} chatId={chatId} nuevoChat={nuevoChat} recargar={() => void cargarHistorial()} cerrar={() => setChatsAbiertos(false)} /> : null}
+        ) : <h1 className="sr-only">Asistente</h1>}
         <div className="min-h-0 min-w-0 flex-1">
           {!historial ? (
             <div className="p-6">{errorHistorial ? <Aviso error={errorHistorial} /> : <Cargando />}</div>
@@ -227,7 +215,7 @@ function Dentro({ sesion, ruta }: { sesion: SesionPortal; ruta: string[] }) {
   }
 
   return (
-    <Marco sesion={sesion} seccion={seccion} verGuia={() => setGuia(alta.terminada ? 'portal' : 'entrada')} quieta={enAsistente} conGuia={guia !== null}>
+    <Marco sesion={sesion} seccion={seccion} chats={{ chats: historial?.chats ?? [], chatId, nuevoChat, recargar: () => void cargarHistorial() }} verGuia={() => setGuia(alta.terminada ? 'portal' : 'entrada')} quieta={enAsistente} conGuia={guia !== null}>
       {contenido}
       {guia ? <Guia key={guia} recorrido={guia} alta={alta} cerrar={cerrarGuia} /> : null}
     </Marco>

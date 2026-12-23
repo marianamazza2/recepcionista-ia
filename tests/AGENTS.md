@@ -15,6 +15,7 @@ tests/
 ├── e2e/panel.e2e.ts        el panel en Google Chrome: alta, activar, reservar, visor, agenda
 ├── e2e/portal.e2e.ts       el portal del cliente: invitación, alta por chat, agenda, documentos
 ├── e2e/privacidad.e2e.ts   RGPD: accesos, derivaciones sin resumen, descargar y borrar a una clienta, en el panel y el portal
+├── e2e/menu-chats.e2e.ts   los chats dentro del menú del portal (PC-25)
 ├── e2e/guia.e2e.ts         la guía de la primera vez (PC-23); los demás e2e del portal la saltan o entran con ella vista
 ├── e2e/aceptacion.e2e.ts   el portal nuevo a prueba: cada ajuste contra la base, todos los anchos, teclado, contraste, API caída
 ├── e2e/acceso.e2e.ts       entrar al portal, crear la cuenta con el enlace y la contraseña olvidada (PC-33 a PC-35)

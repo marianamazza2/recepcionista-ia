@@ -245,6 +245,9 @@ it('la ayuda del menú: con el ratón, con el teclado, con Esc y, en una tableta
   await p.keyboard.press('Tab');
   expect(await ayuda.innerText()).toContain('Tus clientas no lo ven.');
   expect(await asistente.getAttribute('aria-describedby')).toBe('ayuda-asistente');
+  // Entre medias está «Nuevo chat» (PC-25), con su propia etiqueta.
+  await p.keyboard.press('Tab');
+  expect(await ayuda.count()).toBe(0);
   await p.keyboard.press('Tab');
   expect(await ayuda.innerText()).toContain('revisarlo o cambiarlo a mano');
   // Con la guía abierta no sale.
