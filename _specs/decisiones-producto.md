@@ -1505,7 +1505,7 @@ escribe el spec de la fase, ella lo aprueba y entonces se construye.
 | PC-24 | El Inicio del portal | Con el alta terminada, el Inicio cuenta **qué ha hecho Tiqsi**: lo reservado desde el último cierre, las citas de hoy, quién espera una llamada y la semana en tres cifras. Durante el alta, los pasos que faltan | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
 | PC-25 | Un solo menú | Desaparece «Agente \| Portal». Menú fijo: **Inicio, Agenda, Asistente y Configuración**. Durante el alta se entra por el Asistente; después, por el Inicio | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
 | PC-26 | Configuración en cuatro grupos | Las 13 secciones seguidas pasan a **Tu negocio, Equipo y horarios, Lo que sabe Tiqsi, y Web y conexiones**, cada grupo en su pantalla. No se quita ningún ajuste | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
-| PC-27 | Cómo se ve la Agenda | Un color por persona; el detalle de la cita y «Nueva cita» se abren en una **ventana sobre el calendario**, como en Google Calendar. La cita se **mueve arrastrándola** y se alarga o se acorta desde su borde de abajo; al pincharla se editan su día y sus horas. En el móvil, igual | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
+| PC-27 | Cómo se ve la Agenda | Un color por persona; el detalle de la cita y «Nueva cita» se abren en una **ventana sobre el calendario**, como en Google Calendar. La cita se **mueve arrastrándola** y se alarga o se acorta desde su borde de abajo; al pincharla se editan su día y sus horas. Los **nombres de arriba filtran**: una persona o varias. En el móvil, igual | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
 | PC-28 | El aspecto de Tiqsi | **«El negro es Tiqsi; el color es tu agenda.»** Blanco y negro de MAZZMKT; color solo para las personas del equipo y para avisar de algo. **Igual para todos los clientes:** solo personalizan el chat de su web | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
 | PC-29 | La mascota de Tiqsi | Un **timbre de recepción con pantalla de robot**, en blanco y negro. Es el logo del menú y sustituye al molinillo en el portal. Como personaje, como mucho una por pantalla. No sale en la web de las clínicas | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
 | PC-30 | El Inicio del alta, más claro | El recuadro negro dice qué hay que hacer («Configura tu negocio en 5 pasos») y ofrece **dos caminos: con el asistente o a mano**. Debajo, una sola tarjeta: cada paso, qué hay que completar y su botón | Mariana, sobre el diseño A | ✅ 23/12/2026 |
@@ -2196,6 +2196,14 @@ termina. Cambiar cuándo empieza la mueve entera, con lo que dura. Se ve ya en s
 hasta «Guardar cambios», que avisa de que a la clienta le llega un email. Si se cierra sin guardar, pregunta. La
 profesional y el servicio no se cambian ahí (PR-05). *Ejemplo:* Berta pide pasar de las 10 a las 12 y Aurora, desde el
 móvil, pincha su cita y pone las 12:00.
+
+✅ **Los nombres de arriba filtran** (Mariana, 23/12/2026: «si se hace click en uno de ellos, o dos o los que sean»;
+construido en local ese día), en el día, en la semana y en el móvil. Se tocan los nombres que se quieran ver; tocar uno
+otra vez lo quita, y «Todas» vuelve a enseñar a todo el equipo. En su color, lo que se ve; en blanco, lo que no.
+*Ejemplo:* Aurora toca «Marta» y «Lucía» en la semana y desaparecen las citas de Inés; arriba lee «14 de 22 citas».
+- Lo elegido sigue al cambiar de día o de vista. Al volver a entrar en la Agenda, sale todo el equipo.
+- En la semana, el gris de fuera de horario es el de quien se ve.
+- Si se apunta una cita a alguien que no está elegido, se añade al filtro para que la cita nueva no quede escondida.
 
 Las reglas de siempre no cambian: nada fuera de horario, en festivo ni encima de otra cita
 (PI-14), y lo decide la base.

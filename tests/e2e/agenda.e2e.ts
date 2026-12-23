@@ -5,6 +5,7 @@
 // calendario no se achica, la cita se ve ya en su sitio mientras se escribe y,
 // al guardarla, la ventana se cierra y la cita queda en el calendario. Lo
 // escrito no se pierde sin preguntar. Lo mismo para ver una cita, y el móvil.
+// Los nombres filtran: uno o varios, en el día, la semana y el móvil.
 // Y mover una cita arrastrándola, o cambiar lo que dura desde su borde de abajo.
 // Negocio inventado, en 2030, y modelo simulado: sin coste.
 // =============================================================================
@@ -131,6 +132,70 @@ it('se abre al lado del hueco, el calendario no se achica y, al guardar, la cita
   await p.context().close();
   expect(errores).toEqual([]);
 });
+
+it('los nombres filtran, de uno en uno o varios, en el día, la semana y el móvil', async () => {
+  const staff = await sql<{ id: string; nombre: string }[]>`select id, nombre from public.staff where business_id = ${n.businessId}`;
+  for (const [nombre, h] of [['Lucía', '12:00'], ['Inés', '13:00']] as const) {
+    await sql`insert into public.appointments (business_id, staff_id, service_id, customer_id, start_at, end_at) values (${n.businessId}, ${staff.find((x) => x.nombre === nombre)!.id}, ${n.serviceId}, ${n.customerId}, ${localToUtc(DIA, h, 'Europe/Madrid')}, ${localToUtc(DIA, h.replace(':00', ':45'), 'Europe/Madrid')})`;
+  }
+  for (const ancho of [1360, 390]) {
+    const p = await abrir(ancho, 844);
+    const filtro = p.getByRole('group', { name: 'De quién' });
+    const tocar = (x: string) => filtro.getByRole('button', { name: x, exact: true }).click();
+    const seVen = async (...horas: string[]) => {
+      await expect.poll(async () => (await p.locator('.tq-bloque:not([data-borrador])').evaluateAll((xs) => xs.map((x) => x.getAttribute('aria-label')!.slice(0, 5)))).sort(), ESPERA).toEqual(horas);
+    };
+    const pulsados = () => filtro.locator('[aria-pressed=true]').allInnerTexts();
+    const comprobar = async () => {
+      await seVen('10:00', '12:00', '13:00');
+      expect(await pulsados()).toEqual(['Todas']);
+      await tocar('Lucía');
+      await seVen('12:00');
+      expect(await p.getByText('1 de 3 citas').filter({ visible: true }).count()).toBe(1);
+      await tocar('Inés');
+      await seVen('12:00', '13:00');
+      expect(await pulsados()).toEqual(['Lucía', 'Inés']);
+      expect(await p.evaluate(`[...document.querySelectorAll('[aria-label="De quién"] button')].every((b) => b.getBoundingClientRect().height >= 43.5)`)).toBe(true);
+    };
+    await comprobar();
+    expect(await p.locator('[data-persona]').count()).toBe(2);
+    await foto(p, `filtro-dia-${ancho}`);
+    if (ancho === 1360) {
+      // El filtro sigue al pasar a la semana.
+      await p.getByRole('button', { name: 'Semana', exact: true }).click();
+      await seVen('12:00', '13:00');
+      await foto(p, 'filtro-semana');
+      await tocar('Todas');
+      await comprobar();
+      await p.getByRole('button', { name: 'Día', exact: true }).click();
+      await seVen('12:00', '13:00');
+      // Apuntar con alguien que no está elegido: su columna sale, y la cita no queda escondida.
+      await pinchar(p, 'Lucía', '09:00', '09:00');
+      await ventana(p).getByLabel('Hora').fill('16:00');
+      await ventana(p).locator('select').nth(1).selectOption({ label: 'Única' });
+      await expect.poll(() => borrador(p).count(), ESPERA).toBe(1);
+      await ventana(p).getByLabel('Nombre de la clienta').fill('Berta Soler');
+      // Con algo escrito, filtrar pregunta antes.
+      await tocar('Inés');
+      await ventana(p).getByRole('button', { name: 'Seguir con ella' }).click();
+      await ventana(p).getByLabel('Teléfono').fill('+34611222334');
+      await ventana(p).getByLabel('Email, para su confirmación').fill('berta2@example.com');
+      await ventana(p).getByRole('button', { name: 'Guardar cita' }).click();
+      await p.getByRole('button', { name: /^16:00 Berta Soler.*Única/ }).waitFor(ESPERA);
+      // Con las tres elegidas ya es todo el equipo.
+      await seVen('10:00', '12:00', '13:00', '16:00');
+      await sql`delete from public.appointments where business_id = ${n.businessId} and start_at = ${localToUtc(DIA, '16:00', 'Europe/Madrid')}`;
+    } else {
+      // Quitar los dos vuelve a enseñar a todas.
+      await tocar('Lucía');
+      await tocar('Inés');
+      await seVen('10:00', '12:00', '13:00');
+      expect(await p.evaluate('document.documentElement.scrollWidth - window.innerWidth')).toBeLessThanOrEqual(0);
+    }
+    await p.context().close();
+  }
+  expect(errores).toEqual([]);
+}, 60_000);
 
 it('cabe entera en cualquier columna, hora y tamaño de ventana', async () => {
   for (const [w, h] of [[1920, 1000], [1360, 760], [1280, 700]] as const) {

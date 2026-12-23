@@ -115,7 +115,9 @@ pantalla.
     mueve y cambia de duración arrastrándola (`arrastre.ts`): solo dice dónde se soltó;
     `Confirmar` pregunta y llama a `citas/:id/mover` con `duracionMin`. Nunca se guarda
     sin ese sí: sale un email. En la semana, pinchar una cita lleva a su día. Al
-    pincharla se editan su día y sus horas (`Detalle`), por la misma ruta. En el móvil es
+    pincharla se editan su día y sus horas (`Detalle`), por la misma ruta. Los
+    nombres de arriba filtran por persona (`Filtro`, varias a la vez) en las tres vistas;
+    las cuentas salen de `seVe`. En el móvil es
     la misma rejilla (`Dia movil`) y se coge con el dedo, manteniendo pulsado.
 11. **El portal tiene un solo menú** (PC-25, `portal/Marco.tsx`): Inicio,
     Agenda, Asistente y Configuración; la cuenta, en el nombre del negocio. En
