@@ -38,6 +38,7 @@
   --color-borde: #8a8a88;
   --color-velo: rgb(10 10 10 / .55);
   --color-peligro: #a11212;
+  --color-peligro-suave: #fdeceb;
   --color-activo: #4ade80;
   --color-persona-azul: #dfe7ff;
   --color-persona-azul-tinta: #2743a6;
@@ -279,6 +280,11 @@ html[data-arrastrando=estirar] *{cursor:ns-resize!important}
 .tq-panel__hora{padding:16px 18px;border-radius:var(--radio-bloque)}
 .tq-aviso{display:flex;align-items:center;gap:8px;font-weight:600}
 .tq-aviso--error{color:var(--peligro)}
+.tq-importante{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border-radius:var(--radio-bloque);background:var(--color-peligro-suave);color:var(--negro);font:400 15px/1.4 var(--font-texto)}
+.tq-importante>svg{margin-top:1px;color:var(--peligro)}
+.tq-importante b{display:block;margin-bottom:2px;color:var(--peligro);font-weight:700;font-size:13px;letter-spacing:.06em}
+.tq-mas-info{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;border:0;border-top:1px solid var(--linea);background:none;color:var(--negro);font:500 15px/1.4 var(--font-texto);text-align:left;cursor:pointer}
+.tq-mas-info:hover{text-decoration:underline;text-underline-offset:4px}
 .tq-hundido{padding:16px;border-radius:var(--radio-bloque);background:var(--fondo)}
 
 /* Los títulos, con el nombre de su estilo en el design system. */

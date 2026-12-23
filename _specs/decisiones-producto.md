@@ -2170,6 +2170,14 @@ hasta «Guardar cambios», que avisa de que a la clienta le llega un email. Si s
 profesional y el servicio no se cambian ahí (PR-05). *Ejemplo:* Berta pide pasar de las 10 a las 12 y Aurora, desde el
 móvil, pincha su cita y pone las 12:00.
 
+✅ **El aviso a la clienta, destacado** (Mariana, 23/12/2026: «que diga IMPORTANTE con rojo»). Al mover una cita, cambiar lo
+que dura, editarla o cancelarla, antes de confirmar sale un recuadro en rojo suave: «IMPORTANTE. Paula recibirá un email
+con el cambio». Si no tiene email: «tendrás que avisarle tú».
+
+✅ **La ficha de la cita, más limpia** (Mariana, 23/12/2026). A la vista, lo que se toca: el nombre, el servicio, el día y las
+horas, «Llamar» y «Cancelar cita». El teléfono, el email y quién la reservó van plegados en «Ver más información». Las
+notas y el estado (completada, no se presentó) siguen a la vista si los hay: plegados, nadie los leería a tiempo.
+
 Las reglas de siempre no cambian: nada fuera de horario, en festivo ni encima de otra cita
 (PI-14), y lo decide la base.
 
