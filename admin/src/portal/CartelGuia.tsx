@@ -17,7 +17,7 @@ import { createPortal } from 'react-dom';
 
 import { ANCHO_ORDENADOR, colocar, finalDe, pasosDe, type Recorrido, type Rect } from './guia';
 import type { Pedido } from './pedir';
-import { ir, Mascota } from '../ui';
+import { ir } from '../ui';
 
 /** El aire entre lo señalado y el borde oscuro. */
 const AIRE = 6;
@@ -133,8 +133,6 @@ export function Guia({
     <div className="tq fixed inset-0 z-[60]" onKeyDown={alTeclear} onMouseDown={(e) => { if (!cartel.current?.contains(e.target as Node)) e.preventDefault(); }}>
       <div aria-hidden="true" className={foco ? 'tq-guia-luz' : 'tq-velo'} style={foco ?? undefined} />
       <div ref={cartel} role="dialog" aria-modal="true" aria-labelledby="guia-titulo" aria-describedby="guia-texto" className="tq-guia absolute !w-[min(380px,calc(100vw-2rem))]" style={sitio ?? { left: 16, top: 16, visibility: 'hidden' }}>
-        {/* PC-29: la mascota sale solo en el primer cartel de la primera vez. */}
-        {recorrido === 'entrada' && i === 0 ? <Mascota tam={56} /> : null}
         <h2 id="guia-titulo" ref={titulo} tabIndex={-1} aria-describedby="guia-texto" className="tq-titulo-tarjeta !outline-none">{paso.titulo}</h2>
         <p id="guia-texto">{paso.texto}</p>
         <div role="img" aria-label={`${i + 1} de ${pasos.length}`} className="tq-guia__pasos">{pasos.map((x, j) => <i key={x.titulo} className={j <= i ? 'si' : ''} />)}</div>

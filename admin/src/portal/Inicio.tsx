@@ -48,7 +48,7 @@ export function InicioPortal(p: PropsInicio) {
 function Banda({ etiqueta, encima, titular, debajo, ancha, noche, children }: { etiqueta: string; ancha?: boolean; encima?: string; titular: string; debajo?: string; noche?: boolean; children?: ReactNode }) {
   const movil = useMovil();
   return (
-    <section aria-label={etiqueta} className="tq-banda tq-sobre-negro">
+    <section aria-label={etiqueta} data-guia="banda" className="tq-banda tq-sobre-negro">
       <div className={`flex justify-between gap-6 ${noche ? 'items-center' : 'items-start'}`}>
         <div>
           {encima ? <p className="!mb-2.5 text-texto-sobre-negro">{encima}</p> : null}

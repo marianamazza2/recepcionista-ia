@@ -3,6 +3,8 @@
 **Depende de:** `decisiones-producto.md` (**PC-23**; toca PC-17, PC-18 y PC-19), `admin/AGENTS.md`, `src/api/AGENTS.md`, `supabase/AGENTS.md`.
 
 > **Estado (23/12/2026):** decidida por Mariana. Va en la rama del rediseño, con un solo PR. El aspecto de los carteles es **provisional**: toma el del diseño que está haciendo Mariana cuando ella lo pase.
+>
+> **Cambio posterior:** los dos recorridos empiezan en Inicio y son 4 y 5 carteles. El orden que vale es el de **PC-23** en `decisiones-producto.md`.
 
 ## OBJETIVO
 

@@ -104,33 +104,37 @@ afterAll(async () => {
 });
 
 describe('la guía de la primera vez (PC-23)', () => {
-  it('entrada: cerrar a mitad la repite; entera, atrás y adelante, acaba en «Empezar el alta»', async () => {
+  it('entrada: empieza en Inicio; cerrar a mitad la repite; entera, atrás y adelante, acaba en «Empezar el alta»', async () => {
     const c = await cuentaNueva('test-guia-entrada');
     const p = await entrar(c);
+    // Ni un momento en el Asistente: el primer sitio que se abre ya es Inicio.
+    const marcada = () => p.locator('nav[aria-label="Principal"] [aria-current="page"]').first().innerText();
     await cartel(p, 'Hola, soy Tiqsi').waitFor(ESPERA);
-    await bienPuesto(p, '[data-guia="caja"]');
+    expect(p.url()).toMatch(/#\/inicio$/);
+    expect(await marcada()).toContain('Inicio');
+    await p.locator('[data-guia="banda"]').waitFor(ESPERA);
+    await bienPuesto(p, '[data-guia="banda"]');
+    expect(await p.getByRole('dialog').locator('.tq-mascota').count(), 'Tiqsi ya sale en el recuadro').toBe(0);
     await p.screenshot({ path: join(CAPTURAS, 'guia-pc-1.png') });
-    await siguiente(p);
-    await cartel(p, '¿Por dónde empezar?').waitFor(ESPERA);
+    for (const [i, titulo, objetivo, donde] of [[2, 'Son cinco pasos', 'alta', 'Inicio'], [3, 'Todo está en el menú', 'menu', 'Inicio'], [4, 'Y aquí hablamos', 'caja', 'Asistente']] as const) {
+      await siguiente(p);
+      await cartel(p, titulo).waitFor(ESPERA);
+      await p.locator(`[data-guia="${objetivo}"]:visible`).waitFor(ESPERA);
+      await bienPuesto(p, `[data-guia="${objetivo}"]`);
+      expect(await marcada()).toContain(donde);
+      await p.screenshot({ path: join(CAPTURAS, `guia-pc-${i}.png`) });
+    }
     expect(await vista(c)).toEqual({ e: false, p: false });
 
+    // Recargar a mitad, en el Asistente: vuelve a empezar, en Inicio.
     await p.reload();
     await cartel(p, 'Hola, soy Tiqsi').waitFor(ESPERA);
-    await siguiente(p);
-    await bienPuesto(p, '[data-guia="sugerencias"]');
-    await p.screenshot({ path: join(CAPTURAS, 'guia-pc-2.png') });
-    await siguiente(p);
-    await cartel(p, 'Todo está en el menú').waitFor(ESPERA);
-    await bienPuesto(p, '[data-guia="menu"]');
-    await p.screenshot({ path: join(CAPTURAS, 'guia-pc-3.png') });
-    await siguiente(p);
-    await cartel(p, 'Lo que falta').waitFor(ESPERA);
-    await p.locator('[data-guia="alta"]').waitFor(ESPERA);
-    await bienPuesto(p, '[data-guia="alta"]', !!p.viewportSize() && p.viewportSize()!.width < 768);
-    await p.screenshot({ path: join(CAPTURAS, 'guia-pc-4.png') });
+    await expect.poll(() => p.url(), ESPERA).toMatch(/#\/inicio$/);
+    for (let i = 0; i < 3; i++) await siguiente(p);
+    await cartel(p, 'Y aquí hablamos').waitFor(ESPERA);
     await p.getByRole('button', { name: 'Atrás' }).click();
     await cartel(p, 'Todo está en el menú').waitFor(ESPERA);
-    await p.locator('[data-guia="menu"]').waitFor(ESPERA);
+    await expect.poll(() => p.url(), ESPERA).toMatch(/#\/inicio$/);
     await siguiente(p);
     await p.getByRole('dialog').getByRole('button', { name: 'Empezar el alta' }).click();
     await p.getByText('Dime de qué sector es tu negocio.').waitFor(ESPERA);
@@ -149,25 +153,34 @@ describe('la guía de la primera vez (PC-23)', () => {
     }
     await p.getByRole('button', { name: 'Siguiente' }).focus();
     await p.keyboard.press('Enter');
-    await cartel(p, '¿Por dónde empezar?').waitFor(ESPERA);
+    await cartel(p, 'Son cinco pasos').waitFor(ESPERA);
     expect(await enCartel()).toBe(true);
     await p.keyboard.press('Escape');
     await expect.poll(() => p.getByRole('dialog').count(), ESPERA).toBe(0);
     await expect.poll(() => vista(c), ESPERA).toEqual({ e: true, p: false });
-    // El portal vuelve a responder.
-    await p.getByLabel('Escribe tu mensaje').fill('hola');
+    // Se queda en Inicio, y el portal vuelve a responder. Recargar no la repite ni lo mueve de ahí.
+    expect(p.url()).toMatch(/#\/inicio$/);
+    await p.reload();
+    await p.getByRole('link', { name: 'Completar Tu negocio' }).waitFor(ESPERA);
+    await p.waitForTimeout(600);
+    expect(await p.getByRole('dialog').count()).toBe(0);
+    expect(p.url()).toMatch(/#\/inicio$/);
 
     const otro = await entrar(c);
     await otro.waitForTimeout(600);
     expect(await otro.getByRole('dialog').count()).toBe(0);
-    // Se repite desde la cuenta: con el alta a medias, la del Asistente.
+    // Ya vista, durante el alta se entra por el Asistente (PC-25).
+    expect(otro.url()).toMatch(/#\/asistente$/);
+    // Se repite desde la cuenta: con el alta a medias, la de entrada, y otra vez desde Inicio.
     await otro.getByRole('button', { name: /^Tu cuenta/ }).click();
     await otro.getByRole('button', { name: 'Ver la guía otra vez' }).click();
     await cartel(otro, 'Hola, soy Tiqsi').waitFor(ESPERA);
+    await expect.poll(() => otro.url(), ESPERA).toMatch(/#\/inicio$/);
   });
 
-  it('portal: con el alta terminada salen los 4, en ordenador y en móvil', async () => {
+  it('portal: con el alta terminada salen los 5, desde Inicio, en ordenador y en móvil', async () => {
     const PASOS = [
+      ['Tu día, en Inicio', '[data-guia="banda"]'],
       ['Tu agenda', '[data-guia="agenda"]'],
       ['Festivos y ausencias', '[data-guia="config-equipo"]'],
       ['Lo que sé de tu negocio', '[data-guia="config-sabe"]'],
@@ -181,19 +194,19 @@ describe('la guía de la primera vez (PC-23)', () => {
       const p = await entrar(c, tamano);
       for (const [i, [titulo, objetivo]] of PASOS.entries()) {
         await cartel(p, titulo).waitFor(ESPERA);
-        expect(await p.getByRole('dialog').getByRole('img', { name: `${i + 1} de 4` }).count()).toBe(1);
+        expect(await p.getByRole('dialog').getByRole('img', { name: `${i + 1} de 5` }).count()).toBe(1);
         await p.locator(objetivo).waitFor(ESPERA);
         await bienPuesto(p, objetivo, objetivo.includes('agenda'));
         // Al buscar la sección se mueve el contenido, no la página (en el móvil, la fila de arriba se esconde al bajar: PC-25).
         if (nombre === 'pc') expect((await p.locator('[data-guia="menu"]:visible').boundingBox())!.y, titulo).toBeGreaterThanOrEqual(0);
         await p.screenshot({ path: join(CAPTURAS, `guia-portal-${nombre}-${i + 1}.png`) });
-        if (i < 3) await siguiente(p);
+        if (i < 4) await siguiente(p);
       }
       await p.getByRole('button', { name: 'Terminar' }).click();
       await expect.poll(() => vista(c), ESPERA).toEqual({ e: true, p: true });
       await p.getByRole('button', { name: nombre === 'pc' ? /^Tu cuenta/ : 'Abrir el menú' }).click();
       await p.getByRole('button', { name: 'Ver la guía otra vez' }).click();
-      await cartel(p, 'Tu agenda').waitFor(ESPERA);
+      await cartel(p, 'Tu día, en Inicio').waitFor(ESPERA);
     }
   });
 
@@ -201,17 +214,20 @@ describe('la guía de la primera vez (PC-23)', () => {
     const c = await cuentaNueva('test-guia-movil');
     const p = await entrar(c, MOVIL);
     await p.route('**/api/portal/guia', (r) => r.abort());
-    for (const [i, [titulo, objetivo]] of ([['Hola, soy Tiqsi', '[data-guia="caja"]'], ['¿Por dónde empezar?', '[data-guia="sugerencias"]'], ['Todo está en el menú', '[data-guia="menu"]']] as const).entries()) {
+    for (const [i, [titulo, objetivo]] of ([['Hola, soy Tiqsi', '[data-guia="banda"]'], ['Son cinco pasos', '[data-guia="alta"]'], ['Todo está en el menú', '[data-guia="menu"]']] as const).entries()) {
       await cartel(p, titulo).waitFor(ESPERA);
-      await bienPuesto(p, objetivo);
+      await p.locator(objetivo).filter({ visible: true }).first().waitFor(ESPERA);
+      // La lista de pasos no cabe entera con el cartel: se ve su principio.
+      await bienPuesto(p, objetivo, objetivo !== '[data-guia="menu"]');
       // Pegado a lo que señala, no suelto en medio.
       const [c1, o1] = [(await p.getByRole('dialog').boundingBox())!, (await p.locator(objetivo).filter({ visible: true }).first().boundingBox())!];
-      expect(Math.min(Math.abs(c1.y - (o1.y + o1.height)), Math.abs(o1.y - (c1.y + c1.height))), titulo).toBeLessThan(30);
+      if (objetivo.includes('menu')) expect(Math.min(Math.abs(c1.y - (o1.y + o1.height)), Math.abs(o1.y - (c1.y + c1.height))), titulo).toBeLessThan(30);
       await p.screenshot({ path: join(CAPTURAS, `guia-movil-${i + 1}.png`) });
       await siguiente(p);
     }
-    await cartel(p, 'Lo que falta').waitFor(ESPERA);
-    await bienPuesto(p, '[data-guia="alta"]', !!p.viewportSize() && p.viewportSize()!.width < 768);
+    await cartel(p, 'Y aquí hablamos').waitFor(ESPERA);
+    await p.locator('[data-guia="caja"]').waitFor(ESPERA);
+    await bienPuesto(p, '[data-guia="caja"]');
     await p.screenshot({ path: join(CAPTURAS, 'guia-movil-4.png') });
     await p.getByRole('button', { name: 'Saltar' }).click();
     await expect.poll(() => p.getByRole('dialog').count(), ESPERA).toBe(0);

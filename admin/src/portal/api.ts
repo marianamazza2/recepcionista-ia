@@ -19,6 +19,8 @@ export interface SesionPortal {
   email: string;
   negocio: { id: string; nombre: string; estado: 'activo' | 'pausado' | 'trial' };
   alta: EstadoAlta;
+  /** PC-23: qué guía había visto al entrar. Falta en las sesiones de antes. */
+  guia?: GuiaVista;
 }
 
 /** PC-18: qué secciones del alta están hechas y cuáles faltan. */

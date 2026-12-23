@@ -1501,7 +1501,7 @@ escribe el spec de la fase, ella lo aprueba y entonces se construye.
 | PC-22 | Tope del chat del portal | El chat del portal (el alta y los cambios de después) tiene **su propio tope al mes**, aparte del de las clientas. De serie, **5 US$** (unos 100 mensajes). Al 80 %, aviso a Mariana; al llegar, el chat se pausa hasta el mes siguiente y **Configuración a mano sigue funcionando** | Sí (lo cambia Mariana) | ✅ decidida 23/11/2026 |
 | PC-15 | Proveedor de email antes del primer cliente | Se elige y se conecta **antes de mandar el primer enlace a un cliente real** (la cuenta se confirma con un código al email) | — | ✅ decidida 18/11/2026 |
 | PC-16 | Dónde ve el negocio sus citas | Una **agenda visual en su portal**, en esta fase: el día con una columna por profesional y la semana; pinchar un hueco para cargar una cita y una cita para verla o cancelarla. La agenda del panel interno pasa a ser igual de visual. Su Google Calendar, en la Fase 7; su programa de gestión, cuando un cliente lo traiga | — | ✅ decidida 18/11/2026 |
-| PC-23 | Guía para quien entra por primera vez | Carteles cortos en dos momentos: al entrar por primera vez (4) y al terminar el alta (5). Se pueden saltar y volver a ver desde el círculo. Con el diseño nuevo, 4 y 4 | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
+| PC-23 | Guía para quien entra por primera vez | Carteles cortos en dos momentos: al entrar por primera vez (4) y al terminar el alta (5). Se pueden saltar y volver a ver desde el nombre del negocio. Con el diseño nuevo, 4 y 5, y las dos empiezan en Inicio | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
 | PC-24 | El Inicio del portal | Con el alta terminada, el Inicio cuenta **qué ha hecho Tiqsi**: lo reservado desde el último cierre, las citas de hoy, quién espera una llamada y la semana en tres cifras. Durante el alta, los pasos que faltan | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
 | PC-25 | Un solo menú | Desaparece «Agente \| Portal». Menú fijo: **Inicio, Agenda, Asistente y Configuración**. Durante el alta se entra por el Asistente; después, por el Inicio | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
 | PC-26 | Configuración en cuatro grupos | Las 13 secciones seguidas pasan a **Tu negocio, Equipo y horarios, Lo que sabe Tiqsi, y Web y conexiones**, cada grupo en su pantalla. No se quita ningún ajuste | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
@@ -2106,8 +2106,8 @@ cuenta al cerrar el alta.
 pantalla de robot**. El molinillo se elimina del portal y ella lo reemplaza:
 - **Es el logo del menú** (idea de Mariana, aprobada el 23/12/2026): el timbre pequeño arriba
   a la izquierda y debajo «Tiqsi by MAZZMKT».
-- **Como personaje:** la banda del Inicio (también durante el alta), el primer cartel de la
-  guía (PC-23) y «Guardando».
+- **Como personaje:** la banda del Inicio (también durante el alta; es la que señala el primer
+  cartel de la guía, PC-23) y «Guardando».
 - **No se reparte por las pantallas.** Como mucho una por pantalla, sin contar el logo del
   menú ni «Guardando». No va en el chat nuevo, la franja de Configuración, la Agenda, los
   botones ni junto a cada mensaje.
@@ -2295,7 +2295,8 @@ selector de PC-19 y el sitio del historial de PC-17:
 - **Menú fijo**, igual en todas las pantallas: Inicio, Agenda, Asistente y
   Configuración. En el ordenador, a la izquierda; en el móvil, detrás de una hamburguesa.
 - El chat del portal se llama **«Asistente»**, nunca «Agente».
-- **Al entrar:** durante el alta, el Asistente; con el alta terminada, el Inicio.
+- **Al entrar:** durante el alta, el Asistente (la primera vez, el Inicio, donde empieza la guía: PC-23); con el alta
+  terminada, el Inicio.
 - **Los chats** (historial, búsqueda y «Nuevo chat») viven dentro del Asistente.
 - **La cuenta** (email, ver la guía otra vez, cerrar sesión) se abre pinchando el nombre
   del negocio, abajo a la izquierda. Desaparecen el círculo y «Ajustes», que no abría
@@ -2438,6 +2439,19 @@ construida en local ese día). Toma el aspecto de PC-28 y los carteles se adapta
 - Se repite desde el nombre del negocio, abajo a la izquierda (en el móvil, desde el menú).
   En el móvil, el cartel del menú señala la hamburguesa (PC-25). Lo demás no cambia.
 - **Diseño:** «Tiqsi · Portal», en Design, página «6 · Guía».
+
+**La guía empieza en Inicio · ✅ pedido por Mariana el 23/12/2026** («he visto que la guía no sé por qué
+comienza en el menú desde asistente en vez desde el inicio»; construido en local ese día). Cambia el orden de arriba:
+- **Problema.** La primera vez se abría el Asistente y los tres primeros carteles estaban ahí. *Ejemplo:* Aurora
+  entraba y lo primero encendido en el menú era la tercera opción.
+- **Al entrar (4):** se abre Inicio, con Inicio marcado · los cinco pasos y «Completar» · el menú · el Asistente, donde
+  termina con «Empezar el alta». Se quita el de las sugerencias: «Completar» ya hace eso.
+- **Al terminar el alta (5):** se añade delante el de **Inicio**, que en ese momento cambia por completo; luego, Agenda y
+  los tres de Configuración.
+- **Dónde deja:** saltarla o terminarla deja en la pantalla que se estaba viendo; «Empezar el alta» abre la
+  conversación. Recargar a mitad la vuelve a empezar, en Inicio.
+- **Tiqsi** no va dibujada en el cartel: ya sale en el recuadro negro que señala (PC-29, una por pantalla).
+- **Las demás veces no cambia PC-25:** durante el alta se entra por el Asistente.
 
 ### PC-22 · Tope del chat del portal · ✅ decidida el 23/11/2026
 

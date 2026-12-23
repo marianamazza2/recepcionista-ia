@@ -2,7 +2,8 @@
 // La guía de la primera vez: qué carteles, cuándo salen y dónde (PC-23)
 // =============================================================================
 // Dos recorridos cortos con texto fijo (no gastan IA): el de ENTRADA (4), al
-// entrar por primera vez, y el del PORTAL (4), al terminar el alta. Aquí solo
+// entrar por primera vez, y el del PORTAL (5), al terminar el alta. Los dos
+// empiezan en Inicio y siguen el orden del menú. Aquí solo
 // hay datos y funciones puras (tests/guia.test.ts); el cartel es CartelGuia.tsx.
 //
 // Cada paso dice en qué pantalla está y qué señala: un `data-guia` del portal.
@@ -32,31 +33,48 @@ interface Alta {
 
 export function pasosDe(recorrido: Recorrido, alta: Alta): Paso[] {
   if (recorrido === 'entrada') {
+    const menu: Paso = {
+      ruta: 'inicio',
+      objetivo: ['[data-guia="menu"]'],
+      titulo: 'Todo está en el menú',
+      texto: 'En Agenda verás tus citas. En Configuración puedes cambiar a mano lo que me cuentes.',
+    };
+    if (alta.terminada) {
+      return [
+        { ruta: 'inicio', objetivo: ['[data-guia="banda"]'], titulo: 'Hola, soy Tiqsi', texto: 'Esto es Inicio. Aquí ves cada día lo que he reservado, tus citas y quién espera una llamada.' },
+        menu,
+        { ruta: 'asistente', objetivo: ['[data-guia="caja"]'], titulo: 'Y aquí hablamos', texto: 'Pídeme aquí cualquier cambio, como en cualquier chat. Antes de guardar, te enseño un resumen.' },
+      ];
+    }
     return [
+      {
+        ruta: 'inicio',
+        objetivo: ['[data-guia="banda"]'],
+        titulo: 'Hola, soy Tiqsi',
+        texto: 'Esto es Inicio. Aquí ves cuánto te falta para que empiece a atender a tus clientas.',
+      },
+      {
+        ruta: 'inicio',
+        objetivo: ['[data-guia="alta"]'],
+        titulo: 'Son cinco pasos',
+        texto: 'Hazlos en el orden que quieras: pulsa «Completar» y te voy preguntando. Puedes parar y seguir otro día.',
+      },
+      menu,
       {
         ruta: 'asistente',
         objetivo: ['[data-guia="caja"]'],
-        titulo: 'Hola, soy Tiqsi',
-        texto: 'Cuéntame aquí cómo es tu negocio, como en cualquier chat, y yo lo preparo. Antes de guardar, te enseño un resumen.',
+        titulo: 'Y aquí hablamos',
+        texto: 'Cuéntame cómo es tu negocio, como en cualquier chat, y yo lo preparo. Antes de guardar, te enseño un resumen.',
       },
-      {
-        ruta: 'asistente',
-        objetivo: ['[data-guia="sugerencias"]'],
-        titulo: '¿Por dónde empezar?',
-        texto: 'Toca una de estas sugerencias y te voy preguntando lo que falta.',
-      },
-      {
-        ruta: 'asistente',
-        objetivo: ['[data-guia="menu"]'],
-        titulo: 'Todo está en el menú',
-        texto: 'En Inicio y Agenda verás tu día. En Configuración puedes cambiar a mano lo que me cuentes.',
-      },
-      alta.terminada
-        ? { ruta: 'inicio', objetivo: [], titulo: 'Tu alta está completa', texto: 'Aquí, en Inicio, ves cada día lo que he reservado, tus citas y quién espera una llamada.' }
-        : { ruta: 'inicio', objetivo: ['[data-guia="alta"]'], titulo: 'Lo que falta', texto: 'Son cinco pasos, en el orden que quieras. Puedes parar y seguir otro día.' },
     ];
   }
   return [
+    {
+      ruta: 'inicio',
+      objetivo: ['[data-guia="banda"]'],
+      titulo: 'Tu día, en Inicio',
+      texto: 'Con el alta hecha, aquí ves cada día lo que he reservado, tus citas y quién espera una llamada.',
+    },
     {
       ruta: 'agenda',
       objetivo: ['[data-guia="agenda"]'],

@@ -125,7 +125,7 @@ pantalla.
     el móvil, una fila arriba y el menú tras la hamburguesa. Una cita de «Hoy»
     abre `#/agenda/cita/:id`: la Agenda con esa cita abierta, no otra ficha. Las del
     recuadro negro, igual, con `/:fecha` detrás: pueden ser de otra semana. Al entrar: el
-    Asistente durante el alta, el Inicio después (`portal/Inicio.tsx`, PC-24).
+    Asistente durante el alta (la primera vez, el Inicio, por la guía), el Inicio después (`portal/Inicio.tsx`, PC-24).
     Su mascota suena una vez al entrar (`Mascota tipo="noche"`, `.tq-timbre`, PC-29): todo
     en CSS y dentro de `prefers-reduced-motion: no-preference`.
     Cada opción dice para qué es (PC-31): una frase por opción en `MENU`, al
@@ -216,7 +216,8 @@ pantalla.
     cuándo salen y dónde se colocan; puro, con `tests/guia.test.ts`) y
     `src/portal/CartelGuia.tsx` (el cartel). Señala por `data-guia` (el marco
     del portal) o por el `id` de una tarjeta de Configuración: si cambiás uno
-    de esos, cambialo también en `guia.ts`. Son 4 y 4. Lo visto se guarda en la cuenta
+    de esos, cambialo también en `guia.ts`. Son 4 y 5; los dos
+    empiezan en Inicio y siguen el orden del menú (la primera vez, `App.tsx` abre Inicio). Lo visto se guarda en la cuenta
     (`POST /api/portal/guia`), nunca en el navegador.
 20. **En el portal solo se mueve `main`**; la página entera, nunca: así la barra
     de arriba no desaparece. Por eso `main` es `relative`: sin eso, un campo

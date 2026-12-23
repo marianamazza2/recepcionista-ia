@@ -79,7 +79,8 @@ function Dentro({ sesion, ruta }: { sesion: SesionPortal; ruta: string[] }) {
   const [errorHistorial, setErrorHistorial] = useState<string | null>(null);
   const alta = historial?.alta ?? sesion.alta;
   // PC-25: al entrar, el Asistente durante el alta y el Inicio después. Las direcciones que no existen, igual.
-  const deEntrada = alta.terminada ? 'inicio' : 'asistente';
+  // PC-23: la primera vez, el Inicio, que es donde empieza la guía.
+  const deEntrada = alta.terminada || (historial?.guia ?? sesion.guia)?.entrada === false ? 'inicio' : 'asistente';
   const pantalla = ruta[0] === 'portal' ? 'inicio' : ruta[0] && ruta[0] in SECCION ? ruta[0] : deEntrada;
   const seccion = SECCION[pantalla]!;
   const enAsistente = seccion === 'asistente';
@@ -97,7 +98,7 @@ function Dentro({ sesion, ruta }: { sesion: SesionPortal; ruta: string[] }) {
         // Cómo estaba al entrar: decide qué guía toca en esta visita (PC-23).
         alEntrar.current ??= { entradaVista: h.guia.entrada, terminada: h.alta.terminada };
         // El nombre del negocio, al día: si se cambia, el menú lo enseña sin volver a entrar.
-        guardarSesion({ ...sesion, alta: h.alta, negocio: { ...sesion.negocio, nombre: h.negocio.nombre, estado: h.negocio.estado } });
+        guardarSesion({ ...sesion, alta: h.alta, guia: h.guia, negocio: { ...sesion.negocio, nombre: h.negocio.nombre, estado: h.negocio.estado } });
       },
       (e: unknown) => setErrorHistorial(e instanceof Error ? e.message : 'No se ha podido cargar el historial.'),
     );
@@ -160,6 +161,8 @@ function Dentro({ sesion, ruta }: { sesion: SesionPortal; ruta: string[] }) {
     if (!guia) return;
     api('POST', 'guia', { recorrido: guia }).catch(() => undefined);
     setVistaAhora((v) => ({ ...v, [guia]: true }));
+    const antes = historial?.guia ?? sesion.guia;
+    if (antes) guardarSesion({ ...sesion, alta, guia: { ...antes, ...vistaAhora, [guia]: true } });
     setGuia(null);
     if (p) ir(`nuevo/${p}`);
   };
