@@ -211,6 +211,8 @@ select test.succeeds(format($q$insert into public.customers (business_id, telefo
 -- Aislamiento (RLS) y baja del negocio
 -- -----------------------------------------------------------------------------
 create role rol_rgpd nologin;
+-- Quien hace SET ROLE tiene que ser miembro (Postgres 16+, Supabase). En local no hace daño.
+grant rol_rgpd to current_user;
 grant usage on schema public, app to rol_rgpd;
 grant select on public.accesos_conversacion, public.borrados_clientas to rol_rgpd;
 grant execute on all functions in schema app to rol_rgpd;
