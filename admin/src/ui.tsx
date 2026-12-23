@@ -82,7 +82,7 @@ export function Aviso({ error, ok }: { error?: string | null; ok?: string | null
 
 export function Bloque({ titulo, ayuda, children, id }: { titulo: string; ayuda?: ReactNode; children: ReactNode; id?: string }) {
   return (
-    <section id={id} className="tarjeta scroll-mt-24">
+    <section id={id} className="tq-tarjeta scroll-mt-24">
       <h2 className="tq-titulo-tarjeta">{titulo}</h2>
       {ayuda ? <p className="mt-1 text-[15px] text-suave">{ayuda}</p> : null}
       <div className="mt-4">{children}</div>
@@ -95,14 +95,14 @@ export function Cargando() {
 }
 
 export const ESTADOS: Record<string, { texto: string; clase: string }> = {
-  trial: { texto: 'En prueba', clase: 'bg-amber-100 text-amber-900' },
-  activo: { texto: 'Activo', clase: 'bg-emerald-100 text-emerald-900' },
-  pausado: { texto: 'Pausado', clase: 'bg-slate-200 text-slate-700' },
+  trial: { texto: 'En prueba', clase: 'tq-local' },
+  activo: { texto: 'Activo', clase: 'bg-negro text-blanco' },
+  pausado: { texto: 'Pausado', clase: 'border border-borde bg-blanco text-suave' },
 };
 
 export function EtiquetaEstado({ estado }: { estado: string }) {
-  const e = ESTADOS[estado] ?? { texto: estado, clase: 'bg-slate-100' };
-  return <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${e.clase}`}>{e.texto}</span>;
+  const e = ESTADOS[estado] ?? { texto: estado, clase: 'tq-local' };
+  return <span className={`tq-persona ${e.clase}`}>{e.texto}</span>;
 }
 
 // -----------------------------------------------------------------------------

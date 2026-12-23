@@ -223,7 +223,7 @@ function Dentro({ sesion, ruta }: { sesion: SesionPortal; ruta: string[] }) {
 /** PC-19: «Todavía no has cargado… Pídeselo al Asistente». */
 export function Pidelo({ seccion }: { seccion: SeccionAlta }) {
   return (
-    <div className="tarjeta flex flex-wrap items-center justify-between gap-3">
+    <div className="tq-tarjeta flex flex-wrap items-center justify-between gap-3">
       <p>{VACIO[seccion]}</p>
       <a className="tq-boton" href={`#/nuevo/${seccion}`}>Pídeselo al Asistente</a>
     </div>

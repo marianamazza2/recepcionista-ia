@@ -22,17 +22,17 @@ export function Entrar() {
   return (
     <Marco titulo="Tu portal">
       {sesionCaducada() ? (
-        <p role="status" className="mt-3 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900">Tu sesión ha caducado. Vuelve a entrar y seguimos donde lo dejaste.</p>
+        <p role="status" className="mt-3 rounded-bloque bg-fondo px-3 py-2">Tu sesión ha caducado. Vuelve a entrar y seguimos donde lo dejaste.</p>
       ) : null}
       <form onSubmit={enviar}>
         <label className="etiqueta mt-5" htmlFor="email">Email</label>
         <input id="email" className="campo" type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <label className="etiqueta mt-3" htmlFor="password">Contraseña</label>
         <input id="password" className="campo" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-        <button type="submit" className="boton mt-5 w-full" disabled={a.ocupado}>{a.ocupado ? 'Entrando…' : 'Entrar'}</button>
+        <button type="submit" className="tq-boton mt-5 w-full" disabled={a.ocupado}>{a.ocupado ? 'Entrando…' : 'Entrar'}</button>
         <Aviso error={a.error} />
       </form>
-      <p className="mt-5 text-xs text-slate-500">
+      <p className="mt-5 text-sm text-suave">
         ¿Es tu primera vez? Entra con el enlace que te ha pasado MAZZMKT: es el único modo de crear tu cuenta.
       </p>
     </Marco>
@@ -80,18 +80,18 @@ export function CrearCuenta({ token }: { token: string }) {
     void a.hacer(() => crearCuenta(token, codigo.trim(), password), '');
   };
 
-  if (paso === 'abriendo') return <Marco titulo="Un momento…"><p className="mt-3 text-sm text-slate-500">Comprobando tu enlace.</p></Marco>;
+  if (paso === 'abriendo') return <Marco titulo="Un momento…"><p className="mt-3 text-sm text-suave">Comprobando tu enlace.</p></Marco>;
   if (paso === 'roto') {
     return (
       <Marco titulo="Este enlace ya no sirve">
-        <p className="mt-3 text-sm text-slate-600">{fallo}</p>
-        <p className="mt-3 text-sm text-slate-500">Si ya tienes cuenta, <a className="underline" href="#/">entra con tu email y tu contraseña</a>.</p>
+        <p className="mt-3 text-sm text-suave">{fallo}</p>
+        <p className="mt-3 text-sm text-suave">Si ya tienes cuenta, <a className="underline" href="#/">entra con tu email y tu contraseña</a>.</p>
       </Marco>
     );
   }
   return (
     <Marco titulo={`Bienvenida al portal de ${negocio}`}>
-      <p className="mt-2 text-sm text-slate-600">
+      <p className="mt-2 text-sm text-suave">
         Te hemos mandado un código a <strong>{correo}</strong>. Escríbelo aquí y elige tu contraseña: con esas dos cosas entrarás a partir de ahora.
       </p>
       <form onSubmit={crear}>
@@ -99,10 +99,10 @@ export function CrearCuenta({ token }: { token: string }) {
         <input id="codigo" className="campo font-mono tracking-widest" inputMode="numeric" autoComplete="one-time-code" maxLength={6} required value={codigo} onChange={(e) => setCodigo(e.target.value)} />
         <label className="etiqueta mt-3" htmlFor="password">Tu contraseña</label>
         <input id="password" className="campo" type="password" autoComplete="new-password" required minLength={10} value={password} onChange={(e) => setPassword(e.target.value)} />
-        <p className="mt-1 text-xs text-slate-500">Al menos 10 caracteres.</p>
+        <p className="mt-1 text-sm text-suave">Al menos 10 caracteres.</p>
         <label className="etiqueta mt-3" htmlFor="repetida">Repítela</label>
         <input id="repetida" className="campo" type="password" autoComplete="new-password" required value={repetida} onChange={(e) => setRepetida(e.target.value)} />
-        <button type="submit" className="boton mt-5 w-full" disabled={a.ocupado}>{a.ocupado ? 'Creando…' : 'Crear mi cuenta'}</button>
+        <button type="submit" className="tq-boton mt-5 w-full" disabled={a.ocupado}>{a.ocupado ? 'Creando…' : 'Crear mi cuenta'}</button>
         <Aviso error={fallo ?? a.error} />
       </form>
     </Marco>
@@ -112,7 +112,7 @@ export function CrearCuenta({ token }: { token: string }) {
 function Marco({ titulo, children }: { titulo: string; children: React.ReactNode }) {
   return (
     <main className="flex min-h-screen items-center justify-center px-4 py-10">
-      <div className="tarjeta w-full max-w-sm">
+      <div className="tq-tarjeta w-full max-w-sm">
         <h1 className="text-lg font-semibold">{titulo}</h1>
         {children}
       </div>

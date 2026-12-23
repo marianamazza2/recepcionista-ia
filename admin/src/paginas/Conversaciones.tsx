@@ -19,30 +19,30 @@ export function Conversaciones({ negocio: n, abierta }: { negocio: Negocio; abie
     <div className="space-y-4">
       <div className="flex gap-2">
         {FILTROS.map(([f, t]) => (
-          <button key={f} type="button" onClick={() => setFiltro(f)} className={filtro === f ? 'boton' : 'boton-suave'}>{t}</button>
+          <button key={f} type="button" onClick={() => setFiltro(f)} className={filtro === f ? 'tq-boton' : 'tq-boton tq-boton--secundario'}>{t}</button>
         ))}
       </div>
       {error ? <Aviso error={error} /> : !datos ? <Cargando /> : (
-        <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
+        <div className="overflow-x-auto rounded-tarjeta bg-blanco">
           <table className="w-full text-left text-sm">
-            <thead className="bg-slate-50 text-xs text-slate-500">
+            <thead className="bg-fondo text-sm text-suave">
               <tr><th className="px-3 py-2">Último mensaje</th><th className="px-3 py-2">Clienta</th><th className="px-3 py-2">Canal</th><th className="px-3 py-2">Estado</th><th className="px-3 py-2 text-right">Mensajes</th><th className="px-3 py-2 text-right">Coste</th></tr>
             </thead>
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-linea">
               {datos.map((c) => (
-                <tr key={c.id} className="cursor-pointer hover:bg-slate-50" onClick={() => ir(`negocios/${n.id}/conversaciones/${c.id}`)}>
+                <tr key={c.id} className="cursor-pointer hover:bg-fondo" onClick={() => ir(`negocios/${n.id}/conversaciones/${c.id}`)}>
                   <td className="px-3 py-2 whitespace-nowrap">{fechaHora(c.ultimoMensaje, n.timezone)}</td>
-                  <td className="px-3 py-2">{c.clienta ? `${c.clienta.nombre ?? ''} ${c.clienta.telefono}` : <span className="text-slate-400">sin identificar</span>}</td>
-                  <td className="px-3 py-2">{c.canal}{c.prueba ? <span className="ml-2 rounded bg-violet-100 px-1.5 text-xs text-violet-800">prueba</span> : null}</td>
+                  <td className="px-3 py-2">{c.clienta ? `${c.clienta.nombre ?? ''} ${c.clienta.telefono}` : <span className="text-suave">sin identificar</span>}</td>
+                  <td className="px-3 py-2">{c.canal}{c.prueba ? <span className="ml-2 rounded bg-local px-1.5 text-sm">prueba</span> : null}</td>
                   <td className="px-3 py-2">
                     {c.estado}
-                    {c.derivacionesPendientes > 0 ? <span className="ml-2 rounded bg-red-100 px-1.5 text-xs text-red-800">derivación pendiente</span> : c.derivaciones > 0 ? <span className="ml-2 text-xs text-slate-400">derivada</span> : null}
+                    {c.derivacionesPendientes > 0 ? <span className="ml-2 font-semibold text-peligro">derivación pendiente</span> : c.derivaciones > 0 ? <span className="ml-2 text-sm text-suave">derivada</span> : null}
                   </td>
                   <td className="px-3 py-2 text-right">{c.mensajes}</td>
                   <td className="px-3 py-2 text-right whitespace-nowrap">{usd(c.costeUsd)}</td>
                 </tr>
               ))}
-              {datos.length === 0 ? <tr><td colSpan={6} className="px-3 py-6 text-slate-500">No hay conversaciones.</td></tr> : null}
+              {datos.length === 0 ? <tr><td colSpan={6} className="px-3 py-6 text-suave">No hay conversaciones.</td></tr> : null}
             </tbody>
           </table>
         </div>
@@ -57,15 +57,15 @@ function Detalle({ negocio: n, id }: { negocio: Negocio; id: string }) {
   if (!c) return <Cargando />;
   return (
     <div className="space-y-4">
-      <a href={`#/negocios/${n.id}/conversaciones`} className="text-sm text-slate-500 hover:text-slate-800">← Conversaciones</a>
-      <div className="tarjeta flex flex-wrap gap-x-6 gap-y-1 text-sm">
+      <a href={`#/negocios/${n.id}/conversaciones`} className="text-sm text-suave hover:text-negro">← Conversaciones</a>
+      <div className="tq-tarjeta flex flex-wrap gap-x-6 gap-y-1 text-sm">
         <span><strong>Clienta:</strong> {c.clienta ? `${c.clienta.nombre ?? ''} ${c.clienta.telefono}` : 'sin identificar'}</span>
         <span><strong>Empezó:</strong> {fechaHora(c.creada, n.timezone)}</span>
         <span><strong>Estado:</strong> {c.estado}{c.prueba ? ' · prueba' : ''}</span>
         <span><strong>Coste:</strong> {usd(c.costeUsd)} · {c.tokens.toLocaleString('es-ES')} tokens</span>
       </div>
       {c.derivaciones.map((d) => (
-        <p key={d.id} className={`rounded-md px-3 py-2 text-sm ${d.resuelta ? 'bg-slate-100 text-slate-600' : 'bg-red-50 text-red-900'}`}>
+        <p key={d.id} className={`rounded-bloque px-3 py-2 text-sm ${d.resuelta ? 'bg-fondo text-suave' : 'bg-fondo text-peligro'}`}>
           <strong>{motivo(d.motivo).titulo}</strong> {motivo(d.motivo).resumen} · {fechaHora(d.creada, n.timezone)} · {d.resuelta ? 'resuelta' : 'pendiente'}
         </p>
       ))}
@@ -75,22 +75,22 @@ function Detalle({ negocio: n, id }: { negocio: Negocio; id: string }) {
 }
 
 function LineaVista({ l }: { l: Linea }) {
-  if (l.tipo === 'clienta') return <p className="ml-auto max-w-[75%] whitespace-pre-wrap rounded-2xl bg-slate-900 px-3 py-2 text-sm text-white">{l.texto}</p>;
+  if (l.tipo === 'clienta') return <p className="ml-auto max-w-[75%] whitespace-pre-wrap rounded-2xl bg-negro px-3 py-2 text-sm text-blanco">{l.texto}</p>;
   if (l.tipo === 'asistente') {
     return (
-      <p className="max-w-[75%] whitespace-pre-wrap rounded-2xl bg-white px-3 py-2 text-sm shadow-xs ring-1 ring-slate-200">
+      <p className="max-w-[75%] whitespace-pre-wrap rounded-2xl bg-blanco px-3 py-2 text-sm shadow-xs ring-1 ring-linea">
         {l.texto}
-        {l.respuestaFija ? <span className="mt-1 block text-xs text-amber-700">Respuesta fija ({l.respuestaFija})</span> : null}
+        {l.respuestaFija ? <span className="mt-1 block text-sm font-semibold text-negro">Respuesta fija ({l.respuestaFija})</span> : null}
       </p>
     );
   }
   return (
-    <details className={`max-w-[85%] rounded-md border px-3 py-1.5 text-xs ${l.error ? 'border-red-200 bg-red-50' : 'border-slate-200 bg-slate-50'}`}>
-      <summary className="cursor-pointer font-mono text-slate-700">🔧 {l.nombre}{l.error ? ' · error' : ''}</summary>
-      <p className="mt-2 font-medium text-slate-500">Pidió</p>
-      <pre className="overflow-x-auto whitespace-pre-wrap text-slate-800">{JSON.stringify(l.entrada, null, 2)}</pre>
-      <p className="mt-2 font-medium text-slate-500">Le devolvió</p>
-      <pre className="overflow-x-auto whitespace-pre-wrap text-slate-800">{typeof l.resultado === 'string' ? l.resultado : JSON.stringify(l.resultado, null, 2)}</pre>
+    <details className={`max-w-[85%] rounded-bloque border px-3 py-1.5 text-sm ${l.error ? 'border-peligro bg-fondo' : 'border-linea bg-fondo'}`}>
+      <summary className="cursor-pointer font-mono text-negro">🔧 {l.nombre}{l.error ? ' · error' : ''}</summary>
+      <p className="mt-2 font-medium text-suave">Pidió</p>
+      <pre className="overflow-x-auto whitespace-pre-wrap text-negro">{JSON.stringify(l.entrada, null, 2)}</pre>
+      <p className="mt-2 font-medium text-suave">Le devolvió</p>
+      <pre className="overflow-x-auto whitespace-pre-wrap text-negro">{typeof l.resultado === 'string' ? l.resultado : JSON.stringify(l.resultado, null, 2)}</pre>
     </details>
   );
 }
@@ -102,18 +102,18 @@ export function Derivaciones({ negocio: n, onCambio }: { negocio: Negocio; onCam
   if (!datos) return <Cargando />;
   return (
     <div className="space-y-3">
-      <p className="text-sm text-slate-500">Las conversaciones que el agente pasó a una persona. Lo que preguntó se lee al abrir la conversación, y queda apuntado. Márcalas como resueltas cuando el equipo las haya atendido.</p>
-      {datos.length === 0 ? <p className="tarjeta text-sm text-slate-500">No hay derivaciones pendientes.</p> : null}
+      <p className="text-sm text-suave">Las conversaciones que el agente pasó a una persona. Lo que preguntó se lee al abrir la conversación, y queda apuntado. Márcalas como resueltas cuando el equipo las haya atendido.</p>
+      {datos.length === 0 ? <p className="tq-tarjeta text-sm text-suave">No hay derivaciones pendientes.</p> : null}
       {datos.map((d) => (
-        <div key={d.id} className="tarjeta flex flex-wrap items-center gap-3 text-sm">
+        <div key={d.id} className="tq-tarjeta flex flex-wrap items-center gap-3 text-sm">
           <div className="min-w-0 flex-1">
-            <p className="font-medium">{motivo(d.motivo).titulo}{d.prueba ? <span className="ml-2 rounded bg-violet-100 px-1.5 text-xs text-violet-800">prueba</span> : null}</p>
-            <p className="text-xs text-slate-400">{fechaHora(d.creada, n.timezone)} · {d.clienta ? `${d.clienta.nombre ?? ''} ${d.clienta.telefono}` : 'sin identificar'}</p>
+            <p className="font-medium">{motivo(d.motivo).titulo}{d.prueba ? <span className="ml-2 rounded bg-local px-1.5 text-sm">prueba</span> : null}</p>
+            <p className="text-sm text-suave">{fechaHora(d.creada, n.timezone)} · {d.clienta ? `${d.clienta.nombre ?? ''} ${d.clienta.telefono}` : 'sin identificar'}</p>
           </div>
-          <a className="boton-suave" href={`#/negocios/${n.id}/conversaciones/${d.conversationId}`}>Ver conversación</a>
+          <a className="tq-boton tq-boton--secundario" href={`#/negocios/${n.id}/conversaciones/${d.conversationId}`}>Ver conversación</a>
           <button
             type="button"
-            className="boton"
+            className="tq-boton"
             disabled={a.ocupado}
             onClick={() => void a.hacer(async () => { poner(await api('POST', `negocios/${n.id}/derivaciones/${d.id}/resolver`)); onCambio(); }, 'Marcada como resuelta.')}
           >

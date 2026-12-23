@@ -39,18 +39,18 @@ export function NegocioPagina({ id, seccion, sub }: { id: string; seccion: strin
   return (
     <div className="space-y-6">
       <div>
-        <a href="#/" className="text-sm text-slate-500 hover:text-slate-800">← Negocios</a>
+        <a href="#/" className="text-sm text-suave hover:text-negro">← Negocios</a>
         <div className="mt-1 flex flex-wrap items-center gap-3">
-          <h1 className="text-xl font-semibold">{n.nombre}</h1>
+          <h1 className="font-titulo text-[28px] font-semibold tracking-tight">{n.nombre}</h1>
           <EtiquetaEstado estado={n.estado} />
-          <span className="text-xs text-slate-400">{n.slug}</span>
+          <span className="text-sm text-suave">{n.slug}</span>
         </div>
-        <nav className="mt-4 flex flex-wrap gap-1 border-b border-slate-200">
+        <nav className="mt-4 flex flex-wrap gap-1 border-b border-linea">
           {SECCIONES.map(([clave, texto]) => (
             <a
               key={clave}
               href={`#/negocios/${id}/${clave}`}
-              className={`-mb-px border-b-2 px-3 py-2 text-sm ${partes[0] === clave ? 'border-slate-900 font-medium text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-800'}`}
+              className={`-mb-px flex min-h-11 items-center border-b-2 px-3 no-underline ${partes[0] === clave ? 'border-negro font-medium text-negro' : 'border-transparent text-suave hover:text-negro'}`}
             >
               {texto}
             </a>
