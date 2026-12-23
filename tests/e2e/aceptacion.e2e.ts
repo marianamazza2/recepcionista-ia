@@ -328,6 +328,7 @@ describe('28 y 29. en cualquier pantalla y sin ratón', () => {
             let f = null;
             for (let x = e; x && !f; x = x.parentElement) { const c = rgb(getComputedStyle(x).backgroundColor); if (c[3] === 255) f = c; }
             const a = L(sobre(getComputedStyle(e, '::placeholder').color, f)); const b = L(f.slice(0, 3)); const razon = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+            if (getComputedStyle(e, '::placeholder').color === getComputedStyle(e).color) out.push('el ejemplo «' + e.placeholder.slice(0, 30) + '» parece ya escrito');
             if (razon < 4.5) out.push('ejemplo «' + e.placeholder.slice(0, 30) + '» ' + razon.toFixed(2));
           }
           return out;
