@@ -6,6 +6,7 @@
 // botón. En el móvil siguen plegadas tras «Ver cuáles».
 // Debajo, la semana en una franja y «Hoy» y «Esperan tu llamada» a la par; y
 // las tres tarjetas sin información, que dicen qué saldrá ahí.
+// Al entrar, Tiqsi suena como un timbre y acaba sonriendo (PC-29).
 // Negocio inventado y modelo simulado: sin coste.
 // =============================================================================
 
@@ -140,9 +141,9 @@ it('en el móvil siguen plegadas tras «Ver cuáles»', async () => {
 const region = (p: Page, name: string) => p.getByRole('region', { name, exact: true });
 
 /** Cambia lo que contesta la API: las tarjetas no dependen de la hora a la que corra el test. */
-async function conDatos(width: number, cambios: (d: any) => object): Promise<Page> {
+async function conDatos(width: number, cambios: (d: any) => object, reducedMotion: 'reduce' | 'no-preference' = 'reduce'): Promise<Page> {
   const yo = (await (await fetch(`${servidores.panelUrl}/api/portal/yo`, { headers: { authorization: `Bearer ${sesion}` } })).json()) as object;
-  const ctx = await navegador.newContext({ reducedMotion: 'reduce', viewport: { width, height: 900 } });
+  const ctx = await navegador.newContext({ reducedMotion, viewport: { width, height: 900 } });
   await ctx.addInitScript((s) => sessionStorage.setItem('recepcionista-portal:sesion', s), JSON.stringify({ sessionToken: sesion, ...yo }));
   const p = await ctx.newPage();
   p.on('pageerror', (e) => errores.push(e.message));
@@ -221,5 +222,38 @@ it('sin información, cada tarjeta sigue en su sitio y dice qué saldrá ahí', 
   expect(await region(m, 'Esperan tu llamada').getByRole('listitem').count()).toBe(3);
   await foto(m, 'tarjetas-movil');
   await m.context().close();
+  expect(errores).toEqual([]);
+});
+
+it('al entrar, Tiqsi suena una vez y acaba sonriendo; con «menos movimiento», ya está así (PC-29)', async () => {
+  for (const ancho of [1360, 390]) {
+    const p = await conDatos(ancho, () => LLENO, 'no-preference');
+    const tiqsi = p.locator('.tq-banda .tq-mascota');
+    const animaciones = await p.evaluate(`document.querySelector('.tq-banda .tq-mascota').getAnimations({ subtree: true }).map((a) => ({ nombre: a.animationName, acaba: Number.isFinite(a.effect.getComputedTiming().endTime) }))`) as { nombre: string; acaba: boolean }[];
+    expect(animaciones.map((a) => a.nombre).sort()).toEqual(['tq-timbre', 'tq-timbre-boton', 'tq-timbre-sonrisa']);
+    expect(animaciones.every((a) => a.acaba)).toBe(true);
+    // Se para y se recorre a mano: así no depende de lo rápido que vaya la máquina.
+    const en = (ms: number) => p.evaluate(`(() => {
+      const e = document.querySelector('.tq-banda .tq-mascota');
+      window.timbre ??= e.getAnimations({ subtree: true });
+      for (const a of window.timbre) { a.pause(); a.currentTime = ${ms}; }
+      const s = getComputedStyle(e.querySelector('.tq-timbre__sonrisa'));
+      return { inclinada: !['none', 'matrix(1, 0, 0, 1, 0, 0)'].includes(getComputedStyle(e.querySelector('.tq-timbre')).transform), sonrisa: Number(s.opacity) * (1 - parseFloat(s.strokeDashoffset)) };
+    })()`) as Promise<{ inclinada: boolean; sonrisa: number }>;
+    for (const ms of [0, 410, 500, 700, 1160, 1600, 1800, 2150]) {
+      const e = await en(ms);
+      if (ms === 410) expect(e).toEqual({ inclinada: true, sonrisa: 0 });
+      if (ms === 1800) expect(e.sonrisa > 0 && e.sonrisa < 1).toBe(true);
+      if (ms === 2150) expect(e).toEqual({ inclinada: false, sonrisa: 1 });
+      await tiqsi.screenshot({ path: join(CAPTURAS, `inicio-timbre-${ancho}-${ms}.png`) });
+    }
+    await p.context().close();
+  }
+  const quieta = await conDatos(1360, () => LLENO);
+  expect(await quieta.evaluate(`(() => {
+    const e = document.querySelector('.tq-banda .tq-mascota');
+    return [e.getAnimations({ subtree: true }).length, getComputedStyle(e.querySelector('.tq-timbre__sonrisa')).strokeDasharray];
+  })()`)).toEqual([0, 'none']);
+  await quieta.context().close();
   expect(errores).toEqual([]);
 });

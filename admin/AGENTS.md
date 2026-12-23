@@ -121,6 +121,8 @@ pantalla.
     Agenda, Asistente y Configuración; la cuenta, en el nombre del negocio. En
     el móvil, una fila arriba y el menú tras la hamburguesa. Al entrar: el
     Asistente durante el alta, el Inicio después (`portal/Inicio.tsx`, PC-24).
+    Su mascota suena una vez al entrar (`Mascota tipo="noche"`, `.tq-timbre`, PC-29): todo
+    en CSS y dentro de `prefers-reduced-motion: no-preference`.
     Cada opción dice para qué es (PC-31): una frase por opción en `MENU`, al
     lado con ratón o teclado y escrita debajo donde no hay ratón
     (`@media (hover: none)`); va con `position: fixed` porque el menú recorta.
