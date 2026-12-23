@@ -2233,13 +2233,19 @@ notas y el estado (completada, no se presentó) siguen a la vista si los hay: pl
 ✅ **El calendario se ve desde el primer día** (Mariana, 23/12/2026: «el calendario tiene que estar cargado de todos modos, es
 la vista de esta pantalla»; construido en local ese día), en el día, en la semana y en el móvil. Antes, sin equipo, había
 solo una tarjeta y ponía «Cerrado».
-- **Un solo aviso encima**, con todo lo que falta para apuntar citas (servicios, equipo y horarios) y un botón que abre el
+- **Un solo aviso encima** (✅ aprobado por Mariana el 23/12/2026: «me gusta lo del calendario»), con todo lo que falta para apuntar citas (servicios, equipo y horarios) y un botón que abre el
   Asistente en lo siguiente que toca, en el orden del alta. *Ejemplo:* «Para apuntar citas faltan tus servicios, tu equipo y
   tus horarios. Empieza por tus servicios.» Si falta una cosa: «Todavía no has cargado los horarios.».
 - **Pinchar un hueco o «Nueva cita»** mientras falte algo no abre el formulario: resalta el aviso.
 - **Sin horario** se dibuja una franja neutra de 9 a 20. Es solo un dibujo: no se guarda ni es el horario del negocio. Si ya
   está el horario y falta el equipo, se dibuja el del local.
 - **«Cerrado»** solo sale cuando el horario ya está y ese día no se abre, o es festivo.
+
+✅ **En la vista Día, el día dentro del calendario** (Mariana, 23/12/2026: «que si está en día se vea arriba a la izquierda como
+en Google Calendar»; construido en local ese día): «MIÉ» pequeño y debajo el número, en la esquina de arriba a la izquierda.
+También en el móvil. El título grande se queda.
+- *Detalle de construcción (Mariana lo puede cambiar):* el círculo negro sale solo si es hoy, como en la semana; en otro día,
+  el mismo sitio y tamaño, sin círculo.
 
 Las reglas de siempre no cambian: nada fuera de horario, en festivo ni encima de otra cita
 (PI-14), y lo decide la base.
@@ -2331,8 +2337,11 @@ ChatGPT»; construido en local ese día). Cambia el sitio que tenían en PC-17:
 - **Regla.** La columna desaparece y el chat ocupa ese ancho. Junto a «Asistente», una flecha abre y cierra la lista, solo si
   ya hay chats; salen debajo, sin iconos. A la derecha de esa fila, el icono de chat nuevo, con la etiqueta «Nuevo chat».
 - **Detalles de construcción** (Mariana los puede cambiar):
-  - Pulsar «Asistente» lo abre; la flecha solo abre y cierra. En el Asistente la lista sale abierta y fuera, cerrada; si se
-    cambia con la flecha, ese navegador lo recuerda.
+  - **Un chat nuevo se abre con el icono** (Mariana, 23/12/2026: «para abrir un nuevo chat se hace click en el icono»). Pulsar
+    «Asistente» abre el último chat y despliega la lista; con un chat ya abierto, se queda en él; sin ninguno, la pantalla de
+    empezar.
+  - La flecha solo abre y cierra. En el Asistente la lista sale abierta y fuera, cerrada; si se cambia con la flecha, ese
+    navegador lo recuerda hasta que se pulsa «Asistente».
   - El icono de chat nuevo se ve siempre, no solo al pasar el ratón.
   - El más reciente arriba, sin «Hoy» ni «Esta semana». Si no caben, la lista se desplaza sola.
   - Buscar por el título sale desde seis chats. Renombrar y borrar siguen en «…».

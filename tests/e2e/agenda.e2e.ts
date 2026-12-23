@@ -133,6 +133,39 @@ it('se abre al lado del hueco, el calendario no se achica y, al guardar, la cita
   expect(errores).toEqual([]);
 });
 
+it('el día sale arriba a la izquierda del calendario, y en negro solo si es hoy (PC-27)', async () => {
+  for (const ancho of [1360, 390]) {
+    const p = await abrir(ancho, 844);
+    const fecha = calendario(p).locator('[data-fecha]');
+    expect(await fecha.innerText()).toMatch(/^mar\s+15$/i);
+    expect(await fecha.getAttribute('data-fecha')).toBe('otro');
+    const enSuSitio = async () => {
+      const [f, c, col] = [(await fecha.boundingBox())!, (await calendario(p).boundingBox())!, (await p.locator('[data-persona]').first().boundingBox())!];
+      expect(f.x - c.x, 'pegado a la izquierda').toBeLessThan(20);
+      expect(f.y - c.y, 'pegado arriba').toBeLessThan(40);
+      expect(f.x + f.width, 'sobre las horas').toBeLessThanOrEqual(col.x + 1);
+      expect(f.y + f.height, 'encima de la rejilla').toBeLessThanOrEqual(col.y);
+      // No pisa ni el filtro ni los nombres.
+      for (const x of await calendario(p).locator('h2, [aria-label="De quién"] button').all()) {
+        const r = (await x.boundingBox())!;
+        expect(r.x >= f.x + f.width || r.y >= f.y + f.height, 'no se pisan').toBe(true);
+      }
+    };
+    await enSuSitio();
+    await foto(p, `fecha-otro-${ancho}`);
+    await p.getByRole('group', { name: 'De quién' }).getByRole('button', { name: 'Lucía', exact: true }).click();
+    await expect.poll(() => p.locator('[data-persona]').count(), ESPERA).toBe(1);
+    await enSuSitio();
+    await foto(p, `fecha-filtrada-${ancho}`);
+    await p.getByRole('button', { name: 'Hoy', exact: true }).click();
+    await expect.poll(async () => (await fecha.count()) && fecha.getAttribute('data-fecha'), ESPERA).toBe('hoy');
+    await enSuSitio();
+    await foto(p, `fecha-hoy-${ancho}`);
+    await p.context().close();
+  }
+  expect(errores).toEqual([]);
+}, 60_000);
+
 it('los nombres filtran, de uno en uno o varios, en el día, la semana y el móvil', async () => {
   const staff = await sql<{ id: string; nombre: string }[]>`select id, nombre from public.staff where business_id = ${n.businessId}`;
   for (const [nombre, h] of [['Lucía', '12:00'], ['Inés', '13:00']] as const) {

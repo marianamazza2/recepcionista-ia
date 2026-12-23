@@ -10,7 +10,8 @@
 //   · De «Asistente» cuelgan los chats (PC-25), como en ChatGPT: una flecha los
 //     abre y los cierra, si hay alguno, y a la derecha está «Nuevo chat». En el
 //     Asistente salen abiertos; lo que se elija con la flecha se recuerda en
-//     este navegador.
+//     este navegador. Pulsar «Asistente» lleva al último chat, no a uno nuevo:
+//     para eso está el icono.
 //   · En el móvil, una sola fila arriba: el título, los botones de la pantalla
 //     y la hamburguesa, siempre la última. Se esconde al bajar y vuelve al
 //     subir. El menú se abre a pantalla completa, con la cuenta abajo, y se
@@ -123,7 +124,7 @@ export function Marco({ sesion, seccion, chats, verGuia, quieta, conGuia, childr
           <Marca />
           <nav aria-label="Principal">
             {MENU.map((opcion) => {
-              const enlace = <Opcion key={opcion[0]} opcion={opcion} actual={opcion[0] === seccion} callada={conGuia ?? false} />;
+              const enlace = <Opcion key={opcion[0]} opcion={opcion} a={destinoDe(opcion[0], chats)} alPulsar={opcion[0] === 'asistente' ? desplegable.desplegar : undefined} actual={opcion[0] === seccion} callada={conGuia ?? false} />;
               return opcion[0] === 'asistente' ? <ConChats key={opcion[0]} {...chats} {...desplegable} navegar={ir} callada={conGuia ?? false}>{enlace}</ConChats> : enlace;
             })}
           </nav>
@@ -143,6 +144,14 @@ const CLAVE_CHATS = 'recepcionista-portal:chats-abiertos';
 interface Desplegable {
   abiertos: boolean;
   alternar: () => void;
+  /** Al pulsar «Asistente»: vuelve a lo de siempre, abierta ahí y cerrada fuera. */
+  desplegar: () => void;
+}
+
+/** A dónde lleva «Asistente»: al chat que se está viendo o al último; sin ninguno, a empezar. */
+function destinoDe(clave: Seccion, { chats, chatId }: PropsChats): string {
+  const chat = clave === 'asistente' ? (chatId ?? chats[0]?.id) : undefined;
+  return chat ? `chat/${chat}` : clave;
 }
 function useChatsAbiertos(enAsistente: boolean): Desplegable {
   const [elegido, setElegido] = useState<string | null>(() => {
@@ -153,6 +162,14 @@ function useChatsAbiertos(enAsistente: boolean): Desplegable {
     }
   });
   const abiertos = elegido === null ? enAsistente : elegido === 'si';
+  const desplegar = () => {
+    setElegido(null);
+    try {
+      window.localStorage.removeItem(CLAVE_CHATS);
+    } catch {
+      // Igual que abajo.
+    }
+  };
   const alternar = () => {
     const v = abiertos ? 'no' : 'si';
     setElegido(v);
@@ -162,7 +179,7 @@ function useChatsAbiertos(enAsistente: boolean): Desplegable {
       // Sin permiso para guardar, vale para esta visita.
     }
   };
-  return { abiertos, alternar };
+  return { abiertos, alternar, desplegar };
 }
 
 /** Lo que aguanta abierta la ayuda de «Asistente» mientras el ratón cruza sus botones (ms). */
@@ -225,7 +242,7 @@ function ConChats({ children, abiertos, alternar, navegar, callada, ...p }: Prop
  * una tableta no hay ratón: la misma frase va escrita debajo (tiqsi.css). Va
  * con `position: fixed` porque el menú recorta lo que sobresale.
  */
-function Opcion({ opcion: [clave, texto, ayuda], actual, callada }: { opcion: (typeof MENU)[number]; actual: boolean; callada: boolean }) {
+function Opcion({ opcion: [clave, texto, ayuda], a, alPulsar, actual, callada }: { opcion: (typeof MENU)[number]; a: string; alPulsar?: (() => void) | undefined; actual: boolean; callada: boolean }) {
   const enlace = useRef<HTMLAnchorElement>(null);
   const [sitio, setSitio] = useState<{ left: number; top: number } | null>(null);
   const espera = useRef(0);
@@ -242,8 +259,8 @@ function Opcion({ opcion: [clave, texto, ayuda], actual, callada }: { opcion: (t
   };
   // Los botones de «Asistente» están entre el enlace y su ayuda: cruzarlos no la cierra.
   const alSalir = (e: React.MouseEvent) => {
-    const a = e.relatedTarget;
-    if (a instanceof Element && a.closest('.tq-asistente button')) espera.current = window.setTimeout(cerrar, AL_CRUZAR);
+    const hacia = e.relatedTarget;
+    if (hacia instanceof Element && hacia.closest('.tq-asistente button')) espera.current = window.setTimeout(cerrar, AL_CRUZAR);
     else cerrar();
   };
   const abierta = sitio !== null && !callada;
@@ -257,7 +274,7 @@ function Opcion({ opcion: [clave, texto, ayuda], actual, callada }: { opcion: (t
   }, [abierta]);
   return (
     <div onMouseEnter={abrir} onMouseLeave={alSalir}>
-      <a ref={enlace} href={`#/${clave}`} aria-current={actual ? 'page' : undefined} aria-describedby={`ayuda-${clave}`} onFocus={(e) => e.currentTarget.matches(':focus-visible') && abrir()} onBlur={cerrar} onClick={cerrar}>
+      <a ref={enlace} href={`#/${a}`} aria-current={actual ? 'page' : undefined} aria-describedby={`ayuda-${clave}`} onFocus={(e) => e.currentTarget.matches(':focus-visible') && abrir()} onBlur={cerrar} onClick={() => { cerrar(); alPulsar?.(); }}>
         <Icono n={clave as NombreIcono} />
         <span>{texto}<small aria-hidden="true">{ayuda}</small></span>
       </a>
@@ -368,12 +385,13 @@ function MenuMovil({ sesion, seccion, chats, verGuia }: { sesion: SesionPortal; 
           const enlace = (
           <a
             key={clave}
-            href={`#/${clave}`}
+            href={`#/${destinoDe(clave, chats)}`}
             aria-current={clave === seccion ? 'page' : undefined}
             aria-describedby={`ayuda-movil-${clave}`}
             onClick={(e) => {
               e.preventDefault();
-              navegar(clave);
+              if (clave === 'asistente') chats.desplegar();
+              navegar(destinoDe(clave, chats));
             }}
           >
             <Icono n={clave as NombreIcono} tam={24} />

@@ -162,6 +162,9 @@ describe('los chats en el menú (PC-25)', () => {
     await lista(p).getByRole('link', { name: LARGO }).click();
     await expect.poll(() => lista(p).locator('[aria-current=page]').innerText(), ESPERA).toBe(LARGO);
     const aqui = p.url();
+    // Pulsar «Asistente» con un chat abierto no lo cambia.
+    await asistente(p).click();
+    expect(p.url()).toBe(aqui);
     await flecha(p).click();
     await expect.poll(() => lista(p).count(), ESPERA).toBe(0);
     expect(p.url()).toBe(aqui);
@@ -175,6 +178,22 @@ describe('los chats en el menú (PC-25)', () => {
     await lista(p).waitFor(ESPERA);
     await p.keyboard.press('Tab');
     await expect.poll(() => ayudas.allInnerTexts(), ESPERA).toEqual(['Nuevo chat']);
+  });
+
+  it('pulsar «Asistente» abre el último chat y despliega la lista; uno nuevo, solo con el icono', async () => {
+    const p = await entrar(await conChats('test-chats-ultimo', ['El más reciente', 'El de antes']));
+    await p.goto(`${servidores.panelUrl}/portal/#/asistente`);
+    await flecha(p).click();
+    await expect.poll(() => lista(p).count(), ESPERA).toBe(0);
+    await p.getByRole('link', { name: 'Agenda', exact: true }).click();
+    await asistente(p).click();
+    await expect.poll(() => lista(p).locator('[aria-current=page]').innerText(), ESPERA).toBe('El más reciente');
+    expect(p.url()).toMatch(/#\/chat\//);
+    await p.getByRole('button', { name: 'Nuevo chat' }).click();
+    await expect.poll(() => p.url(), ESPERA).toMatch(/#\/asistente$/);
+    await p.getByText('Cuéntame tu negocio').waitFor(ESPERA);
+    await p.getByRole('link', { name: 'Inicio', exact: true }).click();
+    await expect.poll(() => lista(p).count(), ESPERA).toBe(0);
   });
 
   it('con muchos, la lista se desplaza sola y todo el menú sigue a la vista; se busca, se renombra y se borra', async () => {
@@ -256,6 +275,11 @@ describe('los chats en el menú (PC-25)', () => {
     await menu.getByRole('button', { name: 'Nuevo chat' }).click();
     await expect.poll(() => menu.count(), ESPERA).toBe(0);
     await expect.poll(() => p.url(), ESPERA).toMatch(/#\/asistente$/);
+    // «Asistente» lleva al último chat.
+    await abrir.click();
+    await menu.getByRole('link', { name: 'Asistente', exact: true }).click();
+    await expect.poll(() => menu.count(), ESPERA).toBe(0);
+    await expect.poll(() => p.url(), ESPERA).toMatch(/#\/chat\//);
     // En la misma pantalla, también se cierra.
     await abrir.click();
     await menu.getByRole('button', { name: 'Nuevo chat' }).click();

@@ -574,6 +574,16 @@ const mudanza = (x: Cambio) => ({ hora: x.hora, min: x.min, clienta: x.cita.clie
 
 type HuecosDe = (p: Persona) => { desde: number; hasta: number }[];
 
+/** Qué día es, arriba a la izquierda del calendario, como en Google Calendar: hoy, en un círculo negro. Ya lo dice el título: aquí solo se ve. */
+function FechaDelDia({ fecha, hoy, movil }: { fecha: string; hoy: boolean; movil: boolean }) {
+  return (
+    <div data-fecha={hoy ? 'hoy' : 'otro'} aria-hidden="true" className={`flex flex-col items-center gap-1 ${movil ? 'w-11' : 'w-14'}`}>
+      <span className={`text-xs font-semibold uppercase leading-none tracking-wide ${hoy ? '' : 'text-suave'}`}>{diaSemana(fecha).slice(0, 3)}</span>
+      <span className={`tq-titulo-tarjeta flex items-center justify-center rounded-full !leading-none ${movil ? 'h-9 w-9 !text-lg' : 'h-11 w-11 !text-[22px]'} ${hoy ? 'bg-negro !text-blanco' : ''}`}>{numero(fecha)}</span>
+    </div>
+  );
+}
+
 function Dia({ movil, dia, filtro, personas: conocidas, ahora, elegida, borrador, huecosDe, agarrar, abrir, nueva }: { movil?: boolean; dia: DiaVisto; filtro?: ReactNode; personas: Persona[]; ahora: number | null; elegida: string | null; borrador: Borrador | null; huecosDe: HuecosDe; agarrar: Agarre; abrir: (c: CitaAgenda) => void; nueva: (h: Hueco) => void }) {
   const { desde, hasta } = franja([dia]);
   // Sin equipo todavía, una columna sin nombre: el calendario se ve igual.
@@ -581,6 +591,7 @@ function Dia({ movil, dia, filtro, personas: conocidas, ahora, elegida, borrador
   const [margen, ancho] = movil ? [44, 96] : [56, 158];
   const columnas: CSSProperties = { gridTemplateColumns: `${margen}px repeat(${personas.length}, minmax(0, 1fr))`, minWidth: margen + personas.length * ancho };
   const hueco = movil ? 'gap-1' : 'gap-2';
+  const suFecha = <FechaDelDia fecha={dia.fecha} hoy={ahora !== null} movil={movil ?? false} />;
   /** Con el ratón, la hora de donde se pinchó, de cuarto en cuarto; con el teclado, la primera libre. */
   const horaDe = (e: MouseEvent<HTMLButtonElement>, h: { desde: number; hasta: number }) => {
     if (e.detail === 0 || h.hasta - h.desde <= 60) return hhmm(h.desde);
@@ -589,9 +600,9 @@ function Dia({ movil, dia, filtro, personas: conocidas, ahora, elegida, borrador
   };
   return (
     <section aria-label="El día" className={`overflow-x-auto rounded-2xl bg-blanco ${movil ? 'px-2 pb-5 pt-3.5' : 'pb-7 pl-2 pr-5 pt-5'}`}>
-      {filtro ? <div className="pb-5 pl-14">{filtro}</div> : null}
-      <div className={`mb-[18px] grid ${hueco}`} style={columnas}>
-        <span />
+      {filtro ? <div className="relative min-h-16 pb-5 pl-16"><div className="absolute left-0 top-0">{suFecha}</div>{filtro}</div> : null}
+      <div className={`mb-[18px] grid items-center ${hueco}`} style={columnas}>
+        {filtro ? <span /> : suFecha}
         {personas.map((p) => {
           const tramos = dia.tramos.filter((t) => t.staffId === p.id);
           return (

@@ -148,7 +148,8 @@ pantalla.
     las casillas de esa sección (PC-36, guion en `src/alta/prompt.ts`).
     Los chats cuelgan de «Asistente» en el menú (PC-25): la flecha y «Nuevo chat» son
     `ConChats` (`Marco.tsx`) y la lista, `portal/Chats.tsx`. Es la misma en el móvil; quien
-    cambia de pantalla es `navegar`, que allí también cierra el menú. Lo vacío
+    cambia de pantalla es `navegar`, que allí también cierra el menú. «Asistente» lleva al
+    último chat (`destinoDe`); uno en blanco (`#/asistente`), solo con el icono. Lo vacío
     ofrece «Pídeselo al Asistente», que abre `#/nuevo/:pedido`; en las secciones
     compartidas sale solo si el contexto trae `pedirAlAgente` (el panel no lo
     pone). El resumen para confirmar lo dibuja `portal/Chat.tsx` con los datos
