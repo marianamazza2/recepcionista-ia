@@ -652,10 +652,14 @@ function Detalle({ cita: c, fecha, editable, alCambiar, alGuardar, descartar, no
     alCambiar(igual ? null : { cita: c, de: fecha, fecha: y.fecha, hora: y.desde || c.horaInicio, min: Math.max(15, dura) });
   };
   const nombre = c.clienta.nombre ?? 'Sin nombre';
-  const datos: [string, string | null][] = [
+  const [mas, setMas] = useState(false);
+  // El contacto, plegado: la ficha enseña primero lo que se toca. Lo que pide atención se ve siempre.
+  const contacto: [string, string | null][] = [
     ['Teléfono', c.clienta.telefono ? telefonoEscrito(c.clienta.telefono) : null],
     ['Email', c.clienta.email ?? null],
     ['Reserva', c.origen === 'manual' && ver === 'panel' ? 'Apuntada a mano' : (ORIGEN[c.origen] ?? null)],
+  ];
+  const aLaVista: [string, string | null][] = [
     ['Estado', ESTADO[c.estado] ?? null],
     ['Notas', c.notas],
   ];
@@ -686,7 +690,7 @@ function Detalle({ cita: c, fecha, editable, alCambiar, alGuardar, descartar, no
           </div>
           {distinta && !descartar ? (
             <>
-              <p className={completo && min < 5 ? 'font-semibold text-peligro' : 'text-suave'}>{completo && min < 5 ? 'Tiene que terminar después de empezar.' : avisoEmail(c)}</p>
+              {completo && min < 5 ? <p className="font-semibold text-peligro">Tiene que terminar después de empezar.</p> : <AvisaClienta c={c} que="con el cambio" />}
               {g.error ? <p role="alert" className="font-semibold text-peligro">{g.error}</p> : null}
               <button type="submit" className="tq-boton !min-h-12" disabled={g.ocupado || !completo || min < 5}>{g.ocupado ? 'Guardando' : 'Guardar cambios'}</button>
             </>
@@ -699,9 +703,16 @@ function Detalle({ cita: c, fecha, editable, alCambiar, alGuardar, descartar, no
         </div>
       )}
       {descartar ? <Descartar titulo="¿Descartar los cambios?" texto="La cita se queda como estaba." descartar={descartar} no={noDescartar} /> : null}
-      <dl className="tq-datos tq-datos--panel">
-        {datos.map(([k, v]) => (v ? <div key={k}><dt>{k}</dt><dd>{v}</dd></div> : null))}
-      </dl>
+      {aLaVista.some(([, v]) => v) ? <dl className="tq-datos tq-datos--panel">{aLaVista.map(([k, v]) => (v ? <div key={k}><dt>{k}</dt><dd>{v}</dd></div> : null))}</dl> : null}
+      <div>
+        <button type="button" className="tq-mas-info" aria-expanded={mas} aria-controls="cita-contacto" onClick={() => setMas(!mas)}>
+          {mas ? 'Ver menos' : 'Ver más información'}
+          <span className={`motion-safe:transition-transform ${mas ? '-rotate-90' : 'rotate-90'}`}><Icono n="adelante" tam={18} /></span>
+        </button>
+        <dl id="cita-contacto" hidden={!mas} className="tq-datos tq-datos--panel">
+          {contacto.map(([k, v]) => (v ? <div key={k}><dt>{k}</dt><dd>{v}</dd></div> : null))}
+        </dl>
+      </div>
       {c.estado === 'cancelada' ? <p role="status" className="font-semibold">{c.canceladaDesde === 'google_calendar' ? 'Cancelada desde Google Calendar.' : 'Cita cancelada.'} El hueco vuelve a estar libre.</p> : null}
       {distinta ? null : !cancelando ? (
         <div className="tq-acciones">
@@ -710,7 +721,8 @@ function Detalle({ cita: c, fecha, editable, alCambiar, alGuardar, descartar, no
         </div>
       ) : (
         <div role="alertdialog" aria-label="Cancelar la cita" className="flex flex-col gap-3.5 rounded-[14px] bg-fondo p-4">
-          <p className="text-base"><strong className="font-semibold">¿Cancelar la cita de {nombre.split(' ')[0]}?</strong>{c.clienta.email ? <><br />Le llegará un email.</> : null}</p>
+          <p className="text-base"><strong className="font-semibold">¿Cancelar la cita de {nombre.split(' ')[0]}?</strong></p>
+          <AvisaClienta c={c} que="avisando de que su cita queda cancelada" />
           {a.error ? <p role="alert" className="font-semibold text-peligro">{a.error}</p> : null}
           <div className="tq-acciones">
             <button type="button" className="tq-boton tq-boton--peligro" disabled={a.ocupado} onClick={() => void cancelar()}>Sí, cancelarla</button>
@@ -724,7 +736,16 @@ function Detalle({ cita: c, fecha, editable, alCambiar, alGuardar, descartar, no
 
 type AlGuardar = (aviso: string, fecha: string) => Promise<void>;
 
-const avisoEmail = (c: CitaAgenda) => (c.clienta.email ? `A ${(c.clienta.nombre ?? '').split(' ')[0] || 'la clienta'} le llegará un email con el cambio.` : 'No tiene email: avísale tú.');
+/** Lo que de verdad importa al cambiar o cancelar una cita: a la clienta se le escribe, y no se puede deshacer. */
+function AvisaClienta({ c, que }: { c: CitaAgenda; que: string }) {
+  const nombre = (c.clienta.nombre ?? '').split(' ')[0] || 'La clienta';
+  return (
+    <div className="tq-importante">
+      <Icono n="aviso" tam={20} />
+      <p><b>IMPORTANTE</b>{c.clienta.email ? `${nombre} recibirá un email ${que}.` : `${nombre} no tiene email: tendrás que avisarle tú.`}</p>
+    </div>
+  );
+}
 
 /** Mover o cambiar lo que dura: lo mismo al soltarla que al escribirlo en su ventana. */
 function useGuardarCambio(alGuardar: AlGuardar) {
@@ -766,8 +787,9 @@ function Confirmar({ cambio: x, cerrar, alGuardar }: { cambio: Cambio; cerrar: (
       <div className={`rounded-[14px] px-[18px] py-4 ${colorDePersona(c.orden)}`}>
         <p className="tq-titulo-tarjeta">{x.hora} a {fin}</p>
         <p className="!mt-1 text-[15px] font-medium">{mayuscula(diaLargo(x.fecha))}, con {c.profesional}</p>
+        <p className="!mt-2.5 text-[15px]">Antes: {x.fecha !== x.de ? `${diaLargo(x.de)}, ` : ''}{c.horaInicio} a {c.horaFin}</p>
       </div>
-      <p className="text-suave">Antes: {x.fecha !== x.de ? `${diaLargo(x.de)}, ` : ''}{c.horaInicio} a {c.horaFin}. {avisoEmail(c)}</p>
+      <AvisaClienta c={c} que="con el cambio" />
       {a.error ? <p role="alert" className="font-semibold text-peligro">{a.error}</p> : null}
       <div className="tq-acciones">
         {/* Si no cabe ahí, insistir no sirve: se deja como estaba y se arrastra a otro sitio. */}

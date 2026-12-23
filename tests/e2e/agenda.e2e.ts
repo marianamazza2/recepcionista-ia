@@ -302,6 +302,7 @@ it('arrastrarla la mueve, tras confirmarlo; no cambia de persona y no deja rastr
   expect((await enBase())[0]!.inicio).toEqual(a('10:00'));
   expect(correo.enviados.length).toBe(emails);
   await p.waitForTimeout(200);
+  expect(await confirmar(p).locator('.tq-importante').innerText()).toMatch(/IMPORTANTE\s*Clienta recibirá un email con el cambio\./);
   await foto(p, 'confirmar');
 
   // «Dejarla como estaba»: nada cambia y nadie recibe nada.
@@ -460,6 +461,17 @@ it('al pincharla se editan su día y sus horas, en el ordenador y en el móvil',
     await bloque(p).click();
     const cita = p.getByRole('dialog', { name: 'La cita' });
     await foto(p, `editar-${w}`);
+    // El contacto, plegado hasta que se pide. Y nada avisa mientras nada cambie.
+    expect(await cita.getByText('611 000 000').isVisible()).toBe(false);
+    await cita.getByRole('button', { name: 'Ver más información' }).click();
+    expect(await cita.getByText('611 000 000').isVisible()).toBe(true);
+    await foto(p, `info-${w}`);
+    await cita.getByRole('button', { name: 'Ver menos' }).click();
+    expect(await cita.getByText('IMPORTANTE').count()).toBe(0);
+    await cita.getByRole('button', { name: 'Cancelar cita' }).click();
+    expect(await cita.locator('.tq-importante').innerText()).toContain('avisando de que su cita queda cancelada');
+    await foto(p, `cancelar-${w}`);
+    await cita.getByRole('button', { name: 'No', exact: true }).click();
     expect(await cita.getByRole('button', { name: 'Guardar cambios' }).count()).toBe(0);
     // Cambiar cuándo empieza la mueve con lo que dura; se ve ya en su sitio.
     await cita.getByLabel('Empieza').fill(hora);
@@ -473,6 +485,7 @@ it('al pincharla se editan su día y sus horas, en el ordenador y en el móvil',
     await cita.getByText('Tiene que terminar después de empezar.').waitFor(ESPERA);
     expect(await cita.getByRole('button', { name: 'Guardar cambios' }).isDisabled()).toBe(true);
     await cita.getByLabel('Termina').fill('19:00');
+    expect(await cita.locator('.tq-importante').innerText()).toContain('recibirá un email con el cambio');
     await foto(p, `editando-${w}`);
     await cita.getByRole('button', { name: 'Guardar cambios' }).click();
     await bloque(p, hora).waitFor(ESPERA);

@@ -2205,6 +2205,14 @@ otra vez lo quita, y «Todas» vuelve a enseñar a todo el equipo. En su color, 
 - En la semana, el gris de fuera de horario es el de quien se ve.
 - Si se apunta una cita a alguien que no está elegido, se añade al filtro para que la cita nueva no quede escondida.
 
+✅ **El aviso a la clienta, destacado** (Mariana, 23/12/2026: «que diga IMPORTANTE con rojo»). Al mover una cita, cambiar lo
+que dura, editarla o cancelarla, antes de confirmar sale un recuadro en rojo suave: «IMPORTANTE. Paula recibirá un email
+con el cambio». Si no tiene email: «tendrás que avisarle tú».
+
+✅ **La ficha de la cita, más limpia** (Mariana, 23/12/2026). A la vista, lo que se toca: el nombre, el servicio, el día y las
+horas, «Llamar» y «Cancelar cita». El teléfono, el email y quién la reservó van plegados en «Ver más información». Las
+notas y el estado (completada, no se presentó) siguen a la vista si los hay: plegados, nadie los leería a tiempo.
+
 Las reglas de siempre no cambian: nada fuera de horario, en festivo ni encima de otra cita
 (PI-14), y lo decide la base.
 
