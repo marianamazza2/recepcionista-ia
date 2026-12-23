@@ -1504,7 +1504,8 @@ escribe el spec de la fase, ella lo aprueba y entonces se construye.
 | PC-23 | Guía para quien entra por primera vez | Carteles cortos en dos momentos: al entrar por primera vez (4) y al terminar el alta (5). Se pueden saltar y volver a ver desde el círculo | — | ✅ decidida 23/12/2026 |
 | PC-24 | El Inicio del portal | Con el alta terminada, el Inicio cuenta **qué ha hecho Tiqsi**: lo reservado desde el último cierre, las citas de hoy, quién espera una llamada y la semana en tres cifras. Durante el alta, los pasos que faltan | — | ✅ decidida 23/12/2026 (diseño aprobado, sin construir) |
 | PC-25 | Un solo menú | Desaparece «Agente \| Portal». Menú fijo: **Inicio, Agenda, Asistente y Configuración**. Durante el alta se entra por el Asistente; después, por el Inicio | — | ✅ decidida 23/12/2026 (diseño aprobado, sin construir) |
-| PC-26 | Configuración en cuatro grupos | Las 13 secciones seguidas pasan a **Tu negocio, Equipo y horarios, Lo que sabe Tiqsi, y Web y conexiones**, cada grupo en su pantalla. No se quita ningún ajuste | — | ✅ decidida 23/12/2026 (diseño en revisión, sin construir) |
+| PC-26 | Configuración en cuatro grupos | Las 13 secciones seguidas pasan a **Tu negocio, Equipo y horarios, Lo que sabe Tiqsi, y Web y conexiones**, cada grupo en su pantalla. No se quita ningún ajuste | — | ✅ decidida 23/12/2026 (diseño aprobado, sin construir) |
+| PC-27 | Cómo se ve la Agenda | Un color por persona; el detalle de la cita y «Nueva cita» se abren en un **panel al lado**, sin tapar el día. En el móvil, lista del día | — | ✅ decidida 23/12/2026 (diseño en revisión, sin construir) |
 
 ### PC-01 · Dos altas distintas · ✅ decidida el 05/11/2026
 
@@ -1943,7 +1944,37 @@ tiene una foto, lo que sea, lo tira ahí.»* Aceptó las seis propuestas:
    el agente ve datos de personas que no son del negocio (una lista de
    clientas, un historial), no los usa y lo avisa.
 
-### PC-26 · Configuración en cuatro grupos · ✅ decidida 23/12/2026 (diseño en revisión, sin construir)
+### PC-27 · Cómo se ve la Agenda · ✅ decidida 23/12/2026 (diseño en revisión, sin construir)
+
+**Problema.** Todas las citas son iguales, el detalle sale debajo de la rejilla y para
+apuntar una cita hay que saber que se pincha un hueco. *Ejemplo:* llama una clienta y
+Aurora no encuentra dónde darle hora.
+**Regla (Mariana, 23/12/2026: «me parecen bien todas las propuestas»).** Cambia el aspecto
+de PC-16, no lo que se puede hacer:
+- **Un color por persona**, el mismo en el Inicio, la Agenda y Configuración.
+- **Panel al lado** (en el móvil, desde abajo): ver la cita, moverla, llamar o cancelarla.
+- **«Nueva cita» siempre visible**; pinchar un hueco libre sigue valiendo y trae puestas
+  la persona y la hora.
+- Una línea marca la hora que es. Lo que está fuera de horario, en gris.
+- La cita cancelada sigue tachada en su sitio y el hueco queda libre. Lo ocupado en
+  Google sigue rayado (PG-05); no está en el dibujo porque el ejemplo no lo tiene conectado.
+
+Las reglas de siempre no cambian: nada fuera de horario, en festivo ni encima de otra cita
+(PI-14), y lo decide la base.
+
+**⚠️ Por confirmar al revisar el diseño:**
+- **La semana.** *Ejemplo:* Aurora mira la semana y pincha la cita de Sonia. *Propuesta:*
+  la lleva a ese día con la cita abierta; en la semana solo se mira. *Alternativa:* abrir
+  el detalle y apuntar citas también desde la semana, como ahora.
+- **El móvil.** *Ejemplo:* Aurora mira el día en el teléfono. *Propuesta:* una lista por
+  horas; al elegir a una persona salen también sus huecos libres. *Alternativa:* la
+  rejilla que se mueve de lado, como ahora.
+- **Los días cerrados.** *Ejemplo:* Aurora no abre los domingos. *Propuesta:* no salen en
+  la semana, salvo que alguien trabaje ese día. *Alternativa:* siempre los siete días.
+
+**Diseño:** «Tiqsi · Portal», página «4 · Agenda», en Design.
+
+### PC-26 · Configuración en cuatro grupos · ✅ decidida 23/12/2026 (diseño aprobado, sin construir)
 
 **Problema.** Configuración son 13 secciones seguidas: más de ocho pantallas de móvil.
 *Ejemplo:* para decir que Núria no viene el jueves, Aurora baja por servicios, equipo,
@@ -1960,7 +1991,7 @@ cuatro grupos, y cada línea dice lo que hay puesto ahora. Cada grupo abre su pa
 Es solo la forma de enseñarlo: ajustes, permisos (PC-09) y reglas son los mismos, y nada
 cambia en el panel de Mariana.
 
-**⚠️ Por confirmar al revisar el diseño:**
+**⚠️ Por confirmar** (el diseño está aprobado; faltan estos detalles):
 - **La pausa del mediodía.** *Ejemplo:* Aurora cierra de 14 a 15. *Propuesta:* se pone una
   vez y vale para todos los días que se trabaja por la mañana y por la tarde; quien
   necesite otra cosa un día, se la pide al asistente. *Alternativa:* una pausa distinta
