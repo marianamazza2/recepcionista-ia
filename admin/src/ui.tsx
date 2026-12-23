@@ -6,7 +6,7 @@
 // las tarjetas. Los estilos están en tiqsi.css.
 // =============================================================================
 
-import { useCallback, useEffect, useLayoutEffect, useState, type ReactNode, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState, type CSSProperties, type ReactNode, useRef } from 'react';
 
 import { ErrorApi } from './api';
 
@@ -134,7 +134,7 @@ export function useAncho(minimo: number): boolean {
  * La mascota: un timbre de recepción con pantalla de robot (PC-29). «noche» es
  * la de la banda del Inicio; «cargando» se balancea junto a «Guardando».
  */
-export function Mascota({ tam, tipo = 'normal' }: { tam: number; tipo?: 'normal' | 'noche' | 'cargando' }) {
+export function Mascota({ tam, tipo = 'normal' }: { tam: number; tipo?: 'normal' | 'noche' | 'cargando' | 'contenta' }) {
   const cuerpo = (
     <>
       <rect x="112" y="54" width="16" height="34" />
@@ -151,6 +151,11 @@ export function Mascota({ tam, tipo = 'normal' }: { tam: number; tipo?: 'normal'
           <path d="M137 132H165V136A14 14 0 0 1 137 136Z" />
           <path d="M108 157Q121 167 133 154" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
         </g>
+      ) : tipo === 'contenta' ? (
+        <g className="tq-mascota__campana">
+          {cuerpo}
+          <path d="M69 142Q81 120 93 142M147 142Q159 120 171 142M104 150Q120 170 136 150" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
       ) : (
         <>
           {cuerpo}
@@ -160,6 +165,26 @@ export function Mascota({ tam, tipo = 'normal' }: { tam: number; tipo?: 'normal'
       )}
       <rect x="12" y="200" width="216" height="24" rx="12" />
     </svg>
+  );
+}
+
+/** El confeti: repartido como al azar, pero siempre igual (`azar` da de 0 a 1 según el papelito y el dado). */
+const azar = (i: number, dado: number) => Math.abs(Math.sin((i + 1) * 12.9898 + dado * 78.233) * 43758.5453) % 1;
+const CONFETI = Array.from({ length: 36 }, (_, i) => ({
+  '--x': (i % 2 ? 1 : -1) * (6 + 41 * ((Math.floor(i / 2) + azar(i, 1)) / 18)),
+  '--y': azar(i, 2) ** 3 * 3,
+  '--alto': 20 + 130 * azar(i, 3),
+  '--giro': `${Math.round(360 * azar(i, 4))}deg`,
+  '--espera': `${Math.round(260 * azar(i, 5))}ms`,
+}) as CSSProperties);
+
+/** Tiqsi, contenta. Con `celebra` da saltos una vez y suelta confeti, que se queda en el suelo. Es un adorno: lo que pasa va escrito al lado. */
+export function TiqsiContenta({ tam, celebra }: { tam: number; celebra: boolean }) {
+  return (
+    <div className={`tq-contenta ${celebra ? 'tq-contenta--celebra' : ''}`} aria-hidden="true">
+      <Mascota tam={tam} tipo="contenta" />
+      {celebra ? CONFETI.map((estilo, i) => <i key={i} style={estilo} />) : null}
+    </div>
   );
 }
 

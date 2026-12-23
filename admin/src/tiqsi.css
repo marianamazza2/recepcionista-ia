@@ -53,6 +53,10 @@
   --color-persona-rosa: #fbdfec;
   --color-persona-rosa-tinta: #8a1f55;
   --color-local: #e7e7e5;
+  --color-confeti-azul: #6f8cff;
+  --color-confeti-melocoton: #ff9566;
+  --color-confeti-ambar: #ffc93d;
+  --color-confeti-rosa: #f77fb6;
   --radius-campo: 10px;
   --radius-bloque: 14px;
   --radius-tarjeta: 16px;
@@ -139,6 +143,21 @@ a.tq-boton--contorno{color:var(--blanco);border-color:var(--blanco)}
 .tq-mascota--cargando{animation:tq-suena 1.4s ease-in-out infinite;transform-origin:50% 90%}
 @keyframes tq-suena{0%,60%,100%{transform:none}10%{transform:rotate(-12deg)}25%{transform:rotate(10deg)}40%{transform:rotate(-5deg)}}
 @media (prefers-reduced-motion:reduce){.tq-mascota--cargando{animation:none}}
+/* Tiqsi contenta (PC-24): salta una vez y el confeti cae a los lados. Sin movimiento, el confeti ya está en el suelo. */
+.tq-contenta{position:relative;isolation:isolate;display:flex;justify-content:center;width:100%;max-width:420px;container-type:inline-size}
+.tq-contenta i{position:absolute;z-index:-1;pointer-events:none;left:50%;bottom:0;width:7px;height:12px;margin-left:-3.5px;border-radius:2px;background:var(--color-confeti-azul);transform:translate(calc(var(--x)*1cqw),calc(var(--y)*-4px)) rotate(var(--giro))}
+.tq-contenta i:nth-of-type(5n+1){background:var(--color-confeti-melocoton)}
+.tq-contenta i:nth-of-type(5n+2){background:var(--color-confeti-ambar)}
+.tq-contenta i:nth-of-type(5n+3){background:var(--color-confeti-rosa)}
+.tq-contenta i:nth-of-type(5n+4){background:var(--color-activo)}
+.tq-contenta i:nth-of-type(3n){width:8px;height:8px;border-radius:50%}
+.tq-mascota__campana{transform-box:fill-box;transform-origin:50% 100%}
+@media (prefers-reduced-motion:no-preference){
+  .tq-contenta--celebra .tq-mascota__campana{animation:tq-salta 1.9s ease-in-out both}
+  .tq-contenta i{animation:tq-confeti 1.7s var(--espera) both}
+}
+@keyframes tq-salta{0%,100%{transform:none}8%{transform:scale(1.06,.9)}22%{transform:translateY(-34px) rotate(-9deg)}36%{transform:scale(1.05,.92)}50%{transform:translateY(-26px) rotate(9deg)}64%{transform:scale(1.04,.94)}76%{transform:translateY(-12px) rotate(-4deg)}88%{transform:scale(1.02,.97)}}
+@keyframes tq-confeti{0%{opacity:0;transform:translate(0,-70px) scale(.3);animation-timing-function:cubic-bezier(.1,.7,.4,1)}8%{opacity:1}35%{transform:translate(calc(var(--x)*.8cqw),calc(var(--alto)*-1px - 50px)) rotate(calc(var(--giro) - 400deg));animation-timing-function:cubic-bezier(.5,0,.8,.6)}100%{transform:translate(calc(var(--x)*1cqw),calc(var(--y)*-4px)) rotate(var(--giro))}}
 .tq-campo{display:flex;flex-direction:column;gap:6px;font:500 14px/1.4 var(--font-texto)}
 .tq-campo :is(input,select,textarea){width:100%;min-height:44px;padding:0 12px;border:1px solid var(--borde);border-radius:var(--radio-campo);background:var(--blanco);color:var(--negro);font:400 16px/1.4 var(--font-texto)}
 .tq-campo textarea{padding:10px 12px}

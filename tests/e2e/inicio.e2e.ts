@@ -5,7 +5,8 @@
 // quepan las que quepan, y «Ver todas» abre el resto; si caben todas, no hay
 // botón. En el móvil siguen plegadas tras «Ver cuáles».
 // Debajo, la semana en una franja y «Hoy» y «Esperan tu llamada» a la par; y
-// las tres tarjetas sin información, que dicen qué saldrá ahí.
+// las tres tarjetas sin información, que dicen qué saldrá ahí. Al marcar la
+// última llamada, Tiqsi lo celebra.
 // Negocio inventado y modelo simulado: sin coste.
 // =============================================================================
 
@@ -221,5 +222,48 @@ it('sin información, cada tarjeta sigue en su sitio y dice qué saldrá ahí', 
   expect(await region(m, 'Esperan tu llamada').getByRole('listitem').count()).toBe(3);
   await foto(m, 'tarjetas-movil');
   await m.context().close();
+  expect(errores).toEqual([]);
+});
+
+it('al marcar la última llamada, Tiqsi lo celebra; al volver a entrar, ya no hay confeti', async () => {
+  for (const ancho of [1360, 390, 320]) {
+    let quedan = esperan(2);
+    const p = await conDatos(ancho, () => ({ ...LLENO, hoy: hoy(9), esperan: quedan }));
+    await p.route('**/api/portal/esperan/*/hecho', async (r) => {
+      quedan = quedan.filter((e) => !r.request().url().includes(`/${e.id}/`));
+      await r.fulfill({ json: { ok: true } });
+    });
+    const t = region(p, 'Esperan tu llamada');
+    const hecho = t.getByRole('button', { name: 'Hecho' });
+    await hecho.first().click();
+    await expect.poll(() => hecho.count(), ESPERA).toBe(1);
+    expect(await t.locator('.tq-contenta').count(), 'queda una: aún no').toBe(0);
+
+    await hecho.click();
+    const titulo = t.getByRole('heading', { name: 'Nadie espera tu llamada' });
+    await titulo.waitFor(ESPERA);
+    expect(await t.innerText()).toContain('¡Buen trabajo!');
+    expect(await t.locator('.tq-contenta--celebra i').count()).toBeGreaterThan(20);
+    expect(await titulo.evaluate((x) => x === x.ownerDocument.activeElement), 'el foco no se pierde').toBe(true);
+    // El título va al lado del icono, y ningún papelito se sale de la tarjeta.
+    expect(await t.evaluate((x) => {
+      const caja = (e: any) => e.getBoundingClientRect();
+      const [icono, h2, yo] = [caja(x.querySelector('span')), caja(x.querySelector('h2')), caja(x)];
+      return {
+        alLado: h2.left >= icono.right && Math.abs((h2.top + h2.bottom) / 2 - (icono.top + icono.bottom) / 2) < 2,
+        dentro: [...x.querySelectorAll('i')].every((i) => caja(i).left >= yo.left && caja(i).right <= yo.right && caja(i).bottom <= yo.bottom),
+      };
+    }), `${ancho}`).toEqual({ alLado: true, dentro: true });
+    expect(await p.evaluate('document.documentElement.scrollWidth - window.innerWidth')).toBeLessThanOrEqual(0);
+    await foto(p, `celebra-${ancho}`);
+
+    await p.reload();
+    await titulo.waitFor(ESPERA);
+    expect(await t.locator('.tq-contenta i').count()).toBe(0);
+    expect(await t.locator('.tq-contenta').count(), `${ancho}`).toBe(ancho > 768 ? 1 : 0);
+    expect(await t.innerText()).toContain('la clienta sale aquí con su teléfono');
+    await foto(p, `nadie-espera-${ancho}`);
+    await p.context().close();
+  }
   expect(errores).toEqual([]);
 });
