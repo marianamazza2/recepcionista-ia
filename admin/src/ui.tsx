@@ -132,24 +132,32 @@ export function useAncho(minimo: number): boolean {
 
 /**
  * La mascota: un timbre de recepción con pantalla de robot (PC-29). «noche» es
- * la de la banda del Inicio; «cargando» se balancea junto a «Guardando».
+ * la de la banda del Inicio: al aparecer suena dos veces, como un timbre que
+ * avisa, queda recta y se le dibuja la sonrisa (sin movimiento, sale ya sonriendo); «cargando» se balancea junto a «Guardando».
  */
 export function Mascota({ tam, tipo = 'normal' }: { tam: number; tipo?: 'normal' | 'noche' | 'cargando' | 'contenta' }) {
   const cuerpo = (
     <>
-      <rect x="112" y="54" width="16" height="34" />
-      <rect x="98" y="40" width="44" height="24" rx="12" />
+      <g className="tq-timbre__boton">
+        <rect x="112" y="54" width="16" height="34" />
+        <rect x="98" y="40" width="44" height="24" rx="12" />
+      </g>
       <path fillRule="evenodd" d="M26 190C26 122 64 78 120 78C176 78 214 122 214 190ZM80 110A32 32 0 0 0 80 174H160A32 32 0 0 0 160 110Z" />
+    </>
+  );
+  const ojos = (
+    <>
+      <rect x="78.5" y="124.5" width="21" height="35" rx="10.5" />
+      <rect x="140.5" y="124.5" width="21" height="35" rx="10.5" />
     </>
   );
   return (
     <svg className={`tq-mascota ${tipo === 'cargando' ? 'tq-mascota--cargando' : ''}`} viewBox="12 24 216 216" width={tam} height={tam} fill="currentColor" aria-hidden="true">
       {tipo === 'noche' ? (
-        <g transform="rotate(-7 26 190)">
+        <g className="tq-timbre">
           {cuerpo}
-          <path d="M75 132H103V136A14 14 0 0 1 75 136Z" />
-          <path d="M137 132H165V136A14 14 0 0 1 137 136Z" />
-          <path d="M108 157Q121 167 133 154" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
+          {ojos}
+          <path className="tq-timbre__sonrisa" pathLength={1} d="M107 153Q120 168 133 153" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
         </g>
       ) : tipo === 'contenta' ? (
         <g className="tq-mascota__campana">
@@ -161,8 +169,7 @@ export function Mascota({ tam, tipo = 'normal' }: { tam: number; tipo?: 'normal'
       ) : (
         <>
           {cuerpo}
-          <rect x="78.5" y="124.5" width="21" height="35" rx="10.5" />
-          <rect x="140.5" y="124.5" width="21" height="35" rx="10.5" />
+          {ojos}
         </>
       )}
       <rect x="12" y="200" width="216" height="24" rx="12" />

@@ -233,6 +233,15 @@ a.tq-boton--contorno{color:var(--blanco);border-color:var(--blanco)}
 .tq-banda__datos{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:28px}
 .tq-banda__datos>div{padding-top:14px;border-top:1px solid var(--negro-suave)}
 .tq-banda .tq-titular{margin-top:4px}
+/* Tiqsi suena al entrar en el Inicio (PC-29): dos toques de timbre y se le dibuja la sonrisa. Una vez; la base no se mueve y la campana sube un poco para no pisarla. Acaba recta. */
+@media (prefers-reduced-motion:no-preference){
+  .tq-timbre{transform-box:view-box;transform-origin:120px 190px;animation:tq-timbre .75s .35s linear 2}
+  .tq-timbre .tq-timbre__boton{animation:tq-timbre-boton .75s .35s ease-out 2}
+  .tq-timbre__sonrisa{stroke-dasharray:1 2;animation:tq-timbre-sonrisa .7s 1.45s ease-out both}
+}
+@keyframes tq-timbre{0%,100%{transform:none}8%{transform:translateY(-8px) rotate(9deg)}20%{transform:translateY(-7px) rotate(-8deg)}32%{transform:translateY(-6px) rotate(7deg)}44%{transform:translateY(-4px) rotate(-6deg)}56%{transform:translateY(-3px) rotate(5deg)}68%{transform:translateY(-1px) rotate(-3.5deg)}80%{transform:rotate(2.5deg)}90%{transform:rotate(-1deg)}}
+@keyframes tq-timbre-boton{0%,30%,100%{transform:none}8%{transform:translateY(12px)}}
+@keyframes tq-timbre-sonrisa{0%{opacity:0;stroke-dashoffset:1}10%{opacity:1}100%{opacity:1;stroke-dashoffset:0}}
 @media (max-width:600px){.tq-banda{padding:24px 20px}.tq-banda .tq-titular{font-size:32px}.tq-banda__cabeza .tq-mascota{width:56px;height:56px}.tq-tarjeta{padding:var(--esp-20)}}
 .tq-chat{display:flex;flex-direction:column;gap:20px;font-size:16px;line-height:1.6}
 .tq-chat__tuyo{align-self:flex-end;max-width:82%;padding:12px 18px;border-radius:20px 20px 4px 20px;background:var(--negro);color:var(--blanco)}

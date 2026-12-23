@@ -2110,7 +2110,13 @@ pantalla de robot**. El molinillo se elimina del portal y ella lo reemplaza:
   guía (PC-23) y «Guardando».
 - **No se reparte por las pantallas.** Como mucho una por pantalla, sin contar el logo del
   menú ni «Guardando». No va en el chat nuevo, la franja de Configuración, la Agenda, los
-  botones ni junto a cada mensaje.
+  botones ni junto a cada mensaje. Excepción: en el Inicio, cuando nadie espera una llamada,
+  sale también contenta en esa tarjeta (PC-24).
+- **Al entrar en el Inicio, suena** (Mariana, 23/12/2026; construida en local): con el alta terminada, el
+  timbre del recuadro negro da dos toques, como quien avisa, se queda **recta** y se le va dibujando la sonrisa. Los ojos son los
+  alargados del logo; antes, ahí, los tenía entornados y estaba inclinada. *Ejemplo:* Aurora abre el portal y Tiqsi
+  «suena» para contarle que ha reservado 22 citas. Es una vez por entrada, sin sonido de verdad. Quien tiene
+  pedido «menos movimiento» en su ordenador o móvil la ve quieta y ya sonriendo.
 - En la web de MAZZMKT, el molinillo sigue igual.
 
 **En la web de las clínicas no sale:** en su chat manda la marca de la clínica (Mariana,
