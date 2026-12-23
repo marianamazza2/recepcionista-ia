@@ -135,7 +135,12 @@ function Dentro({ sesion, ruta }: { sesion: SesionPortal; ruta: string[] }) {
   const { datos: n, error, poner } = useCarga(() => (!enAsistente ? api<Negocio>('GET', 'negocio') : Promise.resolve(null)), [enAsistente, pantalla]);
   const apiDelPortal = {
     ver: 'portal' as const,
-    pedir: <T,>(metodo: 'GET' | 'POST' | 'PUT' | 'DELETE', camino: string, body?: unknown) => api<T>(metodo, `negocio${camino ? `/${camino}` : ''}`, body),
+    pedir: async <T,>(metodo: 'GET' | 'POST' | 'PUT' | 'DELETE', camino: string, body?: unknown) => {
+      const r = await api<T>(metodo, `negocio${camino ? `/${camino}` : ''}`, body);
+      // PC-32: lo guardado a mano puede completar un paso del alta.
+      if (metodo !== 'GET' && !alta.terminada) void cargarHistorial();
+      return r;
+    },
     // PC-19: «Pídeselo al Asistente» abre un chat nuevo con el mensaje ya enviado.
     pedirAlAgente: (p: Pedido) => ir(`nuevo/${p}`),
   };
@@ -206,7 +211,7 @@ function Dentro({ sesion, ruta }: { sesion: SesionPortal; ruta: string[] }) {
         ) : pantalla === 'privacidad' ? (
           <Pantalla titulo={titulo} volver={{ a: '#/configuracion', texto: 'Configuración' }}><Privacidad negocio={n} /></Pantalla>
         ) : (
-          <InicioPortal sesion={sesion} negocio={n} alta={alta} saludo={(historial?.saludo ?? '').split(',')[0] || 'Hola'} />
+          <InicioPortal sesion={sesion} negocio={n} alta={alta} saludo={(historial?.saludo ?? '').split(',')[0] || 'Hola'} alTerminar={cargarHistorial} />
         )}
       </ProveedorNegocio>
     );

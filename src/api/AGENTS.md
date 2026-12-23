@@ -76,6 +76,12 @@ segundo plano la cola hacia Google (`segundoPlano`, `waitUntil` en Vercel), y
 navegador) y `POST esperan/:id/hecho`, que usa la misma `resolverDerivacion`
 que el panel. Devuelve el motivo, nunca el resumen (PL-12).
 
+**El alta a mano (PC-32)**, también en `portal/rutas.ts`: tras guardar bien en
+`negocio/datos|servicios|profesionales|horario|reglas`, ese paso cuenta como
+hecho si está lo mínimo (`seccionesSinLoMinimo`). `POST alta/terminar` la envía
+a revisión; qué falta lo dice `loQueFaltaParaCerrar` (`db/portal.ts`), **la
+misma** que usa `terminar_alta` en el chat. El panel no marca pasos.
+
 Una ruta nueva de configuración va **ahí**, no en `admin/rutas.ts` ni en
 `portal/rutas.ts`: así entra a la vez en los dos y el chat del alta sigue
 llamando a las mismas funciones de `db/negocios.ts`.

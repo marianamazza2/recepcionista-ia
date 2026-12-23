@@ -114,6 +114,12 @@ pantalla.
     Agenda, Asistente y Configuración; la cuenta, en el nombre del negocio. En
     el móvil, una fila arriba y el menú tras la hamburguesa. Al entrar: el
     Asistente durante el alta, el Inicio después (`portal/Inicio.tsx`, PC-24).
+    Cada opción dice para qué es (PC-31): una frase por opción en `MENU`, al
+    lado con ratón o teclado y escrita debajo donde no hay ratón
+    (`@media (hover: none)`); va con `position: fixed` porque el menú recorta.
+    **El Inicio del alta** (PC-30) ofrece el Asistente o Configuración; guardar
+    a mano vuelve a pedir el estado del alta (`pedir` en `App.tsx`), porque
+    puede completar un paso (PC-32: lo decide el servidor, no la pantalla).
     Los chats viven dentro del Asistente (`portal/Chats.tsx`, PC-17). Lo vacío
     ofrece «Pídeselo al Asistente», que abre `#/nuevo/:pedido`; en las secciones
     compartidas sale solo si el contexto trae `pedirAlAgente` (el panel no lo

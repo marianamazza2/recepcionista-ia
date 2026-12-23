@@ -5,6 +5,8 @@
 //
 //   · En el ordenador, el menú negro fijo a la izquierda. La cuenta (email, la
 //     guía otra vez y cerrar sesión) se abre pinchando el nombre del negocio.
+//     Cada opción dice para qué es (PC-31): al lado con el ratón o el teclado;
+//     sin ratón (tableta y móvil), escrito debajo del nombre.
 //   · En el móvil, una sola fila arriba: el título, los botones de la pantalla
 //     y la hamburguesa, siempre la última. Se esconde al bajar y vuelve al
 //     subir. El menú se abre a pantalla completa, con la cuenta abajo, y se
@@ -25,11 +27,12 @@ import { Icono, Mascota, useMovil, type NombreIcono } from '../ui';
 
 export type Seccion = 'inicio' | 'agenda' | 'asistente' | 'configuracion';
 
-const MENU: [Seccion, string][] = [
-  ['inicio', 'Inicio'],
-  ['agenda', 'Agenda'],
-  ['asistente', 'Asistente'],
-  ['configuracion', 'Configuración'],
+/** Cada opción y para qué es (PC-31). */
+const MENU: [Seccion, string, string][] = [
+  ['inicio', 'Inicio', 'Lo que te falta para empezar. Después, tu día de un vistazo.'],
+  ['agenda', 'Agenda', 'Las citas de tu equipo, día a día: verlas, moverlas o apuntar una.'],
+  ['asistente', 'Asistente', 'El chat donde preparas y cambias tu negocio hablando. Tus clientas no lo ven.'],
+  ['configuracion', 'Configuración', 'Lo que Tiqsi sabe de tu negocio, para revisarlo o cambiarlo a mano.'],
 ];
 
 interface ValorMarco {
@@ -112,9 +115,7 @@ export function Marco({ sesion, seccion, verGuia, quieta, conGuia, children }: P
         <aside aria-label="Menú" data-guia="menu" className="tq-menu tq-sobre-negro hidden shrink-0 overflow-y-auto md:flex">
           <Marca />
           <nav aria-label="Principal">
-            {MENU.map(([clave, texto]) => (
-              <a key={clave} href={`#/${clave}`} aria-current={clave === seccion ? 'page' : undefined}><Icono n={clave as NombreIcono} />{texto}</a>
-            ))}
+            {MENU.map((opcion) => <Opcion key={opcion[0]} opcion={opcion} actual={opcion[0] === seccion} callada={conGuia ?? false} />)}
           </nav>
           <Cuenta sesion={sesion} verGuia={verGuia} />
         </aside>
@@ -124,6 +125,40 @@ export function Marco({ sesion, seccion, verGuia, quieta, conGuia, children }: P
       </div>
       {menuAbierto ? <MenuMovil sesion={sesion} seccion={seccion} verGuia={verGuia} /> : null}
     </Contexto.Provider>
+  );
+}
+
+/**
+ * Una opción del menú con su ayuda (PC-31): al lado, al pasar el ratón o al
+ * llegar con el tabulador. Se puede llevar el ratón encima y Esc la cierra. En
+ * una tableta no hay ratón: la misma frase va escrita debajo (tiqsi.css). Va
+ * con `position: fixed` porque el menú recorta lo que sobresale.
+ */
+function Opcion({ opcion: [clave, texto, ayuda], actual, callada }: { opcion: (typeof MENU)[number]; actual: boolean; callada: boolean }) {
+  const enlace = useRef<HTMLAnchorElement>(null);
+  const [sitio, setSitio] = useState<{ left: number; top: number } | null>(null);
+  const abrir = () => {
+    const r = enlace.current!.getBoundingClientRect();
+    setSitio({ left: r.right, top: r.top + r.height / 2 });
+  };
+  const cerrar = () => setSitio(null);
+  const abierta = sitio !== null && !callada;
+  useEffect(() => {
+    if (!abierta) return;
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') cerrar();
+    };
+    document.addEventListener('keydown', tecla);
+    return () => document.removeEventListener('keydown', tecla);
+  }, [abierta]);
+  return (
+    <div onMouseEnter={abrir} onMouseLeave={cerrar}>
+      <a ref={enlace} href={`#/${clave}`} aria-current={actual ? 'page' : undefined} aria-describedby={`ayuda-${clave}`} onFocus={(e) => e.currentTarget.matches(':focus-visible') && abrir()} onBlur={cerrar} onClick={cerrar}>
+        <Icono n={clave as NombreIcono} />
+        <span>{texto}<small aria-hidden="true">{ayuda}</small></span>
+      </a>
+      <div role="tooltip" id={`ayuda-${clave}`} className="tq-ayuda" hidden={!abierta} style={sitio ?? undefined}><p>{ayuda}</p></div>
+    </div>
   );
 }
 
@@ -219,11 +254,12 @@ function MenuMovil({ sesion, seccion, verGuia }: { sesion: SesionPortal; seccion
         <button ref={cruz} type="button" aria-label="Cerrar el menú" className="tq-redondo" onClick={cerrar}><Icono n="cerrar" tam={24} /></button>
       </div>
       <nav aria-label="Principal">
-        {MENU.map(([clave, texto]) => (
+        {MENU.map(([clave, texto, ayuda]) => (
           <a
             key={clave}
             href={`#/${clave}`}
             aria-current={clave === seccion ? 'page' : undefined}
+            aria-describedby={`ayuda-movil-${clave}`}
             onClick={(e) => {
               // El paso del menú se cambia por la pantalla nueva: volver lleva a donde se estaba.
               e.preventDefault();
@@ -231,7 +267,8 @@ function MenuMovil({ sesion, seccion, verGuia }: { sesion: SesionPortal; seccion
               if (clave === seccion) cerrarSinVolver();
             }}
           >
-            <Icono n={clave as NombreIcono} tam={24} />{texto}
+            <Icono n={clave as NombreIcono} tam={24} />
+            <span>{texto}<small id={`ayuda-movil-${clave}`} aria-hidden="true">{ayuda}</small></span>
           </a>
         ))}
       </nav>

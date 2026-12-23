@@ -20,6 +20,8 @@
 //   · El Inicio (PC-24): `inicio` cuenta qué ha hecho Tiqsi y quién espera una
 //     llamada (solo el motivo, nunca el resumen: PL-12), y `esperan/:id/hecho`
 //     la da por atendida.
+//   · El alta a mano (PC-32): guardar en `negocio/…` cuenta ese paso como hecho,
+//     y `alta/terminar` la envía a revisión.
 //   · Los chats (PC-17, Fase 9b): un chat de otro negocio, o borrado, da 404
 //     igual que uno que no existe.
 //   · Fase 7: `google/vuelta` es la dirección a la que vuelve Google al
@@ -57,6 +59,11 @@ import {
   RECORRIDOS_GUIA,
   renombrarChat,
   sesionPorToken,
+  guardarEstadoDelAlta,
+  loQueFaltaParaCerrar,
+  marcarSeccionHecha,
+  seccionesSinLoMinimo,
+  type SeccionDelAlta,
   type SesionPortal,
 } from '../../db/portal.js';
 import { inicioDelPortal } from '../../db/inicio.js';
@@ -82,6 +89,10 @@ export interface ContextoPortalApi {
 function nuevoCodigo(): string {
   return String(Math.floor(Math.random() * 1_000_000)).padStart(6, '0');
 }
+
+/** PC-32: qué paso del alta se rellena con cada ruta de la configuración. */
+const PASO_DE_RUTA: Record<string, SeccionDelAlta> = { datos: 'negocio', servicios: 'servicios', profesionales: 'profesionales', horario: 'horario', reglas: 'reglas' };
+const NOMBRE_DE_PASO: Record<SeccionDelAlta, string> = { negocio: 'Tu negocio', servicios: 'Servicios', profesionales: 'Tu equipo', horario: 'Horarios', reglas: 'Reservas y cancelación' };
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const TOKEN_INVITACION = /^[A-Za-z0-9_-]{20,128}$/;
@@ -118,6 +129,23 @@ export function createPortalApi(deps: PortalDeps): (req: Request, ctx: ContextoP
       // PC-23: qué recorridos de la guía ya terminó o saltó esta cuenta.
       guia: await guiaDeLaCuenta(deps.sql, sesion.businessId, sesion.cuentaId),
     };
+  }
+
+  /**
+   * PC-32: lo guardado a mano cuenta como hecho, si está lo mínimo. Lo guardado
+   * ya está guardado: si esto falla, se apunta y no se le dice que ha fallado.
+   */
+  async function contarPasoHecho(businessId: string, sub: string): Promise<void> {
+    const paso = PASO_DE_RUTA[sub.split('/')[0]!];
+    if (!paso) return;
+    try {
+      const estado = await estadoDelAlta(deps.sql, businessId);
+      if (estado.terminadaAt || estado.seccionesHechas.includes(paso)) return;
+      const n = await leerNegocio(deps.sql, businessId);
+      if (n && !seccionesSinLoMinimo(n).includes(paso)) await marcarSeccionHecha(deps.sql, businessId, paso, deps.now?.());
+    } catch (e) {
+      onError(e);
+    }
   }
 
   return async (req, _ctx) => {
@@ -232,6 +260,20 @@ export function createPortalApi(deps: PortalDeps): (req: Request, ctx: ContextoP
         if (!recorrido) return json({ error: 'no_valido', mensaje: 'Esa guía no existe.' }, 400);
         await marcarGuiaVista(deps.sql, sesion.businessId, sesion.cuentaId, recorrido, deps.now?.());
         return json({ vista: true });
+      }
+
+      // PC-32: «Enviar a revisión», lo mismo que decirle al asistente que ya está (PC-13).
+      if (ruta === 'alta/terminar') {
+        if (req.method !== 'POST') return json({ error: 'metodo_no_permitido' }, 405);
+        const n = await leerNegocio(deps.sql, sesion.businessId);
+        if (!n) throw new ErrorPanel(404, 'Ese negocio ya no existe. Habla con MAZZMKT.');
+        const estado = await estadoDelAlta(deps.sql, sesion.businessId);
+        if (!estado.terminadaAt) {
+          const falta = loQueFaltaParaCerrar(estado, n);
+          if (falta.length > 0) return json({ error: 'alta_incompleta', mensaje: `Todavía falta: ${falta.map((x) => NOMBRE_DE_PASO[x]).join(', ')}.` }, 409);
+          await guardarEstadoDelAlta(deps.sql, sesion.businessId, { seccion: 9, terminada: true }, deps.now?.());
+        }
+        return json({ terminada: true });
       }
 
       // --- El Inicio (PC-24) ------------------------------------------------------------
@@ -354,6 +396,7 @@ export function createPortalApi(deps: PortalDeps): (req: Request, ctx: ContextoP
       if (deNegocioRuta) {
         const sub = deNegocioRuta[1] ?? '';
         const r = await despacharRutaDeNegocio(deNegocio, sub, { req, businessId: sesion.businessId, url, quien: sesion.email });
+        if (r?.ok && req.method !== 'GET') await contarPasoHecho(sesion.businessId, sub);
         return r ?? json({ error: 'no_encontrado' }, 404);
       }
 

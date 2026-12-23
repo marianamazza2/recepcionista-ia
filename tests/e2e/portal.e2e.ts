@@ -512,7 +512,9 @@ describe('de la invitación a la primera cita', () => {
     await movil.getByRole('button', { name: 'Abrir el menú' }).click();
     const menu = movil.getByRole('dialog', { name: 'Menú' });
     await menu.waitFor(ESPERA);
-    expect(await menu.getByRole('link').allInnerTexts()).toEqual(['Inicio', 'Agenda', 'Asistente', 'Configuración']);
+    for (const nombre of ['Inicio', 'Agenda', 'Asistente', 'Configuración']) expect(await menu.getByRole('link', { name: nombre, exact: true }).isVisible()).toBe(true);
+    // PC-31: sin ratón, para qué es cada una va escrito debajo.
+    expect(await menu.getByText('El chat donde preparas y cambias tu negocio hablando. Tus clientas no lo ven.').isVisible()).toBe(true);
     const enMenu = await menu.innerText();
     for (const t of [NOMBRE, EMAIL_CLIENTE, 'Ver la guía otra vez', 'Cerrar sesión']) expect(enMenu).toContain(t);
     await movil.screenshot({ path: join(CAPTURAS, 'movil-1b-menu.png') });

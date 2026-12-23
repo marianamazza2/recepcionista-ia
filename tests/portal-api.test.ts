@@ -502,6 +502,74 @@ describe('el aviso de alta terminada (PC-13)', () => {
   });
 });
 
+describe('el alta a mano (PC-32)', () => {
+  const REGLAS = { antelacionMinHoras: 2, intervaloHuecosMin: 30, margenDentroHorario: true, asignacionProfesional: 'preguntar', politicaCancelacion: null, cancelacionModo: 'informar', cancelacionPlazoHoras: 24 };
+  const DATOS = { nombre: 'A Mano Test', sector: 'estética', timezone: 'Europe/Madrid', direccion: null, telefonoHumano: null, tonoDeVoz: null, mensajeBienvenida: null };
+  async function vacio(): Promise<{ id: string; s: string; hechas: () => Promise<string[]> }> {
+    const c = await panel('POST', 'negocios', { nombre: 'A Mano Test', sector: 'estética' });
+    const id = c.body.id as string;
+    creados.push(id);
+    const s = await cuentaDePrueba(id, `mano-${randomUUID().slice(0, 6)}@ejemplo.test`);
+    return { id, s, hechas: async () => (await portal('GET', 'yo', undefined, s)).body.alta.hechas };
+  }
+
+  it('cada paso guardado cuenta, solo si está lo mínimo, y con los cinco se envía a revisión una vez', async () => {
+    const { id, s, hechas } = await vacio();
+    const avisada = async () => (await panel('GET', 'altas')).body.some((a: { businessId: string }) => a.businessId === id);
+    expect(await hechas()).toEqual([]);
+
+    // Sin dirección ni teléfono, «Tu negocio» no está hecho.
+    expect((await portal('PUT', 'negocio/datos', DATOS, s)).status).toBe(200);
+    expect(await hechas()).toEqual([]);
+    await portal('PUT', 'negocio/datos', { ...DATOS, direccion: 'Calle Inventada 1', telefonoHumano: '+34910000123' }, s);
+    expect(await hechas()).toEqual(['negocio']);
+
+    // Lo que falla no cuenta.
+    expect((await portal('POST', 'negocio/servicios', { nombre: '' }, s)).status).toBe(400);
+    expect(await hechas()).toEqual(['negocio']);
+    const srv = await portal('POST', 'negocio/servicios', { nombre: 'Limpieza', descripcion: null, duracionMin: 60, bufferMin: 0, precio: 40, precioVisible: true, activo: true }, s);
+    const pro = await portal('POST', 'negocio/profesionales', { nombre: 'Núria', activo: true, servicioIds: [srv.body.servicios[0].id] }, s);
+
+    // El horario de una persona no es el del local.
+    await portal('PUT', 'negocio/horario', { staffId: pro.body.profesionales[0].id, tramos: SEMANA }, s);
+    expect(await hechas()).toEqual(['negocio', 'servicios', 'profesionales']);
+    await portal('PUT', 'negocio/horario', { staffId: null, tramos: SEMANA }, s);
+
+    // Las reglas traen valores: hasta que no se guardan, no cuentan, y sin ellas no se envía.
+    const pronto = await portal('POST', 'alta/terminar', undefined, s);
+    expect(pronto.status).toBe(409);
+    expect(pronto.body.mensaje).toBe('Todavía falta: Reservas y cancelación.');
+    expect(await avisada()).toBe(false);
+    await portal('PUT', 'negocio/reglas', REGLAS, s);
+    expect(await hechas()).toEqual(['negocio', 'servicios', 'profesionales', 'horario', 'reglas']);
+
+    expect((await portal('POST', 'alta/terminar', undefined, s)).body).toEqual({ terminada: true });
+    expect((await portal('GET', 'yo', undefined, s)).body.alta.terminada).toBe(true);
+    expect(await avisada()).toBe(true);
+    // Revisada por Mariana, pulsar otra vez no repite el aviso.
+    await panel('POST', `negocios/${id}/alta/revisada`);
+    expect((await portal('POST', 'alta/terminar', undefined, s)).status).toBe(200);
+    expect(await avisada()).toBe(false);
+  });
+
+  it('un paso hecho que se quedó sin datos no deja enviarla', async () => {
+    const { id, s } = await vacio();
+    await sql`update portal.alta set secciones_hechas = '{negocio,servicios,profesionales,horario,reglas}' where business_id = ${id}`;
+    const r = await portal('POST', 'alta/terminar', undefined, s);
+    expect(r.status).toBe(409);
+    expect(r.body.mensaje).toBe('Todavía falta: Tu negocio, Servicios, Tu equipo, Horarios.');
+  });
+
+  it('sin sesión no se envía, y lo que guarda Mariana en su panel no marca pasos', async () => {
+    expect((await portal('POST', 'alta/terminar')).status).toBe(401);
+    expect((await portal('POST', 'alta/terminar', undefined, tokenPanel)).status).toBe(401);
+    const n = await alta('Panel No Marca');
+    const s = await cuentaDePrueba(n.id, `panel-${randomUUID().slice(0, 6)}@ejemplo.test`);
+    expect((await portal('GET', 'alta/terminar', undefined, s)).status).toBe(405);
+    expect((await portal('GET', 'yo', undefined, s)).body.alta.hechas).toEqual([]);
+  });
+});
+
 describe('la guía de la primera vez (PC-23)', () => {
   it('se guarda por cuenta, y solo la propia', async () => {
     const n = await alta('Guía Test');

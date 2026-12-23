@@ -2,7 +2,9 @@
 // El Inicio del portal (portal nuevo · N.5; PC-24)
 // =============================================================================
 // Dos pantallas en la misma dirección:
-//   · Durante el alta: los pasos que faltan, y qué hace MAZZMKT después.
+//   · Durante el alta (PC-30): qué hay que completar, con el Asistente o a mano,
+//     y los cinco pasos. Hechos los cinco, el botón que lo envía a revisión
+//     (PC-32): lo mismo que decírselo al Asistente.
 //   · Con el alta terminada, qué ha hecho Tiqsi: lo reservado desde el último
 //     cierre (o, si no hay nada, lo de la semana), quién espera una llamada,
 //     las citas de hoy y la semana. Todo llega contado del servidor.
@@ -29,6 +31,8 @@ export interface PropsInicio {
   /** «Buenos días», con la hora del negocio (la pone el servidor: PC-19). */
   saludo: string;
   negocio: Negocio;
+  /** El alta se ha enviado a revisión: se vuelve a pedir su estado. */
+  alTerminar: () => Promise<unknown>;
 }
 
 export function InicioPortal(p: PropsInicio) {
@@ -36,7 +40,7 @@ export function InicioPortal(p: PropsInicio) {
 }
 
 /** El recuadro negro de arriba. */
-function Banda({ etiqueta, encima, titular, debajo, noche, children }: { etiqueta: string; encima?: string; titular: string; debajo?: string; noche?: boolean; children?: ReactNode }) {
+function Banda({ etiqueta, encima, titular, debajo, ancha, noche, children }: { etiqueta: string; ancha?: boolean; encima?: string; titular: string; debajo?: string; noche?: boolean; children?: ReactNode }) {
   const movil = useMovil();
   return (
     <section aria-label={etiqueta} className="tq-banda tq-sobre-negro">
@@ -44,7 +48,7 @@ function Banda({ etiqueta, encima, titular, debajo, noche, children }: { etiquet
         <div>
           {encima ? <p className="!mb-2.5 text-texto-sobre-negro">{encima}</p> : null}
           <h2 className="tq-titular !mt-0">{titular}</h2>
-          {debajo ? <p className="!mt-3.5 max-w-[460px] text-[17px] leading-normal text-texto-sobre-negro">{debajo}</p> : null}
+          {debajo ? <p className={`!mt-3.5 text-[17px] leading-normal text-texto-sobre-negro ${ancha ? 'max-w-[540px]' : 'max-w-[460px]'}`}>{debajo}</p> : null}
         </div>
         <div className="mr-1 mt-1.5 shrink-0 md:mr-2.5"><Mascota tam={movil ? 56 : 104} tipo={noche ? 'noche' : 'normal'} /></div>
       </div>
@@ -251,11 +255,11 @@ function Semana({ d }: { d: InicioDia }) {
 // -----------------------------------------------------------------------------
 
 const PIDE: Record<SeccionAlta, string> = {
-  negocio: 'Nombre, dirección y teléfono',
-  servicios: 'Qué haces, cuánto dura y cuánto cuesta',
-  profesionales: 'Quién trabaja contigo',
-  horario: 'Cuándo abres y quién trabaja cada día',
-  reglas: 'Con cuánta antelación se reserva y se cancela',
+  negocio: 'El sector, la dirección completa y el teléfono del local.',
+  servicios: 'Qué haces, cuánto dura, cuánto cuesta y una descripción breve.',
+  profesionales: 'El nombre de cada persona y qué servicios hace.',
+  horario: 'Qué días y a qué horas abres, y si alguien tiene otro horario.',
+  reglas: 'Hasta cuándo se puede reservar y cancelar, y tu política de cancelación.',
 };
 const DONDE: Record<SeccionAlta, string> = {
   negocio: 'configuracion/negocio',
@@ -275,49 +279,83 @@ function loCargado(s: SeccionAlta, n: Negocio): string {
   return `Reservas con ${n.reglas.antelacionMinHoras} h de antelación, cancelación hasta ${n.reglas.cancelacionPlazoHoras} h antes`;
 }
 
-function Alta({ sesion, alta, saludo, negocio }: PropsInicio) {
+function Alta({ sesion, alta, saludo, negocio, alTerminar }: PropsInicio) {
   const movil = useMovil();
+  const envio = useAccion();
   const total = SECCIONES_ALTA.length;
   const hechas = SECCIONES_ALTA.filter((s) => alta.hechas.includes(s));
   const faltan = total - hechas.length;
   const nada = hechas.length === 0;
+  const siguiente = SECCIONES_ALTA.find((s) => !alta.hechas.includes(s)) ?? null;
+  // En el móvil los pasos se pliegan: sale abierto el siguiente, y de uno en uno.
+  const [elegido, setElegido] = useState<SeccionAlta | null | undefined>(undefined);
+  const abierto = elegido === undefined ? siguiente : elegido;
+  const titular = nada ? 'Configura tu negocio en 5 pasos' : faltan === 0 ? 'Ya está todo lo que Tiqsi necesita' : faltan === 1 ? 'Te queda 1 de los 5 pasos' : `Te quedan ${faltan} de los 5 pasos`;
+  const debajo = nada
+    ? 'Tiqsi los necesita para atender a tus clientas. Puedes completarlos hablando con el asistente o rellenarlos a mano en Configuración.'
+    : faltan === 0
+      ? 'Envíalo a revisión. MAZZMKT repasa contigo la configuración y el contrato de protección de datos, y publica el chat en tu web.'
+      : 'Sigue donde lo dejaste, hablando con el asistente o a mano en Configuración. Lo que ya has hecho está guardado.';
+  const grande = '!min-h-12 !px-[22px] !text-base max-md:w-full';
   return (
     <Pantalla titulo={movil ? saludo : `${saludo}, ${sesion.negocio.nombre}`} sub={nada ? 'Vamos a preparar tu recepcionista' : 'Tu recepcionista está casi lista'}>
-      <Banda etiqueta="Tu alta" titular={faltan === 0 ? 'Solo queda cerrar el alta' : faltan === 1 ? 'Te falta 1 paso' : `Te faltan ${faltan} pasos`} debajo={faltan === 0 ? 'Dile al asistente que has terminado y MAZZMKT lo revisa contigo.' : 'Cuéntaselos al asistente con tus palabras, o súbele una foto de tus horarios.'}>
-        <div role="img" aria-label={`${hechas.length} de ${total} pasos hechos`} className="my-7 flex gap-1.5">
+      <Banda etiqueta="Tu alta" titular={titular} debajo={debajo} ancha>
+        <div role="img" aria-label={`${hechas.length} de ${total} pasos hechos`} className="my-7 flex gap-1.5 max-md:my-5">
           {SECCIONES_ALTA.map((s, i) => <span key={s} className={`h-1.5 flex-1 rounded-full ${i < hechas.length ? 'bg-blanco' : 'bg-blanco/25'}`} />)}
         </div>
-        <a className="tq-boton tq-boton--sobre-negro !min-h-12 !px-[22px] !text-base" href={`#/nuevo/${nada ? 'empezar' : 'seguir'}`}>{nada ? 'Empezar con el asistente' : 'Seguir con el asistente'}</a>
+        {faltan === 0 ? (
+          <>
+            <button type="button" className={`tq-boton tq-boton--sobre-negro ${grande}`} disabled={envio.ocupado} onClick={() => void envio.hacer(async () => { await api('POST', 'alta/terminar'); await alTerminar(); })}>Enviar a revisión</button>
+            <Aviso error={envio.error} />
+          </>
+        ) : (
+          <div className="flex flex-wrap gap-3 max-md:gap-2.5">
+            <a className={`tq-boton tq-boton--sobre-negro ${grande}`} href={`#/nuevo/${nada ? 'empezar' : 'seguir'}`}>Asistente</a>
+            <a className={`tq-boton tq-boton--contorno ${grande}`} href="#/configuracion">Configuración</a>
+          </div>
+        )}
       </Banda>
-      <div className="flex flex-wrap items-start gap-6 max-md:gap-3">
-        <section aria-label="Lo que necesita Tiqsi" data-guia="alta" className="tq-tarjeta min-w-0 flex-[3_1_440px] max-md:flex-[1_1_100%]">
-          <h2 className="tq-titulo-tarjeta mb-3.5">Lo que necesita Tiqsi</h2>
-          <ul>
-            {SECCIONES_ALTA.map((s) => {
-              const hecha = alta.hechas.includes(s);
+      <section aria-label="Lo que necesitas completar en Tiqsi" data-guia="alta" className="tq-tarjeta !pb-3.5 max-md:!pb-1.5">
+        <h2 className="tq-titulo-tarjeta mb-4.5 max-md:mb-3.5">Lo que necesitas completar en Tiqsi</h2>
+        <ol>
+          {SECCIONES_ALTA.map((s, i) => {
+            const nombre = NOMBRE_SECCION[s];
+            const actual = s === siguiente;
+            const hecha = alta.hechas.includes(s);
+            const marca = hecha ? (
+              <span role="img" aria-label="Hecho" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-negro text-blanco"><Icono n="hecho" tam={16} /></span>
+            ) : (
+              <span className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-[15px] font-semibold ${actual ? 'border-2 border-negro' : 'border border-borde'}`}>{i + 1}</span>
+            );
+            const completar = <a className={`tq-boton !px-[18px] ${actual || movil ? '' : 'tq-boton--secundario !border-negro'}`} href={`#/nuevo/${s}`} aria-label={`Completar ${nombre}`}>Completar</a>;
+            if (movil && !hecha) {
               return (
-                <li key={s} className="flex items-center gap-4 border-t border-linea py-3.5 max-md:gap-3">
-                  <span role="img" aria-label={hecha ? 'Hecho' : 'Falta'} className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${hecha ? 'bg-negro text-blanco' : 'border border-borde'}`}>{hecha ? <Icono n="hecho" tam={16} /> : null}</span>
-                  <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="text-base font-semibold">{NOMBRE_SECCION[s]}</span>
-                    <span className="text-suave [overflow-wrap:anywhere]">{hecha ? loCargado(s, negocio) : PIDE[s]}</span>
-                  </span>
-                  {hecha ? (
-                    <a className="inline-flex min-h-11 items-center font-medium" href={`#/${DONDE[s]}`} aria-label={`Cambiar ${NOMBRE_SECCION[s]}`}>Cambiar</a>
-                  ) : (
-                    <a className="tq-boton tq-boton--secundario !border-negro !px-[18px]" href={`#/nuevo/${s}`} aria-label={`Completar ${NOMBRE_SECCION[s]}`}>Completar</a>
-                  )}
+                <li key={s} aria-current={actual ? 'step' : undefined} className="border-t border-linea">
+                  <h3>
+                    <button type="button" aria-expanded={abierto === s} className="flex min-h-16 w-full items-center gap-3 text-left text-base font-semibold" onClick={() => setElegido(abierto === s ? null : s)}>
+                      {marca}<span className="min-w-0 flex-1">{nombre}</span>
+                      <span className={`flex motion-safe:transition-transform ${abierto === s ? '-rotate-90' : 'rotate-90'}`}><Icono n="adelante" tam={20} /></span>
+                    </button>
+                  </h3>
+                  {abierto === s ? <div className="pb-4.5 pl-11"><p className="mb-3.5">{PIDE[s]}</p>{completar}</div> : null}
                 </li>
               );
-            })}
-          </ul>
-        </section>
-        <section aria-label="Y después" className="tq-tarjeta flex min-w-0 flex-[2_1_320px] flex-col gap-3 text-base">
-          <h2 className="tq-titulo-tarjeta">Y después</h2>
-          <p>MAZZMKT revisa contigo la configuración y el contrato de protección de datos, y publica el chat en tu web.</p>
-          <p>Desde ese día, aquí verás tus citas, lo que reserva Tiqsi y quién espera tu llamada.</p>
-        </section>
-      </div>
+            }
+            return (
+              <li key={s} aria-current={actual ? 'step' : undefined} className="flex items-center gap-4 border-t border-linea py-3.5 max-md:gap-3">
+                {marca}
+                <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-6 gap-y-0.5">
+                  <h3 className="flex-[1_1_190px] text-base font-semibold">{nombre}</h3>
+                  <p className="min-w-0 flex-[3_1_330px] text-suave [overflow-wrap:anywhere] max-md:flex-[1_1_100%]">{hecha ? loCargado(s, negocio) : PIDE[s]}</p>
+                </div>
+                <span className="flex shrink-0 justify-end md:min-w-[108px]">
+                  {hecha ? <a className="inline-flex min-h-11 items-center font-medium" href={`#/${DONDE[s]}`} aria-label={`Cambiar ${nombre}`}>Cambiar</a> : completar}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
     </Pantalla>
   );
 }

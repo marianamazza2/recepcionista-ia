@@ -56,7 +56,7 @@ import {
   type NegocioPanel,
 } from '../db/negocios.js';
 import { momentoDelDia } from './prompt.js';
-import { cadenaDelChat, estadoDelAlta, guardarEstadoDelAlta, hayConfirmacion, marcarSeccionHecha, SECCIONES_DEL_ALTA, type SeccionDelAlta } from '../db/portal.js';
+import { cadenaDelChat, estadoDelAlta, guardarEstadoDelAlta, hayConfirmacion, loQueFaltaParaCerrar, marcarSeccionHecha, SECCIONES_DEL_ALTA, type SeccionDelAlta } from '../db/portal.js';
 
 export interface ContextoPortal {
   sql: Sql;
@@ -831,17 +831,10 @@ const terminarAlta: HerramientaPortal = {
   },
   async run(_i, ctx) {
     await recargar(ctx);
-    const n = ctx.ficha;
-    // Lo que falta en los datos y, PC-18, cada sección que el chat no ha
-    // guardado todavía (las reglas tienen valores de serie: solo se sabe que
-    // se preguntaron por esta marca).
-    const falta = new Set<SeccionDelAlta>((await estadoDelAlta(ctx.sql, ctx.businessId)).faltan);
-    if (!n.direccion || !n.telefonoHumano) falta.add('negocio');
-    if (n.servicios.filter((s) => s.activo).length === 0) falta.add('servicios');
-    if (n.profesionales.filter((p) => p.activo).length === 0) falta.add('profesionales');
-    if (n.horario.filter((t) => t.staffId === null).length === 0) falta.add('horario');
-    if (falta.size > 0) {
-      const lista = SECCIONES_DEL_ALTA.filter((x) => falta.has(x)).map((x) => NOMBRE_DE_SECCION[x]);
+    // Lo mismo que mira el botón «Enviar a revisión» del Inicio (PC-32).
+    const falta = loQueFaltaParaCerrar(await estadoDelAlta(ctx.sql, ctx.businessId), ctx.ficha);
+    if (falta.length > 0) {
+      const lista = falta.map((x) => NOMBRE_DE_SECCION[x]);
       return mal('alta_incompleta', `Todavía falta ${lista.join(', ')}. Ofrécele seguir con eso antes de cerrar el alta.`);
     }
     await guardarEstadoDelAlta(ctx.sql, ctx.businessId, { seccion: 9, terminada: true }, ctx.now());

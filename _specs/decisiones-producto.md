@@ -1508,6 +1508,9 @@ escribe el spec de la fase, ella lo aprueba y entonces se construye.
 | PC-27 | Cómo se ve la Agenda | Un color por persona; el detalle de la cita y «Nueva cita» se abren en un **panel al lado**, sin tapar el día. En el móvil, lista del día | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
 | PC-28 | El aspecto de Tiqsi | **«El negro es Tiqsi; el color es tu agenda.»** Blanco y negro de MAZZMKT; color solo para las personas del equipo y para avisar de algo. **Igual para todos los clientes:** solo personalizan el chat de su web | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
 | PC-29 | La mascota de Tiqsi | Un **timbre de recepción con pantalla de robot**, en blanco y negro. Es el logo del menú y sustituye al molinillo en el portal. Como personaje, como mucho una por pantalla. No sale en la web de las clínicas | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
+| PC-30 | El Inicio del alta, más claro | El recuadro negro dice qué hay que hacer («Configura tu negocio en 5 pasos») y ofrece **dos caminos: con el asistente o a mano**. Debajo, una sola tarjeta: cada paso, qué hay que completar y su botón | Mariana, sobre el diseño A | ✅ 23/12/2026 |
+| PC-31 | Ayuda del menú | Cada opción del menú dice para qué es: al pasar el ratón o con el teclado; en tableta y móvil, escrito debajo del nombre | Aprobado por Mariana | ✅ 23/12/2026 |
+| PC-32 | El alta también se puede hacer a mano | Un paso rellenado en Configuración **cuenta igual** que con el asistente, y el alta se cierra con un botón en Inicio | Aprobado por Mariana | ✅ 23/12/2026 |
 
 ### PC-01 · Dos altas distintas · ✅ decidida el 05/11/2026
 
@@ -1946,6 +1949,76 @@ tiene una foto, lo que sea, lo tira ahí.»* Aceptó las seis propuestas:
    el agente ve datos de personas que no son del negocio (una lista de
    clientas, un historial), no los usa y lo avisa.
 
+### PC-32 · El alta también se puede hacer a mano · ✅ decidida 23/12/2026 · construida en local el 23/12/2026
+
+**Problema.** Mariana pide que el Inicio ofrezca hacer el alta «a mano» (PC-30). Hoy un paso solo
+se marca como hecho si lo guarda el asistente, y el alta solo se cierra diciéndoselo a él.
+*Ejemplo:* Clínica Brisa carga sus horarios en Configuración, vuelve a Inicio y sigue leyendo que
+le faltan los horarios.
+**Regla (Mariana, 23/12/2026):**
+- **Un paso guardado en Configuración cuenta igual** que con el asistente, si está lo mínimo:
+  dirección y teléfono, un servicio, una persona o el horario del local.
+- **Reservas y cancelación** ya viene con valores puestos, así que cuenta al pulsar «Guardar» en
+  esa sección, aunque no se cambie nada.
+- **Con los cinco hechos,** el Inicio dice «Ya está todo lo que Tiqsi necesita» y enseña **«Enviar
+  a revisión»**. Si a un paso le quitaron los datos después, no se envía y dice cuál falta. Hace lo mismo
+  que decírselo al asistente: a MAZZMKT le llega el aviso (PC-13).
+
+- **Lo que carga Mariana desde su panel no marca pasos:** el cliente los revisa y guarda.
+
+**Alternativa descartada:** que a mano se rellene todo, pero el alta se cierre siempre con el asistente. Es
+menos trabajo, pero obliga a pasar por el chat a quien eligió no usarlo.
+
+### PC-31 · Ayuda del menú · ✅ decidida 23/12/2026 · construida en local el 23/12/2026
+
+**Problema (Mariana, 23/12/2026).** El menú dice «Agenda, Asistente, Configuración», pero no
+para qué es cada una. *Ejemplo:* Clínica Brisa entra por primera vez y no sabe si el Asistente
+es su chat o el que verán sus clientas.
+**Regla (idea de Mariana: que se explique al pasar el ratón):** una frase fija por opción.
+- **Inicio:** «Lo que te falta para empezar. Después, tu día de un vistazo.»
+- **Agenda:** «Las citas de tu equipo, día a día: verlas, moverlas o apuntar una.»
+- **Asistente:** «El chat donde preparas y cambias tu negocio hablando. Tus clientas no lo ven.»
+- **Configuración:** «Lo que Tiqsi sabe de tu negocio, para revisarlo o cambiarlo a mano.»
+
+**Dónde sale:**
+- **Ordenador:** en un recuadro al lado, al pasar el ratón o al llegar con el teclado. Se puede
+  pasar el ratón por encima sin que se cierre, y Esc lo cierra. El lector de pantalla la lee.
+- **Tableta y móvil:** no hay ratón, así que la frase va escrita debajo del nombre.
+- **Con la guía abierta (PC-23) no sale.** La guía cuenta una vez cómo empezar; la ayuda dice
+  para qué es cada sitio y está siempre.
+
+**El icono de Configuración es un engranaje** (Mariana, 23/12/2026).
+**Alternativa descartada:** la frase siempre escrita, también en el ordenador. Se ve sin hacer nada, pero
+el menú queda cargado para quien entra todos los días.
+**Diseño:** página «La ayuda del menú» del documento de propuestas (ver PC-30). La pieza falta
+en el design system «Tiqsi», igual que el engranaje: se añaden desde la cuenta de Claude que lo tiene.
+
+### PC-30 · El Inicio del alta, más claro · ✅ decidida 23/12/2026 · construida en local el 23/12/2026
+
+**Problema (Mariana, 23/12/2026).** Con el alta a medias no se entiende el recorrido, los pasos
+explican poco y las dos tarjetas tienen tamaños distintos, con un hueco debajo de «Y después».
+*Ejemplo:* Clínica Brisa lee «Te faltan 5 pasos» y no sabe qué son ni por dónde empezar.
+**Regla (Mariana, 23/12/2026: la A, con sus cambios).** Cambia solo el Inicio del alta de PC-24:
+- **El recuadro negro explica qué hay que hacer.** Al empezar: «Configura tu negocio en 5 pasos.
+  Tiqsi los necesita para atender a tus clientas. Puedes completarlos hablando con el asistente o
+  rellenarlos a mano en Configuración». A medias: «Te quedan 2 de los 5 pasos». La barra de
+  progreso sigue como estaba.
+- **Dos botones juntos:** «Asistente» (blanco, el principal) y «Configuración» (con borde), para
+  hacerlo a mano. En el móvil, uno debajo del otro.
+- **Una sola tarjeta, a todo el ancho,** «Lo que necesitas completar en Tiqsi», con cada paso en una línea: el nombre, qué hay que
+  completar y el botón. *Ejemplo:* Tu negocio · «El sector, la dirección completa y el teléfono
+  del local» · Completar. Sin la frase de para qué sirve: cargaba demasiado.
+- **El siguiente paso** lleva el botón negro. Se puede empezar por otro. **Un paso hecho** enseña
+  lo que hay cargado y «Cambiar», como hasta ahora.
+- **En el móvil,** los pasos se pliegan y sale abierto el siguiente. Se abre uno y se cierra el anterior.
+
+**Descartado por Mariana (23/12/2026):** las tres etapas dentro del recuadro negro (tú, MAZZMKT,
+Tiqsi), porque ocupaban mucho. «Y después» también desaparece: que MAZZMKT revisa y publica se
+cuenta al cerrar el alta.
+**Alternativas descartadas, que siguen en el documento:** **B · Dos tarjetas iguales** y **C · Un paso cada vez**.
+**Diseño:** «Tiqsi · Portal · Propuestas del Inicio en el alta», en Design:
+`https://claude.ai/artifact/2PpxE4suezSMki8ms9PXBK`. Las pantallas aprobadas no se han tocado.
+
 ### PC-29 · La mascota de Tiqsi · ✅ decidida 23/12/2026 · construida en local el 23/12/2026
 
 **Problema.** Tiqsi no tenía cara propia: lo acompañaba el molinillo, que es de MAZZMKT.
@@ -2116,8 +2189,7 @@ Inicio de PC-19. Con el alta terminada enseña, en este orden:
 - **Esta semana:** citas reservadas por Tiqsi, cuántas con el local cerrado y
   conversaciones atendidas.
 
-Durante el alta enseña los pasos que faltan, y separa lo que hace el negocio de lo que
-hace MAZZMKT (revisar, contrato y publicar).
+Durante el alta enseña los pasos que faltan: ver PC-30.
 
 **Detalles confirmados** («el resto todo ok», 23/12/2026):
 - **Sin reservas desde el cierre**, el recuadro negro cuenta lo de la semana.

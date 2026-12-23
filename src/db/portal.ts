@@ -21,6 +21,7 @@
 
 import type { Sql } from 'postgres';
 
+import type { NegocioPanel } from './negocios.js';
 import { inTenant } from './tenant.js';
 import { nuevoToken, sha256 } from './widget.js';
 
@@ -430,8 +431,8 @@ export async function guardarEstadoDelAlta(
 
 /**
  * PC-18: esa sección del alta ya está guardada. Lo llama el código al guardar
- * (src/alta/herramientas.ts), no el modelo: así «qué falta» nunca depende de
- * que el modelo se acuerde de decirlo.
+ * (src/alta/herramientas.ts y, a mano en Configuración, api/portal/rutas.ts:
+ * PC-32), no el modelo: así «qué falta» nunca depende de que se acuerde.
  */
 export async function marcarSeccionHecha(sql: Sql, businessId: string, seccion: SeccionDelAlta, ahora: Date = new Date()): Promise<EstadoAlta> {
   await estadoDelAlta(sql, businessId);
@@ -447,6 +448,26 @@ export async function marcarSeccionHecha(sql: Sql, businessId: string, seccion: 
       returning *`,
   );
   return aEstado(r!);
+}
+
+/**
+ * PC-32: las secciones a las que les falta lo mínimo para atender. Las reglas
+ * nunca salen: traen valores de serie, y solo se sabe que se miraron por la
+ * marca de `secciones_hechas`.
+ */
+export function seccionesSinLoMinimo(n: Pick<NegocioPanel, 'direccion' | 'telefonoHumano' | 'servicios' | 'profesionales' | 'horario'>): SeccionDelAlta[] {
+  const falta: SeccionDelAlta[] = [];
+  if (!n.direccion || !n.telefonoHumano) falta.push('negocio');
+  if (!n.servicios.some((s) => s.activo)) falta.push('servicios');
+  if (!n.profesionales.some((p) => p.activo)) falta.push('profesionales');
+  if (!n.horario.some((t) => t.staffId === null)) falta.push('horario');
+  return falta;
+}
+
+/** Todo lo que impide cerrar el alta: lo que nadie ha guardado y lo que se quedó sin datos. Lo miran el chat y el botón del Inicio. */
+export function loQueFaltaParaCerrar(estado: EstadoAlta, n: Parameters<typeof seccionesSinLoMinimo>[0]): SeccionDelAlta[] {
+  const falta = new Set([...estado.faltan, ...seccionesSinLoMinimo(n)]);
+  return SECCIONES_DEL_ALTA.filter((x) => falta.has(x));
 }
 
 /** PC-13: las altas terminadas que Mariana no ha revisado todavía. */

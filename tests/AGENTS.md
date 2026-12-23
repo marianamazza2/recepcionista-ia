@@ -17,6 +17,7 @@ tests/
 ├── e2e/privacidad.e2e.ts   RGPD: accesos, derivaciones sin resumen, descargar y borrar a una clienta, en el panel y el portal
 ├── e2e/guia.e2e.ts         la guía de la primera vez (PC-23); los demás e2e del portal la saltan o entran con ella vista
 ├── e2e/aceptacion.e2e.ts   el portal nuevo a prueba: cada ajuste contra la base, todos los anchos, teclado, contraste, API caída
+├── e2e/alta-a-mano.e2e.ts  el Inicio del alta sin el Asistente (PC-30 a PC-32) y la ayuda del menú
 ├── e2e/google.e2e.ts       Google Calendar con el Google FALSO (Fase 7): conectar, PG-05 rayado en la agenda, mover
 └── *.test.ts               uno por módulo o por regla (tabla en el README.md raíz)
 ```

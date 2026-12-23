@@ -1,8 +1,8 @@
-# EL PORTAL NUEVO (PC-23 a PC-29)
+# EL PORTAL NUEVO (PC-23 a PC-32)
 ### Spec de ejecución · Recepcionista IA (Tiqsi)
-**Depende de:** `decisiones-producto.md` (**PC-23 a PC-29**; toca PC-03, PC-09, PC-11, PC-16, PC-17, PC-19, PI-07, PI-14, PI-18, PI-20 a PI-22, PL-12), `guia-primera-vez.md`, `admin/AGENTS.md`, `src/api/AGENTS.md`, `src/alta/AGENTS.md`, `supabase/AGENTS.md`.
+**Depende de:** `decisiones-producto.md` (**PC-23 a PC-32**; toca PC-03, PC-09, PC-11, PC-16, PC-17, PC-19, PI-07, PI-14, PI-18, PI-20 a PI-22, PL-12), `guia-primera-vez.md`, `admin/AGENTS.md`, `src/api/AGENTS.md`, `src/alta/AGENTS.md`, `supabase/AGENTS.md`.
 
-> **Estado (23/12/2026):** diseño y reglas aprobados por Mariana. **Construido y probado en local** (N.1 a N.12); falta la nube. Rama `claude/portal-nuevo-81f668`, un solo PR. Sale de la rama de la guía (PC-23), que sale de `rgpd`: se mergea después de las dos.
+> **Estado (23/12/2026):** diseño y reglas aprobados por Mariana. **Construido y probado en local** (N.1 a N.13); falta la nube. Rama `claude/portal-nuevo-81f668`, un solo PR. Sale de la rama de la guía (PC-23), que sale de `rgpd`: se mergea después de las dos.
 
 **El diseño manda.** Está en Design, en dos documentos privados de Mariana (se leen con las herramientas de artifacts):
 - «Tiqsi · Portal», las pantallas: `https://claude.ai/artifact/1eLsDnfcYCAgHwQRixYNXT`
@@ -43,8 +43,9 @@ Que el negocio entre y sepa en segundos qué ha hecho Tiqsi, qué tiene hoy y a 
 - **N.10 · Guía (PC-23).** Carteles y anclas nuevas; se repite desde la cuenta.
 - **N.11 · El panel de Mariana** toma el mismo aspecto, con lo suyo (topes, contrato, activar) donde estaba.
 - **N.12 · Pruebas y documentación.** `AGENTS.md` afectados, `README.md`, manual y capturas.
+- **N.13 · El alta, más clara (PC-30 a PC-32).** Añadida por Mariana el 23/12/2026: el Inicio del alta con dos caminos, lo hecho a mano cuenta y se envía a revisión, la ayuda del menú y el engranaje. Diseño: `https://claude.ai/artifact/2PpxE4suezSMki8ms9PXBK`.
 
-**Orden:** N.1 → N.2 → N.3 → N.4 → N.5 → N.6 → N.8 → N.7 → N.9 → N.10 → N.11 → N.12.
+**Orden:** N.1 → N.2 → N.3 → N.4 → N.5 → N.6 → N.8 → N.7 → N.9 → N.10 → N.11 → N.12 → N.13.
 
 ## CUIDADO AL CONSTRUIR
 
@@ -95,6 +96,9 @@ Que el negocio entre y sepa en segundos qué ha hecho Tiqsi, qué tiene hoy y a 
 | 34 | Un documento con un precio que no coincide, en el móvil | Se ve en el resumen, sin abrir |
 | 35 | Abrir el menú del móvil y cerrarlo con la cruz, Esc y volver | Se vuelve a donde se estaba |
 | 36 | Escribir en el Asistente con el teclado del móvil abierto | Se ven la conversación y la caja |
+| 37 | Hacer el alta entera en Configuración | Cada paso se marca solo; al final, «Enviar a revisión» y el aviso le llega a Mariana |
+| 38 | Enviar a revisión con un paso vacío, dos veces o sin red | Dice cuál falta; no repite el aviso; lo dice y deja repetir |
+| 39 | La ayuda del menú con ratón, teclado, Esc, guía abierta y en tableta | Sale al lado, se cierra, no pisa la guía; en tableta, escrita |
 
 **Tus pruebas (Mariana):** _añade aquí las que quieras._
 

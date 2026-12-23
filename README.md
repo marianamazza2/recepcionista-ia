@@ -516,7 +516,9 @@ El camino entero:
    confirmar al final de cada sección, con botón o por escrito (PC-03).
 4. **El menú es siempre el mismo** —Inicio, Agenda, Asistente y
    Configuración (PC-25)—: lo vacío dice «Pídeselo al Asistente» y
-   abre un chat con ese pedido. Al terminar las cinco secciones, a Mariana le
+   abre un chat con ese pedido. También puede **rellenarlo a mano** en
+   Configuración: cuenta igual, y al final pulsa «Enviar a revisión»
+   (PC-30, PC-32). Al terminar las cinco secciones, a Mariana le
    llega el aviso en su panel para revisarlo y activarlo (PC-13).
 5. **Después** entra por el **Inicio**: qué ha reservado Tiqsi desde que
    cerró, las citas de hoy, a quién llamar y la semana (PC-24). Ve y
@@ -790,6 +792,7 @@ crea una tabla nueva y se olvida de activarle RLS o de darle política.**
 | `tests/e2e/panel.e2e.ts` | `npm run test:e2e`: el panel en Chrome — entrar, alta mínima solo con el panel (horario copiado a los días laborables, el aviso de PI-18 al guardar un horario propio fuera del local, logo grande reducido solo), activar, reservar con su widget en la web de prueba, verlo en el visor, cita a mano en la agenda, consumo y el ámbar de PI-20 (una profesional sin ningún día) |
 | `tests/e2e/privacidad.e2e.ts` | `npm run test:e2e`: Mariana ve las derivaciones sin el resumen y abre un chat, la clínica lo ve en su portal, descarga los datos de una clienta, la borra con una cita por venir, la agenda dice «Clienta borrada», y el móvil |
 | `tests/e2e/aceptacion.e2e.ts` | `npm run test:e2e`: el portal nuevo a prueba — cada ajuste uno a uno contra la base, de 320 a 1920 px y con zoom, solo teclado, contraste, toques de 44 px, la API caída, el menú y el teclado del móvil, y dos clientes con marcas distintas |
+| `tests/e2e/alta-a-mano.e2e.ts` | `npm run test:e2e`: el alta sin el Asistente (PC-30 a PC-32), de Configuración a «Enviar a revisión», y la ayuda del menú con ratón, teclado y táctil |
 | `tests/e2e/guia.e2e.ts` | `npm run test:e2e`: la guía de la primera vez (PC-23) — los dos recorridos, cerrar a mitad, saltar, otro navegador, repetirla, solo teclado, el móvil y la API caída |
 | `tests/e2e/google.e2e.ts` | `npm run test:e2e`: Google Calendar con el Google falso — conectar desde el portal (ida y vuelta), la cita en Google, PG-05 rayado en la agenda, mover la cita y la sección en el panel |
 | `tests/e2e/widget.e2e.ts` | `npm run test:e2e`: la demo en Chrome, de escribir a reservar, el email, recargar, otro navegador, cancelar por el enlace, un dominio no permitido y la conversación caducada (PW-12) |
@@ -848,7 +851,7 @@ tests siguen en Aurora.
 | Encender el borrado de cada noche en la nube (PL-06; construido) | con el RGPD, con visto bueno |
 | Avisar a la clínica por email cuando su recepcionista no puede terminar (PN-11) | su propio PR, después del RGPD |
 | Guía para quien entra por primera vez (PC-23) | construida y probada en local (23/12/2026), ya con el diseño nuevo; falta la nube. [`_specs/guia-primera-vez.md`](_specs/guia-primera-vez.md) |
-| El portal nuevo (PC-23 a PC-29) | construido y probado en local (23/12/2026); falta la nube. [`_specs/portal-rediseno.md`](_specs/portal-rediseno.md) |
+| El portal nuevo (PC-23 a PC-32) | construido y probado en local (23/12/2026); falta la nube. [`_specs/portal-rediseno.md`](_specs/portal-rediseno.md) |
 | Documentos del negocio y búsqueda (base de conocimiento, PB-01 a PB-09) y tope del chat del portal (PC-22) | 5: publicada y cerrada (PR #12, 9/12/2026) |
 | Recordatorios (y el proveedor de email real, PC-15) | 6: publicada y cerrada (PR #14 y #15, 10/12/2026). Resend conectado desde `avisos.mazzmkt.com`; la tarea corre en la nube cada 15 minutos |
 | Las citas en el Google Calendar del negocio (PG-01 a PG-11; la agenda sigue en Tiqsi, no es un `GoogleCalendarAdapter`) | 7: publicada y cerrada (PR #17, 23/12/2026; 58 de 58 pruebas OK). Ver [Google Calendar (Fase 7)](#google-calendar-fase-7) |
