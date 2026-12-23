@@ -1,7 +1,7 @@
 // =============================================================================
 // Leer UNA conversación de la base, con registro y sin datos (RGPD · R.6b, PL-09)
 // =============================================================================
-//   npm run conversacion -- --conv <uuid> --motivo "no le deja reservar"
+//   npm run conversacion -- --conv <uuid> --motivo "Fallo al reservar"
 //   ./scripts/con-supabase.sh npm run conversacion -- --conv <uuid> --motivo "…"
 //
 // Es la ÚNICA forma de leer el chat de una clínica fuera del panel. Primero
@@ -10,13 +10,15 @@
 // tapados. Si no se puede apuntar, no sale nada. La skill consultar-base se
 // niega a enseñar conversaciones de clínicas y manda aquí.
 //
-// `--quien` es quién lo lee; de serie, MAZZMKT.
+// El motivo sale de una lista fija y quién lee va fijo: nada de texto libre,
+// porque la clínica lo ve al momento (PL-14).
 // =============================================================================
 
 import { existsSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 
 import { utcToLocal } from '../core/time.js';
+import { MOTIVOS_DE_ACCESO, motivoDeAcceso, PERSONA_EN_LA_BASE } from '../db/accesos.js';
 import { createSql } from '../db/client.js';
 import { datosEnHerramientas, tapador } from '../db/tapar.js';
 import { leerConversacion } from '../db/visor.js';
@@ -25,10 +27,10 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 async function main(): Promise<number> {
   if (existsSync('.env')) process.loadEnvFile('.env');
-  const { values } = parseArgs({ options: { conv: { type: 'string' }, motivo: { type: 'string' }, quien: { type: 'string' } } });
-  const motivo = values.motivo?.trim() ?? '';
-  if (!values.conv || !UUID.test(values.conv) || motivo.length < 5) {
-    console.error('Uso: npm run conversacion -- --conv <id de la conversación> --motivo "por qué hace falta leerla" [--quien nombre]\n(el motivo lo ve la clínica: sin datos de la clienta)');
+  const { values } = parseArgs({ options: { conv: { type: 'string' }, motivo: { type: 'string' } } });
+  const motivo = motivoDeAcceso(values.motivo);
+  if (!values.conv || !UUID.test(values.conv) || !motivo) {
+    console.error('Uso: npm run conversacion -- --conv <id de la conversación> --motivo "<motivo>"\nLa clínica ve el motivo en su portal. Tiene que ser uno de estos:\n' + MOTIVOS_DE_ACCESO.map((m) => `  · ${m}`).join('\n'));
     return 2;
   }
   const sql = createSql();
@@ -43,8 +45,7 @@ async function main(): Promise<number> {
       console.error('No existe esa conversación.');
       return 1;
     }
-    const quien = `${values.quien?.trim() || 'MAZZMKT'} (consulta directa)`;
-    const conv = await leerConversacion(sql, c.business_id, values.conv, { persona: quien, origen: 'base', motivo });
+    const conv = await leerConversacion(sql, c.business_id, values.conv, { origen: 'base', motivo });
     if (!conv) return 1;
 
     const conocido = datosEnHerramientas(conv.lineas.filter((l) => l.tipo === 'herramienta').map((l) => [l.entrada, l.resultado]));
@@ -57,7 +58,7 @@ async function main(): Promise<number> {
     };
 
     console.log(`\n${c.negocio} · conversación del ${hora(conv.creada)} · ${conv.estado}`);
-    console.log(`Apuntado en el registro que ve la clínica: ${quien}, «${motivo}».\n`);
+    console.log(`Apuntado en el registro que ve la clínica: ${PERSONA_EN_LA_BASE}, «${motivo}».\n`);
     for (const l of conv.lineas) {
       if (l.tipo === 'clienta') console.log(`${hora(l.fecha)}  CLIENTA     ${t(l.texto)}`);
       else if (l.tipo === 'asistente') console.log(`${hora(l.fecha)}  ASISTENTE   ${t(l.texto)}${l.respuestaFija ? `  [respuesta fija: ${l.respuestaFija}]` : ''}`);

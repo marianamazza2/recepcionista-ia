@@ -92,7 +92,7 @@ async function main(): Promise<number> {
         return 1;
       }
       if (values.descargar) {
-        const d = await documentoDeClienta(sql, config.id, clienta.id, { persona: 'MAZZMKT (npm run borrado)', origen: 'base', motivo: 'La clienta pidió sus datos' });
+        const d = await documentoDeClienta(sql, config.id, clienta.id, { origen: 'base', motivo: 'Consulta de la clínica' });
         writeFileSync(values.descargar, d!.html, { mode: 0o600 });
         console.log(`\nSus datos están en ${values.descargar}. Dáselos y borra el archivo.\n`);
         if (!values.si) return 0;

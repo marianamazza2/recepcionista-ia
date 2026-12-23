@@ -6,6 +6,8 @@
 //
 //   · Se apunta EN LA MISMA TRANSACCIÓN que la lectura: si no se puede apuntar,
 //     no se enseña (AccesoNoApuntado). Por eso apuntarAcceso recibe la `tx`.
+//   · Al leer la base (PL-09) no hay texto libre: el motivo sale de una lista y
+//     quién es va fijo (PL-14). Lo garantiza también la base.
 //   · Dura un año y nadie lo edita ni lo borra antes: lo impide la base (RA014).
 // =============================================================================
 
@@ -13,8 +15,21 @@ import type { Sql, TransactionSql } from 'postgres';
 
 import { inTenant } from './tenant.js';
 
+/** PL-14: lo único que se puede poner como motivo; es lo que lee la clínica. La misma lista, en la base. */
+export const MOTIVOS_DE_ACCESO = ['Fallo al reservar', 'Fallo al cambiar o cancelar', 'Respuesta incorrecta', 'Consulta de la clínica'] as const;
+export type MotivoDeAcceso = (typeof MOTIVOS_DE_ACCESO)[number];
+
+/** Quién figura al leer la base: fijo, por lo mismo (PL-14). */
+export const PERSONA_EN_LA_BASE = 'MAZZMKT (consulta directa)';
+
+/** El motivo de la lista, dé igual cómo estén las mayúsculas o las tildes; null si no es de la lista. */
+export function motivoDeAcceso(texto: string | undefined): MotivoDeAcceso | null {
+  const llano = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
+  return MOTIVOS_DE_ACCESO.find((m) => llano(m) === llano(texto ?? '')) ?? null;
+}
+
 /** Quién lee y desde dónde. Con origen 'base' (PL-09), el motivo es obligatorio. */
-export type QuienLee = { persona: string; origen: 'panel' } | { persona: string; origen: 'base'; motivo: string };
+export type QuienLee = { persona: string; origen: 'panel' } | { origen: 'base'; motivo: MotivoDeAcceso };
 
 /** PL-05: sin apunte no se enseña la conversación. */
 export class AccesoNoApuntado extends Error {
@@ -28,7 +43,7 @@ export async function apuntarAcceso(tx: TransactionSql, businessId: string, conv
   try {
     await tx`
       insert into public.accesos_conversacion (business_id, conversation_id, persona, origen, motivo)
-      values (${businessId}::uuid, ${conversationId}::uuid, ${quien.persona}, ${quien.origen}, ${quien.origen === 'base' ? quien.motivo : null})`;
+      values (${businessId}::uuid, ${conversationId}::uuid, ${quien.origen === 'base' ? PERSONA_EN_LA_BASE : quien.persona}, ${quien.origen}, ${quien.origen === 'base' ? quien.motivo : null})`;
   } catch (e) {
     throw new AccesoNoApuntado(e);
   }

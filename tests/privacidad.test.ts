@@ -20,6 +20,7 @@ import { loadBusinessConfig } from '../src/config/business.js';
 import { AJUSTES_DE_SERIE } from '../src/core/agent.js';
 import { buildSystemPrompt } from '../src/core/prompt.js';
 import { borrarClienta } from '../src/db/borrado.js';
+import { MOTIVOS_DE_ACCESO, motivoDeAcceso, type MotivoDeAcceso } from '../src/db/accesos.js';
 import { createSql } from '../src/db/client.js';
 import { findOrCreateCustomer } from '../src/db/customers.js';
 import { guardarPersonaPanel } from '../src/db/personas.js';
@@ -388,10 +389,19 @@ describe('PL-07: el texto para su web', () => {
 describe('PL-09: leer un chat en la base, sin saber quién es', () => {
   it('queda apuntada con su motivo, y sin motivo no se lee', async () => {
     const conv = await chat(A, A.customerId, 'hola');
-    const quien = { persona: 'MAZZMKT (consulta directa)', origen: 'base' as const };
-    expect((await leerConversacion(sql, A.businessId, conv, { ...quien, motivo: 'no le deja reservar' }))!.lineas).toHaveLength(1);
-    expect((await portal('GET', 'privacidad')).body.accesos[0]).toMatchObject({ ...quien, motivo: 'no le deja reservar' });
-    await expect(leerConversacion(sql, A.businessId, conv, { ...quien, motivo: '' })).rejects.toThrow();
+    expect((await leerConversacion(sql, A.businessId, conv, { origen: 'base', motivo: 'Fallo al reservar' }))!.lineas).toHaveLength(1);
+    expect((await portal('GET', 'privacidad')).body.accesos[0]).toMatchObject({ persona: 'MAZZMKT (consulta directa)', origen: 'base', motivo: 'Fallo al reservar' });
+    for (const motivo of ['', 'María no puede reservar']) {
+      await expect(leerConversacion(sql, A.businessId, conv, { origen: 'base', motivo: motivo as MotivoDeAcceso })).rejects.toThrow();
+    }
+  });
+
+  it('el motivo es uno de la lista, y la base tiene la misma (PL-14)', async () => {
+    expect(motivoDeAcceso(' consulta de la clinica ')).toBe('Consulta de la clínica');
+    for (const x of [undefined, '', 'Otro', 'Fallo al reservar de María']) expect(motivoDeAcceso(x)).toBeNull();
+    const [c] = await sql<[{ def: string }]>`select pg_get_constraintdef(oid) as def from pg_constraint where conname = ${'accesos_conversacion_motivo'}`;
+    const enLaBase = [...c.def.matchAll(/'([^']+)'::text/g)].map((m) => m[1]).filter((x) => x !== 'base');
+    expect(enLaBase.sort()).toEqual([...MOTIVOS_DE_ACCESO].sort());
   });
 
   it('tapa nombre, email y teléfono en lo que se dice y en las herramientas', () => {

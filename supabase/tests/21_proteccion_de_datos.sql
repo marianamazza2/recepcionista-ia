@@ -123,6 +123,21 @@ select test.throws(format($q$insert into public.accesos_conversacion (business_i
 select test.throws(format($q$insert into public.accesos_conversacion (business_id, conversation_id, persona, origen) values (%L, '21212121-2121-4121-8121-0000000000e3', 'x', 'base')$q$, :'n1'),
   '23514', 'PL-09: leer la base exige decir por qué');
 
+-- PL-14: el motivo, de la lista; y nada de texto libre en ningún otro sitio.
+create function pg_temp.apuntar(p_negocio uuid, p_persona text, p_origen text, p_motivo text) returns text language sql as $f$
+  select format('insert into public.accesos_conversacion (business_id, conversation_id, persona, origen, motivo) values (%L, ''21212121-2121-4121-8121-0000000000e3'', %L, %L, %L)',
+                p_negocio, p_persona, p_origen, p_motivo)
+$f$;
+select test.throws(pg_temp.apuntar(:'n1', 'MAZZMKT (consulta directa)', 'base', 'María no puede reservar'), '23514', 'PL-14: un motivo fuera de la lista no entra');
+select test.throws(pg_temp.apuntar(:'n1', 'MAZZMKT, por lo de María', 'base', 'Fallo al reservar'), '23514', 'PL-14: ni texto libre en quién lo leyó');
+select test.throws(pg_temp.apuntar(:'n1', 'mariana@test', 'panel', 'Fallo al reservar'), '23514', 'PL-14: el panel no lleva motivo');
+savepoint lista;
+insert into public.accesos_conversacion (business_id, conversation_id, persona, origen, motivo)
+  select :'n1', '21212121-2121-4121-8121-0000000000e3', 'MAZZMKT (consulta directa)', 'base', m
+    from unnest(array['Fallo al reservar', 'Fallo al cambiar o cancelar', 'Respuesta incorrecta', 'Consulta de la clínica']) m;
+select test.ok((select count(*) = 4 from public.accesos_conversacion where business_id = :'n1' and origen = 'base'), 'PL-14: los cuatro de la lista sí');
+rollback to savepoint lista;
+
 -- -----------------------------------------------------------------------------
 -- PL-06 · la pasada de cada noche
 -- -----------------------------------------------------------------------------
