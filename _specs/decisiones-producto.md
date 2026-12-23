@@ -2329,8 +2329,7 @@ no contaba nada del día a día.
 *Ejemplo:* Aurora abre el lunes y no sabe si alguien reservó el domingo.
 **Regla (Mariana, 23/12/2026: «me parecen bien todas las propuestas»).** Cambia el
 Inicio de PC-19. Con el alta terminada enseña, en este orden:
-- **Lo que ha reservado Tiqsi** desde el último cierre del local: clienta, servicio,
-  día y hora.
+- **Lo que ha reservado Tiqsi** desde el último cierre del local: clienta, día y hora.
 - **Las citas de hoy**, con la siguiente marcada y el color de cada profesional.
 - **Quién espera una llamada:** nombre, teléfono y motivo de la lista fija, como en
   PN-11. **Nunca** lo que escribió ni el resumen (PL-12). Con «Hecho» sale de la lista.
@@ -2365,23 +2364,22 @@ hoy sin bajar tanto. Antes salían seis, en dos filas, y el botón decía «Ver 
   semana, en vez de tres ceros, dice «Esta semana, sin actividad todavía».
 - **Al marcar la última llamada, confeti** (idea de Mariana, 23/12/2026): cuando «Hecho» deja la lista vacía, cae
   confeti en negro y grises, una vez, y desaparece. *Ejemplo:* Aurora llama a Carmen, la última, pulsa «Hecho» y
-  sale la fiesta; si marca una y aún queda otra, no. Quien tiene quitadas las animaciones no lo ve. Desde la
-  propuesta de abajo, sin mascota.
+  sale la fiesta; si marca una y aún queda otra, no. Quien tiene quitadas las animaciones no lo ve. Sin
+  mascota: ver «El Inicio, más ligero».
 - **Descartadas:** **A · Lo que toca ahora** (sin citas quedaba una tarjeta grande vacía) y **C · Tres
   tarjetas iguales** (nombres y botones apretados).
 
-**El Inicio, más ligero · ⚠️ por confirmar** (pedido por Mariana el 23/12/2026; construido en local para que lo vea y dé
-el OK).
+**El Inicio, más ligero · ✅ decidido por Mariana el 23/12/2026** («Sí, me gusta», al verlo) y construido en local.
 - **Problema.** «Queda demasiado cargado»: Tiqsi salía dos veces y cada reserva del recuadro negro llevaba cuatro
   datos. *Ejemplo:* con cuatro reservas, Aurora tenía dieciséis datos antes de llegar a sus citas de hoy.
-- **Propuesta.**
+- **Regla.**
   - **Recuadro negro:** de cada reserva, solo el nombre y el día con la hora («Ana Torres · Hoy, 12:00»), con una sola
     línea para toda la fila. El servicio se ve en la Agenda. **A qué hora se hizo la reserva deja de verse en el
     portal:** solo salía aquí.
   - **Tiqsi**, algo más pequeña en ese recuadro y centrada con el titular.
   - **«Nadie espera tu llamada»:** sin Tiqsi. El teléfono, el título y la frase de siempre, centrados. Al marcar la
     última cae el confeti por detrás y la tarjeta no cambia; se quita «¡Buen trabajo!».
-- **Alternativa.** Enseñar el servicio, o la hora en que se reservó, solo al abrir «Ver todas».
+- **Descartada:** enseñar el servicio, o la hora en que se reservó, solo al abrir «Ver todas».
 
 **En el móvil, más corto** (23/12/2026, por el mismo motivo): las reservas de Tiqsi se
 despliegan con «Ver cuáles», «Hoy» enseña las tres próximas citas con el enlace a la Agenda, y
