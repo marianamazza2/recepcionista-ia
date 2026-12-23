@@ -21,7 +21,8 @@ probada con un Google inventado, con una cuenta de pruebas de Google de verdad,
 contra la base de la nube y en la web publicada (plan de pruebas: 57 de 58 OK).
 Falta repetir los emails en la web publicada: Resend pausó la cuenta el
 22/12/2026 y la reactivó el 23/12/2026. En curso: el RGPD
-(PL-01 a PL-08 decididas el 23/12/2026; spec escrito, sin construir). Ver [Google Calendar (Fase
+(PL-01 a PL-08 decididas el 23/12/2026; PL-09 y PL-10 por confirmar; spec
+escrito, sin construir). Ver [Google Calendar (Fase
 7)](#google-calendar-fase-7). **Fase 6 (recordatorios) cerrada el 10/12/2026.** Antes, **Fase 9**
 (portal del cliente y alta por chat) cerrada el 20/11/2026, en local y en la nube, con el portal publicado en
 https://recepcionista-ia-api.vercel.app/portal/ (solo con el enlace de

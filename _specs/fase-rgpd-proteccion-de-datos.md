@@ -1,8 +1,8 @@
 # RGPD — PROTECCIÓN DE DATOS
 ### Spec de ejecución · Recepcionista IA (Tiqsi)
-**Depende de:** `decisiones-producto.md` (**PL-01 a PL-09**, y las que toca: PD-13, PI-03, PI-06, PW-02), `src/db/AGENTS.md`, `src/api/AGENTS.md`, `supabase/AGENTS.md`, `admin/AGENTS.md`, `widget/AGENTS.md`.
+**Depende de:** `decisiones-producto.md` (**PL-01 a PL-10**, y las que toca: PD-13, PI-03, PI-06, PW-02), `src/db/AGENTS.md`, `src/api/AGENTS.md`, `supabase/AGENTS.md`, `admin/AGENTS.md`, `widget/AGENTS.md`.
 
-> **Estado (23/12/2026):** PL-01 a PL-08 decididas. **PL-09, por confirmar: no se construye hasta que Mariana la decida.** Va antes de la Fase 8. Rama `rgpd`, un solo PR.
+> **Estado (23/12/2026):** PL-01 a PL-08 decididas. **PL-09 y PL-10, por confirmar: no se construyen hasta que Mariana las decida.** Va antes de la Fase 8. Rama `rgpd`, un solo PR.
 
 ---
 
@@ -40,7 +40,7 @@ Poder atender a una **clínica real** cumpliendo lo que decidió Mariana: contra
 
 ## DUDAS QUE HAY QUE RESPETAR AL CONSTRUIR
 
-- **Una clienta con citas futuras:** al borrarla, el portal avisa de cuántas tiene. Qué pasa con ellas es una regla de producto sin decidir: preguntar a Mariana antes de R.6.
+- **Una clienta con citas futuras:** al borrarla, el portal avisa de cuántas tiene. Qué pasa con ellas es PL-10, por confirmar: decidida antes de R.6.
 - **Emails por mandar** en el momento del borrado: no salen.
 - **Las copias de seguridad** conservan lo borrado hasta que se renuevan. Se dice en el contrato; no se promete un borrado instantáneo.
 
@@ -59,4 +59,4 @@ Poder atender a una **clínica real** cumpliendo lo que decidió Mariana: contra
 
 ## PROMPT DE ARRANQUE
 
-> Leé `AGENTS.md`, `_specs/fase-rgpd-proteccion-de-datos.md` y las reglas PL-01 a PL-09 de `_specs/decisiones-producto.md`. Seguí en la rama `rgpd`. Construí las tareas R.1 a R.8 en el orden indicado, con sus tests. No toques la nube ni publiques sin el visto bueno de Mariana. Ejecutá el plan de pruebas «Plan de pruebas · RGPD» y publicá el informe.
+> Leé `AGENTS.md`, `_specs/fase-rgpd-proteccion-de-datos.md` y las reglas PL-01 a PL-10 de `_specs/decisiones-producto.md`. Seguí en la rama `rgpd`. Construí las tareas R.1 a R.8 en el orden indicado, con sus tests. No toques la nube ni publiques sin el visto bueno de Mariana. Ejecutá el plan de pruebas «Plan de pruebas · RGPD» y publicá el informe.
