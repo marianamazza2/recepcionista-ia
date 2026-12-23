@@ -1502,6 +1502,7 @@ escribe el spec de la fase, ella lo aprueba y entonces se construye.
 | PC-15 | Proveedor de email antes del primer cliente | Se elige y se conecta **antes de mandar el primer enlace a un cliente real** (la cuenta se confirma con un código al email) | — | ✅ decidida 18/11/2026 |
 | PC-16 | Dónde ve el negocio sus citas | Una **agenda visual en su portal**, en esta fase: el día con una columna por profesional y la semana; pinchar un hueco para cargar una cita y una cita para verla o cancelarla. La agenda del panel interno pasa a ser igual de visual. Su Google Calendar, en la Fase 7; su programa de gestión, cuando un cliente lo traiga | — | ✅ decidida 18/11/2026 |
 | PC-23 | Guía para quien entra por primera vez | Carteles cortos en dos momentos: al entrar por primera vez (4) y al terminar el alta (5). Se pueden saltar y volver a ver desde el círculo | — | ✅ decidida 23/12/2026 |
+| PC-24 | El Inicio del portal | Con el alta terminada, el Inicio cuenta **qué ha hecho Tiqsi**: lo reservado desde el último cierre, las citas de hoy, quién espera una llamada y la semana en tres cifras. Durante el alta, los pasos que faltan | — | ✅ decidida 23/12/2026 (diseño en revisión, sin construir) |
 
 ### PC-01 · Dos altas distintas · ✅ decidida el 05/11/2026
 
@@ -1939,6 +1940,36 @@ tiene una foto, lo que sea, lo tira ahí.»* Aceptó las seis propuestas:
    dice «No subas datos de tus clientas: solo información de tu negocio». Si
    el agente ve datos de personas que no son del negocio (una lista de
    clientas, un historial), no los usa y lo avisa.
+
+### PC-24 · El Inicio del portal · ✅ decidida 23/12/2026 (diseño en revisión, sin construir)
+
+**Problema.** Con el alta terminada, el Inicio seguía enseñando cinco checks verdes y
+no contaba nada del día a día.
+*Ejemplo:* Aurora abre el lunes y no sabe si alguien reservó el domingo.
+**Regla (Mariana, 23/12/2026: «me parecen bien todas las propuestas»).** Cambia el
+Inicio de PC-19. Con el alta terminada enseña, en este orden:
+- **Lo que ha reservado Tiqsi** desde el último cierre del local: clienta, servicio,
+  día y hora.
+- **Las citas de hoy**, con la siguiente marcada y el color de cada profesional.
+- **Quién espera una llamada:** nombre, teléfono y motivo de la lista fija, como en
+  PN-11. **Nunca** lo que escribió ni el resumen (PL-12). Con «Hecho» sale de la lista.
+- **Esta semana:** citas reservadas por Tiqsi, cuántas con el local cerrado y
+  conversaciones atendidas.
+
+Durante el alta enseña los pasos que faltan, y separa lo que hace el negocio de lo que
+hace MAZZMKT (revisar, contrato y publicar).
+
+**⚠️ Por confirmar al revisar el diseño:**
+- **Si Tiqsi no reservó nada desde el cierre.** *Ejemplo:* un martes sin reservas de
+  noche. *Propuesta:* el recuadro negro cuenta lo de la semana. *Alternativa:* no sale.
+- **Quien no dejó teléfono.** *Ejemplo:* alguien pregunta algo de salud y se va.
+  *Propuesta:* no sale en la lista, porque no se le puede llamar; Mariana sí lo ve en
+  su panel. *Alternativa:* sale sin botón, solo con el motivo.
+- **«Hecho» vale para los dos.** *Propuesta:* también queda resuelta en el panel de
+  Mariana (PI-07). *Alternativa:* cada uno lleva su lista.
+
+**Diseño:** «Tiqsi · Portal», página «1 · Inicio», en Design. El menú que se ve ahí es
+provisional: se decide aparte.
 
 ### PC-23 · Guía para quien entra por primera vez · ✅ decidida el 23/12/2026
 
