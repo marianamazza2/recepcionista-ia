@@ -6,7 +6,7 @@
 // las tarjetas. Los estilos están en tiqsi.css.
 // =============================================================================
 
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode, useRef } from 'react';
 
 import { ErrorApi } from './api';
 
@@ -114,16 +114,20 @@ export const ANCHO_ORDENADOR = 768;
 
 /** true en el móvil: secciones plegadas, hamburguesa y lista en la agenda. */
 export function useMovil(): boolean {
-  const consulta = `(max-width: ${ANCHO_ORDENADOR - 1}px)`;
-  const [movil, setMovil] = useState(() => window.matchMedia(consulta).matches);
+  return !useAncho(ANCHO_ORDENADOR);
+}
+/** ¿La ventana mide al menos eso? */
+export function useAncho(minimo: number): boolean {
+  const consulta = `(min-width: ${minimo}px)`;
+  const [cabe, setCabe] = useState(() => window.matchMedia(consulta).matches);
   useEffect(() => {
     const m = window.matchMedia(consulta);
-    const f = () => setMovil(m.matches);
+    const f = () => setCabe(m.matches);
     m.addEventListener('change', f);
     f();
     return () => m.removeEventListener('change', f);
   }, [consulta]);
-  return movil;
+  return cabe;
 }
 
 /**
@@ -213,6 +217,53 @@ export function Selector<T extends string>({ etiqueta, valor, opciones, elegir }
         <button key={v} type="button" aria-pressed={v === valor} onClick={() => elegir(v)}>{texto}</button>
       ))}
     </div>
+  );
+}
+
+/** ¿Cabe el panel al lado, o va por encima? */
+const ANCHO_PANEL = 1100;
+
+/**
+ * El panel de al lado (PC-27). Si no cabe, se abre por encima: en el móvil,
+ * desde abajo. Al abrirse toma el foco y al cerrarse lo devuelve; Esc lo cierra.
+ */
+export function PanelLateral({ nombre, cerrar, children }: { nombre: string; cerrar: () => void; children: ReactNode }) {
+  const encima = !useAncho(ANCHO_PANEL);
+  const hoja = useRef<HTMLDialogElement>(null);
+  const ultimo = useRef(cerrar);
+  ultimo.current = cerrar;
+  // Primero este: guarda de dónde venía antes de que el panel tome el foco.
+  useEffect(() => {
+    const antes = document.activeElement as HTMLElement | null;
+    return () => {
+      if (antes?.isConnected) antes.focus({ preventScroll: true });
+    };
+  }, []);
+  // Es el mismo elemento en los dos casos: al girar la tableta no se pierde lo escrito.
+  useEffect(() => {
+    const d = hoja.current!;
+    if (encima) d.showModal();
+    else d.show();
+    const tecla = (e: KeyboardEvent) => e.key === 'Escape' && !encima && ultimo.current();
+    document.addEventListener('keydown', tecla);
+    return () => {
+      document.removeEventListener('keydown', tecla);
+      d.close();
+    };
+  }, [encima]);
+  return (
+    <dialog
+      ref={hoja}
+      aria-label={nombre}
+      className={encima ? 'tq-hoja' : 'tq-panel tq-panel--lado'}
+      onCancel={(e) => {
+        e.preventDefault();
+        cerrar();
+      }}
+      onClick={(e) => encima && e.target === hoja.current && cerrar()}
+    >
+      {children}
+    </dialog>
   );
 }
 

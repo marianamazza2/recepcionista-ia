@@ -195,10 +195,7 @@ function Dentro({ sesion, ruta }: { sesion: SesionPortal; ruta: string[] }) {
     ) : (
       <ProveedorNegocio valor={apiDelPortal}>
         {pantalla === 'agenda' ? (
-          <Pantalla titulo={titulo}>
-            {n.profesionales.filter((p) => p.activo).length === 0 ? <Pidelo seccion="profesionales" /> : null}
-            <div data-guia="agenda"><Agenda negocio={n} /></div>
-          </Pantalla>
+          <Agenda negocio={n} Marco={Pantalla} nueva={ruta[1] === 'nueva'} alCerrar={() => ruta[1] && ir('agenda')} />
         ) : pantalla === 'configuracion' ? (
           <Pantalla titulo={titulo} acciones={<a className="tq-boton tq-boton--secundario" href="#/privacidad">Privacidad</a>}><Ficha negocio={n} poner={poner} /></Pantalla>
         ) : pantalla === 'privacidad' ? (

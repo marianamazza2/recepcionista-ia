@@ -189,10 +189,10 @@ describe('Google Calendar desde el portal (Fase 7)', () => {
 
   it('4. mueve la cita desde la agenda y la entrada de Google se mueve con ella', async () => {
     await portal.getByRole('button', { name: /12:30 Clienta Google/ }).click();
-    await portal.getByRole('button', { name: 'Mover la cita' }).click();
+    await portal.getByRole('button', { name: 'Mover' }).click();
     await portal.getByRole('dialog', { name: 'La cita' }).getByLabel('Hora').fill('13:00');
     await portal.getByRole('button', { name: 'Moverla aquí' }).click();
-    await expect.poll(() => portal.getByText('Cita movida.').isVisible(), ESPERA).toBe(true);
+    await expect.poll(() => portal.getByText('Cita movida').isVisible(), ESPERA).toBe(true);
     // El mismo id de entrada, a la hora nueva (D-114).
     await expect.poll(() => falso.entrada(idDeEntrada(citaId))?.inicio.toISOString() ?? null, ESPERA).toBe(enMadrid(MARTES, '13:00').toISOString());
     expect(falso.entradas()).toHaveLength(1);

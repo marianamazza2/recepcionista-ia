@@ -309,14 +309,14 @@ describe('el panel en el navegador', () => {
     await expect.poll(() => panel.getByRole('button', { name: /10:00 Clienta Panel/ }).isVisible(), ESPERA).toBe(true);
     await panel.screenshot({ path: join(CAPTURAS, '4-agenda-dia.png'), fullPage: true });
 
-    await panel.getByRole('button', { name: /^Abierto de/ }).first().click();
-    const dialogo = panel.getByRole('dialog', { name: 'Cargar una cita a mano' });
+    await panel.getByRole('button', { name: /^Nueva cita con/ }).first().click();
+    const dialogo = panel.getByRole('dialog', { name: 'Nueva cita' });
     await dialogo.waitFor(ESPERA);
     await dialogo.getByLabel('Hora').fill('12:15');
-    await dialogo.getByLabel('Email', { exact: true }).fill('clienta.local@example.com');
-    await dialogo.getByLabel('Teléfono de la clienta').fill(telefonoDeTest());
-    await dialogo.getByLabel('Nombre').fill('Clienta en el local');
-    await dialogo.getByRole('button', { name: 'Cargar cita' }).click();
+    await dialogo.getByLabel('Email, para su confirmación').fill('clienta.local@example.com');
+    await dialogo.getByLabel('Teléfono').fill(telefonoDeTest());
+    await dialogo.getByLabel('Nombre de la clienta').fill('Clienta en el local');
+    await dialogo.getByRole('button', { name: 'Guardar cita' }).click();
     await expect.poll(() => panel.getByRole('button', { name: /12:15 Clienta en el local/ }).isVisible(), ESPERA).toBe(true);
     await panel.screenshot({ path: join(CAPTURAS, '4-agenda.png'), fullPage: true });
     const [c] = await sql<{ origen: string }[]>`

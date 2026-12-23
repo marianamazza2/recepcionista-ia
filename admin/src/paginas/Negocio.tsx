@@ -7,9 +7,9 @@
 
 import { api, type Negocio } from '../api';
 import { ProveedorNegocio } from '../negocio-api';
-import { Aviso, Cargando, EtiquetaEstado, useCarga } from '../ui';
+import { Aviso, Cargando, EtiquetaEstado, useCarga, useMovil } from '../ui';
 import { Invitacion } from './Invitacion';
-import { Agenda } from './Agenda';
+import { Agenda, type PropsMarcoAgenda } from './Agenda';
 import { Conversaciones, Derivaciones } from './Conversaciones';
 import { Ficha } from './Ficha';
 import { Privacidad } from './Privacidad';
@@ -65,7 +65,7 @@ export function NegocioPagina({ id, seccion, sub }: { id: string; seccion: strin
         ) : partes[0] === 'derivaciones' ? (
           <Derivaciones negocio={n} onCambio={recargar} />
         ) : partes[0] === 'agenda' ? (
-          <Agenda negocio={n} />
+          <Agenda negocio={n} Marco={MarcoPanel} />
         ) : partes[0] === 'privacidad' ? (
           <Privacidad negocio={n} />
         ) : partes[0] === 'portal' ? (
@@ -74,6 +74,23 @@ export function NegocioPagina({ id, seccion, sub }: { id: string; seccion: strin
           <Ficha negocio={n} poner={poner} />
         )}
       </ProveedorNegocio>
+    </div>
+  );
+}
+
+/** El marco de las pantallas compartidas, en el panel. */
+function MarcoPanel({ titulo, sub, acciones, accionesMovil, children }: PropsMarcoAgenda) {
+  const movil = useMovil();
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="tq-titulo-tarjeta">{titulo}</h2>
+          {sub ? <p className="text-suave">{sub}</p> : null}
+        </div>
+        <div className="flex items-center">{movil ? accionesMovil : acciones}</div>
+      </div>
+      {children}
     </div>
   );
 }

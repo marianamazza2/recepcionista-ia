@@ -38,7 +38,8 @@ const auth = new AuthFalsa();
 const buzon = new EmailDePrueba({ silencioso: true });
 const ESPERA = { timeout: 30_000 };
 const CAPTURAS = process.env.PRIVACIDAD_CAPTURAS ?? join(tmpdir(), 'recepcionista-privacidad-e2e');
-const puerto = 3900 + Math.floor(Math.random() * 40);
+// Fuera de los de portal.e2e.ts, para poder correr los dos a la vez.
+const puerto = 5300 + Math.floor(Math.random() * 40);
 
 let servidores: Awaited<ReturnType<typeof iniciarServidores>>;
 let navegador: Browser;

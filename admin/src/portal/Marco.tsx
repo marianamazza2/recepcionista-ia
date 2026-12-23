@@ -276,26 +276,23 @@ export function Pantalla({
   children: ReactNode;
 }) {
   const movil = useMovil();
-  if (movil) {
-    return (
-      <>
-        <Cabecera titulo={titulo} sub={sub} volver={volver} acciones={accionesMovil} />
-        <div className="flex flex-col gap-3 px-4 pb-6 pt-1">{children}</div>
-      </>
-    );
-  }
+  // Lo de dentro cuelga siempre del mismo sitio: al girar la tableta o cambiar el ancho no se pierde lo escrito.
   return (
-    <div className="px-[clamp(16px,3.2vw,44px)] pb-12 pt-9">
-      <div className="mx-auto flex max-w-[1080px] flex-col gap-6">
-        <header className="flex flex-wrap items-center justify-between gap-4">
-          <div className="min-w-0">
-            {volver ? <a href={volver.a} className="mb-1 inline-flex min-h-11 items-center gap-1 text-[15px] no-underline hover:underline"><Icono n="atras" tam={18} />{volver.texto}</a> : null}
-            <h1 className="tq-titulo-pantalla [overflow-wrap:anywhere]">{titulo}</h1>
-            {sub ? <p className="!mt-1.5 text-base text-suave">{sub}</p> : null}
-          </div>
-          {acciones}
-        </header>
-        {children}
+    <div className="md:px-[clamp(16px,3.2vw,44px)] md:pb-12 md:pt-9">
+      <div className="mx-auto max-w-[1080px]">
+        {movil ? (
+          <Cabecera titulo={titulo} sub={sub} volver={volver} acciones={accionesMovil} />
+        ) : (
+          <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <div className="min-w-0">
+              {volver ? <a href={volver.a} className="mb-1 inline-flex min-h-11 items-center gap-1 text-[15px] no-underline hover:underline"><Icono n="atras" tam={18} />{volver.texto}</a> : null}
+              <h1 className="tq-titulo-pantalla [overflow-wrap:anywhere]">{titulo}</h1>
+              {sub ? <p className="!mt-1.5 text-base text-suave">{sub}</p> : null}
+            </div>
+            {acciones}
+          </header>
+        )}
+        <div className="flex flex-col gap-3 px-4 pb-6 pt-1 md:gap-6 md:p-0">{children}</div>
       </div>
     </div>
   );
