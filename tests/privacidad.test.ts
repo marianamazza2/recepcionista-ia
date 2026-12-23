@@ -152,6 +152,25 @@ describe('PL-05: quién leyó cada conversación', () => {
     expect((await portal('GET', 'privacidad')).body.totalAccesos).toBe(3);
   });
 
+  it('la lista de derivaciones trae el motivo y quién es, no el resumen; se lee al abrirla, y queda apuntado (PL-12)', async () => {
+    const id = await clienta(A, 'Salma', 'salma@example.test');
+    const conv = await chat(A, id, 'hola', 'salud: toma Sintrom y pregunta por el láser');
+    const otra = await chat(A, id, 'hola', 'quiere hablar de su Sintrom');
+    const antes = (await portal('GET', 'privacidad')).body.totalAccesos;
+    const lista = await panel('GET', `negocios/${A.businessId}/derivaciones`);
+    const de = (c: string) => lista.body.find((d: { conversationId: string }) => d.conversationId === c);
+    expect(de(conv)).toMatchObject({ motivo: 'salud', clienta: { nombre: 'Salma' } });
+    expect(de(otra)).toMatchObject({ motivo: 'otro' });
+    // «Resuelta» devuelve la misma lista; la de conversaciones tampoco lo lleva.
+    const resuelta = await panel('POST', `negocios/${A.businessId}/derivaciones/${de(otra).id}/resolver`);
+    const todas = await panel('GET', `negocios/${A.businessId}/conversaciones`);
+    expect(resuelta.status).toBe(200);
+    for (const r of [lista, resuelta, todas]) expect(JSON.stringify(r.body)).not.toMatch(/Sintrom|láser/);
+    expect((await portal('GET', 'privacidad')).body.totalAccesos).toBe(antes);
+    expect((await panel('GET', `negocios/${A.businessId}/conversaciones/${conv}`)).body.derivaciones[0].motivo).toContain('Sintrom');
+    expect((await portal('GET', 'privacidad')).body.totalAccesos).toBe(antes + 1);
+  });
+
   it('si no se puede apuntar, no se enseña', async () => {
     const conv = await chat(A, A.customerId, 'un secreto');
     const nombre = `rompe_${randomUUID().slice(0, 8)}`;

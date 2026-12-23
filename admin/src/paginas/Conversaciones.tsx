@@ -102,13 +102,12 @@ export function Derivaciones({ negocio: n, onCambio }: { negocio: Negocio; onCam
   if (!datos) return <Cargando />;
   return (
     <div className="space-y-3">
-      <p className="text-sm text-slate-500">Las conversaciones que el agente pasó a una persona. Márcalas como resueltas cuando el equipo las haya atendido.</p>
+      <p className="text-sm text-slate-500">Las conversaciones que el agente pasó a una persona. Lo que preguntó se lee al abrir la conversación, y queda apuntado. Márcalas como resueltas cuando el equipo las haya atendido.</p>
       {datos.length === 0 ? <p className="tarjeta text-sm text-slate-500">No hay derivaciones pendientes.</p> : null}
       {datos.map((d) => (
         <div key={d.id} className="tarjeta flex flex-wrap items-center gap-3 text-sm">
           <div className="min-w-0 flex-1">
             <p className="font-medium">{motivo(d.motivo).titulo}{d.prueba ? <span className="ml-2 rounded bg-violet-100 px-1.5 text-xs text-violet-800">prueba</span> : null}</p>
-            <p className="text-slate-600">{motivo(d.motivo).resumen}</p>
             <p className="text-xs text-slate-400">{fechaHora(d.creada, n.timezone)} · {d.clienta ? `${d.clienta.nombre ?? ''} ${d.clienta.telefono}` : 'sin identificar'}</p>
           </div>
           <a className="boton-suave" href={`#/negocios/${n.id}/conversaciones/${d.conversationId}`}>Ver conversación</a>

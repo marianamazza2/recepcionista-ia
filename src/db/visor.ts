@@ -11,7 +11,8 @@
 // sigue, los tool_result con el mismo id.
 //
 // PL-05 (RGPD, 23/12/2026): abrir una conversación deja registro
-// (db/accesos.ts). La lista no: solo trae quién es y cuándo escribió.
+// (db/accesos.ts). Las listas no: solo traen quién es y cuándo escribió, y las
+// derivaciones, además, el código del motivo (PL-12), nunca el resumen.
 //
 // Siempre dentro del negocio (inTenant + business_id, T-03): un negocio no ve
 // las conversaciones de otro aunque se pida su id.
@@ -204,6 +205,7 @@ export async function leerConversacion(sql: Sql, businessId: string, conversatio
 export interface DerivacionPendiente {
   id: string;
   conversationId: string;
+  /** Solo el código («salud»). El resumen se lee al abrir la conversación (PL-12). */
   motivo: string | null;
   creada: Date;
   prueba: boolean;
@@ -215,7 +217,7 @@ export async function derivacionesPendientes(sql: Sql, businessId: string): Prom
     sql,
     businessId,
     (tx) => tx<{ id: string; conversation_id: string; motivo: string | null; created_at: Date; prueba: boolean; nombre: string | null; telefono: string | null }[]>`
-      select e.id, e.conversation_id, e.motivo, e.created_at, c.prueba, cu.nombre, cu.telefono
+      select e.id, e.conversation_id, app.motivo_sin_resumen(e.motivo) as motivo, e.created_at, c.prueba, cu.nombre, cu.telefono
         from public.escalations e
         join public.conversations c on c.business_id = e.business_id and c.id = e.conversation_id
         left join public.customers cu on cu.business_id = c.business_id and cu.id = c.customer_id

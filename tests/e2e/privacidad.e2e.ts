@@ -104,9 +104,21 @@ async function entrar(p: Page, url: string, email: string) {
 }
 
 describe('Privacidad', () => {
-  it('1. cada vez que Mariana abre una conversación queda apuntado', async () => {
+  it('0. en «Derivaciones» se ve el motivo y de quién es, no lo que contó (PL-12)', async () => {
     await entrar(panel, `${servidores.panelUrl}/panel/`, EMAIL_PANEL);
     await expect.poll(() => panel.getByRole('heading', { name: 'Negocios' }).first().isVisible(), ESPERA).toBe(true);
+    await sql`insert into public.escalations (business_id, conversation_id, motivo) values (${N.businessId}, ${conv}, 'salud: toma Sintrom y pregunta por el láser')`;
+    await panel.goto(`${servidores.panelUrl}/panel/#/negocios/${N.businessId}/derivaciones`);
+    await expect.poll(() => panel.getByText('Pregunta de salud').isVisible(), ESPERA).toBe(true);
+    const texto = (await panel.textContent('body'))!;
+    expect(texto).toContain('María Quintanilla');
+    expect(texto).not.toMatch(/Sintrom|láser/);
+    await panel.screenshot({ path: join(CAPTURAS, '0-panel-derivaciones.png') });
+    const [r] = await sql<{ n: number }[]>`select count(*)::int as n from public.accesos_conversacion where conversation_id = ${conv}`;
+    expect(r!.n).toBe(0);
+  });
+
+  it('1. cada vez que Mariana abre una conversación queda apuntado', async () => {
     for (let i = 1; i <= 2; i++) {
       await panel.goto(`${servidores.panelUrl}/panel/#/negocios/${N.businessId}/conversaciones`);
       await expect.poll(() => panel.getByText('María Quintanilla').first().isVisible(), ESPERA).toBe(true);

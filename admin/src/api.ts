@@ -310,6 +310,7 @@ export interface ConversacionDetalle extends Omit<ConversacionResumen, 'mensajes
 export interface Derivacion {
   id: string;
   conversationId: string;
+  /** Solo el código, sin el resumen (PL-12). */
   motivo: string | null;
   creada: string;
   prueba: boolean;
