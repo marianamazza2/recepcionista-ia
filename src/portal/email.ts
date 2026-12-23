@@ -6,7 +6,8 @@
 //   · el enlace de invitación, cuando ella lo genera (puede dárselo a mano,
 //     pero así le llega sin copiar nada);
 //   · el código de seis dígitos que confirma ese email antes de crear la
-//     cuenta (PC-02). Como en PA-16, el código va TAPADO en lo que se guarda.
+//     cuenta (PC-02). Como en PA-16, el código va TAPADO en lo que se guarda;
+//   · el código para elegir otra contraseña (PC-34), tapado igual.
 //
 // Van por el mismo EmailProvider que la confirmación de una cita (PW-18): hoy
 // el de prueba (salen en la Terminal). PC-15: antes del primer cliente real
@@ -70,6 +71,24 @@ export function emailCodigoPortal(negocio: string, codigo: string): { asunto: st
   };
 }
 
+/** PC-34: el código para elegir una contraseña nueva. */
+export function emailRecuperar(negocio: string, codigo: string): { asunto: string; texto: string } {
+  return {
+    asunto: `Cambia tu contraseña del portal de ${negocio}`,
+    texto: [
+      'Hola:',
+      '',
+      `Tu código para elegir una contraseña nueva en el portal de ${negocio} es:`,
+      '',
+      codigo,
+      '',
+      `Escríbelo en la pantalla. Caduca en ${CODIGO_MINUTOS} minutos.`,
+      '',
+      'Si no lo has pedido tú, ignora este correo: tu contraseña sigue siendo la misma. No le des el código a nadie.',
+    ].join('\n'),
+  };
+}
+
 /** Guarda el email (con el secreto tapado) y lo manda. Devuelve su estado. */
 async function mandarDelPortal(
   deps: EmailsPortalDeps,
@@ -112,4 +131,13 @@ export async function enviarCodigoPortal(
   codigo: string,
 ): Promise<'enviado' | 'prueba' | 'fallido'> {
   return mandarDelPortal(deps, negocio, para, emailCodigoPortal(negocio.nombre, codigo), { secreto: codigo, por: CODIGO_TAPADO });
+}
+
+export async function enviarCodigoRecuperar(
+  deps: EmailsPortalDeps,
+  negocio: NegocioDelEmail,
+  para: string,
+  codigo: string,
+): Promise<'enviado' | 'prueba' | 'fallido'> {
+  return mandarDelPortal(deps, negocio, para, emailRecuperar(negocio.nombre, codigo), { secreto: codigo, por: CODIGO_TAPADO });
 }

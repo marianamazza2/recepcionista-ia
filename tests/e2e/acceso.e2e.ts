@@ -1,8 +1,9 @@
 // =============================================================================
-// El acceso al portal (PC-33, PC-35) — npm run test:e2e
+// El acceso al portal (PC-33 a PC-35) — npm run test:e2e
 // =============================================================================
 // Entrar (contraseña mal, verla, sesión caducada) y la primera vez con el
-// enlace: el email fijo, pedir otro código y lo que pasa si algo falla. En
+// enlace: el email fijo, pedir otro código y lo que pasa si algo falla; y la
+// contraseña olvidada. En
 // todos los anchos. Negocio inventado y emails de prueba: sin coste.
 // =============================================================================
 
@@ -50,7 +51,7 @@ async function cabe(p: Page): Promise<void> {
   for (const width of [320, 390, 768, 1023, 1024, 1920]) {
     await p.setViewportSize({ width, height: 900 });
     expect(await p.evaluate('document.documentElement.scrollWidth - window.innerWidth'), `${width}`).toBeLessThanOrEqual(0);
-    expect(await p.evaluate(`[...document.querySelectorAll('main button, main input')].filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => e.outerHTML)`), `${width}`).toEqual([]);
+    expect(await p.evaluate(`[...document.querySelectorAll('main button, main input:not([type=hidden])')].filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => e.outerHTML)`), `${width}`).toEqual([]);
     expect(await p.locator('.tq-mascota').filter({ visible: true }).count(), `${width}`).toBe(1);
     // Lo negro, al lado desde 1024 y encima por debajo.
     const [h, m] = [(await p.locator('header').boundingBox())!, (await p.locator('main').boundingBox())!];
@@ -151,6 +152,61 @@ it('la primera vez: el email fijo, otro código, contraseñas distintas y dentro
   await otra.getByRole('link', { name: 'entra con tu email y tu contraseña' }).click();
   await otra.getByRole('heading', { name: 'Entra en tu portal' }).waitFor(ESPERA);
   await otra.context().close();
+}, 60_000);
+
+it('la contraseña olvidada: el código al email, una nueva y dentro', async () => {
+  const n = await negocio();
+  const i = await invitacionPorToken(sql, n.token);
+  if (!i.ok) throw new Error('invitación');
+  await crearCuentaConInvitacion(sql, i.invitacion, await hashPassword(CLAVE));
+  const correos = () => buzon.enviados.filter((e) => e.para === n.correo && e.asunto.startsWith('Cambia tu contraseña'));
+  const ultimo = () => /\b\d{6}\b/.exec(correos().at(-1)!.texto)![0];
+
+  const p = await abrir('');
+  await p.getByLabel('Email').fill(n.correo);
+  await p.getByRole('link', { name: 'He olvidado mi contraseña' }).click();
+  await p.getByRole('heading', { name: 'Recupera tu contraseña' }).waitFor(ESPERA);
+  // El email ya escrito viene puesto, y no va en la dirección.
+  expect(await p.getByLabel('Email').inputValue()).toBe(n.correo);
+  expect(p.url()).not.toContain('ejemplo');
+  await foto(p, '5-recuperar');
+  await cabe(p);
+  await p.goBack();
+  await p.getByRole('heading', { name: 'Entra en tu portal' }).waitFor(ESPERA);
+  await p.getByRole('link', { name: 'He olvidado mi contraseña' }).click();
+
+  await p.getByRole('button', { name: 'Enviarme el código' }).click();
+  await p.getByRole('heading', { name: 'Elige otra contraseña' }).waitFor(ESPERA);
+  await expect.poll(() => correos().length, ESPERA).toBe(1);
+  await foto(p, '6-contrasena-nueva');
+  await cabe(p);
+  await p.getByRole('button', { name: 'Enviar otro código' }).click();
+  await p.getByText('Hecho. Usa solo el código del último correo.').waitFor(ESPERA);
+  await expect.poll(() => correos().length, ESPERA).toBe(2);
+
+  const codigoDelCorreo = p.getByLabel('Código que te hemos enviado');
+  await codigoDelCorreo.fill(ultimo() === '111111' ? '222222' : '111111');
+  await p.getByLabel('Contraseña nueva').fill('otra-contraseña-larga');
+  await p.getByLabel('Repítela').fill('otra-contraseña-larg');
+  await p.getByRole('button', { name: 'Guardar y entrar' }).click();
+  await expect.poll(() => p.getByRole('alert').textContent(), ESPERA).toBe('Las dos contraseñas no coinciden.');
+  await p.getByLabel('Repítela').fill('otra-contraseña-larga');
+  await p.getByRole('button', { name: 'Guardar y entrar' }).click();
+  await expect.poll(() => p.getByRole('alert').textContent(), ESPERA).toContain('Ese código no es o ya no vale');
+  await codigoDelCorreo.fill(ultimo());
+  await p.getByRole('button', { name: 'Guardar y entrar' }).click();
+  await p.getByRole('navigation', { name: 'Principal' }).waitFor(ESPERA);
+  expect(p.url()).not.toContain('recuperar');
+  await p.context().close();
+
+  // Con un email sin cuenta se ve exactamente lo mismo, en el móvil.
+  const m = await abrir('recuperar', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await m.getByLabel('Email').fill('nadie@ejemplo.test');
+  await foto(m, 'movil-recuperar');
+  await m.getByRole('button', { name: 'Enviarme el código' }).tap();
+  await m.getByRole('heading', { name: 'Elige otra contraseña' }).waitFor(ESPERA);
+  await foto(m, 'movil-contrasena-nueva');
+  await m.context().close();
 }, 60_000);
 
 it('si no se puede abrir o hay demasiados códigos, no dice que el enlace no sirve', async () => {

@@ -1,7 +1,8 @@
 // =============================================================================
 // Datos del portal del cliente (Fase 9 · 9.1 y 9.2)
 // =============================================================================
-// Invitaciones (PC-02), el código que confirma el email, cuentas (PC-11),
+// Invitaciones (PC-02), el código que confirma el email al crear la cuenta y al
+// cambiar la contraseña (PC-34), cuentas (PC-11),
 // sesiones y el estado del alta por chat (PC-03, PC-13). Todo vive en el
 // esquema `portal` (no expuesto por PostgREST: aquí hay contraseñas y
 // tokens), con RLS activo y sin política, como panel.personas.
@@ -144,37 +145,47 @@ export async function invitacionPorToken(
 }
 
 // -----------------------------------------------------------------------------
-// El código que confirma el email (PC-02)
+// El código que confirma el email (PC-02, PC-34)
 // -----------------------------------------------------------------------------
 
-/** El hash va ligado a la invitación: el mismo código en otra no coincide. */
-export function hashCodigoPortal(invitacionId: string, codigo: string): string {
-  return sha256(`${invitacionId}:${codigo}`);
+/** De qué es el código: de una invitación (crear la cuenta) o de una cuenta (cambiar su contraseña, PC-34). */
+export interface DestinoCodigo {
+  para: 'invitacion' | 'cuenta';
+  id: string;
+  businessId: string;
+}
+
+/** El hash va ligado a su invitación o a su cuenta: el mismo código en otra no coincide. */
+export function hashCodigoPortal(id: string, codigo: string): string {
+  return sha256(`${id}:${codigo}`);
 }
 
 /**
- * Guarda un código nuevo para esa invitación y anula los anteriores sin usar.
+ * Guarda un código nuevo para ese destino y anula los anteriores sin usar.
  * Null si ya se mandaron CODIGOS_POR_HORA en la última hora.
  */
 export async function guardarCodigoPortal(
   sql: Sql,
-  invitacion: Invitacion,
+  destino: DestinoCodigo,
   codigo: string,
   ahora: Date = new Date(),
 ): Promise<{ expiraAt: Date } | null> {
   const expiraAt = new Date(ahora.getTime() + CODIGO_MINUTOS * 60_000);
-  return inTenant(sql, invitacion.businessId, async (tx) => {
+  const columna = sql(`${destino.para}_id`);
+  return inTenant(sql, destino.businessId, async (tx) => {
+    // De uno en uno: varias peticiones a la vez no se saltan el máximo por hora.
+    await tx`select pg_advisory_xact_lock(hashtextextended(${destino.id}, 0))`;
     const [fila] = await tx<{ n: number }[]>`
       select count(*)::int as n from portal.codigos
-       where invitacion_id = ${invitacion.id}::uuid
+       where ${columna} = ${destino.id}::uuid
          and created_at > ${ahora}::timestamptz - interval '1 hour'`;
     if ((fila?.n ?? 0) >= CODIGOS_POR_HORA) return null;
     await tx`
       update portal.codigos set usado_at = ${ahora}
-       where invitacion_id = ${invitacion.id}::uuid and usado_at is null`;
+       where ${columna} = ${destino.id}::uuid and usado_at is null`;
     await tx`
-      insert into portal.codigos (business_id, invitacion_id, codigo_hash, expira_at, created_at)
-      values (${invitacion.businessId}::uuid, ${invitacion.id}::uuid, ${hashCodigoPortal(invitacion.id, codigo)}, ${expiraAt}, ${ahora})`;
+      insert into portal.codigos (business_id, ${columna}, codigo_hash, expira_at, created_at)
+      values (${destino.businessId}::uuid, ${destino.id}::uuid, ${hashCodigoPortal(destino.id, codigo)}, ${expiraAt}, ${ahora})`;
     return { expiraAt };
   });
 }
@@ -184,21 +195,22 @@ export type ResultadoCodigoPortal = 'correcto' | 'incorrecto' | 'agotado' | 'cad
 /** Igual que PA-16: tres intentos, diez minutos, un solo uso. */
 export async function comprobarCodigoPortal(
   sql: Sql,
-  invitacion: Invitacion,
+  destino: DestinoCodigo,
   codigo: string,
   ahora: Date = new Date(),
 ): Promise<{ resultado: ResultadoCodigoPortal; quedan?: number }> {
-  return inTenant(sql, invitacion.businessId, async (tx) => {
+  const columna = sql(`${destino.para}_id`);
+  return inTenant(sql, destino.businessId, async (tx) => {
     const [c] = await tx<{ id: string; codigo_hash: string; expira_at: Date; intentos: number }[]>`
       select id, codigo_hash, expira_at, intentos from portal.codigos
-       where invitacion_id = ${invitacion.id}::uuid and usado_at is null
+       where ${columna} = ${destino.id}::uuid and usado_at is null
        order by created_at desc limit 1 for update`;
     if (!c) return { resultado: 'sin_codigo' as const };
     if (c.expira_at.getTime() <= ahora.getTime()) {
       await tx`update portal.codigos set usado_at = ${ahora} where id = ${c.id}::uuid`;
       return { resultado: 'caducado' as const };
     }
-    if (c.codigo_hash === hashCodigoPortal(invitacion.id, codigo.trim())) {
+    if (c.codigo_hash === hashCodigoPortal(destino.id, codigo.trim())) {
       await tx`update portal.codigos set usado_at = ${ahora} where id = ${c.id}::uuid`;
       return { resultado: 'correcto' as const };
     }
@@ -259,6 +271,22 @@ export async function crearCuentaConInvitacion(
       values (${invitacion.businessId}::uuid, ${invitacion.email}, ${passwordHash})
       returning *`;
     return { id: c!.id, businessId: c!.business_id, email: c!.email, activa: c!.activa };
+  });
+}
+
+/**
+ * PC-34: la contraseña nueva. Cierra TODAS las sesiones abiertas de la cuenta:
+ * quien hubiera entrado con la de antes se queda fuera. False si ya no existe.
+ */
+export async function cambiarPassword(sql: Sql, cuenta: CuentaPortal, passwordHash: string): Promise<boolean> {
+  return inTenant(sql, cuenta.businessId, async (tx) => {
+    const cambiada = await tx`
+      update portal.cuentas set password_hash = ${passwordHash}
+       where id = ${cuenta.id}::uuid and business_id = ${cuenta.businessId}::uuid and activa
+      returning id`;
+    if (cambiada.length === 0) return false;
+    await tx`delete from portal.sesiones where cuenta_id = ${cuenta.id}::uuid`;
+    return true;
   });
 }
 

@@ -1,12 +1,14 @@
 // =============================================================================
-// Entrar al portal y crear la cuenta con el enlace (PC-02, PC-11, PC-33, PC-35)
+// Entrar, crear la cuenta con el enlace y recuperar la contraseña (PC-02, PC-11, PC-33 a PC-35)
 // =============================================================================
-// Dos pantallas y ninguna más: no hay registro abierto. El enlace de
+// Tres pantallas y ninguna más: no hay registro abierto. El enlace de
 // invitación es la única puerta; a partir de la segunda vez se entra con email
 // y contraseña.
 //
 //   · La primera vez (PC-35): el email lo puso Mariana, sale escrito y no se
 //     cambia; el código que llega a ese correo confirma que es suyo.
+//   · La contraseña olvidada (PC-34): el email, el código que le llega y la
+//     contraseña nueva. Nunca se dice si ese email tiene cuenta.
 //   · `Recepcion` es el marco de todas (PC-33): lo negro con la mascota a la
 //     izquierda (arriba en el móvil y la tableta) y el formulario al lado.
 //
@@ -15,15 +17,18 @@
 
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 
-import { abrirInvitacion, crearCuenta, entrar, ErrorApi, sesionCaducada } from './api';
+import { abrirInvitacion, cambiarPassword, crearCuenta, entrar, ErrorApi, pedirRecuperar, sesionCaducada } from './api';
 import { Aviso, Mascota, useAccion } from '../ui';
 
 const CAMPO = 'campo !min-h-12 !px-3.5';
 const BOTON = 'tq-boton !min-h-13 w-full !text-base';
 const ENLACE = 'min-h-11 cursor-pointer text-[15px] font-medium underline underline-offset-4 disabled:text-suave';
 
+/** El email escrito, para no repetirlo al ir a recuperar la contraseña. Nunca en la dirección. */
+let emailEscrito = '';
+
 export function Entrar() {
-  const [email, setEmail] = useState('');
+  const [email, setEmail] = useState(emailEscrito);
   const [password, setPassword] = useState('');
   const a = useAccion();
   const enviar = (e: FormEvent) => {
@@ -38,15 +43,81 @@ export function Entrar() {
         ) : null}
         <div>
           <label className="etiqueta" htmlFor="email">Email</label>
-          <input id="email" className={CAMPO} type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          <input id="email" className={CAMPO} type="email" autoComplete="username" required value={email} onChange={(e) => setEmail((emailEscrito = e.target.value))} />
         </div>
         <Contrasena etiqueta="Contraseña" autoComplete="current-password" valor={password} poner={setPassword} />
         <div>
           <button type="submit" className={BOTON} disabled={a.ocupado}>{a.ocupado ? 'Entrando…' : 'Entrar'}</button>
           <Aviso error={a.error} />
+          <a href="#/recuperar" className={`${ENLACE} mt-2 inline-flex items-center`}>He olvidado mi contraseña</a>
         </div>
       </form>
       <p className="text-suave">¿Es tu primera vez? Entra con el enlace que te ha pasado MAZZMKT.</p>
+    </Recepcion>
+  );
+}
+
+/** PC-34: primero el email; después, el código que le llega y la contraseña nueva. */
+export function Recuperar() {
+  const [email, setEmail] = useState(emailEscrito);
+  const [pedido, setPedido] = useState(false);
+  const [codigo, setCodigo] = useState('');
+  const [password, setPassword] = useState('');
+  const [repetida, setRepetida] = useState('');
+  const [distintas, setDistintas] = useState(false);
+  const a = useAccion();
+  const otro = useAccion();
+  const volver = <a href="#/" className={`${ENLACE} inline-flex items-center self-start`}>Volver a entrar</a>;
+
+  const pedir = (e: FormEvent) => {
+    e.preventDefault();
+    void a.hacer(async () => {
+      await pedirRecuperar(email.trim());
+      setPedido(true);
+    }, '');
+  };
+  const cambiar = (e: FormEvent) => {
+    e.preventDefault();
+    setDistintas(password !== repetida);
+    if (password === repetida) void a.hacer(() => cambiarPassword(email.trim(), codigo.trim(), password), '');
+  };
+
+  if (!pedido) {
+    return (
+      <Recepcion titulo="Recupera tu contraseña" sub="Escribe el email con el que entras y te enviamos un código para elegir otra.">
+        <form onSubmit={pedir} className="flex flex-col gap-4.5">
+          <div>
+            <label className="etiqueta" htmlFor="email">Email</label>
+            <input id="email" className={CAMPO} type="email" autoComplete="username" required value={email} onChange={(e) => setEmail((emailEscrito = e.target.value))} />
+          </div>
+          <div>
+            <button type="submit" className={BOTON} disabled={a.ocupado}>{a.ocupado ? 'Enviando…' : 'Enviarme el código'}</button>
+            <Aviso error={a.error} />
+          </div>
+        </form>
+        {volver}
+      </Recepcion>
+    );
+  }
+  return (
+    <Recepcion titulo="Elige otra contraseña" sub={<>Si <strong className="font-medium text-negro [overflow-wrap:anywhere]">{email.trim()}</strong> tiene cuenta, le acaba de llegar un código. Si no lo ves, mira en el correo no deseado.</>}>
+      <form onSubmit={cambiar} className="flex flex-col gap-4.5">
+        <input type="hidden" autoComplete="username" value={email.trim()} readOnly />
+        <Codigo valor={codigo} poner={setCodigo}>
+          <button type="button" className={ENLACE} disabled={otro.ocupado} onClick={() => void otro.hacer(() => pedirRecuperar(email.trim()).then(() => setCodigo('')), 'Hecho. Usa solo el código del último correo.')}>{otro.ocupado ? 'Enviando…' : 'Enviar otro código'}</button>
+          <Aviso error={otro.error} ok={otro.ok} />
+        </Codigo>
+        <Contrasena etiqueta="Contraseña nueva" autoComplete="new-password" minimo={10} ayuda="Al menos 10 caracteres." valor={password} poner={setPassword} />
+        <Repetida valor={repetida} poner={setRepetida} />
+        <div>
+          <button type="submit" className={BOTON} disabled={a.ocupado}>{a.ocupado ? 'Guardando…' : 'Guardar y entrar'}</button>
+          <Aviso error={distintas ? NO_COINCIDEN : a.error} />
+        </div>
+      </form>
+      <div className="flex flex-wrap gap-x-6">
+        <button type="button" className={ENLACE} onClick={() => setPedido(false)}>Usar otro email</button>
+        {volver}
+      </div>
     </Recepcion>
   );
 }
@@ -92,7 +163,7 @@ export function CrearCuenta({ token }: { token: string }) {
   const crear = (e: FormEvent) => {
     e.preventDefault();
     if (password !== repetida) {
-      setFallo('Las dos contraseñas no coinciden.');
+      setFallo(NO_COINCIDEN);
       return;
     }
     setFallo(null);
@@ -131,18 +202,12 @@ export function CrearCuenta({ token }: { token: string }) {
           <input id="email" className={`${CAMPO} !border-transparent !bg-fondo-cerrado`} type="email" autoComplete="username" readOnly aria-describedby="email-ayuda" value={correo} />
           <p id="email-ayuda" className="!mt-1.5 text-sm text-suave">Con él entrarás siempre. ¿No es el tuyo? Díselo a MAZZMKT.</p>
         </div>
-        <div>
-          <label className="etiqueta" htmlFor="codigo">Código que te hemos enviado</label>
-          <input id="codigo" className={`${CAMPO} font-mono !tracking-[0.2em]`} inputMode="numeric" autoComplete="one-time-code" maxLength={6} required aria-describedby="codigo-ayuda" value={codigo} onChange={(e) => setCodigo(e.target.value)} />
-          <p id="codigo-ayuda" className="!mt-1.5 text-sm text-suave">Está en tu correo y caduca en 10 minutos.</p>
+        <Codigo valor={codigo} poner={setCodigo}>
           <button type="button" className={ENLACE} disabled={otro.ocupado} onClick={enviarOtro}>{otro.ocupado ? 'Enviando…' : 'Enviar otro código'}</button>
           <Aviso error={otro.error} ok={otro.ok} />
-        </div>
+        </Codigo>
         <Contrasena etiqueta="Elige tu contraseña" autoComplete="new-password" minimo={10} ayuda="Al menos 10 caracteres." valor={password} poner={setPassword} />
-        <div>
-          <label className="etiqueta" htmlFor="repetida">Repítela</label>
-          <input id="repetida" className={CAMPO} type="password" autoComplete="new-password" required value={repetida} onChange={(e) => setRepetida(e.target.value)} />
-        </div>
+        <Repetida valor={repetida} poner={setRepetida} />
         <div>
           <button type="submit" className={BOTON} disabled={a.ocupado}>{a.ocupado ? 'Creando…' : 'Crear mi cuenta'}</button>
           <Aviso error={fallo ?? a.error} />
@@ -152,7 +217,29 @@ export function CrearCuenta({ token }: { token: string }) {
   );
 }
 
+const NO_COINCIDEN = 'Las dos contraseñas no coinciden.';
 const SIN_CODIGO = 'No hemos podido enviarte el código. Pide otro en un momento.';
+
+/** El código de seis cifras que llega por email; dentro va el botón para pedir otro. */
+function Codigo({ valor, poner, children }: { valor: string; poner: (v: string) => void; children: ReactNode }) {
+  return (
+    <div>
+      <label className="etiqueta" htmlFor="codigo">Código que te hemos enviado</label>
+      <input id="codigo" className={`${CAMPO} font-mono !tracking-[0.2em]`} inputMode="numeric" autoComplete="one-time-code" maxLength={6} required aria-describedby="codigo-ayuda" value={valor} onChange={(e) => poner(e.target.value)} />
+      <p id="codigo-ayuda" className="!mt-1.5 text-sm text-suave">Está en tu correo y caduca en 10 minutos.</p>
+      {children}
+    </div>
+  );
+}
+
+function Repetida({ valor, poner }: { valor: string; poner: (v: string) => void }) {
+  return (
+    <div>
+      <label className="etiqueta" htmlFor="repetida">Repítela</label>
+      <input id="repetida" className={CAMPO} type="password" autoComplete="new-password" required value={valor} onChange={(e) => poner(e.target.value)} />
+    </div>
+  );
+}
 
 /** Una contraseña, con el botón para comprobar lo que se ha escrito. */
 function Contrasena({ etiqueta, autoComplete, minimo, ayuda, valor, poner }: { etiqueta: string; autoComplete: string; minimo?: number; ayuda?: string; valor: string; poner: (v: string) => void }) {
@@ -170,7 +257,7 @@ function Contrasena({ etiqueta, autoComplete, minimo, ayuda, valor, poner }: { e
 }
 
 /** El marco del acceso (PC-33). Partido en dos desde 1024 px; por debajo, lo negro va arriba. */
-function Recepcion({ titulo, sub, children }: { titulo: string; sub?: string | null; children?: ReactNode }) {
+function Recepcion({ titulo, sub, children }: { titulo: string; sub?: ReactNode; children?: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col bg-negro lg:flex-row lg:bg-fondo lg:p-4">
       <header className="px-6 pb-8 pt-7 text-blanco lg:flex lg:min-w-0 lg:flex-1 lg:flex-col lg:justify-between lg:gap-10 lg:rounded-hoja lg:bg-negro lg:p-11">

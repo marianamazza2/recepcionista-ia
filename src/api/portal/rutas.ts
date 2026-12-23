@@ -4,8 +4,8 @@
 // El portal es la herramienta del NEGOCIO (el panel de /api/admin es la de
 // Mariana). Reglas propias, además de las del README de esta carpeta:
 //
-//   · Sin sesión del portal → 401 en todo, salvo entrar, abrir la invitación y
-//     crear la cuenta. Ni la clave del widget ni un token del panel valen aquí.
+//   · Sin sesión del portal → 401 en todo, salvo entrar, abrir la invitación,
+//     crear la cuenta y recuperar la contraseña. Ni la clave del widget ni un token del panel valen aquí.
 //   · **El negocio sale SIEMPRE de la sesión** (PC-02, PC-11). Ninguna ruta
 //     recibe un business_id: cambiar la dirección o pedírselo al chat no
 //     sirve de nada, porque no hay por dónde entrar.
@@ -13,6 +13,9 @@
 //     en `Authorization`, nunca en una cookie (sin CSRF).
 //   · Las respuestas no distinguen: un enlace inventado, usado, caducado o
 //     anulado, y un email que no existe, contestan igual que uno que sí.
+//   · La contraseña olvidada (PC-34): `recuperar` manda un código al email de la
+//     cuenta y contesta lo mismo tenga cuenta o no; `recuperar/cambiar` la
+//     cambia con ese código, cierra las sesiones de antes y entra.
 //   · La configuración (datos, servicios, horario, festivos, turnos sueltos,
 //     la agenda) son LAS MISMAS rutas del panel (admin/negocio.ts) montadas
 //     bajo `negocio/…` con el business_id de la sesión: PC-05 se cumple solo.
@@ -34,7 +37,7 @@
 //     404. Se mandan después con el mensaje, por su id.
 // =============================================================================
 
-import { randomUUID } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 
 import { AdjuntosNoValidos, ChatNoEncontrado, ResumenAntiguo, turnoDelPortal, type PortalChatDeps } from '../../alta/agente.js';
 import { saludoDelPortal } from '../../alta/prompt.js';
@@ -44,6 +47,7 @@ import { guardarAdjunto, leerAdjunto, limpiarNombre, MAX_BYTES_ADJUNTO, tipoPorC
 import {
   abrirSesion,
   cadenaDelChat,
+  cambiarPassword,
   cerrarSesion,
   chatsDelPortal,
   comprobarCodigoPortal,
@@ -71,7 +75,7 @@ import { resolverDerivacion } from '../../db/visor.js';
 import { leerNegocio } from '../../db/negocios.js';
 import { usarConexionPendiente } from '../../db/calendario.js';
 import { terminarConexion } from '../../calendario/conexion.js';
-import { enviarCodigoPortal } from '../../portal/email.js';
+import { enviarCodigoPortal, enviarCodigoRecuperar } from '../../portal/email.js';
 import { hashPassword, problemaConPassword, verificarPassword } from '../../portal/password.js';
 import { json, leerJson, PeticionNoValida } from '../http.js';
 import { Entrada } from '../admin/entrada.js';
@@ -85,9 +89,9 @@ export interface ContextoPortalApi {
   ip: string | null;
 }
 
-/** Un código de seis dígitos, como el de PA-16. */
+/** Un código de seis dígitos, como el de PA-16, con el azar de `crypto`: da acceso a la cuenta. */
 function nuevoCodigo(): string {
-  return String(Math.floor(Math.random() * 1_000_000)).padStart(6, '0');
+  return String(randomInt(1_000_000)).padStart(6, '0');
 }
 
 /** PC-32: qué paso del alta se rellena con cada ruta de la configuración. */
@@ -100,6 +104,10 @@ const TOKEN_INVITACION = /^[A-Za-z0-9_-]{20,128}$/;
 /** Lo mismo diga lo que diga: un enlace que no sirve no cuenta por qué (PC-02). */
 const TEXTO_ENLACE_MAL = 'Este enlace ya no sirve. Pídele uno nuevo a MAZZMKT.';
 const TEXTO_ENTRAR_MAL = 'Email o contraseña incorrectos.';
+/** PC-34: igual si el código no es, caducó, se agotó o ese email no tiene cuenta. */
+const TEXTO_CODIGO_MAL = 'Ese código no es o ya no vale. Mira el último correo que te hemos enviado o pide otro código.';
+/** PC-34: lo mínimo que tarda en contestar, para que el tiempo no delate si el email tiene cuenta. */
+const ESPERA_MINIMA_MS = 400;
 
 export function createPortalApi(deps: PortalDeps): (req: Request, ctx: ContextoPortalApi) => Promise<Response> {
   const onError = deps.onError ?? (() => {});
@@ -129,6 +137,17 @@ export function createPortalApi(deps: PortalDeps): (req: Request, ctx: ContextoP
       // PC-23: qué recorridos de la guía ya terminó o saltó esta cuenta.
       guia: await guiaDeLaCuenta(deps.sql, sesion.businessId, sesion.cuentaId),
     };
+  }
+
+  /** PC-34: si ese email tiene una cuenta activa, le manda el código. Si no, nada. */
+  async function mandarCodigoDeRecuperar(email: string): Promise<void> {
+    const cuenta = await cuentaPorEmail(deps.sql, email);
+    if (!cuenta?.activa) return;
+    const n = await leerNegocio(deps.sql, cuenta.businessId);
+    if (!n) return;
+    const codigo = nuevoCodigo();
+    if (!(await guardarCodigoPortal(deps.sql, { para: 'cuenta', id: cuenta.id, businessId: cuenta.businessId }, codigo, deps.now?.()))) return;
+    await enviarCodigoRecuperar({ sql: deps.sql, email: deps.email, onError }, { id: n.id, nombre: n.nombre }, cuenta.email, codigo);
   }
 
   /**
@@ -165,7 +184,7 @@ export function createPortalApi(deps: PortalDeps): (req: Request, ctx: ContextoP
         // PC-02: el código va al email de la invitación, no al que se escriba aquí. Se devuelve
         // entero (PC-35): sale ya escrito en la pantalla y no se puede cambiar.
         const codigo = nuevoCodigo();
-        const guardado = await guardarCodigoPortal(deps.sql, r.invitacion, codigo, deps.now?.());
+        const guardado = await guardarCodigoPortal(deps.sql, { para: 'invitacion', ...r.invitacion }, codigo, deps.now?.());
         if (!guardado) {
           return json({ error: 'demasiados_codigos', mensaje: 'Te hemos mandado varios códigos ya. Espera un rato y vuelve a intentarlo.' }, 429);
         }
@@ -211,7 +230,7 @@ export function createPortalApi(deps: PortalDeps): (req: Request, ctx: ContextoP
         if (problema) return json({ error: 'password_corta', mensaje: problema }, 400);
         const r = await invitacionPorToken(deps.sql, token, deps.now?.());
         if (!r.ok) return json({ error: 'enlace_no_valido', mensaje: TEXTO_ENLACE_MAL }, 404);
-        const comprobado = await comprobarCodigoPortal(deps.sql, r.invitacion, codigo, deps.now?.());
+        const comprobado = await comprobarCodigoPortal(deps.sql, { para: 'invitacion', ...r.invitacion }, codigo, deps.now?.());
         if (comprobado.resultado !== 'correcto') {
           return json({ error: `codigo_${comprobado.resultado}`, mensaje: textoDelCodigo(comprobado.resultado, comprobado.quedan) }, 400);
         }
@@ -219,6 +238,39 @@ export function createPortalApi(deps: PortalDeps): (req: Request, ctx: ContextoP
         if (!cuenta) return json({ error: 'enlace_no_valido', mensaje: TEXTO_ENLACE_MAL }, 404);
         const sessionToken = await abrirSesion(deps.sql, cuenta, deps.now?.());
         return json({ sessionToken, ...(await yo({ cuentaId: cuenta.id, businessId: cuenta.businessId, email: cuenta.email })) }, 201);
+      }
+
+      // --- PC-34: la contraseña olvidada ------------------------------------------------
+      if (ruta === 'recuperar') {
+        if (req.method !== 'POST') return json({ error: 'metodo_no_permitido' }, 405);
+        const email = normalizarEmail(new Entrada(await leerJson(req)).texto('email', 'el email', 254));
+        if (!email) return json({ error: 'email_no_valido', mensaje: 'Ese email no parece correcto. Revísalo.' }, 400);
+        // Aparte y sin esperar: ni la respuesta ni lo que tarda dicen si ese
+        // email tiene cuenta, si está desactivada o si ya pidió demasiados.
+        const trabajo = mandarCodigoDeRecuperar(email).catch(onError);
+        if (deps.segundoPlano) deps.segundoPlano(trabajo);
+        else await trabajo;
+        return json({ ok: true });
+      }
+
+      if (ruta === 'recuperar/cambiar') {
+        if (req.method !== 'POST') return json({ error: 'metodo_no_permitido' }, 405);
+        const e = new Entrada(await leerJson(req));
+        const email = normalizarEmail(e.texto('email', 'el email', 254));
+        const codigo = e.texto('codigo', 'el código', 20);
+        const password = e.texto('password', 'la contraseña', 300);
+        const problema = problemaConPassword(password);
+        if (problema) return json({ error: 'password_corta', mensaje: problema }, 400);
+        const minimo = new Promise((r) => setTimeout(r, ESPERA_MINIMA_MS));
+        const cuenta = email ? await cuentaPorEmail(deps.sql, email) : null;
+        const vale =
+          cuenta?.activa &&
+          (await comprobarCodigoPortal(deps.sql, { para: 'cuenta', id: cuenta.id, businessId: cuenta.businessId }, codigo, deps.now?.())).resultado === 'correcto' &&
+          (await cambiarPassword(deps.sql, cuenta, await hashPassword(password)));
+        await minimo;
+        if (!cuenta || !vale) return json({ error: 'codigo_no_valido', mensaje: TEXTO_CODIGO_MAL }, 400);
+        const sessionToken = await abrirSesion(deps.sql, cuenta, deps.now?.());
+        return json({ sessionToken, ...(await yo({ cuentaId: cuenta.id, businessId: cuenta.businessId, email: cuenta.email })) });
       }
 
       if (ruta === 'sesion') {

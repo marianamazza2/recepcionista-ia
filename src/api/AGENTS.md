@@ -91,7 +91,8 @@ llamando a las mismas funciones de `db/negocios.ts`.
 16. **Sesión propia** (PC-11): un token del portal (`portal.sesiones`,
     guardado solo en hash) en `Authorization`. Ni la clave de un widget ni un
     token del panel valen aquí, y al revés tampoco. Sin sesión, 401 en todo
-    salvo entrar, abrir la invitación y crear la cuenta.
+    salvo entrar, abrir la invitación, crear la cuenta y recuperar la
+    contraseña (`recuperar` y `recuperar/cambiar`, PC-34).
 17. **El negocio es el de la sesión, siempre.** No hay ninguna ruta con un id
     de negocio: cambiar la dirección no lleva a ningún sitio.
 18. **Respuestas que no distinguen** (regla 8, aquí también): un enlace

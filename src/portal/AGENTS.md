@@ -8,7 +8,7 @@ en [`src/api/portal/`](../api/AGENTS.md); el chat, en
 | Archivo | Qué tiene |
 |---|---|
 | `password.ts` | `scrypt` del módulo `crypto` de Node: hash, comprobación en tiempo constante y qué contraseña vale |
-| `email.ts` | Los dos emails del portal: el enlace de invitación y el código que confirma el email |
+| `email.ts` | Los tres emails del portal: el enlace de invitación, el código que confirma el email y el de la contraseña olvidada (PC-34) |
 
 ## Las cuentas son NUESTRAS, no de Supabase Auth
 
@@ -33,11 +33,13 @@ dígitos con las mismas reglas que PA-16.
   (`[código]`) en `email_messages`, como en PA-16; la contraseña, solo su hash.
 - **Las respuestas no distinguen.** Un enlace inventado, usado, caducado o
   anulado contestan lo mismo, y un email que no existe tarda lo mismo que uno
-  que sí (se comprueba una contraseña falsa a propósito).
+  que sí (se comprueba una contraseña falsa a propósito). Al recuperar la
+  contraseña (PC-34), el código se manda en segundo plano y todo fallo da el
+  mismo mensaje. Cambiarla cierra todas las sesiones de la cuenta.
 - **El email es un extra, no un requisito.** Si el envío falla, el enlace se
   enseña igual en el panel para dárselo a mano; lo que no se puede saltar es
   el **código** (PC-02).
-- Los dos emails van por el mismo `EmailProvider` que la confirmación de una
+- Los tres emails van por el mismo `EmailProvider` que la confirmación de una
   cita (PW-18). Hoy es el de prueba: salen en la Terminal. **PC-15: antes del
   primer cliente real hay que conectar uno de verdad** — es de Mariana y no
   bloquea construir.

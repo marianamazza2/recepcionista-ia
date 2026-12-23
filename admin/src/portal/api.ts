@@ -130,6 +130,18 @@ export async function entrar(email: string, password: string): Promise<void> {
   guardarSesion(s);
 }
 
+/** PC-34: manda un código a ese email. Contesta igual tenga cuenta o no. */
+export async function pedirRecuperar(email: string): Promise<void> {
+  await leer(await crudo('POST', 'recuperar', { email }));
+}
+
+/** PC-34: con el código, la contraseña nueva; y entra. */
+export async function cambiarPassword(email: string, codigo: string, password: string): Promise<void> {
+  const s = await leer<SesionPortal>(await crudo('POST', 'recuperar/cambiar', { email, codigo, password }));
+  caducada = false;
+  guardarSesion(s);
+}
+
 export async function salir(): Promise<void> {
   const t = sesion?.sessionToken;
   guardarSesion(null);

@@ -6,6 +6,7 @@
 //   · PC-02: el enlace de invitación (válido, usado, caducado, anulado,
 //     inventado), el código del email y que la cuenta queda ligada a SU
 //     negocio;
+//   · PC-34: la contraseña olvidada, sin decir qué emails tienen cuenta;
 //   · PC-11: entrar con email y contraseña, salir, la sesión;
 //   · aislamiento: una cuenta no lee ni escribe otro negocio por ninguna ruta;
 //   · PC-09: no ve el tope ni puede activar;
@@ -194,6 +195,91 @@ describe('el enlace de invitación (PC-02)', () => {
     expect(r.body.mensaje).toContain('al menos 10 caracteres');
     // El enlace sigue sirviendo.
     expect((await portal('POST', 'invitacion', { token })).status).toBe(200);
+  });
+});
+
+describe('la contraseña olvidada (PC-34)', () => {
+  const NUEVA = 'otra-contraseña-larga';
+  const cambiar = (correo: string, codigo: string, password = NUEVA) => portal('POST', 'recuperar/cambiar', { email: correo, codigo, password });
+  const otroCodigo = (c: string) => (c === '111111' ? '222222' : '111111');
+  const correos = (correo: string) => email.enviados.filter((e) => e.para === correo && e.asunto.startsWith('Cambia tu contraseña')).length;
+
+  it('con el código cambia la contraseña, entra y cierra las sesiones de antes', async () => {
+    const n = await alta('Recuperar Test');
+    const correo = `contacto-${randomUUID().slice(0, 6)}@ejemplo.test`;
+    const vieja = await cuentaDePrueba(n.id, correo);
+    expect((await portal('POST', 'recuperar', { email: correo.toUpperCase() })).body).toEqual({ ok: true });
+    const codigo = ultimoCodigo(correo);
+    // Lo que se guarda del email lleva el código tapado, y en la base solo está su hash.
+    const [guardado] = await sql<{ texto: string }[]>`select texto from public.email_messages where business_id = ${n.id} and asunto like 'Cambia tu contraseña%'`;
+    expect(guardado!.texto).toContain('[código]');
+    expect(guardado!.texto).not.toContain(codigo);
+
+    // Una contraseña corta no gasta el código.
+    expect((await cambiar(correo, codigo, 'corta')).body.error).toBe('password_corta');
+    const ok = await cambiar(correo, codigo);
+    expect(ok.status).toBe(200);
+    expect(ok.body.negocio.id).toBe(n.id);
+    expect((await portal('GET', 'yo', undefined, ok.body.sessionToken)).status).toBe(200);
+    expect((await portal('GET', 'yo', undefined, vieja)).status).toBe(401);
+    expect((await portal('POST', 'sesion', { email: correo, password: 'una-contraseña-larga' })).status).toBe(401);
+    expect((await portal('POST', 'sesion', { email: correo, password: NUEVA })).status).toBe(200);
+    // Vale una vez.
+    expect((await cambiar(correo, codigo)).status).toBe(400);
+  });
+
+  it('no dice si un email tiene cuenta: contesta igual y no manda nada', async () => {
+    const n = await alta('Recuperar Callado Test');
+    const correo = `contacto-${randomUUID().slice(0, 6)}@ejemplo.test`;
+    await cuentaDePrueba(n.id, correo);
+    const nadie = `nadie-${randomUUID().slice(0, 6)}@ejemplo.test`;
+    const antes = email.enviados.length;
+    const sin = await portal('POST', 'recuperar', { email: nadie });
+    expect(email.enviados.length).toBe(antes);
+    const con = await portal('POST', 'recuperar', { email: correo });
+    expect(sin).toEqual(con);
+    expect(await cambiar(nadie, '123456')).toEqual(await cambiar(correo, otroCodigo(ultimoCodigo(correo))));
+
+    // Una cuenta desactivada, tampoco: ni recibe código ni le vale el que tenía.
+    const codigo = ultimoCodigo(correo);
+    await sql`update portal.cuentas set activa = false where email = ${correo}`;
+    expect(await portal('POST', 'recuperar', { email: correo })).toEqual(con);
+    expect(correos(correo)).toBe(1);
+    expect((await cambiar(correo, codigo)).status).toBe(400);
+    expect((await portal('POST', 'recuperar', { email: 'esto no es' })).status).toBe(400);
+  });
+
+  it('tres fallos lo queman, el anterior deja de valer, caduca y hay un máximo por hora', async () => {
+    const n = await alta('Recuperar Límites Test');
+    const correo = `contacto-${randomUUID().slice(0, 6)}@ejemplo.test`;
+    await cuentaDePrueba(n.id, correo);
+    await portal('POST', 'recuperar', { email: correo });
+    const primero = ultimoCodigo(correo);
+    for (let i = 0; i < 3; i++) expect((await cambiar(correo, otroCodigo(primero))).status).toBe(400);
+    expect((await cambiar(correo, primero)).status).toBe(400);
+
+    await portal('POST', 'recuperar', { email: correo });
+    const segundo = ultimoCodigo(correo);
+    await sql`update portal.codigos set expira_at = ${AHORA} where business_id = ${n.id} and cuenta_id is not null and usado_at is null`;
+    expect((await cambiar(correo, segundo)).status).toBe(400);
+
+    // Aunque se pidan a la vez, no salen más de cinco por hora; y se contesta igual.
+    const r = await Promise.all(Array.from({ length: 6 }, () => portal('POST', 'recuperar', { email: correo })));
+    expect(r.every((x) => x.status === 200)).toBe(true);
+    expect(correos(correo)).toBe(5);
+  });
+
+  it('el código de una cuenta no sirve para otra', async () => {
+    const n = await alta('Recuperar Cruce Test');
+    const uno = `uno-${randomUUID().slice(0, 6)}@ejemplo.test`;
+    const dos = `dos-${randomUUID().slice(0, 6)}@ejemplo.test`;
+    await cuentaDePrueba(n.id, uno);
+    await cuentaDePrueba((await alta('Recuperar Cruce B Test')).id, dos);
+    await portal('POST', 'recuperar', { email: uno });
+    await portal('POST', 'recuperar', { email: dos });
+    const [a, b] = [ultimoCodigo(uno), ultimoCodigo(dos)];
+    if (a !== b) expect((await cambiar(dos, a)).status).toBe(400);
+    expect((await cambiar(dos, b)).status).toBe(200);
   });
 });
 

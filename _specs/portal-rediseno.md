@@ -2,7 +2,7 @@
 ### Spec de ejecución · Recepcionista IA (Tiqsi)
 **Depende de:** `decisiones-producto.md` (**PC-23 a PC-32**; toca PC-03, PC-09, PC-11, PC-16, PC-17, PC-19, PI-07, PI-14, PI-18, PI-20 a PI-22, PL-12), `guia-primera-vez.md`, `admin/AGENTS.md`, `src/api/AGENTS.md`, `src/alta/AGENTS.md`, `supabase/AGENTS.md`.
 
-> **Estado (23/12/2026):** diseño y reglas aprobados por Mariana. **Construido y probado en local** (N.1 a N.14); falta la nube. Rama `claude/portal-nuevo-81f668`, un solo PR. Sale de la rama de la guía (PC-23), que sale de `rgpd`: se mergea después de las dos.
+> **Estado (23/12/2026):** diseño y reglas aprobados por Mariana. **Construido y probado en local** (N.1 a N.15); falta la nube. Rama `claude/portal-nuevo-81f668`, un solo PR. Sale de la rama de la guía (PC-23), que sale de `rgpd`: se mergea después de las dos.
 
 **El diseño manda.** Está en Design, en dos documentos privados de Mariana (se leen con las herramientas de artifacts):
 - «Tiqsi · Portal», las pantallas: `https://claude.ai/artifact/1eLsDnfcYCAgHwQRixYNXT`
@@ -45,8 +45,9 @@ Que el negocio entre y sepa en segundos qué ha hecho Tiqsi, qué tiene hoy y a 
 - **N.12 · Pruebas y documentación.** `AGENTS.md` afectados, `README.md`, manual y capturas.
 - **N.13 · El alta, más clara (PC-30 a PC-32).** Añadida por Mariana el 23/12/2026: el Inicio del alta con dos caminos, lo hecho a mano cuenta y se envía a revisión, la línea de tiempo hasta publicar, la ayuda del menú y el engranaje. Diseño: `https://claude.ai/artifact/2PpxE4suezSMki8ms9PXBK`.
 - **N.14 · El acceso (PC-33, PC-35).** Añadida por Mariana el 23/12/2026: entrar y crear la cuenta con la cara de Tiqsi, el email ya puesto y «Enviar otro código». Diseño: el mismo documento, páginas «Acceso».
+- **N.15 · La contraseña olvidada (PC-34).** Pedida por Mariana el 23/12/2026: código al email y contraseña nueva. Trae la migración `20261224130000_recuperar_password.sql`.
 
-**Orden:** N.1 → N.2 → N.3 → N.4 → N.5 → N.6 → N.8 → N.7 → N.9 → N.10 → N.11 → N.12 → N.13 → N.14.
+**Orden:** N.1 → N.2 → N.3 → N.4 → N.5 → N.6 → N.8 → N.7 → N.9 → N.10 → N.11 → N.12 → N.13 → N.14 → N.15.
 
 ## CUIDADO AL CONSTRUIR
 
@@ -103,6 +104,9 @@ Que el negocio entre y sepa en segundos qué ha hecho Tiqsi, qué tiene hoy y a 
 | 40 | Entrar: contraseña mal, verla, y dos peticiones que caducan a la vez | Lo dice; el aviso de sesión caducada no se borra |
 | 41 | Primera vez: cambiar el email, pedir otro código, el código viejo, contraseñas distintas, enlace usado | El email no cambia; solo vale el último código; el enlace usado lleva a entrar |
 | 42 | Sin conexión o demasiados códigos al abrir el enlace | No dice que el enlace no sirve; se puede reintentar |
+| 43 | Contraseña olvidada: código malo, viejo, caducado, de otra cuenta, seis a la vez | No entra; como mucho cinco por hora |
+| 44 | Contraseña olvidada con un email sin cuenta o desactivada | Se ve lo mismo y no sale ningún email |
+| 45 | Cambiar la contraseña con otra sesión abierta | La otra se cierra; la contraseña vieja no vale |
 
 **Tus pruebas (Mariana):** _añade aquí las que quieras._
 

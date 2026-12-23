@@ -28,7 +28,7 @@ import { api, alCambiarSesion, guardarSesion, sesionGuardada, type Historial, ty
 import { Chat } from './Chat';
 import { ColumnaChats, TarjetaChats } from './Chats';
 import { Configuracion } from './Configuracion';
-import { CrearCuenta, Entrar } from './Entrar';
+import { CrearCuenta, Entrar, Recuperar } from './Entrar';
 import { Guia } from './CartelGuia';
 import { recorridoQueToca, type GuiaVista, type Recorrido } from './guia';
 import { InicioPortal } from './Inicio';
@@ -40,20 +40,24 @@ import { Agenda } from '../paginas/Agenda';
 import { Privacidad } from '../paginas/Privacidad';
 import { Aviso, Cargando, Icono, ir, useCarga, useMovil, useRuta } from '../ui';
 
+/** Las direcciones de antes de entrar (PC-02, PC-34). */
+const SOLO_SIN_SESION = ['invitacion', 'recuperar'];
+
 export function App() {
   const [sesion, setSesion] = useState<SesionPortal | null>(sesionGuardada());
   useEffect(() => alCambiarSesion(setSesion), []);
   const ruta = useRuta();
 
-  // Con la cuenta ya creada, el enlace deja de llevar a ninguna parte.
+  // Ya dentro, ni el enlace ni la contraseña olvidada llevan a ninguna parte.
   useEffect(() => {
-    if (sesion && ruta[0] === 'invitacion') ir('');
+    if (sesion && SOLO_SIN_SESION.includes(ruta[0] ?? '')) ir('');
   }, [sesion, ruta]);
 
   // PC-02: la única puerta para crear la cuenta.
   if (ruta[0] === 'invitacion' && ruta[1] && !sesion) return <CrearCuenta token={ruta[1]} />;
+  if (!sesion && ruta[0] === 'recuperar') return <Recuperar />;
   if (!sesion) return <Entrar />;
-  if (ruta[0] === 'invitacion') return <Cargando />;
+  if (SOLO_SIN_SESION.includes(ruta[0] ?? '')) return <Cargando />;
   return <Dentro sesion={sesion} ruta={ruta} />;
 }
 

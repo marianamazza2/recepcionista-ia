@@ -1949,15 +1949,17 @@ tiene una foto, lo que sea, lo tira ahí.»* Aceptó las seis propuestas:
    el agente ve datos de personas que no son del negocio (una lista de
    clientas, un historial), no los usa y lo avisa.
 
-### PC-34 · Recuperar la contraseña del portal · ⚠️ por confirmar
+### PC-34 · Recuperar la contraseña del portal · ✅ decidida y construida en local el 23/12/2026
 
-**Problema.** El portal no tiene «He olvidado mi contraseña». *Ejemplo:* Estética Aurora la olvida
-un lunes a las 9 y no puede ver su agenda hasta que MAZZMKT se lo arregle a mano.
-**Propuesta:** un enlace debajo de «Entrar». Escribe su email, le llega un código y elige una
-contraseña nueva, como al crear la cuenta. Nunca se dice si ese email tiene cuenta, el código caduca
-y al cambiarla se cierran las sesiones abiertas.
-**Alternativa:** que Mariana le mande desde su panel un enlace para cambiarla. Es menos trabajo, pero
-depende de que ella esté disponible.
+**Problema.** El portal no tenía «He olvidado mi contraseña». *Ejemplo:* Estética Aurora la olvida
+un lunes a las 9 y no podía ver su agenda hasta que MAZZMKT se lo arreglara a mano.
+**Regla (Mariana, 23/12/2026: «tiene que haber una opción de olvidé mi contraseña, y que se reenvíe un
+email»):** debajo de «Entrar», **«He olvidado mi contraseña»**. Escribe su email, le llega un código de
+seis cifras, elige una contraseña nueva y entra.
+- El código caduca a los 10 minutos, tiene tres intentos y vale una vez; como mucho, cinco por hora.
+- **Nunca se dice si ese email tiene cuenta:** la pantalla y la respuesta son iguales.
+- Al cambiarla **se cierran las sesiones abiertas** de esa cuenta en otros dispositivos.
+**Descartado:** que Mariana mande el enlace desde su panel (depende de que esté disponible).
 
 ### PC-35 · El primer acceso, paso a paso · ✅ decidida y construida en local el 23/12/2026
 
