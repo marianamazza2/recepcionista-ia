@@ -123,7 +123,8 @@ pantalla.
 11. **El portal tiene un solo menú** (PC-25, `portal/Marco.tsx`): Inicio,
     Agenda, Asistente y Configuración; la cuenta, en el nombre del negocio. En
     el móvil, una fila arriba y el menú tras la hamburguesa. Una cita de «Hoy»
-    abre `#/agenda/cita/:id`: la Agenda con esa cita abierta, no otra ficha. Al entrar: el
+    abre `#/agenda/cita/:id`: la Agenda con esa cita abierta, no otra ficha. Las del
+    recuadro negro, igual, con `/:fecha` detrás: pueden ser de otra semana. Al entrar: el
     Asistente durante el alta, el Inicio después (`portal/Inicio.tsx`, PC-24).
     Su mascota suena una vez al entrar (`Mascota tipo="noche"`, `.tq-timbre`, PC-29): todo
     en CSS y dentro de `prefers-reduced-motion: no-preference`.

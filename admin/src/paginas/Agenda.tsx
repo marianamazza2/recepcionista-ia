@@ -100,10 +100,10 @@ function tituloSemana(a: string, b: string): string {
   return `${numero(a)}${a.slice(0, 7) === b.slice(0, 7) ? '' : ` de ${nombreMes(a)}`} al ${numero(b)} de ${nombreMes(b)}`;
 }
 
-export function Agenda({ negocio: n, Marco, nueva, ver, alCerrar }: { negocio: Negocio; Marco: (p: PropsMarcoAgenda) => ReactNode; /** Abrir directamente «Nueva cita». */ nueva?: boolean; /** Abrir directamente esta cita, de esta semana. */ ver?: string; alCerrar?: () => void }) {
+export function Agenda({ negocio: n, Marco, nueva, ver, verDia, alCerrar }: { negocio: Negocio; Marco: (p: PropsMarcoAgenda) => ReactNode; /** Abrir directamente «Nueva cita». */ nueva?: boolean; /** Abrir directamente esta cita, de esta semana o de la de `verDia`. */ ver?: string; verDia?: string; alCerrar?: () => void }) {
   const { pedir, pedirAlAgente } = useApiNegocio();
   const movil = useMovil();
-  const [elegida, setElegida] = useState<string | null>(null);
+  const [elegida, setElegida] = useState<string | null>(verDia ?? null);
   const [vista, setVista] = useState<'dia' | 'semana'>('dia');
   // De quién se ven las citas; vacío, de todo el equipo. Vale igual al cambiar de día o de vista.
   const [filtro, setFiltro] = useState<string[]>([]);
@@ -154,7 +154,7 @@ export function Agenda({ negocio: n, Marco, nueva, ver, alCerrar }: { negocio: N
     }
   });
 
-  // Una cita de hoy, pinchada en el Inicio.
+  // Una cita pinchada en el Inicio.
   const yaVista = useRef<string | null>(null);
   useEffect(() => {
     if (!ver || !listo || yaVista.current === ver) return;
@@ -165,7 +165,7 @@ export function Agenda({ negocio: n, Marco, nueva, ver, alCerrar }: { negocio: N
       setAbierto({ ver });
     } else {
       // La movieron a otra semana mientras el Inicio estaba abierto.
-      setGuardada('Esa cita ya no está en esta semana.');
+      setGuardada(verDia ? 'Esa cita ya no está en esa semana.' : 'Esa cita ya no está en esta semana.');
     }
   });
 

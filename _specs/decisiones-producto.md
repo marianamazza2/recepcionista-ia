@@ -2374,7 +2374,8 @@ hoy sin bajar tanto. Antes salían seis, en dos filas, y el botón decía «Ver 
   datos. *Ejemplo:* con cuatro reservas, Aurora tenía dieciséis datos antes de llegar a sus citas de hoy.
 - **Regla.**
   - **Recuadro negro:** de cada reserva, solo el nombre y el día con la hora («Ana Torres · Hoy, 12:00»), con una sola
-    línea para toda la fila. El servicio se ve en la Agenda. **A qué hora se hizo la reserva deja de verse en el
+    línea para toda la fila. **Pulsarla la abre en la Agenda**, con su ventana ya abierta y en su día, aunque sea de
+    otra semana (Mariana, 23/12/2026: «acá las citas también tienen que poder clickearse»); ahí se ve el servicio. **A qué hora se hizo la reserva deja de verse en el
     portal:** solo salía aquí.
   - **Tiqsi**, algo más pequeña en ese recuadro y centrada con el titular.
   - **«Nadie espera tu llamada»:** sin Tiqsi. El teléfono, el título y la frase de siempre, centrados. Al marcar la

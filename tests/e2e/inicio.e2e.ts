@@ -6,7 +6,7 @@
 // botón. En el móvil siguen plegadas tras «Ver cuáles».
 // Debajo, la semana en una franja y «Hoy» y «Esperan tu llamada» a la par; y
 // las tres tarjetas sin información, que dicen qué saldrá ahí. Pulsar una cita
-// de «Hoy» la abre en la Agenda. Al marcar la última llamada cae confeti.
+// de «Hoy» o del recuadro negro la abre en la Agenda. Al marcar la última llamada cae confeti.
 // Al entrar, Tiqsi suena como un timbre y acaba sonriendo (PC-29).
 // Negocio inventado y modelo simulado: sin coste.
 // =============================================================================
@@ -277,6 +277,36 @@ it('pulsar una cita de «Hoy» la abre en la Agenda, en el ordenador, en el móv
     await q.context().close();
   } finally {
     await sql`delete from public.appointments where id = ${c!.id}`;
+  }
+  expect(errores).toEqual([]);
+});
+
+it('pulsar una cita del recuadro negro la abre en la Agenda, también si es de otra semana', async () => {
+  // Las del test son de dentro de una semana en adelante: la última, dos semanas después.
+  const xs = await sql<{ id: string; dia: string }[]>`select id, to_char(start_at at time zone 'Europe/Madrid', 'YYYY-MM-DD') as dia from public.appointments where business_id = ${n.businessId} order by start_at`;
+  for (const [ancho, como] of [[1360, 'raton'], [1360, 'teclado'], [390, 'raton']] as const) {
+    const p = await abrir(ancho);
+    await banda(p).getByRole('button', { name: /Ver todas|Ver cuáles/ }).click();
+    const enlaces = citas(p).getByRole('link');
+    expect(await enlaces.count()).toBe(TOTAL);
+    expect(await enlaces.evaluateAll((es) => es.every((e) => e.getBoundingClientRect().height >= 44))).toBe(true);
+    await enlaces.first().hover();
+    await foto(p, `reservada-pulsable-${ancho}`);
+    if (como === 'raton') await enlaces.last().click();
+    else {
+      await enlaces.last().focus();
+      await p.keyboard.press('Enter');
+    }
+    const ventana = p.getByRole('dialog', { name: 'La cita' });
+    await ventana.getByText('Clienta del negocio').first().waitFor(ESPERA);
+    expect(p.url()).toContain(`#/agenda/cita/${xs.at(-1)!.id}/${xs.at(-1)!.dia}`);
+    expect(await ventana.getByLabel('Día').inputValue()).toBe(xs.at(-1)!.dia);
+    // Al cerrarla, la Agenda se queda en ese día.
+    await p.keyboard.press('Escape');
+    await ventana.waitFor({ ...ESPERA, state: 'detached' });
+    await expect.poll(() => p.url(), ESPERA).toMatch(/#\/agenda$/);
+    expect(await p.locator('input[type=date]').first().inputValue()).toBe(xs.at(-1)!.dia);
+    await p.context().close();
   }
   expect(errores).toEqual([]);
 });

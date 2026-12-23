@@ -12,7 +12,8 @@
 //   #/                    el Asistente (alta a medias) o el Inicio
 //   #/inicio              el Inicio (PC-24)
 //   #/agenda              la agenda (PC-16, PC-27)
-//   #/agenda/cita/:id     la agenda con esa cita abierta, desde «Hoy» del Inicio (PC-24)
+//   #/agenda/cita/:id     la agenda con esa cita abierta, desde el Inicio (PC-24); con
+//                         /:fecha detrás, la de otra semana
 //   #/asistente           un chat nuevo: la pregunta y las sugerencias
 //   #/chat/:id            un chat del historial
 //   #/nuevo/:pedido       un chat nuevo con ese mensaje ya enviado (pedir.ts)
@@ -210,7 +211,7 @@ function Dentro({ sesion, ruta }: { sesion: SesionPortal; ruta: string[] }) {
     ) : (
       <ProveedorNegocio valor={apiDelPortal}>
         {pantalla === 'agenda' ? (
-          <Agenda negocio={n} Marco={Pantalla} nueva={ruta[1] === 'nueva'} ver={ruta[1] === 'cita' ? ruta[2] : undefined} alCerrar={() => ruta[1] && ir('agenda')} />
+          <Agenda negocio={n} Marco={Pantalla} nueva={ruta[1] === 'nueva'} ver={ruta[1] === 'cita' ? ruta[2] : undefined} verDia={ruta[1] === 'cita' && /^\d{4}-\d\d-\d\d$/.test(ruta[3] ?? '') ? ruta[3] : undefined} alCerrar={() => ruta[1] && ir('agenda')} />
         ) : pantalla === 'configuracion' ? (
           <Configuracion negocio={n} poner={poner} ruta={ruta.slice(1)} />
         ) : pantalla === 'privacidad' ? (

@@ -200,7 +200,7 @@ function Reservado({ d, estado }: { d: InicioDia; estado: SesionPortal['negocio'
     return <Banda etiqueta="Lo que ha hecho Tiqsi" encima="Esta semana" titular={n === 0 ? 'Todavía no hay reservas nuevas' : `Tiqsi ha reservado ${citas(n)}`} noche />;
   }
   const cuando = `${diaPasado(d.cierre.fecha, hoy)} a las ${d.cierre.hora}`;
-  // De cada cita, solo quién y cuándo: qué se hace se ve en la Agenda (PC-24).
+  // De cada cita, solo quién y cuándo; pulsarla la abre en la Agenda, con lo demás (PC-24).
   // En el ordenador, una sola fila; el resto, con «Ver todas» (Mariana, 23/12/2026).
   const ver = movil ? (abierto ? xs : []) : abierto ? xs : xs.slice(0, caben);
   return (
@@ -213,9 +213,11 @@ function Reservado({ d, estado }: { d: InicioDia; estado: SesionPortal['negocio'
       {ver.length > 0 ? (
         <ul ref={filas} className="mt-6 grid gap-y-5 border-t border-negro-suave pt-5 max-md:mt-5 max-md:gap-y-4 max-md:border-0 max-md:pt-0" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(${ANCHO_RESERVA}px, 1fr))`, columnGap: HUECO_RESERVA }} aria-label="Citas reservadas">
           {ver.map((r) => (
-            <li key={r.id} className="flex min-w-0 flex-col gap-[3px]">
-              <span className="text-base font-semibold [overflow-wrap:anywhere]">{r.clienta}</span>
-              <span className="text-texto-sobre-negro">{diaDeCita(r.cita.fecha, hoy)}, {r.cita.hora}</span>
+            <li key={r.id} className="min-w-0">
+              <a href={`#/agenda/cita/${r.id}/${r.cita.fecha}`} className="-mx-3 -my-2 flex flex-col gap-[3px] rounded-xl px-3 py-2 text-blanco no-underline hover:bg-negro-suave">
+                <span className="text-base font-semibold [overflow-wrap:anywhere]">{r.clienta}</span>
+                <span className="text-texto-sobre-negro">{diaDeCita(r.cita.fecha, hoy)}, {r.cita.hora}</span>
+              </a>
             </li>
           ))}
         </ul>
