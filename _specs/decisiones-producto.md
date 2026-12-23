@@ -2110,8 +2110,7 @@ pantalla de robot**. El molinillo se elimina del portal y ella lo reemplaza:
   guía (PC-23) y «Guardando».
 - **No se reparte por las pantallas.** Como mucho una por pantalla, sin contar el logo del
   menú ni «Guardando». No va en el chat nuevo, la franja de Configuración, la Agenda, los
-  botones ni junto a cada mensaje. Excepción: en el Inicio, cuando nadie espera una llamada,
-  sale también contenta en esa tarjeta (PC-24).
+  botones ni junto a cada mensaje.
 - **Al entrar en el Inicio, suena** (Mariana, 23/12/2026; construida en local): con el alta terminada, el
   timbre del recuadro negro da dos toques, como quien avisa, se queda **recta** y se le va dibujando la sonrisa. Los ojos son los
   alargados del logo; antes, ahí, los tenía entornados y estaba inclinada. *Ejemplo:* Aurora abre el portal y Tiqsi
@@ -2364,14 +2363,25 @@ hoy sin bajar tanto. Antes salían seis, en dos filas, y el botón decía «Ver 
   semana, la Agenda lo dice.
 - **Sin información, ninguna tarjeta desaparece** (también en el móvil): cada una dice qué saldrá ahí. La
   semana, en vez de tres ceros, dice «Esta semana, sin actividad todavía».
-- **Al marcar la última llamada, Tiqsi lo celebra** (idea de Mariana, 23/12/2026; construida en local): cuando
-  «Hecho» deja la lista vacía, la mascota salta contenta, cae confeti en negro y grises, que desaparece al llegar al suelo, y la tarjeta dice «¡Buen trabajo! Has
-  terminado con todas las llamadas.». *Ejemplo:* Aurora llama a Carmen, la última, pulsa «Hecho» y sale la
-  fiesta; si marca una y aún queda otra, no. Pasa una vez: al volver a entrar, la mascota sigue contenta, sin
-  confeti, con la frase de siempre (en el móvil no sale, para no alargar). El título va al lado del teléfono.
-  Quien tiene quitadas las animaciones en su equipo ve a la mascota contenta, quieta y sin confeti.
+- **Al marcar la última llamada, confeti** (idea de Mariana, 23/12/2026): cuando «Hecho» deja la lista vacía, cae
+  confeti en negro y grises, una vez, y desaparece. *Ejemplo:* Aurora llama a Carmen, la última, pulsa «Hecho» y
+  sale la fiesta; si marca una y aún queda otra, no. Quien tiene quitadas las animaciones no lo ve. Desde la
+  propuesta de abajo, sin mascota.
 - **Descartadas:** **A · Lo que toca ahora** (sin citas quedaba una tarjeta grande vacía) y **C · Tres
   tarjetas iguales** (nombres y botones apretados).
+
+**El Inicio, más ligero · ⚠️ por confirmar** (pedido por Mariana el 23/12/2026; construido en local para que lo vea y dé
+el OK).
+- **Problema.** «Queda demasiado cargado»: Tiqsi salía dos veces y cada reserva del recuadro negro llevaba cuatro
+  datos. *Ejemplo:* con cuatro reservas, Aurora tenía dieciséis datos antes de llegar a sus citas de hoy.
+- **Propuesta.**
+  - **Recuadro negro:** de cada reserva, solo el nombre y el día con la hora («Ana Torres · Hoy, 12:00»), con una sola
+    línea para toda la fila. El servicio se ve en la Agenda. **A qué hora se hizo la reserva deja de verse en el
+    portal:** solo salía aquí.
+  - **Tiqsi**, algo más pequeña en ese recuadro y centrada con el titular.
+  - **«Nadie espera tu llamada»:** sin Tiqsi. El teléfono, el título y la frase de siempre, centrados. Al marcar la
+    última cae el confeti por detrás y la tarjeta no cambia; se quita «¡Buen trabajo!».
+- **Alternativa.** Enseñar el servicio, o la hora en que se reservó, solo al abrir «Ver todas».
 
 **En el móvil, más corto** (23/12/2026, por el mismo motivo): las reservas de Tiqsi se
 despliegan con «Ver cuáles», «Hoy» enseña las tres próximas citas con el enlace a la Agenda, y

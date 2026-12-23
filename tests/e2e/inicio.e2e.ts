@@ -6,7 +6,7 @@
 // botón. En el móvil siguen plegadas tras «Ver cuáles».
 // Debajo, la semana en una franja y «Hoy» y «Esperan tu llamada» a la par; y
 // las tres tarjetas sin información, que dicen qué saldrá ahí. Pulsar una cita
-// de «Hoy» la abre en la Agenda. Al marcar la última llamada, Tiqsi lo celebra.
+// de «Hoy» la abre en la Agenda. Al marcar la última llamada cae confeti.
 // Al entrar, Tiqsi suena como un timbre y acaba sonriendo (PC-29).
 // Negocio inventado y modelo simulado: sin coste.
 // =============================================================================
@@ -94,6 +94,9 @@ it('en el ordenador, una sola fila en cualquier ancho; «Ver todas» abre el res
   const verTodas = banda(p).getByRole('button', { name: 'Ver todas', exact: true });
   expect(await filas(p)).toBe(1);
   expect(await citas(p).count()).toBe(4);
+  // De cada cita, solo quién y cuándo, con una línea para toda la fila (PC-24).
+  for (const t of await citas(p).allInnerTexts()) expect(t).toMatch(/^Clienta del negocio[^\n]*\n+[^\n]+, \d\d:\d\d$/);
+  expect(await banda(p).evaluate((x) => [...x.querySelectorAll('ul, li')].filter((e) => parseFloat(e.ownerDocument.defaultView!.getComputedStyle(e).borderTopWidth) > 0).length)).toBe(1);
   await foto(p, 'una-fila');
 
   await verTodas.click();
@@ -132,8 +135,12 @@ it('en el móvil siguen plegadas tras «Ver cuáles»', async () => {
   const p = await abrir(390);
   expect(await citas(p).count()).toBe(0);
   await foto(p, 'movil');
-  await banda(p).getByRole('button', { name: 'Ver cuáles' }).click();
+  const cuales = banda(p).getByRole('button', { name: 'Ver cuáles' });
+  await cuales.click();
   expect(await citas(p).count()).toBe(TOTAL);
+  const [boton, primera] = [(await cuales.boundingBox())!, (await citas(p).first().boundingBox())!];
+  expect(primera.y, 'la lista no pisa el botón').toBeGreaterThanOrEqual(boton.y + boton.height);
+  await foto(p, 'movil-abierto');
   expect(await banda(p).getByRole('button', { name: 'Ver todas' }).count()).toBe(0);
   await p.context().close();
   expect(errores).toEqual([]);
@@ -274,7 +281,7 @@ it('pulsar una cita de «Hoy» la abre en la Agenda, en el ordenador, en el móv
   expect(errores).toEqual([]);
 });
 
-it('al marcar la última llamada, Tiqsi lo celebra; al volver a entrar, ya no hay confeti', async () => {
+it('al marcar la última llamada cae confeti, sin mover la tarjeta; al volver a entrar, ya no hay', async () => {
   for (const ancho of [1360, 390, 320]) {
     let quedan = esperan(2);
     const p = await conDatos(ancho, () => ({ ...LLENO, hoy: hoy(9), esperan: quedan }));
@@ -286,37 +293,40 @@ it('al marcar la última llamada, Tiqsi lo celebra; al volver a entrar, ya no ha
     const hecho = t.getByRole('button', { name: 'Hecho' });
     await hecho.first().click();
     await expect.poll(() => hecho.count(), ESPERA).toBe(1);
-    expect(await t.locator('.tq-contenta').count(), 'queda una: aún no').toBe(0);
+    expect(await t.locator('.tq-confeti').count(), 'queda una: aún no').toBe(0);
 
     await hecho.click();
     const titulo = t.getByRole('heading', { name: 'Nadie espera tu llamada' });
     await titulo.waitFor(ESPERA);
-    expect(await t.innerText()).toContain('¡Buen trabajo!');
-    expect(await t.locator('.tq-contenta--celebra i').count()).toBeGreaterThan(20);
+    expect(await t.innerText()).toContain('la clienta sale aquí con su teléfono');
+    expect(await t.locator('.tq-mascota').count(), 'una sola mascota, la del recuadro negro').toBe(0);
+    expect(await t.locator('.tq-confeti i').count()).toBeGreaterThan(20);
     expect(await titulo.evaluate((x) => x === x.ownerDocument.activeElement), 'el foco no se pierde').toBe(true);
-    // El título va al lado del icono, y ningún papelito se sale de la tarjeta.
+    // Todo centrado en la tarjeta, y ningún papelito se sale.
     expect(await t.evaluate((x) => {
       const caja = (e: any) => e.getBoundingClientRect();
-      const [icono, h2, yo] = [caja(x.querySelector('span')), caja(x.querySelector('h2')), caja(x)];
+      const [icono, texto, yo] = [caja(x.querySelector(':scope > span')), caja(x.querySelector('p')), caja(x)];
+      const centro = (e: any) => (e.left + e.right) / 2;
       return {
-        alLado: h2.left >= icono.right && Math.abs((h2.top + h2.bottom) / 2 - (icono.top + icono.bottom) / 2) < 2,
+        centrado: [icono, texto].every((e) => Math.abs(centro(e) - centro(yo)) < 1) && Math.abs(icono.top - yo.top - (yo.bottom - texto.bottom)) < 2,
         dentro: [...x.querySelectorAll('i')].every((i) => caja(i).left >= yo.left && caja(i).right <= yo.right && caja(i).bottom <= yo.bottom),
       };
-    }), `${ancho}`).toEqual({ alLado: true, dentro: true });
+    }), `${ancho}`).toEqual({ centrado: true, dentro: true });
     expect(await p.evaluate('document.documentElement.scrollWidth - window.innerWidth')).toBeLessThanOrEqual(0);
     await foto(p, `celebra-${ancho}`);
     // Con movimiento, cae y desaparece; sin él, no se ve ninguno.
-    const visibles = () => t.locator('.tq-contenta i').evaluateAll((xs) => xs.filter((x) => Number(x.ownerDocument.defaultView!.getComputedStyle(x).opacity) > 0).length);
+    const visibles = () => t.locator('.tq-confeti i').evaluateAll((xs) => xs.filter((x) => Number(x.ownerDocument.defaultView!.getComputedStyle(x).opacity) > 0).length);
     expect(await visibles()).toBe(0);
+    const [antes, texto] = [await t.boundingBox(), await t.innerText()];
     await p.emulateMedia({ reducedMotion: 'no-preference' });
     await expect.poll(visibles, ESPERA).toBeGreaterThan(20);
     await expect.poll(visibles, ESPERA).toBe(0);
+    expect([await t.boundingBox(), await t.innerText()], 'nada se mueve ni cambia').toEqual([antes, texto]);
 
     await p.reload();
     await titulo.waitFor(ESPERA);
-    expect(await t.locator('.tq-contenta i').count()).toBe(0);
-    expect(await t.locator('.tq-contenta').count(), `${ancho}`).toBe(ancho > 768 ? 1 : 0);
-    expect(await t.innerText()).toContain('la clienta sale aquí con su teléfono');
+    expect(await t.locator('.tq-confeti').count()).toBe(0);
+    expect(await t.innerText()).toBe(texto);
     await foto(p, `nadie-espera-${ancho}`);
     await p.context().close();
   }

@@ -13,8 +13,8 @@
 // En el ordenador, de lo reservado se ve una sola fila; el resto, con «Ver
 // todas»; debajo, la semana en una franja y, a la par, «Hoy» (cuatro citas
 // alrededor de la siguiente; pulsar una la abre en la Agenda) y «Esperan tu llamada» (dos). Sin información,
-// cada tarjeta dice qué saldrá ahí; y al marcar la última llamada, Tiqsi lo
-// celebra. En el móvil, la versión corta: las reservas se despliegan con «Ver cuáles»,
+// cada tarjeta dice qué saldrá ahí; y al marcar la última llamada cae
+// confeti. En el móvil, la versión corta: las reservas se despliegan con «Ver cuáles»,
 // «Hoy» enseña las tres próximas y la semana va en una fila. «Esperan tu
 // llamada» no se pliega y va antes: es lo urgente.
 //
@@ -28,7 +28,7 @@ import { Pantalla } from './Marco';
 import { NOMBRE_SECCION, SECCIONES_ALTA, type SeccionAlta } from './pedir';
 import type { Negocio } from '../api';
 import { diaDeCita, diaLargo, diaPasado, haceCuanto, lista, mayuscula } from '../fechas';
-import { Aviso, Cargando, Icono, Mascota, Persona, telefonoEscrito, TiqsiContenta, useAccion, useMovil, type NombreIcono } from '../ui';
+import { Aviso, Cargando, Confeti, Icono, Mascota, Persona, telefonoEscrito, useAccion, useMovil, type NombreIcono } from '../ui';
 
 export interface PropsInicio {
   sesion: SesionPortal;
@@ -49,13 +49,14 @@ function Banda({ etiqueta, encima, titular, debajo, ancha, noche, children }: { 
   const movil = useMovil();
   return (
     <section aria-label={etiqueta} className="tq-banda tq-sobre-negro">
-      <div className="flex items-start justify-between gap-6">
+      <div className={`flex justify-between gap-6 ${noche ? 'items-center' : 'items-start'}`}>
         <div>
           {encima ? <p className="!mb-2.5 text-texto-sobre-negro">{encima}</p> : null}
           <h2 className="tq-titular !mt-0">{titular}</h2>
           {debajo ? <p className={`!mt-3.5 text-[17px] leading-normal text-texto-sobre-negro ${ancha ? 'max-w-[540px]' : 'max-w-[460px]'}`}>{debajo}</p> : null}
         </div>
-        <div className="mr-1 mt-1.5 shrink-0 md:mr-2.5"><Mascota tam={movil ? 56 : 104} tipo={noche ? 'noche' : 'normal'} /></div>
+        {/* La del día a día, más pequeña y centrada con el titular (PC-24). */}
+        <div className={`mr-1 shrink-0 md:mr-2.5 ${noche ? '' : 'mt-1.5'}`}>{noche ? <Mascota tam={movil ? 44 : 80} tipo="noche" /> : <Mascota tam={movil ? 56 : 104} />}</div>
       </div>
       {children}
     </section>
@@ -199,6 +200,7 @@ function Reservado({ d, estado }: { d: InicioDia; estado: SesionPortal['negocio'
     return <Banda etiqueta="Lo que ha hecho Tiqsi" encima="Esta semana" titular={n === 0 ? 'Todavía no hay reservas nuevas' : `Tiqsi ha reservado ${citas(n)}`} noche />;
   }
   const cuando = `${diaPasado(d.cierre.fecha, hoy)} a las ${d.cierre.hora}`;
+  // De cada cita, solo quién y cuándo: qué se hace se ve en la Agenda (PC-24).
   // En el ordenador, una sola fila; el resto, con «Ver todas» (Mariana, 23/12/2026).
   const ver = movil ? (abierto ? xs : []) : abierto ? xs : xs.slice(0, caben);
   return (
@@ -209,18 +211,16 @@ function Reservado({ d, estado }: { d: InicioDia; estado: SesionPortal['negocio'
         </button>
       ) : null}
       {ver.length > 0 ? (
-        <ul ref={filas} className="mt-7 grid max-md:mt-5" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(${ANCHO_RESERVA}px, 1fr))`, columnGap: HUECO_RESERVA }} aria-label="Citas reservadas">
+        <ul ref={filas} className="mt-6 grid gap-y-5 border-t border-negro-suave pt-5 max-md:mt-5 max-md:gap-y-4 max-md:border-0 max-md:pt-0" style={{ gridTemplateColumns: `repeat(auto-fit, minmax(${ANCHO_RESERVA}px, 1fr))`, columnGap: HUECO_RESERVA }} aria-label="Citas reservadas">
           {ver.map((r) => (
-            <li key={r.id} className="flex flex-col gap-[3px] border-t border-negro-suave py-3.5">
-              <span className="text-base font-semibold">{r.clienta}</span>
-              <span className="text-texto-sobre-negro">{r.servicio}</span>
-              <span>{diaDeCita(r.cita.fecha, hoy)}, {r.cita.hora}</span>
-              <span className="mt-1 font-mono text-[13px] text-texto-suave-sobre-negro">Reservó {r.reservada.fecha === hoy || r.reservada.fecha === d.cierre!.fecha ? '' : `${diaPasado(r.reservada.fecha, hoy)} `}a las {r.reservada.hora}</span>
+            <li key={r.id} className="flex min-w-0 flex-col gap-[3px]">
+              <span className="text-base font-semibold [overflow-wrap:anywhere]">{r.clienta}</span>
+              <span className="text-texto-sobre-negro">{diaDeCita(r.cita.fecha, hoy)}, {r.cita.hora}</span>
             </li>
           ))}
         </ul>
       ) : null}
-      {!movil && xs.length > caben ? <button type="button" aria-expanded={abierto} className="tq-boton tq-boton--sobre-negro mt-3" onClick={() => setAbierto((a) => !a)}>{abierto ? 'Ver menos' : 'Ver todas'}</button> : null}
+      {!movil && xs.length > caben ? <button type="button" aria-expanded={abierto} className="tq-boton tq-boton--sobre-negro mt-5" onClick={() => setAbierto((a) => !a)}>{abierto ? 'Ver menos' : 'Ver todas'}</button> : null}
     </Banda>
   );
 }
@@ -238,24 +238,19 @@ function Vacia({ etiqueta, icono, titulo, enFila, children }: { etiqueta: string
   );
 }
 
-/**
- * Nadie espera: Tiqsi, contenta. Al marcar la última con «Hecho» lo celebra una vez, con
- * confeti; al volver a entrar está tranquila (en el móvil no sale, para no alargar).
- */
-function NadieEspera({ celebra, movil }: { celebra: boolean; movil: boolean }) {
+/** Nadie espera. Al marcar la última con «Hecho» cae confeti una vez, detrás del texto: la tarjeta no cambia ni se mueve. */
+function NadieEspera({ celebra }: { celebra: boolean }) {
   const titulo = useRef<HTMLHeadingElement>(null);
   // El botón «Hecho» acaba de desaparecer: quien va con teclado o lector sigue aquí.
   useEffect(() => {
     if (celebra) titulo.current?.focus({ preventScroll: true });
   }, [celebra]);
   return (
-    <section aria-label="Esperan tu llamada" className="tq-tarjeta flex flex-col">
-      <div className="flex items-center gap-3.5">
-        <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-fondo"><Icono n="llamar" /></span>
-        <h2 ref={titulo} tabIndex={-1} className="tq-titulo-tarjeta">Nadie espera tu llamada</h2>
-      </div>
-      <p className="!mt-3 text-suave">{celebra ? '¡Buen trabajo! Has terminado con todas las llamadas.' : 'Si Tiqsi no puede resolver algo, la clienta sale aquí con su teléfono.'}</p>
-      {celebra || !movil ? <div className="flex flex-1 items-center justify-center pt-6"><TiqsiContenta celebra={celebra} tam={movil ? 104 : 128} /></div> : null}
+    <section aria-label="Esperan tu llamada" className="tq-tarjeta relative isolate flex flex-col items-center justify-center text-center md:!py-10">
+      {celebra ? <Confeti /> : null}
+      <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-fondo"><Icono n="llamar" /></span>
+      <h2 ref={titulo} tabIndex={-1} className="tq-titulo-tarjeta !mt-3.5">Nadie espera tu llamada</h2>
+      <p className="!mt-1.5 max-w-[340px] text-suave">Si Tiqsi no puede resolver algo, la clienta sale aquí con su teléfono.</p>
     </section>
   );
 }
@@ -280,7 +275,7 @@ function Esperan({ d, poner }: { d: InicioDia; poner: (d: InicioDia) => void }) 
   useEffect(() => {
     if (n > 0) setCelebra(false);
   }, [n]);
-  if (n === 0) return <NadieEspera celebra={celebra} movil={movil} />;
+  if (n === 0) return <NadieEspera celebra={celebra} />;
   return (
     <section aria-label="Esperan tu llamada" className="tq-tarjeta">
       <div className="flex min-h-8 items-center justify-between gap-4">

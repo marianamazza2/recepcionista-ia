@@ -135,7 +135,7 @@ export function useAncho(minimo: number): boolean {
  * la de la banda del Inicio: al aparecer suena dos veces, como un timbre que
  * avisa, queda recta y se le dibuja la sonrisa (sin movimiento, sale ya sonriendo); «cargando» se balancea junto a «Guardando».
  */
-export function Mascota({ tam, tipo = 'normal' }: { tam: number; tipo?: 'normal' | 'noche' | 'cargando' | 'contenta' }) {
+export function Mascota({ tam, tipo = 'normal' }: { tam: number; tipo?: 'normal' | 'noche' | 'cargando' }) {
   const cuerpo = (
     <>
       <g className="tq-timbre__boton">
@@ -159,13 +159,6 @@ export function Mascota({ tam, tipo = 'normal' }: { tam: number; tipo?: 'normal'
           {ojos}
           <path className="tq-timbre__sonrisa" pathLength={1} d="M107 153Q120 168 133 153" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
         </g>
-      ) : tipo === 'contenta' ? (
-        <g className="tq-mascota__campana">
-          {/* La cara es un hueco: con fondo, el confeti no se ve a través. */}
-          <rect x="46" y="108" width="148" height="68" rx="34" fill="var(--blanco)" />
-          {cuerpo}
-          <path d="M69 142Q81 120 93 142M147 142Q159 120 171 142M104 150Q120 170 136 150" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" strokeLinejoin="round" />
-        </g>
       ) : (
         <>
           {cuerpo}
@@ -182,19 +175,14 @@ const azar = (i: number, dado: number) => Math.abs(Math.sin((i + 1) * 12.9898 + 
 const CONFETI = Array.from({ length: 36 }, (_, i) => ({
   '--x': (i % 2 ? 1 : -1) * (6 + 41 * ((Math.floor(i / 2) + azar(i, 1)) / 18)),
   '--y': azar(i, 2) ** 3 * 3,
-  '--alto': 20 + 130 * azar(i, 3),
+  '--alto': azar(i, 3),
   '--giro': `${Math.round(360 * azar(i, 4))}deg`,
-  '--espera': `${Math.round(260 * azar(i, 5))}ms`,
+  '--espera': `${Math.round(200 * azar(i, 5))}ms`,
 }) as CSSProperties);
 
-/** Tiqsi, contenta. Con `celebra` da saltos una vez y suelta confeti, que cae y desaparece. Es un adorno: lo que pasa va escrito al lado. */
-export function TiqsiContenta({ tam, celebra }: { tam: number; celebra: boolean }) {
-  return (
-    <div className={`tq-contenta ${celebra ? 'tq-contenta--celebra' : ''}`} aria-hidden="true">
-      <Mascota tam={tam} tipo="contenta" />
-      {celebra ? CONFETI.map((estilo, i) => <i key={i} style={estilo} />) : null}
-    </div>
-  );
+/** Cae una vez por toda la caja que lo contiene y desaparece. Es un adorno: lo que pasa va escrito. */
+export function Confeti() {
+  return <div className="tq-confeti" aria-hidden="true">{CONFETI.map((estilo, i) => <i key={i} style={estilo} />)}</div>;
 }
 
 /** «Guardando», con la mascota balanceándose. */

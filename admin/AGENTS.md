@@ -137,8 +137,8 @@ pantalla.
     (PC-24): cuántas caben lo mide `useCabenEnFila`; lo cubre `tests/e2e/inicio.e2e.ts`.
     Debajo, la semana en una franja y, a la par, «Hoy» (`CITAS_HOY`) y «Esperan tu llamada»
     (`LLAMADAS`). Sin datos, ninguna tarjeta se quita: `Vacia` dice qué saldrá ahí.
-    Sin llamadas, `NadieEspera`: al marcar la última, `TiqsiContenta` (`ui.tsx`) salta y suelta
-    confeti una vez; con «reducir movimiento», sin saltos ni confeti. El foco pasa al título.
+    Sin llamadas, `NadieEspera`: al marcar la última, `Confeti` (`ui.tsx`) cae una vez por
+    detrás, sin mover la tarjeta; con «reducir movimiento», no hay. De cada reserva, solo quién y cuándo. El foco pasa al título.
     **El Inicio del alta** (PC-30) lleva una línea de tiempo (`LineaDeTiempo`:
     completar, revisión, publicar), que sigue después de enviarlo, y ofrece el Asistente o Configuración; guardar
     a mano vuelve a pedir el estado del alta (`pedir` en `App.tsx`), porque
