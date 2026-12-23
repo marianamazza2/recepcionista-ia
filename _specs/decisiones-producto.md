@@ -2254,16 +2254,18 @@ fila de reservas (cuatro en una pantalla ancha, menos si es más estrecha) y el 
 abre el resto; «Ver menos» lo recoge. *Ejemplo:* con 22 reservas, Aurora ve cuatro y llega a sus citas de
 hoy sin bajar tanto. Antes salían seis, en dos filas, y el botón decía «Ver las 22».
 
-**⚠️ Por confirmar · las tres tarjetas del ordenador** (pedido por Mariana, 23/12/2026):
-- **Problema.** «Hoy» enseña todas las citas y se alarga; a la derecha queda un hueco vacío. *Ejemplo:* con
-  12 citas, Aurora baja por 11 que ya pasaron hasta llegar a la siguiente.
-- **Propuesta (B · La semana, en una franja):** las tres cifras de la semana, en una franja a todo el ancho;
-  debajo, «Hoy» y «Esperan tu llamada», iguales de ancho y de alto. «Hoy» enseña cuatro citas alrededor de la
-  siguiente y «Ver las 12 en la agenda»; «Esperan tu llamada», dos y «Ver todas» si hay más.
-- **Sin información,** ninguna tarjeta desaparece: cada una dice qué saldrá ahí. La semana, en vez de tres
-  ceros, dice «Esta semana, sin actividad todavía».
-- **Alternativas:** **A · Lo que toca ahora** (como hoy, con «Hoy» más corta y las dos de la derecha a su misma
-  altura) y **C · Tres tarjetas iguales** (una al lado de otra; los nombres y botones van más apretados).
+**Las tres tarjetas del ordenador · ✅ decidida por Mariana (la B) y construida en local el 23/12/2026.**
+- **Problema.** «Hoy» enseñaba todas las citas y se alargaba; a la derecha quedaba un hueco vacío. *Ejemplo:*
+  con 12 citas, Aurora bajaba por 11 que ya habían pasado hasta llegar a la siguiente.
+- **Regla:** las tres cifras de la semana van en una franja a todo el ancho, debajo del recuadro negro. Después,
+  «Hoy» y «Esperan tu llamada», iguales de ancho y de alto (una debajo de otra si la pantalla es estrecha).
+- **«Hoy» enseña cuatro citas** alrededor de la siguiente (una de antes y las que vienen; al acabar el día, las
+  últimas) y «Ver las 12 en la agenda». **«Esperan tu llamada» enseña dos** y «Ver todas» si hay más; el
+  número de arriba siempre es el total.
+- **Sin información, ninguna tarjeta desaparece** (también en el móvil): cada una dice qué saldrá ahí. La
+  semana, en vez de tres ceros, dice «Esta semana, sin actividad todavía».
+- **Descartadas:** **A · Lo que toca ahora** (sin citas quedaba una tarjeta grande vacía) y **C · Tres
+  tarjetas iguales** (nombres y botones apretados).
 
 **En el móvil, más corto** (23/12/2026, por el mismo motivo): las reservas de Tiqsi se
 despliegan con «Ver cuáles», «Hoy» enseña las tres próximas citas con el enlace a la Agenda, y

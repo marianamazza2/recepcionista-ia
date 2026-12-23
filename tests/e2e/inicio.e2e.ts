@@ -4,6 +4,8 @@
 // El recuadro negro con muchas reservas: en el ordenador se ve una sola fila,
 // quepan las que quepan, y «Ver todas» abre el resto; si caben todas, no hay
 // botón. En el móvil siguen plegadas tras «Ver cuáles».
+// Debajo, la semana en una franja y «Hoy» y «Esperan tu llamada» a la par; y
+// las tres tarjetas sin información, que dicen qué saldrá ahí.
 // Negocio inventado y modelo simulado: sin coste.
 // =============================================================================
 
@@ -48,7 +50,14 @@ const banda = (p: Page) => p.getByRole('region', { name: 'Mientras estaba cerrad
 const citas = (p: Page) => banda(p).getByRole('listitem');
 /** En cuántas filas se han pintado. */
 const filas = async (p: Page) => new Set(await citas(p).evaluateAll((xs) => xs.map((x) => Math.round(x.getBoundingClientRect().top)))).size;
-const foto = (p: Page, nombre: string) => p.screenshot({ path: join(CAPTURAS, `inicio-${nombre}.png`), fullPage: true });
+/** La página entera: en el portal solo se mueve `main`, así que se estira la ventana mientras dura la foto. */
+const foto = async (p: Page, nombre: string) => {
+  const antes = p.viewportSize()!;
+  const alto = await p.locator('main').evaluate((m) => m.scrollHeight);
+  await p.setViewportSize({ width: antes.width, height: Math.max(antes.height, alto) });
+  await p.screenshot({ path: join(CAPTURAS, `inicio-${nombre}.png`) });
+  await p.setViewportSize(antes);
+};
 
 beforeAll(async () => {
   mkdirSync(CAPTURAS, { recursive: true });
@@ -125,5 +134,92 @@ it('en el móvil siguen plegadas tras «Ver cuáles»', async () => {
   expect(await citas(p).count()).toBe(TOTAL);
   expect(await banda(p).getByRole('button', { name: 'Ver todas' }).count()).toBe(0);
   await p.context().close();
+  expect(errores).toEqual([]);
+});
+
+const region = (p: Page, name: string) => p.getByRole('region', { name, exact: true });
+
+/** Cambia lo que contesta la API: las tarjetas no dependen de la hora a la que corra el test. */
+async function conDatos(width: number, cambios: (d: any) => object): Promise<Page> {
+  const yo = (await (await fetch(`${servidores.panelUrl}/api/portal/yo`, { headers: { authorization: `Bearer ${sesion}` } })).json()) as object;
+  const ctx = await navegador.newContext({ reducedMotion: 'reduce', viewport: { width, height: 900 } });
+  await ctx.addInitScript((s) => sessionStorage.setItem('recepcionista-portal:sesion', s), JSON.stringify({ sessionToken: sesion, ...yo }));
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => errores.push(e.message));
+  await p.route('**/api/portal/inicio', async (r) => {
+    const d = await (await r.fetch()).json();
+    await r.fulfill({ json: { ...d, ...cambios(d) } });
+  });
+  await p.goto(`${servidores.panelUrl}/portal/#/inicio`);
+  await region(p, 'Esta semana').waitFor(ESPERA);
+  return p;
+}
+const NOMBRES = ['Ana Torres', 'Clara Pons', 'Carmen Ruiz', 'Julia Peña', 'Rosa Gil', 'Laura Cano', 'Nuria Lago', 'Pilar Sanz', 'Irene Marín', 'Elena Mora', 'Sara Vega', 'Berta Soler'];
+/** Doce citas, con `pasadas` ya pasadas. */
+const hoy = (pasadas: number) => NOMBRES.map((clienta, i) => ({ id: `c${i}`, hora: `${String(9 + i).padStart(2, '0')}:00`, clienta, servicio: 'Limpieza facial', profesional: ['Marta Vidal', 'Lucía Ferrer', 'Inés Roca'][i % 3], orden: i % 3, pasada: i < pasadas, siguiente: i === pasadas }));
+const esperan = (cuantas: number) => NOMBRES.slice(0, cuantas).map((nombre, i) => ({ id: `e${i}`, nombre, telefono: `+3460011122${i}`, motivo: 'Tiene una queja', cuando: { fecha: '2030-01-01', hora: '14:34' }, haceMin: 30 }));
+const LLENO = { semana: { reservas: 22, conLocalCerrado: 9, conversaciones: 31 } };
+
+it('la semana en una franja, y «Hoy» y «Esperan tu llamada» a la par en cualquier ancho', async () => {
+  const p = await conDatos(1360, () => ({ ...LLENO, hoy: hoy(9), esperan: esperan(3) }));
+  const nombres = () => region(p, 'Citas de hoy').getByRole('listitem').locator('.text-base').allInnerTexts();
+  expect((await nombres()).map((x) => x.split('\n')[0])).toEqual(['Irene Marín', 'Elena Mora', 'Sara Vega', 'Berta Soler']);
+  expect(await region(p, 'Citas de hoy').getByRole('link', { name: 'Ver las 12 en la agenda' }).getAttribute('href')).toBe('#/agenda');
+  expect(await region(p, 'Esperan tu llamada').getByRole('listitem').count()).toBe(2);
+  await foto(p, 'tarjetas');
+  // Todo medido de una vez: al cambiar el ancho, el recuadro negro se recoloca un instante después.
+  const medir = () => p.evaluate(`(() => {
+    const una = (n) => document.querySelector('section[aria-label="' + n + '"]');
+    const caja = (e) => e.getBoundingClientRect();
+    const [s, h, e, b] = ['Esta semana', 'Citas de hoy', 'Esperan tu llamada', 'Mientras estaba cerrado'].map(una);
+    const igual = (x, y) => Math.abs(x - y) < 1;
+    return {
+      dentro: [...s.querySelectorAll('span')].every((x) => { const r = document.createRange(); r.selectNodeContents(x); return caja(r).right <= caja(s).right - 8; }),
+      franja: igual(caja(s).width, caja(b).width),
+      aLaPar: igual(caja(h).y, caja(e).y) && igual(caja(h).height, caja(e).height) && igual(caja(h).width, caja(e).width),
+      titulos: igual(caja(h.querySelector('h2')).y, caja(e.querySelector('h2')).y),
+    };
+  })()`);
+  for (const ancho of [1920, 1360, 1200, 1100, 1024]) {
+    await p.setViewportSize({ width: ancho, height: 900 });
+    await expect.poll(medir, { ...ESPERA, message: `${ancho}` }).toEqual({ dentro: true, franja: true, aLaPar: true, titulos: true });
+  }
+  for (const ancho of [900, 768, 800]) {
+    await p.setViewportSize({ width: ancho, height: 900 });
+    await expect.poll(medir, { ...ESPERA, message: `${ancho}` }).toMatchObject({ dentro: true, franja: true });
+  }
+  expect(await p.evaluate('document.documentElement.scrollWidth - window.innerWidth')).toBeLessThanOrEqual(0);
+  await foto(p, 'tarjetas-estrecha');
+  await region(p, 'Esperan tu llamada').getByRole('button', { name: 'Ver todas' }).click();
+  expect(await region(p, 'Esperan tu llamada').getByRole('listitem').count()).toBe(3);
+  await p.context().close();
+  expect(errores).toEqual([]);
+});
+
+it('«Hoy» a primera hora enseña las primeras y, al acabar el día, las últimas', async () => {
+  for (const [pasadas, primera] of [[0, 'Ana Torres'], [1, 'Ana Torres'], [5, 'Rosa Gil'], [12, 'Irene Marín']] as const) {
+    const p = await conDatos(1360, () => ({ ...LLENO, hoy: hoy(pasadas) }));
+    const citasHoy = region(p, 'Citas de hoy').getByRole('listitem');
+    expect(await citasHoy.count(), `${pasadas}`).toBe(4);
+    expect(await citasHoy.first().innerText(), `${pasadas}`).toContain(primera);
+    await p.context().close();
+  }
+});
+
+it('sin información, cada tarjeta sigue en su sitio y dice qué saldrá ahí', async () => {
+  for (const [ancho, nombre] of [[1360, 'vacio'], [390, 'vacio-movil']] as const) {
+    const p = await conDatos(ancho, () => ({ desdeElCierre: [], hoy: [], esperan: [], semana: { reservas: 0, conLocalCerrado: 0, conversaciones: 0 } }));
+    await region(p, 'Esta semana').getByRole('heading', { name: 'Esta semana, sin actividad todavía' }).waitFor(ESPERA);
+    expect(await region(p, 'Citas de hoy').innerText()).toContain('Hoy no tienes citas');
+    expect(await region(p, 'Esperan tu llamada').innerText()).toContain('Nadie espera tu llamada');
+    expect(await p.locator('.tq-banda').count()).toBe(1);
+    expect(await p.evaluate('document.documentElement.scrollWidth - window.innerWidth')).toBeLessThanOrEqual(0);
+    await foto(p, nombre);
+    await p.context().close();
+  }
+  const m = await conDatos(390, () => ({ ...LLENO, hoy: hoy(9), esperan: esperan(3) }));
+  expect(await region(m, 'Esperan tu llamada').getByRole('listitem').count()).toBe(3);
+  await foto(m, 'tarjetas-movil');
+  await m.context().close();
   expect(errores).toEqual([]);
 });

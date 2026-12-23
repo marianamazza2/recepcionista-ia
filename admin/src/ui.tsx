@@ -186,6 +186,8 @@ const ICONOS = {
   hecho: <path d="M4.5 10.5 8.3 14.3 15.5 6.5" />,
   aviso: <><circle cx="10" cy="10" r="7" /><path d="M10 6.2v4.6M10 13.6v.1" /></>,
   opciones: <path d="M4.5 10h.01M10 10h.01M15.5 10h.01" />,
+  llamar: <path d="M5.2 3h2.6l1.5 3.9-1.9 1.3a9 9 0 0 0 4.4 4.4l1.3-1.9 3.9 1.5v2.6A1.7 1.7 0 0 1 15.2 16.5 12.7 12.7 0 0 1 3.5 4.8 1.7 1.7 0 0 1 5.2 3z" />,
+  semana: <path d="M4.5 16.5v-5M10 16.5v-12M15.5 16.5v-8" />,
 } as const;
 export type NombreIcono = keyof typeof ICONOS;
 

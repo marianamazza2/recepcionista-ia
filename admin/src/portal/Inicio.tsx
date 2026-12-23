@@ -11,7 +11,9 @@
 //     las citas de hoy y la semana. Todo llega contado del servidor.
 //
 // En el ordenador, de lo reservado se ve una sola fila; el resto, con «Ver
-// todas». En el móvil, la versión corta: las reservas se despliegan con «Ver cuáles»,
+// todas»; debajo, la semana en una franja y, a la par, «Hoy» (cuatro citas
+// alrededor de la siguiente) y «Esperan tu llamada» (dos). Sin información,
+// cada tarjeta dice qué saldrá ahí. En el móvil, la versión corta: las reservas se despliegan con «Ver cuáles»,
 // «Hoy» enseña las tres próximas y la semana va en una fila. «Esperan tu
 // llamada» no se pliega y va antes: es lo urgente.
 //
@@ -25,7 +27,7 @@ import { Pantalla } from './Marco';
 import { NOMBRE_SECCION, SECCIONES_ALTA, type SeccionAlta } from './pedir';
 import type { Negocio } from '../api';
 import { diaDeCita, diaLargo, diaPasado, haceCuanto, lista, mayuscula } from '../fechas';
-import { Aviso, Cargando, Icono, Mascota, Persona, telefonoEscrito, useAccion, useMovil } from '../ui';
+import { Aviso, Cargando, Icono, Mascota, Persona, telefonoEscrito, useAccion, useMovil, type NombreIcono } from '../ui';
 
 export interface PropsInicio {
   sesion: SesionPortal;
@@ -147,13 +149,13 @@ function DiaADia({ sesion, saludo }: PropsInicio) {
               <Semana d={d} />
             </>
           ) : (
-            <div className="flex flex-wrap items-start gap-6">
-              <div className="min-w-0 flex-[3_1_440px]"><Hoy d={d} /></div>
-              <div className="flex min-w-0 flex-[2_1_320px] flex-col gap-6">
+            <>
+              <Semana d={d} />
+              <div className="grid gap-6 lg:grid-cols-2">
+                <Hoy d={d} />
                 <Esperan d={d} poner={setD} />
-                <Semana d={d} />
               </div>
-            </div>
+            </>
           )}
         </>
       )}
@@ -222,22 +224,43 @@ function Reservado({ d, estado }: { d: InicioDia; estado: SesionPortal['negocio'
   );
 }
 
+/** Una tarjeta sin información: nunca desaparece, dice qué saldrá ahí. */
+function Vacia({ etiqueta, icono, titulo, enFila, children }: { etiqueta: string; icono: NombreIcono; titulo: string; enFila?: boolean; children: ReactNode }) {
+  return (
+    <section aria-label={etiqueta} className={`tq-tarjeta flex gap-4 max-md:gap-3.5 ${enFila ? 'md:items-center md:!py-5' : 'md:flex-col md:gap-3'}`}>
+      <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-fondo"><Icono n={icono} /></span>
+      <div className={`min-w-0 ${enFila ? 'md:flex md:flex-wrap md:items-baseline md:gap-x-4' : ''}`}>
+        <h2 className="tq-titulo-tarjeta">{titulo}</h2>
+        {children}
+      </div>
+    </section>
+  );
+}
+
+/** En el ordenador, cuántas llamadas se ven sin pulsar «Ver todas». */
+const LLAMADAS = 2;
+
 function Esperan({ d, poner }: { d: InicioDia; poner: (d: InicioDia) => void }) {
   const { ocupado, error, hacer } = useAccion();
+  const movil = useMovil();
+  const [todas, setTodas] = useState(false);
   const n = d.esperan.length;
+  const ver = movil || todas ? d.esperan : d.esperan.slice(0, LLAMADAS);
   const hecho = (id: string) => hacer(async () => {
     await api('POST', `esperan/${id}/hecho`);
     poner({ ...d, esperan: d.esperan.filter((e) => e.id !== id) });
   });
+  if (n === 0) {
+    return <Vacia etiqueta="Esperan tu llamada" icono="llamar" titulo="Nadie espera tu llamada"><p className="!mt-1.5 text-suave">Si Tiqsi no puede resolver algo, la clienta sale aquí con su teléfono.</p></Vacia>;
+  }
   return (
     <section aria-label="Esperan tu llamada" className="tq-tarjeta">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex min-h-8 items-center justify-between gap-4">
         <h2 className="tq-titulo-tarjeta">Esperan tu llamada</h2>
         {n > 0 ? <span className="inline-flex h-7 min-w-7 items-center justify-center rounded-full bg-negro px-2 text-sm font-semibold text-blanco">{n}</span> : null}
       </div>
-      {n === 0 ? <p className="!mt-3 text-suave">Nadie espera respuesta. Si Tiqsi no puede resolver algo, la clienta aparece aquí con su teléfono.</p> : null}
       <ul>
-        {d.esperan.map((e) => (
+        {ver.map((e) => (
           <li key={e.id} className="border-b border-linea py-[18px] first:pt-4 last:border-0 last:pb-0">
             <div className="flex items-baseline justify-between gap-3">
               <span className="text-base font-semibold [overflow-wrap:anywhere]">{e.nombre ?? 'Sin nombre'}</span>
@@ -251,22 +274,37 @@ function Esperan({ d, poner }: { d: InicioDia; poner: (d: InicioDia) => void }) 
           </li>
         ))}
       </ul>
+      {!movil && n > LLAMADAS ? <button type="button" aria-expanded={todas} className="tq-boton tq-boton--texto mt-3" onClick={() => setTodas((t) => !t)}>{todas ? 'Ver menos' : 'Ver todas'}</button> : null}
       {error ? <div className="mt-3"><Aviso error={error} /></div> : null}
     </section>
   );
 }
 
+/** En el ordenador, cuántas citas de hoy se ven; el resto, en la Agenda. */
+const CITAS_HOY = 4;
+
+/** Las de alrededor de la siguiente: una de antes y las que vienen. Al final del día, las últimas. */
+function alrededor(xs: InicioDia['hoy']) {
+  const s = xs.findIndex((c) => !c.pasada);
+  const desde = Math.max(0, Math.min((s < 0 ? xs.length : s) - 1, xs.length - CITAS_HOY));
+  return xs.slice(desde, desde + CITAS_HOY);
+}
+
 function Hoy({ d }: { d: InicioDia }) {
   const movil = useMovil();
   const n = d.hoy.length;
-  const ver = movil ? d.hoy.filter((c) => !c.pasada).slice(0, 3) : d.hoy;
+  const ver = movil ? d.hoy.filter((c) => !c.pasada).slice(0, 3) : alrededor(d.hoy);
+  const enlace = (texto: string) => <a className="inline-flex min-h-11 items-center font-medium" href="#/agenda">{texto}</a>;
+  if (n === 0) {
+    return <Vacia etiqueta="Citas de hoy" icono="agenda" titulo="Hoy no tienes citas"><p className="!mt-1.5 text-suave">Cuando alguien reserve para hoy, la verás aquí.</p>{enlace('Ver la agenda')}</Vacia>;
+  }
   return (
-    <section aria-label="Citas de hoy" className="tq-tarjeta">
-      <div className="mb-2 flex items-center justify-between gap-4">
-        <h2 className="tq-titulo-tarjeta">{n === 0 ? 'Hoy, sin citas' : `Hoy, ${citas(n)}`}</h2>
-        <a className="inline-flex min-h-11 items-center font-medium" href="#/agenda">Ver la agenda</a>
+    <section aria-label="Citas de hoy" className="tq-tarjeta flex flex-col">
+      <div className="mb-2 flex min-h-8 items-center justify-between gap-4">
+        <h2 className="tq-titulo-tarjeta">{`Hoy, ${citas(n)}`}</h2>
+        {movil ? enlace('Ver la agenda') : null}
       </div>
-      {ver.length === 0 ? <p className="text-suave">{n === 0 ? 'No hay citas para hoy.' : 'Ya no quedan citas hoy.'}</p> : null}
+      {ver.length === 0 ? <p className="text-suave">Ya no quedan citas hoy.</p> : null}
       <ul>
         {ver.map((c) => (
           <li key={c.id} className="grid grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-3.5 border-t border-linea py-3">
@@ -282,24 +320,29 @@ function Hoy({ d }: { d: InicioDia }) {
           </li>
         ))}
       </ul>
+      {movil ? null : <div className="-mb-2 mt-auto border-t border-linea pt-2">{enlace(n > CITAS_HOY ? `Ver las ${n} en la agenda` : 'Ver la agenda')}</div>}
     </section>
   );
 }
 
+/** La semana en tres cifras: en el ordenador, una franja a todo el ancho. */
 function Semana({ d }: { d: InicioDia }) {
   const movil = useMovil();
   const s = d.semana;
+  if (s.reservas + s.conLocalCerrado + s.conversaciones === 0) {
+    return <Vacia etiqueta="Esta semana" icono="semana" titulo="Esta semana, sin actividad todavía" enFila><p className="text-suave max-md:!mt-1.5">Aquí verás lo que reserva y atiende Tiqsi.</p></Vacia>;
+  }
   const cifras: [number, string][] = [
     [s.reservas, movil ? 'citas por Tiqsi' : s.reservas === 1 ? 'cita reservada por Tiqsi' : 'citas reservadas por Tiqsi'],
     [s.conLocalCerrado, 'con el local cerrado'],
     [s.conversaciones, movil ? 'chats atendidos' : s.conversaciones === 1 ? 'conversación atendida' : 'conversaciones atendidas'],
   ];
   return (
-    <section aria-label="Esta semana" className="tq-tarjeta">
-      <h2 className="tq-titulo-tarjeta mb-4 max-md:mb-2.5">Esta semana</h2>
-      <ul className="max-md:grid max-md:grid-cols-3 max-md:gap-3">
+    <section aria-label="Esta semana" className="tq-tarjeta md:flex md:flex-wrap md:items-center md:gap-x-8 md:gap-y-3 md:!py-5">
+      <h2 className="tq-titulo-tarjeta max-md:mb-2.5">Esta semana</h2>
+      <ul className="grid grid-cols-3 gap-3 md:min-w-0 md:flex-[1_1_440px] md:gap-5 lg:flex-[1_1_560px]">
         {cifras.map(([n, texto]) => (
-          <li key={texto} className="max-md:flex max-md:flex-col max-md:gap-1 md:grid md:grid-cols-[52px_minmax(0,1fr)] md:items-baseline md:gap-3.5 md:border-t md:border-linea md:py-2">
+          <li key={texto} className="flex min-w-0 flex-col gap-1 md:border-l md:border-linea md:pl-5 lg:flex-row lg:items-center lg:gap-3">
             <span className="tq-titulo-pantalla !text-[36px]">{n}</span>
             <span className="text-suave max-md:text-sm">{texto}</span>
           </li>
