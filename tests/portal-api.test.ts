@@ -428,6 +428,14 @@ describe('la agenda del portal (PC-16)', () => {
     expect(fuera.status).toBe(409);
     expect(fuera.body.mensaje).toContain('fuera del horario');
 
+    // Ni encima de otra, ni en un festivo (Agenda, plan del portal nuevo).
+    const datos = { serviceId: n.servicioId, staffId: n.profesionalId, telefono: '+34999100102', nombre: 'Otra', email: 'otra@example.com', notas: null };
+    expect((await portal('POST', 'negocio/citas', { ...datos, fecha: '2030-10-15', hora: '10:45' }, sesion)).status).toBe(409);
+    await portal('POST', 'negocio/festivos', { staffId: null, fechaDesde: '2030-10-16', motivo: 'Festivo' }, sesion);
+    expect((await portal('POST', 'negocio/citas', { ...datos, fecha: '2030-10-16', hora: '10:45' }, sesion)).status).toBe(409);
+    // Lo mismo al moverla: se queda donde estaba.
+    expect((await portal('POST', `negocio/citas/${cita.body.id}/mover`, { fecha: '2030-10-16', hora: '10:15', staffId: n.profesionalId }, sesion)).status).toBe(409);
+
     // Cancelar desde el portal manda el aviso (PW-10).
     const cancelada = await portal('POST', `negocio/citas/${cita.body.id}/cancelar`, {}, sesion);
     expect(cancelada.body).toEqual({ cancelada: true });

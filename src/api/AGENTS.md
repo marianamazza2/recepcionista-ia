@@ -71,6 +71,11 @@ su hash, D-117). Tras cada petición que cambia algo, `app.ts` vacía en
 segundo plano la cola hacia Google (`segundoPlano`, `waitUntil` en Vercel), y
 `/api/tareas/recordatorios` hace también la pasada de Google.
 
+**El Inicio del portal (PC-24)** sí es solo suyo, en `portal/rutas.ts`:
+`GET inicio` (`src/db/inicio.ts`; todo contado en la base, nunca en el
+navegador) y `POST esperan/:id/hecho`, que usa la misma `resolverDerivacion`
+que el panel. Devuelve el motivo, nunca el resumen (PL-12).
+
 Una ruta nueva de configuración va **ahí**, no en `admin/rutas.ts` ni en
 `portal/rutas.ts`: así entra a la vez en los dos y el chat del alta sigue
 llamando a las mismas funciones de `db/negocios.ts`.

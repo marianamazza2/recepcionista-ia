@@ -155,6 +155,7 @@ tests/                   tests TypeScript (motor, herramientas, prompt, loop, wi
 | `20261113130000_borrado_y_avisos` | PD-13: `app.borrar_conversaciones_vencidas()` (el texto del chat caduca a los 6 meses; la conversación, la ficha, las citas y el consumo se quedan) y `app.borrar_clienta()` (derecho de supresión: su texto fuera, sus conversaciones desligadas, su ficha anónima y sus citas en pie). PI-20: `app.profesional_trabaja_algun_dia()` y `negocio_lo_que_falta()` ya no cuenta a quien no trabaja ningún día. Aplicada en local y en la nube (13/11/2026: SQL 14/14 y TypeScript 222/222 por los dos modos del pooler) |
 | `20261122120000_adjuntos_del_portal` | Fase 9b: `portal.adjuntos` (fotos y PDF del chat del portal, PC-21) y el borrado de PD-13 que también se los lleva. Aplicada en local y en la nube (22/11/2026: SQL 17/17 y TypeScript 266/266 en la nube, en los dos modos del pooler) |
 | `20261121120000_chats_del_portal` | Fase 9b: `conversations.titulo`, `oculta_at` y `continua_de` (varios chats en el portal, PC-17) y `portal.alta.secciones_hechas` (el alta por temas, PC-18). Aplicada en local y en la nube (21/11/2026: SQL 16/16 y TypeScript 261/261 en la nube; el portal publicado, probado con un negocio inventado) |
+| `20261224120000_inicio_del_portal` | PC-24: `appointments.prueba` y cuándo abre y cerró el local (`app.abierto_del_local`, `app.ultimo_cierre`) y qué reservó Tiqsi (`app.reservas_de_tiqsi`). **Aplicada solo en local** (23/12/2026) |
 | `20261223140000_guia_primera_vez` | PC-23: `portal.cuentas.guia_entrada_at` y `guia_portal_at`, qué recorridos de la guía terminó o saltó cada cuenta; las que ya existían quedan marcadas. **Aplicada solo en local** (23/12/2026) |
 | `20261223130000_motivos_de_acceso` | RGPD (PL-14): el motivo de leer un chat en la base, de una lista fija, y quién lo leyó, fijo. **Aplicada solo en local** (23/12/2026) |
 | `20261223120000_proteccion_de_datos` | RGPD: `businesses.contrato_firmado_el` (PL-01) y `negocio_lo_que_falta` con contrato y privacidad (PL-07); `accesos_conversacion` y `borrados_clientas`, que no se editan (RA014); `panel.textos`; `borrada_at` y `contenido_borrado_at`; `app.borrar_clienta` entera (RA013 con citas por venir, PL-10) y `app.borrado_nocturno`. **Aplicada solo en local** (23/12/2026) |
@@ -508,18 +509,19 @@ El camino entero:
 2. **El cliente abre el enlace**, recibe un código de seis dígitos en ese
    email, elige su contraseña y ya tiene cuenta. A partir de ahí entra con su
    email y su contraseña: no hay registro público (PC-11).
-3. **Dentro le recibe el chat**, como los chats de IA que todos conocen:
-   «Buenos días, [negocio]. ¿En qué te puedo ayudar?», sugerencias, y a la
-   izquierda el historial (un chat por tema, PC-17). Hace el alta —su negocio,
+3. **Dentro le recibe el Asistente**, un chat con sugerencias y sus
+   conversaciones anteriores (una por tema, PC-17). Hace el alta —su negocio,
    sus servicios, su equipo, sus horarios y sus reglas de reserva— **en el
    orden que quiera** (PC-18), una cosa cada vez y con un resumen para
-   confirmar al final de cada sección (PC-03).
-4. **El portal está siempre** («Agente | Portal», PC-19): lo vacío dice
-   «Pídeselo al agente» y abre un chat con ese pedido. Al terminar las cinco
-   secciones, a Mariana le llega el aviso en su panel para revisarlo y
-   activarlo (PC-13).
-5. **Después**: ve y cambia su configuración a mano (las mismas secciones y
-   las mismas reglas que el panel), ve su **agenda** y pide cambios al chat
+   confirmar al final de cada sección, con botón o por escrito (PC-03).
+4. **El menú es siempre el mismo** —Inicio, Agenda, Asistente y
+   Configuración (PC-25)—: lo vacío dice «Pídeselo al Asistente» y
+   abre un chat con ese pedido. Al terminar las cinco secciones, a Mariana le
+   llega el aviso en su panel para revisarlo y activarlo (PC-13).
+5. **Después** entra por el **Inicio**: qué ha reservado Tiqsi desde que
+   cerró, las citas de hoy, a quién llamar y la semana (PC-24). Ve y
+   cambia su configuración a mano, en cuatro grupos (PC-26; las mismas
+   secciones y las mismas reglas que el panel), ve su **agenda** y pide cambios al chat
    («Núria no viene el jueves»). No ve el tope ni puede activar su negocio:
    eso es de Mariana (PC-09).
 
@@ -529,8 +531,9 @@ En el portal y en el panel, la misma: el **día** con una columna por
 profesional y las horas hacia abajo, la **semana** con una columna por día, lo
 cerrado sombreado, cada cita como un bloque. Se pincha un hueco para **cargar
 una cita a mano** (PI-14: a cualquier hora, nunca fuera de horario, en festivo
-ni encima de otra) y una cita para verla y **cancelarla** (con su email,
-PW-10). Se usa también desde el móvil.
+ni encima de otra) y una cita para verla, moverla y **cancelarla** (con su
+email, PW-10), en un panel al lado. Cada persona tiene su color y, en el móvil,
+el día es una lista (PC-27).
 
 ### Turnos sueltos (PC-06)
 
@@ -746,6 +749,7 @@ día en que se corren; la antelación se mide contra `now()`.
 | `10_panel.sql` | Fase 4: `panel.personas` fuera de `public`, con RLS y sin política; preguntas frecuentes y su límite (RA007); conversación de prueba; derivación resuelta; lo que falta y no activar sin ello (RA008); citas a mano: sin rejilla ni antelación, pero nunca fuera de horario, en festivo, en una ausencia por horas, pisando otra cita o el margen |
 | `12_horarios_sin_solape.sql` | Solapes de tramos del local y de una profesional, INSERT y UPDATE; tramos contiguos, medianoche y aislamiento entre horarios, días y negocios |
 | `13_email_y_codigo.sql` | PA-17: email único por negocio, mismo móvil con dos emails, formato y minúsculas, sin email el teléfono sigue único; PA-16: el código solo como hash, 3 intentos, sin cruzar negocios; tipos de email; RLS |
+| `23_inicio_del_portal.sql` | PC-24: el último cierre (festivos, pausa del mediodía, sin horario), solo lo reservado por el agente y en pie, con el local cerrado o no, y una cita movida cuenta una vez |
 | `22_guia_primera_vez.sql` | PC-23: una cuenta nueva no ha visto ninguna guía; marcar una no marca la otra ni la de otra cuenta |
 | `21_proteccion_de_datos.sql` | RGPD: activar sin contrato o sin privacidad y fechas imposibles; los registros no se editan ni se borran antes de un año; el motivo, solo de la lista (PL-14); 6 meses y un día frente a un día menos; no se repiten recordatorios; borrar a una clienta y **buscarla en todas las tablas** sin encontrarla; RA013; aislamiento |
 | `20_google_calendar.sql` | Fase 7: la cola (qué cambios encolan, pasadas sin entrada no, negocio sin conectar no), una sola entrada por cita y por id, la duración propia en el motor y RA012 (encendido o no, manual no), un aviso abierto por tipo y cita, y RLS en las cinco tablas |
@@ -778,9 +782,14 @@ crea una tabla nueva y se olvida de activarle RLS o de darle política.**
 | `tests/vercel-build.test.ts` | La publicación de Vercel: la demo apunta a `PUBLIC_API_URL`, la función (Node 22, Frankfurt, 300 s) y sus rutas, y el archivo empaquetado respondiendo de verdad (dominio permitido y no permitido, 404) |
 | `tests/admin-api.test.ts` | La API del panel con cuentas falsas: 401 en todas las rutas sin cuenta válida, entrar y renovar, alta completa y que el agente reserve, activar incompleto, desactivar un servicio con citas, preguntas frecuentes en el prompt y su límite, cambiar la clave, logo, festivos, horario (también solapes sin perder datos), normalización del teléfono del local, citas a mano (y que el agente al moverlas respeta la rejilla), probar el chat, visor, derivaciones, consumo separado, negocio pausado y aislamiento entre negocios |
 | `tests/panel-horario.test.ts` | Las cuentas de horarios del panel: qué tramos propios caen fuera del horario del local (PI-18) y "Copiar a…" entre días |
+| `tests/portal-inicio.test.ts` | PC-24: el Inicio por la API (lo reservado, hoy, la semana, Canarias), «Esperan tu llamada» sin el resumen y «Hecho», nunca de otro negocio |
+| `tests/portal-colores.test.ts` | PC-27: el puesto de cada persona es el de alta y nadie cambia de color si alguien se va |
+| `tests/configuracion.test.ts`, `tests/horario-editor.test.ts` | PC-26: lo que dice cada línea de la portada, y la semana normal: una pausa para todos los días sin pisar las distintas |
+| `tests/aspecto.test.ts` | PC-28: ninguna pantalla de `admin/` escribe un color a mano |
 | `tests/guia.test.ts` | PC-23: qué recorrido sale solo y cuándo no, cómo acaba cada uno y que el cartel nunca se sale de la pantalla |
 | `tests/e2e/panel.e2e.ts` | `npm run test:e2e`: el panel en Chrome — entrar, alta mínima solo con el panel (horario copiado a los días laborables, el aviso de PI-18 al guardar un horario propio fuera del local, logo grande reducido solo), activar, reservar con su widget en la web de prueba, verlo en el visor, cita a mano en la agenda, consumo y el ámbar de PI-20 (una profesional sin ningún día) |
 | `tests/e2e/privacidad.e2e.ts` | `npm run test:e2e`: Mariana ve las derivaciones sin el resumen y abre un chat, la clínica lo ve en su portal, descarga los datos de una clienta, la borra con una cita por venir, la agenda dice «Clienta borrada», y el móvil |
+| `tests/e2e/aceptacion.e2e.ts` | `npm run test:e2e`: el portal nuevo a prueba — cada ajuste uno a uno contra la base, de 320 a 1920 px y con zoom, solo teclado, contraste, toques de 44 px, la API caída, el menú y el teclado del móvil, y dos clientes con marcas distintas |
 | `tests/e2e/guia.e2e.ts` | `npm run test:e2e`: la guía de la primera vez (PC-23) — los dos recorridos, cerrar a mitad, saltar, otro navegador, repetirla, solo teclado, el móvil y la API caída |
 | `tests/e2e/google.e2e.ts` | `npm run test:e2e`: Google Calendar con el Google falso — conectar desde el portal (ida y vuelta), la cita en Google, PG-05 rayado en la agenda, mover la cita y la sección en el panel |
 | `tests/e2e/widget.e2e.ts` | `npm run test:e2e`: la demo en Chrome, de escribir a reservar, el email, recargar, otro navegador, cancelar por el enlace, un dominio no permitido y la conversación caducada (PW-12) |
@@ -838,8 +847,8 @@ tests siguen en Aurora.
 | SMS (apagado desde PW-18; los recordatorios van por email, PN-02) | si un negocio lo pide (PW-07) |
 | Encender el borrado de cada noche en la nube (PL-06; construido) | con el RGPD, con visto bueno |
 | Avisar a la clínica por email cuando su recepcionista no puede terminar (PN-11) | su propio PR, después del RGPD |
-| Guía para quien entra por primera vez (PC-23) | construida y probada en local (23/12/2026), en la rama del rediseño; falta su aspecto definitivo y la nube. [`_specs/guia-primera-vez.md`](_specs/guia-primera-vez.md) |
-| El portal nuevo (PC-23 a PC-29) | diseño y reglas aprobados (23/12/2026), sin construir. [`_specs/portal-rediseno.md`](_specs/portal-rediseno.md) |
+| Guía para quien entra por primera vez (PC-23) | construida y probada en local (23/12/2026), ya con el diseño nuevo; falta la nube. [`_specs/guia-primera-vez.md`](_specs/guia-primera-vez.md) |
+| El portal nuevo (PC-23 a PC-29) | construido y probado en local (23/12/2026); falta la nube. [`_specs/portal-rediseno.md`](_specs/portal-rediseno.md) |
 | Documentos del negocio y búsqueda (base de conocimiento, PB-01 a PB-09) y tope del chat del portal (PC-22) | 5: publicada y cerrada (PR #12, 9/12/2026) |
 | Recordatorios (y el proveedor de email real, PC-15) | 6: publicada y cerrada (PR #14 y #15, 10/12/2026). Resend conectado desde `avisos.mazzmkt.com`; la tarea corre en la nube cada 15 minutos |
 | Las citas en el Google Calendar del negocio (PG-01 a PG-11; la agenda sigue en Tiqsi, no es un `GoogleCalendarAdapter`) | 7: publicada y cerrada (PR #17, 23/12/2026; 58 de 58 pruebas OK). Ver [Google Calendar (Fase 7)](#google-calendar-fase-7) |

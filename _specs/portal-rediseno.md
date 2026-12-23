@@ -2,7 +2,7 @@
 ### Spec de ejecución · Recepcionista IA (Tiqsi)
 **Depende de:** `decisiones-producto.md` (**PC-23 a PC-29**; toca PC-03, PC-09, PC-11, PC-16, PC-17, PC-19, PI-07, PI-14, PI-18, PI-20 a PI-22, PL-12), `guia-primera-vez.md`, `admin/AGENTS.md`, `src/api/AGENTS.md`, `src/alta/AGENTS.md`, `supabase/AGENTS.md`.
 
-> **Estado (23/12/2026):** diseño y reglas aprobados por Mariana. **Sin construir.** Rama `portal-rediseno`, un solo PR. Sale de la rama de la guía (PC-23), que sale de `rgpd`: se mergea después de las dos.
+> **Estado (23/12/2026):** diseño y reglas aprobados por Mariana. **Construido y probado en local** (N.1 a N.12); falta la nube. Rama `claude/portal-nuevo-81f668`, un solo PR. Sale de la rama de la guía (PC-23), que sale de `rgpd`: se mergea después de las dos.
 
 **El diseño manda.** Está en Design, en dos documentos privados de Mariana (se leen con las herramientas de artifacts):
 - «Tiqsi · Portal», las pantallas: `https://claude.ai/artifact/1eLsDnfcYCAgHwQRixYNXT`

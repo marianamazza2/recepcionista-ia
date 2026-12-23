@@ -51,7 +51,7 @@ function FormChat({ negocio: n, poner }: Props) {
   };
   return (
     <form
-      className="grid items-stretch gap-6 lg:grid-cols-[1.2fr_1fr]"
+      className="grid grid-cols-[minmax(0,1fr)] items-stretch gap-6 lg:grid-cols-[1.2fr_1fr]"
       onSubmit={(e) => {
         e.preventDefault();
         void a.hacer(async () => {
@@ -109,7 +109,7 @@ function VistaPrevia({ negocio: n, color, logo }: { negocio: Negocio; color: str
   const suyo = { background: color, color: textoSobre(color) };
   const saludo = (n.mensajeBienvenida ?? `¡Hola! Soy la asistente virtual IA de ${n.nombre}. ¿En qué puedo ayudarte?`).replace(/^¡Hola!/, '¡Buenos días!');
   return (
-    <div role="img" aria-label="Así se ve el chat en tu web" className="flex items-center justify-center rounded-bloque bg-local p-6">
+    <div role="img" aria-label="Así se ve el chat en tu web" className="flex min-w-0 items-center justify-center rounded-bloque bg-local p-4 md:p-6">
       <div className="w-full max-w-[280px] overflow-hidden rounded-2xl bg-blanco text-sm shadow-flotante">
         <div className="flex items-center gap-2.5 px-3.5 py-3" style={suyo}>
           <span className="flex size-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blanco font-semibold text-negro">{logo ? <img src={logo} alt="" className="size-full object-cover" /> : n.nombre.trim().charAt(0).toUpperCase()}</span>

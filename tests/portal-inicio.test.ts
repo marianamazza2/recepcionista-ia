@@ -112,6 +112,17 @@ describe('el Inicio del portal (PC-24)', () => {
     expect(body.semana).toEqual({ reservas: 1, conLocalCerrado: 1, conversaciones: 0 });
   });
 
+  it('en Canarias, todo va con su hora: las 22:14 de allí son las 22:14', async () => {
+    const canaria = (f: string, h: string) => localToUtc(f, h, 'Atlantic/Canary');
+    await sql`update public.businesses set timezone = 'Atlantic/Canary' where id = ${b.businessId}`;
+    await cita(b, canaria('2030-10-14', '12:00'), canaria('2030-10-13', '22:14'));
+    const { body } = await pedir('GET', 'inicio', deB);
+    expect(body.ahora).toEqual({ fecha: '2030-10-14', hora: '09:00' });
+    expect(body.cierre).toEqual({ fecha: '2030-10-11', hora: '20:00' });
+    expect(body.desdeElCierre).toMatchObject([{ cita: { hora: '12:00' }, reservada: { fecha: '2030-10-13', hora: '22:14' } }]);
+    expect(body.hoy).toMatchObject([{ hora: '12:00', siguiente: true }]);
+  });
+
   it('una reserva desde «Probar el chat» no cuenta (PI-13); una de verdad, sí', async () => {
     const adaptador = new SupabaseAdapter({ sql, businessId: a.businessId });
     const antes = (await pedir('GET', 'inicio')).body.semana.reservas as number;

@@ -114,7 +114,8 @@
 .tq :is(h1,h2,h3,p,dl,dd){margin:0}
 :where(.tq) a{color:inherit;text-decoration:underline;text-underline-offset:4px}
 :where(.tq) a:where([class*=tq-boton],[class*=tq-redondo]){text-decoration:none}
-.tq :focus-visible{outline:3px solid var(--negro);outline-offset:2px}
+.tq ::placeholder{color:var(--suave);opacity:1}
+.tq :focus-visible,.tq input:is([type=time],[type=date]):focus-within{outline:3px solid var(--negro);outline-offset:2px} /* :focus-within: el relojito y el calendario son otra parada del tabulador */
 .tq-sobre-negro :focus-visible{outline-color:var(--blanco)}
 .tq-boton{min-height:44px;padding:0 20px;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--negro);border-radius:var(--radio-pildora);background:var(--negro);color:var(--blanco);font:500 15px/1 var(--font-texto);text-decoration:none;cursor:pointer}
 a.tq-boton{color:var(--blanco)}
