@@ -254,7 +254,7 @@ describe('de la invitación a la primera cita', () => {
     await portal.getByRole('button', { name: 'Crear mi cuenta' }).click();
     await expect.poll(() => portal.getByLabel('Escribe tu mensaje').isVisible(), ESPERA).toBe(true);
     // PC-23: la primera vez sale la guía; aquí se salta (entera, en guia.e2e.ts).
-    await portal.getByRole('dialog', { name: 'Habla con tu agente' }).waitFor(ESPERA);
+    await portal.getByRole('dialog', { name: 'Hola, soy Tiqsi' }).waitFor(ESPERA);
     await portal.getByRole('button', { name: 'Saltar' }).click();
     // PC-19: el chat nuevo invita a contar el negocio, y el resto del portal
     // está disponible desde el principio.

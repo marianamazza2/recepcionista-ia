@@ -65,7 +65,7 @@ interface PropsMarco {
   verGuia: () => void;
   /** El Asistente lleva su propio desplazamiento: la página no se mueve. */
   quieta?: boolean;
-  /** Con la guía abierta, sitio abajo en el móvil para que el cartel no tape la última sección. */
+  /** Con la guía abierta, sitio para el cartel: abajo en el móvil, al lado de la agenda en el ordenador. */
   conGuia?: boolean;
   children: ReactNode;
 }
@@ -109,16 +109,16 @@ export function Marco({ sesion, seccion, verGuia, quieta, conGuia, children }: P
   return (
     <Contexto.Provider value={{ menuAbierto, abrirMenu, escondida }}>
       <div className="flex h-(--alto) bg-fondo text-negro">
-        <aside aria-label="Menú" className="tq-menu tq-sobre-negro hidden shrink-0 overflow-y-auto md:flex">
+        <aside aria-label="Menú" data-guia="menu" className="tq-menu tq-sobre-negro hidden shrink-0 overflow-y-auto md:flex">
           <Marca />
-          <nav aria-label="Principal" data-guia="menu">
+          <nav aria-label="Principal">
             {MENU.map(([clave, texto]) => (
               <a key={clave} href={`#/${clave}`} aria-current={clave === seccion ? 'page' : undefined}><Icono n={clave as NombreIcono} />{texto}</a>
             ))}
           </nav>
           <Cuenta sesion={sesion} verGuia={verGuia} />
         </aside>
-        <main ref={zona} onScroll={alMover} className={`relative min-w-0 flex-1 ${quieta ? 'overflow-hidden' : 'overflow-y-auto'} ${conGuia && !quieta ? 'max-md:pb-[60vh]' : ''}`}>
+        <main ref={zona} onScroll={alMover} className={`relative min-w-0 flex-1 ${quieta ? 'overflow-hidden' : 'overflow-y-auto'} ${conGuia && !quieta ? 'max-md:pb-[60vh]' : ''} ${conGuia && seccion === 'agenda' ? 'xl:pr-[400px]' : ''}`}>
           {children}
         </main>
       </div>
