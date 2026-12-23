@@ -353,6 +353,7 @@ describe('de la invitación a la primera cita', () => {
     // ponemos desde el portal, como haría él.
     await portal.goto(`${servidores.panelUrl}/portal/#/configuracion`);
     await portal.locator('#chat').getByLabel('Dominios donde aparece (uno por línea)').fill('localhost');
+    await portal.locator('#chat').getByLabel('Política de privacidad (enlace)').fill('https://portal-e2e.test/privacidad'); // PL-07
     await portal.locator('#chat').getByRole('button', { name: 'Guardar' }).click();
     await expect.poll(() => portal.locator('#chat').getByRole('status').textContent(), ESPERA).toBe('Guardado.');
 
@@ -360,9 +361,12 @@ describe('de la invitación a la primera cita', () => {
     // Recargar: lo que el cliente cambió en su portal se ve al volver a cargar.
     await panel.goto(`${servidores.panelUrl}/panel/#/negocios/${negocioId}/ficha`);
     await panel.reload();
+    // PL-01: la fecha del contrato la pone ella.
+    await panel.locator('#publicar').getByLabel('Contrato de protección de datos: firmado el').fill('2026-12-01');
+    await panel.locator('#publicar').getByRole('button', { name: 'Guardar la fecha' }).click();
     await expect.poll(() => panel.locator('#publicar').textContent(), ESPERA).toContain('Tiene lo mínimo para atender');
     await panel.locator('#publicar').getByRole('button', { name: 'Activar' }).click();
-    await expect.poll(() => panel.locator('#publicar').getByRole('status').textContent(), ESPERA).toBe('Negocio activado.');
+    await expect.poll(() => panel.locator('#publicar').getByRole('status').last().textContent(), ESPERA).toBe('Negocio activado.');
   });
 
   it('6. su widget le da una cita a una clienta', async () => {

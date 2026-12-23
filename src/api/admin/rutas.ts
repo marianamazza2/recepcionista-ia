@@ -18,7 +18,7 @@
 // (negocios/:id/datos, servicios, horario, festivos, turnos sueltos, la
 // agenda…) vive en negocio.ts y lo comparten este panel y el portal del
 // cliente. Aquí quedan solo las rutas que son de Mariana:
-// activar/pausar, la clave del widget, probar el chat, el visor, las
+// activar/pausar, la fecha del contrato (PL-01), la clave del widget, probar el chat, el visor, las
 // derivaciones, el consumo, los enlaces de invitación (PC-02) y el aviso de
 // alta terminada (PC-13).
 // =============================================================================
@@ -36,7 +36,7 @@ import {
   marcarAltaRevisada,
   estadoDelAlta,
 } from '../../db/portal.js';
-import { cambiarEstado, crearNegocio, leerNegocio, listarNegocios, rotarClave } from '../../db/negocios.js';
+import { cambiarEstado, crearNegocio, guardarContrato, leerNegocio, listarNegocios, rotarClave } from '../../db/negocios.js';
 import { personaPanel, type PersonaPanel } from '../../db/personas.js';
 import { informeConsumoTodos } from '../../db/usage.js';
 import { derivacionesPendientes, leerConversacion, listarConversaciones, resolverDerivacion, type FiltroConversaciones } from '../../db/visor.js';
@@ -54,6 +54,7 @@ import {
   rutasDeNegocio,
   zona,
 } from './negocio.js';
+import { comprobarVersion, versiones } from './versiones.js';
 
 const TOKEN_SESION = /^[A-Za-z0-9_-]{20,128}$/;
 
@@ -101,13 +102,25 @@ export function createAdminApi(deps: AdminDeps): (req: Request, ctx: ContextoAdm
   const deNegocio = rutasDeNegocio(deps, 'panel');
 
   /** Rutas del panel que cuelgan de un negocio pero NO son del portal. */
-  const soloDelPanel: { metodo: string; patron: RegExp; handler: (p: { req: Request; businessId: string; params: string[]; url: URL; ctx: ContextoAdmin }) => Promise<Response> }[] = [
+  const soloDelPanel: { metodo: string; patron: RegExp; handler: (p: { req: Request; businessId: string; params: string[]; url: URL; ctx: ContextoAdmin; persona: PersonaPanel }) => Promise<Response> }[] = [
     {
       metodo: 'POST',
       patron: /^(activar|pausar)$/,
       handler: async ({ businessId, params }) => {
         await leerNegocioO404(deps, businessId);
         await cambiarEstado(deps.sql, businessId, params[0] === 'activar' ? 'activo' : 'pausado');
+        return detalleNegocio(deps, businessId, 'panel');
+      },
+    },
+    {
+      // PL-01: solo Mariana. El portal la ve en su ficha, pero no tiene esta ruta.
+      metodo: 'PUT',
+      patron: /^contrato$/,
+      handler: async ({ req, businessId }) => {
+        const n = await leerNegocioO404(deps, businessId);
+        const e = await cuerpoDeNegocio(req);
+        comprobarVersion(e, versiones(n).contrato);
+        await guardarContrato(deps.sql, businessId, e.valor('fecha') === null ? null : e.fecha('fecha', 'la fecha de firma'));
         return detalleNegocio(deps, businessId, 'panel');
       },
     },
@@ -134,8 +147,9 @@ export function createAdminApi(deps: AdminDeps): (req: Request, ctx: ContextoAdm
     {
       metodo: 'GET',
       patron: new RegExp(`^conversaciones/${ID}$`),
-      handler: async ({ businessId, params }) => {
-        const c = await leerConversacion(deps.sql, businessId, params[0]!);
+      // PL-05: queda apuntado quién la abre; si no se puede apuntar, no se enseña (503).
+      handler: async ({ businessId, params, persona }) => {
+        const c = await leerConversacion(deps.sql, businessId, params[0]!, { persona: persona.email, origen: 'panel' });
         if (!c) throw new ErrorPanel(404, 'Esa conversación no existe en este negocio.');
         return json(c);
       },
@@ -313,12 +327,12 @@ export function createAdminApi(deps: AdminDeps): (req: Request, ctx: ContextoAdm
           if (!r) return json({ error: 'metodo_no_permitido' }, 405);
           const params = (r.patron.exec(sub) ?? []).slice(1).map((p) => p.toLowerCase());
           if (params.some((p) => p.length === 36 && !UUID.test(p))) return json({ error: 'no_encontrado' }, 404);
-          return await r.handler({ req, businessId, params, url, ctx });
+          return await r.handler({ req, businessId, params, url, ctx, persona });
         }
         if (/[0-9a-fA-F-]{36}/.test(sub) && !sub.split('/').every((p) => p.length !== 36 || UUID.test(p))) {
           return json({ error: 'no_encontrado' }, 404);
         }
-        const r = await despacharRutaDeNegocio(deNegocio, sub, { req, businessId, url });
+        const r = await despacharRutaDeNegocio(deNegocio, sub, { req, businessId, url, quien: persona.email });
         return r ?? json({ error: 'no_encontrado' }, 404);
       }
 

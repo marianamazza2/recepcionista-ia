@@ -14,6 +14,8 @@ import { BusinessNotFoundError } from '../../config/business.js';
 import { InvalidLocalTimeError } from '../../core/time.js';
 import { CitasAfectadas, NoEncontrado, type LoQueFalta } from '../../db/negocios.js';
 import { EmailNoValido, EmailObligatorio, TelefonoNoValido } from '../../citas/manual.js';
+import { AvisoNoEnviado, TieneCitasPorVenir } from '../../citas/clienta.js';
+import { AccesoNoApuntado } from '../../db/accesos.js';
 import { ErrorDocumento } from '../../conocimiento/documentos.js';
 
 /** Un error que el panel puede enseñar tal cual. */
@@ -36,6 +38,8 @@ export const TEXTO_LO_QUE_FALTA: Record<LoQueFalta, string> = {
   horario: 'horario del local',
   telefono: 'teléfono del local',
   dominio: 'un dominio para el chat',
+  contrato: 'la fecha de firma del contrato de protección de datos',
+  privacidad: 'el enlace a su política de privacidad',
 };
 
 /** Restricciones de la base → qué decirle a Mariana. */
@@ -46,6 +50,7 @@ const POR_RESTRICCION: Record<string, string> = {
   businesses_widget_color_hex: 'El color tiene que ser del tipo #8a5a63.',
   businesses_widget_dominios_minusculas: 'Los dominios van en minúsculas.',
   businesses_privacidad_url_http: 'La política de privacidad tiene que ser un enlace que empiece por https://.',
+  businesses_contrato_fecha: 'La fecha de firma no puede ser futura ni anterior a 2026.',
   businesses_tope_valido: 'El tope mensual no puede ser negativo.',
   businesses_widget_logo_formato: 'El logo tiene que ser PNG, JPG, SVG o WebP de hasta ~150 KB.',
   businesses_antelacion_valida: 'La antelación mínima no puede ser negativa.',
@@ -100,6 +105,19 @@ export function aErrorPanel(e: unknown): ErrorPanel | null {
     const n = e.citas.length;
     return new ErrorPanel(409, `Hay ${n} cita${n > 1 ? 's' : ''} afectada${n > 1 ? 's' : ''}. De todos modos, ¿quieres que se dejen esas citas? ¿Las dejamos programadas o las cancelo?`, { error: 'citas_afectadas', citas: e.citas });
   }
+  // PL-05: sin apuntar quién la abre, la conversación no se enseña.
+  if (e instanceof AccesoNoApuntado) return new ErrorPanel(503, 'No se ha podido apuntar que abres esta conversación, así que no se enseña. Inténtalo de nuevo.', { error: 'acceso_no_apuntado' });
+  // PL-10: no se ha tocado nada; la pantalla enseña sus citas y pregunta.
+  if (e instanceof TieneCitasPorVenir) {
+    return new ErrorPanel(409, `${e.nombre ?? 'Esa clienta'} tiene ${e.citas.length === 1 ? 'una cita' : `${e.citas.length} citas`} por venir. Si la borras, se ${e.citas.length === 1 ? 'cancelará' : 'cancelarán'}.`, {
+      error: 'citas_por_venir',
+      citas: e.citas,
+      tieneEmail: e.tieneEmail,
+    });
+  }
+  if (e instanceof AvisoNoEnviado) {
+    return new ErrorPanel(409, 'Sus citas están canceladas, pero no ha salido el email que se lo dice. Sus datos siguen aquí para que puedas llamarla: cuando la hayas avisado, vuelve a borrarla.', { error: 'aviso_no_enviado' });
+  }
   if (e instanceof TelefonoNoValido) return new ErrorPanel(400, 'El teléfono no es válido. Escríbelo con prefijo (+34…) o con sus 9 cifras.');
   if (e instanceof EmailNoValido) return new ErrorPanel(400, 'El email no es válido. Revísalo (por ejemplo, nombre@gmail.com).');
   // PN-07 (Fase 6): sin email no se reserva, tampoco a mano.
@@ -121,6 +139,8 @@ export function aErrorPanel(e: unknown): ErrorPanel | null {
     const falta = (pg.detail ?? '').split(',').filter(Boolean) as LoQueFalta[];
     return new ErrorPanel(409, `Falta: ${falta.map((f) => TEXTO_LO_QUE_FALTA[f] ?? f).join(' · ')}`, { falta });
   }
+  // PL-10: reservó otra cita justo mientras se la borraba.
+  if (pg.code === 'RA013') return new ErrorPanel(409, 'Acaba de reservar otra cita, así que no se ha borrado. Vuelve a intentarlo.', { error: 'citas_por_venir_nuevas' });
   if (pg.constraint_name && POR_RESTRICCION[pg.constraint_name]) {
     return new ErrorPanel(409, POR_RESTRICCION[pg.constraint_name]!);
   }

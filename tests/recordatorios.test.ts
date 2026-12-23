@@ -333,8 +333,8 @@ describe('más casos del plan de pruebas · Fase 6', () => {
       await pasada(buzon, en('2036-03-23', '16:30'));
       expect(await recordatorios(pausada.citaId)).toHaveLength(0);
     } finally {
-      // Para reactivarlo, el panel exige un dominio del widget (PW-06).
-      await sql`update public.businesses set widget_dominios = array['localhost'] where id = ${N.businessId}`;
+      // Para reactivarlo hacen falta un dominio (PW-06), el contrato (PL-01) y la privacidad (PL-07).
+      await sql`update public.businesses set widget_dominios = array['localhost'], contrato_firmado_el = '2026-12-01', privacidad_url = 'https://x.test/p' where id = ${N.businessId}`;
       await sql`update public.businesses set estado = 'activo' where id = ${N.businessId}`;
     }
     await pasada(buzon, en('2036-03-23', '16:45'));

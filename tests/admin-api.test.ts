@@ -75,8 +75,9 @@ async function alta(nombre: string): Promise<{ id: string; servicioId: string; p
   n = await pedir(h, 'POST', `negocios/${id}/profesionales`, { nombre: 'Nora', activo: true, servicioIds: [servicioId] });
   const profesionalId = n.body.profesionales[0].id as string;
   await pedir(h, 'PUT', `negocios/${id}/horario`, { staffId: null, tramos: SEMANA });
-  n = await pedir(h, 'PUT', `negocios/${id}/chat`, { dominios: ['localhost'], color: '#336699', logo: null, privacidadUrl: null, topeMensualUsd: 50 });
+  n = await pedir(h, 'PUT', `negocios/${id}/chat`, { dominios: ['localhost'], color: '#336699', logo: null, privacidadUrl: 'https://negocio.test/privacidad', topeMensualUsd: 50 });
   expect(n.status).toBe(200);
+  expect((await pedir(h, 'PUT', `negocios/${id}/contrato`, { fecha: '2026-12-01' })).status).toBe(200); // PL-01
   return { id, servicioId, profesionalId, key: n.body.widgetKey };
 }
 
@@ -157,7 +158,7 @@ describe('alta de un negocio (PI-03) y el agente', () => {
     const n = await pedir(h, 'GET', `negocios/${c.body.id}`);
     expect(n.body).toMatchObject({ estado: 'trial', chat: { dominios: [] }, widgetJs: 'http://api.test/widget.js' });
     expect(n.body.widgetKey).toMatch(/^wk_/);
-    expect(n.body.loQueFalta.map((f: { codigo: string }) => f.codigo)).toEqual(['servicio', 'profesional', 'horario', 'telefono', 'dominio']);
+    expect(n.body.loQueFalta.map((f: { codigo: string }) => f.codigo)).toEqual(['servicio', 'profesional', 'horario', 'telefono', 'dominio', 'contrato', 'privacidad']);
 
     const otro = await pedir(h, 'POST', 'negocios', { nombre: 'Barbería Ñandú Test' });
     creados.push(otro.body.id);
@@ -170,8 +171,8 @@ describe('alta de un negocio (PI-03) y el agente', () => {
     creados.push(c.body.id);
     const r = await pedir(h, 'POST', `negocios/${c.body.id}/activar`);
     expect(r.status).toBe(409);
-    expect(r.body.falta).toEqual(['servicio', 'profesional', 'horario', 'telefono', 'dominio']);
-    expect(r.body.mensaje).toBe('Falta: un servicio activo · una profesional activa que haga algún servicio y trabaje algún día · horario del local · teléfono del local · un dominio para el chat');
+    expect(r.body.falta).toEqual(['servicio', 'profesional', 'horario', 'telefono', 'dominio', 'contrato', 'privacidad']);
+    expect(r.body.mensaje).toBe('Falta: un servicio activo · una profesional activa que haga algún servicio y trabaje algún día · horario del local · teléfono del local · un dominio para el chat · la fecha de firma del contrato de protección de datos · el enlace a su política de privacidad');
   });
 
   it('alta completa por la API → se activa y el agente ofrece huecos y reserva por el widget', async () => {

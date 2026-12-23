@@ -69,7 +69,8 @@ async function alta(nombre: string): Promise<{ id: string; servicioId: string; p
   n = await panel('POST', `negocios/${id}/profesionales`, { nombre: 'Núria', activo: true, servicioIds: [servicioId] });
   const profesionalId = n.body.profesionales[0].id as string;
   await panel('PUT', `negocios/${id}/horario`, { staffId: null, tramos: SEMANA });
-  await panel('PUT', `negocios/${id}/chat`, { dominios: ['localhost'], color: '#336699', logo: null, privacidadUrl: null, topeMensualUsd: 50 });
+  await panel('PUT', `negocios/${id}/chat`, { dominios: ['localhost'], color: '#336699', logo: null, privacidadUrl: 'https://negocio.test/privacidad', topeMensualUsd: 50 });
+  await panel('PUT', `negocios/${id}/contrato`, { fecha: '2026-12-01' }); // PL-01
   return { id, servicioId, profesionalId };
 }
 

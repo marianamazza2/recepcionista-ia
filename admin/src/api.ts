@@ -128,6 +128,32 @@ export interface CitaAfectada {
   servicio: string;
   profesional: string;
 }
+/** RGPD (PL-10): una cita que se cancela si se borra a la clienta. */
+export interface CitaPorVenir {
+  id: string;
+  fecha: string;
+  hora: string;
+  servicio: string;
+  profesional: string;
+}
+export interface ClientaEncontrada {
+  id: string;
+  nombre: string | null;
+  telefono: string;
+  email: string | null;
+  citas: number;
+  porVenir: CitaPorVenir[];
+}
+/** RGPD (PL-01, PL-05, PL-06, PL-07): GET privacidad. */
+export interface PrivacidadNegocio {
+  timezone: string;
+  contratoFirmadoEl: string | null;
+  /** PL-07: el texto para su web. null = todavía no se ha cargado. */
+  texto: string | null;
+  totalAccesos: number;
+  accesos: { id: string; cuando: string; persona: string; origen: 'panel' | 'base'; motivo: string | null; conversacion: { empezo: string; clienta: string | null; prueba: boolean } }[];
+  borrados: { id: string; cuando: string; origen: 'portal' | 'panel' | 'comando'; hechoPor: string | null; citas: number }[];
+}
 export interface Falta {
   codigo: string;
   texto: string;
@@ -210,6 +236,8 @@ export interface Negocio {
   mensajeBienvenida: string | null;
   widgetKey: string;
   widgetJs: string;
+  /** PL-01: 'AAAA-MM-DD'. Solo se cambia en el panel. */
+  contratoFirmadoEl: string | null;
   reglas: {
     antelacionMinHoras: number;
     intervaloHuecosMin: number;
@@ -238,6 +266,7 @@ export interface Negocio {
     datos: string;
     reglas: string;
     chat: string;
+    contrato: string;
     recordatorios: string;
     servicios: Record<string, string>;
     profesionales: Record<string, string>;

@@ -313,7 +313,7 @@ export function createPortalApi(deps: PortalDeps): (req: Request, ctx: ContextoP
       const deNegocioRuta = /^negocio(?:\/(.*))?$/.exec(ruta);
       if (deNegocioRuta) {
         const sub = deNegocioRuta[1] ?? '';
-        const r = await despacharRutaDeNegocio(deNegocio, sub, { req, businessId: sesion.businessId, url });
+        const r = await despacharRutaDeNegocio(deNegocio, sub, { req, businessId: sesion.businessId, url, quien: sesion.email });
         return r ?? json({ error: 'no_encontrado' }, 404);
       }
 

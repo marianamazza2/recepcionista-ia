@@ -34,7 +34,7 @@ import { inTenant } from './tenant.js';
 export type EstadoNegocio = 'activo' | 'pausado' | 'trial';
 
 /** PI-03: códigos de app.negocio_lo_que_falta(), en el orden en que los devuelve. */
-export type LoQueFalta = 'servicio' | 'profesional' | 'horario' | 'telefono' | 'dominio';
+export type LoQueFalta = 'servicio' | 'profesional' | 'horario' | 'telefono' | 'dominio' | 'contrato' | 'privacidad';
 
 export interface NegocioResumen {
   id: string;
@@ -136,6 +136,8 @@ export interface NegocioPanel extends DatosNegocio {
   slug: string;
   estado: EstadoNegocio;
   widgetKey: string;
+  /** PL-01: 'YYYY-MM-DD'. Lo pone Mariana; el portal solo lo ve. */
+  contratoFirmadoEl: string | null;
   reglas: ReglasNegocio;
   chat: ChatNegocio;
   recordatorios: RecordatoriosNegocio;
@@ -304,13 +306,14 @@ interface BusinessRow {
   recordatorio_horas: number;
   email_negocio: string | null;
   dominio_remitente: string | null;
+  contrato: string | null;
   falta: LoQueFalta[];
 }
 
 export async function leerNegocio(sql: Sql, id: string): Promise<NegocioPanel | null> {
   return inTenant(sql, id, async (tx) => {
     const [b] = await tx<BusinessRow[]>`
-      select b.*, public.negocio_lo_que_falta(b.id) as falta
+      select b.*, to_char(b.contrato_firmado_el, 'YYYY-MM-DD') as contrato, public.negocio_lo_que_falta(b.id) as falta
         from public.businesses b where b.id = ${id}::uuid`;
     if (!b) return null;
 
@@ -379,6 +382,7 @@ export async function leerNegocio(sql: Sql, id: string): Promise<NegocioPanel | 
       tonoDeVoz: b.tono_de_voz,
       mensajeBienvenida: b.mensaje_bienvenida,
       widgetKey: b.widget_key,
+      contratoFirmadoEl: b.contrato,
       reglas: {
         antelacionMinHoras: b.antelacion_min_horas,
         intervaloHuecosMin: b.intervalo_huecos_min,
@@ -472,6 +476,20 @@ export async function guardarRecordatorios(sql: Sql, id: string, r: Recordatorio
            email_negocio = ${r.emailNegocio}, dominio_remitente = ${r.dominioRemitente}
      where id = ${id}::uuid
     returning id`);
+}
+
+/** PL-01: la fecha de firma del contrato (la base rechaza una futura o imposible). */
+export async function guardarContrato(sql: Sql, id: string, fecha: string | null): Promise<void> {
+  await enNegocio(sql, id, 'El negocio', (tx) => tx`
+    update public.businesses set contrato_firmado_el = ${fecha}::date
+     where id = ${id}::uuid
+    returning id`);
+}
+
+/** PL-07: el texto de privacidad que la clínica añade a su web. null si todavía no se ha cargado. */
+export async function textoDePrivacidad(sql: Sql): Promise<string | null> {
+  const [t] = await sql<{ texto: string }[]>`select texto from panel.textos where clave = ${'privacidad'}`;
+  return t?.texto ?? null;
 }
 
 /** PI-03: activar (la base rechaza con RA008 si falta algo) o pausar (PI-04). */

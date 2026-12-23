@@ -29,6 +29,7 @@
 //   #/portal              el inicio del portal: lo que falta del alta
 //   #/agenda              su agenda visual (PC-16)
 //   #/configuracion       su configuración (la MISMA ficha que ve Mariana)
+//   #/privacidad          los datos de una clienta y quién leyó sus chats (RGPD)
 // =============================================================================
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -41,6 +42,7 @@ import type { Negocio } from '../api';
 import { ProveedorNegocio } from '../negocio-api';
 import { Agenda } from '../paginas/Agenda';
 import { Ficha } from '../paginas/Ficha';
+import { Privacidad } from '../paginas/Privacidad';
 import { Aviso, Cargando, ir, useCarga, useRuta } from '../ui';
 
 export function App() {
@@ -60,7 +62,7 @@ export function App() {
   return <Dentro sesion={sesion} ruta={ruta} />;
 }
 
-const VISTA_PORTAL = new Set(['portal', 'agenda', 'configuracion']);
+const VISTA_PORTAL = new Set(['portal', 'agenda', 'configuracion', 'privacidad']);
 
 function Dentro({ sesion, ruta }: { sesion: SesionPortal; ruta: string[] }) {
   const pantalla = ruta[0] ?? '';
@@ -152,6 +154,11 @@ function Dentro({ sesion, ruta }: { sesion: SesionPortal; ruta: string[] }) {
           <>
             <VolverAlInicio aqui="Configuración" />
             <Ficha negocio={n} poner={poner} />
+          </>
+        ) : pantalla === 'privacidad' ? (
+          <>
+            <VolverAlInicio aqui="Privacidad" />
+            <Privacidad negocio={n} />
           </>
         ) : (
           <InicioPortal negocio={n} alta={alta} />
@@ -359,6 +366,7 @@ function BarraLateral({
       ['portal', 'Inicio'],
       ['agenda', 'Agenda'],
       ['configuracion', 'Configuración'],
+      ['privacidad', 'Privacidad'],
     ] as const
   ).map(([clave, texto]) => (
     <a key={clave} href={`#/${clave}`} className={`${fila(pantalla === clave)} ${movil ? 'pl-7' : ''}`} onClick={cerrar}>{texto}</a>
@@ -666,6 +674,10 @@ function InicioPortal({ negocio: n, alta }: { negocio: Negocio; alta: { terminad
         <a href="#/configuracion" className="tarjeta block hover:border-slate-300">
           <h2 className="text-base font-semibold">Configuración</h2>
           <p className="mt-1 text-sm text-slate-600">Servicios, equipo, horarios, festivos, preguntas frecuentes y el chat en tu web.</p>
+        </a>
+        <a href="#/privacidad" className="tarjeta block hover:border-slate-300">
+          <h2 className="text-base font-semibold">Privacidad</h2>
+          <p className="mt-1 text-sm text-slate-600">Si una clienta pide sus datos o que la borres, y quién de MAZZMKT ha leído conversaciones.</p>
         </a>
       </div>
       {alta.terminada ? (

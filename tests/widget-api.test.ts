@@ -104,7 +104,7 @@ describe('GET /api/widget/config', () => {
       logo: null, // PW-17: sin logo, el widget pinta la inicial
       bienvenida: 'Hola, soy la asistente virtual',
       aviso: {
-        texto: 'Chat atendido por inteligencia artificial. Al escribir aceptas nuestra política de privacidad.',
+        texto: 'Chat atendido por inteligencia artificial. No cuentes aquí datos de salud. Más información en nuestra política de privacidad.',
         enlace: 'https://example.test/privacidad',
       },
       maxCaracteres: 1000,

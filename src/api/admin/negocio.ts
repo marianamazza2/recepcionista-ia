@@ -29,16 +29,24 @@
 // 11), también para los dos. Conectar solo desde el portal: lo hace el
 // negocio con SU cuenta de Google (PG-04); Mariana ve el estado, el último
 // error y la cola, y puede desconectar.
+// RGPD: Privacidad (buscar a una clienta, sacar sus datos, borrarla, quién leyó
+// conversaciones y qué se borró), también para los dos: PL-05, PL-06, PL-07 y
+// PL-10. Lo que se busca va en el cuerpo, nunca en la dirección: un nombre o un
+// email en una URL acaba en los registros de los servidores. La fecha del
+// contrato (PL-01) la pone solo Mariana, en rutas.ts; el portal la ve.
 // Lo que NO está aquí (activar, pausar, cambiar la clave, probar el chat, el
 // visor, las derivaciones, el consumo y las invitaciones) es del panel y se
 // queda en rutas.ts.
 // =============================================================================
 
+import { borrarClientaConCitas, documentoDeClienta } from '../../citas/clienta.js';
 import { cancelarCitaManual, cargarCitaManual, agendaDelRango, moverCitaManual } from '../../citas/manual.js';
 import { cambiarBloquearOcupado, desconectar, empezarConexion, estadoGoogle, responderBorrados } from '../../calendario/conexion.js';
 import type { CalendarioDeps } from '../../calendario/deps.js';
 import { pasadaDeNegocio } from '../../calendario/tarea.js';
 import { resolverAviso } from '../../db/calendario.js';
+import { accesosDelNegocio } from '../../db/accesos.js';
+import { borradosDelNegocio, buscarClientas } from '../../db/borrado.js';
 import { inTenant } from '../../db/tenant.js';
 import { normalizarEmail } from '../../core/email.js';
 import { inicioDelDia, localToUtc, sumarDias, utcToLocal } from '../../core/time.js';
@@ -60,6 +68,7 @@ import {
   guardarReglas,
   guardarServicio,
   leerNegocio,
+  textoDePrivacidad,
   type NegocioPanel,
   type PreguntaPanel,
   type ProfesionalPanel,
@@ -97,7 +106,8 @@ export interface RutaNegocio {
   metodo: string;
   /** Relativa al negocio: '' es la ficha, 'datos', 'servicios/:id'… */
   patron: RegExp;
-  handler: (p: { req: Request; businessId: string; params: string[]; url: URL }) => Promise<Response>;
+  /** `quien`: el email de la cuenta que lo pide (del panel o del negocio). */
+  handler: (p: { req: Request; businessId: string; params: string[]; url: URL; quien: string }) => Promise<Response>;
 }
 
 const ID = '([0-9a-fA-F-]{36})';
@@ -549,6 +559,57 @@ export function rutasDeNegocio(deps: AdminDeps, ver: VistaNegocio): RutaNegocio[
       },
     },
 
+    // --- Privacidad (RGPD: PL-01, PL-05, PL-06, PL-07, PL-10) ------------------------
+    {
+      metodo: 'GET',
+      patron: /^privacidad$/,
+      handler: async ({ businessId }) => {
+        const n = await leerNegocioO404(deps, businessId);
+        const { total, accesos } = await accesosDelNegocio(deps.sql, businessId);
+        return json({
+          timezone: n.timezone,
+          contratoFirmadoEl: n.contratoFirmadoEl,
+          texto: await textoDePrivacidad(deps.sql),
+          totalAccesos: total,
+          accesos,
+          borrados: await borradosDelNegocio(deps.sql, businessId),
+        });
+      },
+    },
+    {
+      metodo: 'POST',
+      patron: /^clientas\/buscar$/,
+      handler: async ({ req, businessId }) => {
+        await leerNegocioO404(deps, businessId);
+        const texto = (await cuerpoDeNegocio(req)).texto('texto', 'el nombre, el email o el teléfono', 120);
+        if (texto.trim().length < 2) throw new ErrorPanel(400, 'Escribe al menos dos letras o números.');
+        return json({ clientas: await buscarClientas(deps.sql, businessId, texto) });
+      },
+    },
+    {
+      // Derecho de acceso: el archivo para dárselo a ella. Si lo saca MAZZMKT,
+      // sus conversaciones quedan apuntadas como leídas (PL-05).
+      metodo: 'GET',
+      patron: new RegExp(`^clientas/${ID}/datos$`),
+      handler: async ({ businessId, params, quien }) => {
+        await leerNegocioO404(deps, businessId);
+        const d = await documentoDeClienta(deps.sql, businessId, params[0]!, ver === 'panel' ? { persona: quien, origen: 'panel' } : null);
+        if (!d) throw new ErrorPanel(404, 'Esa clienta no existe o ya se ha borrado.');
+        return json(d);
+      },
+    },
+    {
+      // PL-10: con citas por venir, `citas: preguntar` (de serie) no toca nada y las devuelve.
+      metodo: 'POST',
+      patron: new RegExp(`^clientas/${ID}/borrar$`),
+      handler: async ({ req, businessId, params, quien }) => {
+        await leerNegocioO404(deps, businessId);
+        const e = await cuerpoDeNegocio(req);
+        const citas = e.valor('citas') === undefined ? 'preguntar' : e.opcion('citas', 'qué hacer con las citas', ['preguntar', 'cancelar'] as const);
+        return json(await borrarClientaConCitas(citasDeps(), businessId, params[0]!, { cancelarCitas: citas === 'cancelar', origen: ver, hechoPor: quien }));
+      },
+    },
+
     // --- Google Calendar (Fase 7) ---------------------------------------------------
     { metodo: 'GET', patron: /^google$/, handler: async ({ businessId }) => estadoDeGoogle(businessId) },
     {
@@ -617,7 +678,7 @@ export function rutasDeNegocio(deps: AdminDeps, ver: VistaNegocio): RutaNegocio[
 export async function despacharRutaDeNegocio(
   rutas: RutaNegocio[],
   sub: string,
-  p: { req: Request; businessId: string; url: URL },
+  p: { req: Request; businessId: string; url: URL; quien: string },
 ): Promise<Response | null> {
   const coinciden = rutas.filter((r) => r.patron.test(sub));
   if (coinciden.length === 0) return null;

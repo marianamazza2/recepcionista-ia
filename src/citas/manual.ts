@@ -33,7 +33,7 @@ import type { Sql, TransactionSql } from 'postgres';
 import { SupabaseAdapter } from '../adapters/booking/supabase.js';
 import type { Booking } from '../adapters/booking/types.js';
 import type { EmailProvider } from '../adapters/email/types.js';
-import { loadBusinessConfig } from '../config/business.js';
+import { loadBusinessConfig, type BusinessConfig } from '../config/business.js';
 import { normalizarEmail } from '../core/email.js';
 import { normalizarTelefono } from '../core/phone.js';
 import { inicioDelDia, localToUtc, sumarDias, utcToLocal } from '../core/time.js';
@@ -55,7 +55,8 @@ export interface CitaAgenda {
   servicio: string;
   profesional: string;
   staffId: string;
-  clienta: { nombre: string | null; telefono: string; email: string | null };
+  /** PL-06: `borrada` = pidió que la borraran; la cita se queda como «Clienta borrada». */
+  clienta: { nombre: string | null; telefono: string; email: string | null; borrada: boolean };
   notas: string | null;
 }
 
@@ -72,10 +73,10 @@ async function citasDelDia(tx: TransactionSql, businessId: string, fecha: string
   const desde = inicioDelDia(fecha, timezone);
   const hasta = inicioDelDia(sumarDias(fecha, 1), timezone);
   const rows = await tx<
-    { id: string; start_at: Date; end_at: Date; estado: CitaAgenda['estado']; origen: CitaAgenda['origen']; cancelada_desde: CitaAgenda['canceladaDesde']; servicio: string; profesional: string; staff_id: string; nombre: string | null; telefono: string; email: string | null; notas: string | null }[]
+    { id: string; start_at: Date; end_at: Date; estado: CitaAgenda['estado']; origen: CitaAgenda['origen']; cancelada_desde: CitaAgenda['canceladaDesde']; servicio: string; profesional: string; staff_id: string; nombre: string | null; telefono: string; email: string | null; borrada: boolean; notas: string | null }[]
   >`
     select a.id, a.start_at, a.end_at, a.estado, a.origen, a.cancelada_desde, s.nombre as servicio, st.nombre as profesional, a.staff_id,
-           c.nombre, c.telefono, c.email, a.notas
+           c.nombre, c.telefono, c.email, c.borrada_at is not null as borrada, a.notas
       from public.appointments a
       join public.services s   on s.business_id = a.business_id and s.id = a.service_id
       join public.staff st     on st.business_id = a.business_id and st.id = a.staff_id
@@ -95,7 +96,7 @@ async function citasDelDia(tx: TransactionSql, businessId: string, fecha: string
     servicio: r.servicio,
     profesional: r.profesional,
     staffId: r.staff_id,
-    clienta: { nombre: r.nombre, telefono: r.telefono, email: r.email },
+    clienta: r.borrada ? { nombre: 'Clienta borrada', telefono: '', email: null, borrada: true } : { nombre: r.nombre, telefono: r.telefono, email: r.email, borrada: false },
     notas: r.notas,
   }));
 }
@@ -247,6 +248,19 @@ export async function cancelarCitaManual(
   appointmentId: string,
   opciones: { desde?: 'google_calendar' } = {},
 ): Promise<boolean> {
+  if (!(await cancelarSinAviso(deps, businessId, appointmentId))) return false;
+  if (opciones.desde) {
+    await inTenant(deps.sql, businessId, (tx) => tx`
+      update public.appointments set cancelada_desde = ${opciones.desde!}
+       where business_id = ${businessId}::uuid and id = ${appointmentId}::uuid`);
+  }
+  const config = await loadBusinessConfig(deps.sql, { id: businessId });
+  await avisarCancelacion(deps, config, appointmentId);
+  return true;
+}
+
+/** Cancela en la agenda. false si no estaba confirmada (nadie espera un aviso). */
+async function cancelarSinAviso(deps: CitasManualesDeps, businessId: string, appointmentId: string): Promise<boolean> {
   const [antes] = await inTenant(
     deps.sql,
     businessId,
@@ -254,15 +268,24 @@ export async function cancelarCitaManual(
       select estado from public.appointments where business_id = ${businessId}::uuid and id = ${appointmentId}::uuid`,
   );
   await new SupabaseAdapter({ sql: deps.sql, businessId }).cancelBooking(appointmentId);
-  if (antes?.estado !== 'confirmada') return false;
-  if (opciones.desde) {
-    await inTenant(deps.sql, businessId, (tx) => tx`
-      update public.appointments set cancelada_desde = ${opciones.desde!}
-       where business_id = ${businessId}::uuid and id = ${appointmentId}::uuid`);
-  }
-  const config = await loadBusinessConfig(deps.sql, { id: businessId });
-  await enviarCancelacion({ sql: deps.sql, email: deps.email, baseUrl: deps.baseUrl, ...(deps.onError ? { onError: deps.onError } : {}) }, config, appointmentId);
-  return true;
+  return antes?.estado === 'confirmada';
+}
+
+function avisarCancelacion(deps: CitasManualesDeps, config: BusinessConfig, appointmentId: string): Promise<ResultadoConfirmacion | null> {
+  return enviarCancelacion({ sql: deps.sql, email: deps.email, baseUrl: deps.baseUrl, ...(deps.onError ? { onError: deps.onError } : {}) }, config, appointmentId);
+}
+
+/**
+ * PL-10: lo mismo que cancelarCitaManual, pero dice si el email salió (sin él
+ * no se borra a la clienta) y vale con el negocio en pausa: recibe su config.
+ */
+export async function cancelarConAviso(
+  deps: CitasManualesDeps,
+  config: BusinessConfig,
+  appointmentId: string,
+): Promise<{ cancelada: boolean; email: ResultadoConfirmacion | null }> {
+  if (!(await cancelarSinAviso(deps, config.id, appointmentId))) return { cancelada: false, email: null };
+  return { cancelada: true, email: await avisarCancelacion(deps, config, appointmentId) };
 }
 
 /** Dónde va la cita movida: una hora local o un instante (Google), y si cambia la duración. */

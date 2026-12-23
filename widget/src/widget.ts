@@ -208,7 +208,7 @@ const CONVERSACION_TERMINADA = 'Tu conversación anterior ha terminado. Empezamo
     }
 
     function pintarAviso(): void {
-      // PW-02: "Chat atendido por inteligencia artificial. Al escribir aceptas nuestra política de privacidad."
+      // PW-02: "Chat atendido por inteligencia artificial. No cuentes aquí datos de salud. Más información en nuestra política de privacidad." (PL-03)
       aviso.textContent = '';
       const frase = 'política de privacidad';
       const i = config.aviso.texto.indexOf(frase);
