@@ -801,12 +801,13 @@ function Confirmar({ cambio: x, cerrar, alGuardar }: { cambio: Cambio; cerrar: (
   return (
     <>
       <CabezaPanel titulo={sitio ? '¿Mover la cita?' : '¿Cambiar la duración?'} sub={[c.clienta.nombre, c.servicio].filter(Boolean).join(', ')} cerrar={cerrar} />
+      {/* Antes que el horario: es lo primero que hay que leer (Mariana, 23/12/2026). */}
+      <AvisaClienta c={c} que="con el cambio" />
       <div className={`rounded-[14px] px-[18px] py-4 ${colorDePersona(c.orden)}`}>
         <p className="tq-titulo-tarjeta">{x.hora} a {fin}</p>
         <p className="!mt-1 text-[15px] font-medium">{mayuscula(diaLargo(x.fecha))}, con {c.profesional}</p>
         <p className="!mt-2.5 text-[15px]">Antes: {x.fecha !== x.de ? `${diaLargo(x.de)}, ` : ''}{c.horaInicio} a {c.horaFin}</p>
       </div>
-      <AvisaClienta c={c} que="con el cambio" />
       {a.error ? <p role="alert" className="font-semibold text-peligro">{a.error}</p> : null}
       <div className="tq-acciones">
         {/* Si no cabe ahí, insistir no sirve: se deja como estaba y se arrastra a otro sitio. */}

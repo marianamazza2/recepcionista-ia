@@ -2173,7 +2173,8 @@ móvil, pincha su cita y pone las 12:00.
 ✅ **El aviso a la clienta, destacado** (Mariana, 23/12/2026: «que diga IMPORTANTE con rojo»). Al mover una cita, cambiar lo
 que dura, editarla o cancelarla, antes de confirmar sale un recuadro en rojo suave: «IMPORTANTE. Paula recibirá un email
 con el cambio». Si no tiene email: «tendrás que avisarle tú». El botón también lo dice: «Confirmar y avisar», «Guardar y
-avisar» o «Cancelarla y avisar»; al lado, «No cambiar».
+avisar» o «Cancelarla y avisar»; al lado, «No cambiar». Al mover o estirar una cita, el recuadro va lo primero, antes
+del horario.
 
 ✅ **La vista la elige quien mira** (Mariana, 23/12/2026). En la semana también se apunta una cita pinchando el calendario, y
 abrir, apuntar o cambiar una cita no pasa al día: solo se cambia de vista con «Día | Semana» o pinchando el nombre del

@@ -270,7 +270,7 @@ it('desde el borde de abajo se alarga y se acorta', async () => {
   expect(await borrador(p).innerText()).toMatch(/10:00[\s\S]*Hasta las 11:45/);
   await foto(p, 'estirando');
   await p.mouse.up();
-  expect(await confirmar(p).innerText()).toMatch(/¿Cambiar la duración\?[\s\S]*10:00 a 11:45[\s\S]*IMPORTANTE\s*Clienta recibirá un email con el cambio/);
+  expect(await confirmar(p).innerText()).toMatch(/¿Cambiar la duración\?[\s\S]*IMPORTANTE\s*Clienta recibirá un email con el cambio[\s\S]*10:00 a 11:45/);
   await p.waitForTimeout(200);
   await foto(p, 'estirar-confirmar');
   await confirmar(p).getByRole('button', { name: 'Confirmar y avisar' }).click();
