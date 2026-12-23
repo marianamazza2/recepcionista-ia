@@ -543,6 +543,7 @@ export function rutasDeNegocio(deps: AdminDeps, ver: VistaNegocio): RutaNegocio[
     {
       // Fase 7 (DoD 4 y 11): mover desde la agenda. Misma profesional y
       // servicio (PR-05), como recepción (PR-04), email «cita movida» (PW-09).
+      // PC-27: con duracionMin, también se alarga o se acorta (como en PG-10).
       metodo: 'POST',
       patron: new RegExp(`^citas/${ID}/mover$`),
       handler: async ({ req, businessId, params }) => {
@@ -550,11 +551,12 @@ export function rutasDeNegocio(deps: AdminDeps, ver: VistaNegocio): RutaNegocio[
         const e = await cuerpoDeNegocio(req);
         const fecha = e.fecha('fecha', 'el día');
         const hora = e.hora('hora', 'la hora');
+        const duracionMin = e.enteroOpcional('duracionMin', 'la duración', 5, 720);
         const [cita] = await inTenant(deps.sql, businessId, (tx) => tx<{ estado: string }[]>`
           select estado from public.appointments where business_id = ${businessId}::uuid and id = ${params[0]!}::uuid`);
         if (!cita) throw new ErrorPanel(404, 'Esa cita no existe.');
         if (cita.estado !== 'confirmada') throw new ErrorPanel(409, 'Solo se puede mover una cita confirmada.');
-        const r = await moverCitaManual(citasDeps(), businessId, params[0]!, { inicio: { fecha, hora } });
+        const r = await moverCitaManual(citasDeps(), businessId, params[0]!, { inicio: { fecha, hora }, ...(duracionMin === null ? {} : { duracionMin }) });
         return json({ id: r.cita.id, email: r.email?.estado ?? null });
       },
     },

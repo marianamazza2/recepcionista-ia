@@ -1505,7 +1505,7 @@ escribe el spec de la fase, ella lo aprueba y entonces se construye.
 | PC-24 | El Inicio del portal | Con el alta terminada, el Inicio cuenta **qué ha hecho Tiqsi**: lo reservado desde el último cierre, las citas de hoy, quién espera una llamada y la semana en tres cifras. Durante el alta, los pasos que faltan | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
 | PC-25 | Un solo menú | Desaparece «Agente \| Portal». Menú fijo: **Inicio, Agenda, Asistente y Configuración**. Durante el alta se entra por el Asistente; después, por el Inicio | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
 | PC-26 | Configuración en cuatro grupos | Las 13 secciones seguidas pasan a **Tu negocio, Equipo y horarios, Lo que sabe Tiqsi, y Web y conexiones**, cada grupo en su pantalla. No se quita ningún ajuste | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
-| PC-27 | Cómo se ve la Agenda | Un color por persona; el detalle de la cita y «Nueva cita» se abren en una **ventana sobre el calendario**, como en Google Calendar. En el móvil, lista del día | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
+| PC-27 | Cómo se ve la Agenda | Un color por persona; el detalle de la cita y «Nueva cita» se abren en una **ventana sobre el calendario**, como en Google Calendar. La cita se **mueve arrastrándola** y se alarga o se acorta desde su borde de abajo. En el móvil, lista del día | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
 | PC-28 | El aspecto de Tiqsi | **«El negro es Tiqsi; el color es tu agenda.»** Blanco y negro de MAZZMKT; color solo para las personas del equipo y para avisar de algo. **Igual para todos los clientes:** solo personalizan el chat de su web | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
 | PC-29 | La mascota de Tiqsi | Un **timbre de recepción con pantalla de robot**, en blanco y negro. Es el logo del menú y sustituye al molinillo en el portal. Como personaje, como mucho una por pantalla. No sale en la web de las clínicas | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
 | PC-30 | El Inicio del alta, más claro | El recuadro negro dice qué hay que hacer («Configura tu negocio en 5 pasos») y ofrece **dos caminos: con el asistente o a mano**. Debajo, una sola tarjeta: cada paso, qué hay que completar y su botón | Mariana, sobre el diseño A | ✅ 23/12/2026 |
@@ -2125,7 +2125,7 @@ Aurora no encuentra dónde darle hora.
 **Regla (Mariana, 23/12/2026: «me parecen bien todas las propuestas»).** Cambia el aspecto
 de PC-16, no lo que se puede hacer:
 - **Un color por persona**, el mismo en el Inicio, la Agenda y Configuración.
-- **Ventana sobre el calendario** (en el móvil, desde abajo): ver la cita, moverla, llamar o cancelarla. Ver abajo.
+- **Ventana sobre el calendario** (en el móvil, desde abajo): ver la cita, llamar o cancelarla. Ver abajo.
 - **«Nueva cita» siempre visible**; pinchar un hueco libre sigue valiendo y trae puestas
   la persona y la hora.
 - Una línea marca la hora que es. Lo que está fuera de horario, en gris.
@@ -2144,11 +2144,31 @@ panel de la derecha, que achicaba el calendario:
   hueco la lleva allí sin perder lo escrito.
 - **Ver una cita** usa la misma ventana (detalle de construcción, para que el calendario no se achique nunca).
 
+**Mover y cambiar la duración, como en Google Calendar** (Mariana, 23/12/2026; construida en local ese día).
+Sustituye al botón «Mover»; en la ventana de la cita quedan «Llamar» y «Cancelar cita»:
+- **Arrastrar la cita la mueve**, de cuarto en cuarto de hora. En la semana, también a otro día.
+- **Arrastrar su borde de abajo la alarga o la acorta** (mínimo, un cuarto de hora). Solo cambia esa cita, no
+  la duración del servicio (igual que PG-10).
+- **No cambia de persona** al arrastrarla (PR-05). Las canceladas, las completadas y las que ya han terminado
+  no se arrastran.
+- **Si no cabe**, dice por qué y la cita se queda como estaba.
+- **La que se mueve no deja una «cancelada»** en su sitio de antes: ya no se enseña ahí.
+
+⚠️ **Por confirmar (Mariana), construido así:**
+- **Preguntar al soltarla.** *Problema:* cada cambio le manda un email a la clienta (PW-09, PG-10), y soltar una
+  cita sin querer es fácil. *Ejemplo:* Aurora roza la cita de Berta y Berta recibe «tu cita ha cambiado».
+  *Propuesta:* al soltarla se ve ya en su sitio nuevo y una ventana pregunta «¿Mover la cita?»; hasta que dice que
+  sí, no cambia nada ni sale ningún email. *Alternativa:* guardarla al soltar, sin preguntar.
+- **En el móvil.** *Problema:* el día es una lista, sin horas donde arrastrar. *Ejemplo:* Aurora, desde el
+  móvil, no podría pasar una cita de las 10 a las 12. *Propuesta:* solo ahí, la cita conserva «Mover».
+  *Alternativa:* quitarlo también, y mover citas solo desde el ordenador o la tableta.
+
 Las reglas de siempre no cambian: nada fuera de horario, en festivo ni encima de otra cita
 (PI-14), y lo decide la base.
 
 **Detalles confirmados** («el resto todo ok», 23/12/2026):
-- **La semana** solo se mira: pinchar una cita lleva a su día, con la cita abierta.
+- **En la semana,** pinchar una cita lleva a su día, con la cita abierta. Desde el 23/12/2026 también se
+  arrastra (ver arriba); las citas nuevas se apuntan en el día.
 - **En el móvil**, el día es una lista por horas; al elegir a una persona salen también sus
   huecos libres.
 - **Los días cerrados** no salen en la semana, salvo que alguien trabaje ese día.
@@ -3167,7 +3187,7 @@ después), así que no hubo que cambiar código.
 
 | # | Tema | Propuesta | ¿Ajuste por negocio? | Estado |
 |---|---|---|---|---|
-| PG-12 | Mover una cita desde la agenda | **«Mover la cita»** en la agenda del portal y del panel: otro día u otra hora, con la misma profesional y el mismo servicio. Igual que una cita a mano (sin rejilla ni antelación, pero nunca fuera de horario, en festivo ni pisando otra). La clienta recibe el email «Tu cita ha cambiado: ahora es el … a las …» | No | ✅ Decidida (21/12/2026) |
+| PG-12 | Mover una cita desde la agenda | **Arrastrándola** (PC-27, 23/12/2026; antes, con «Mover la cita») en la agenda del portal y del panel: otro día u otra hora, con la misma profesional y el mismo servicio. Igual que una cita a mano (sin rejilla ni antelación, pero nunca fuera de horario, en festivo ni pisando otra). La clienta recibe el email «Tu cita ha cambiado: ahora es el … a las …» | No | ✅ Decidida (21/12/2026) |
 | PG-13 | Los borrados en masa, en detalle | «Pocos minutos» son **10 minutos**. Si el negocio contesta **«No»**, las entradas **vuelven a aparecer en Google** y las citas siguen en pie | Hoy no: igual para todos. Si un negocio lo pide, se vuelve ajuste por negocio | ✅ Decidida (21/12/2026) |
 | PG-14 | Qué bloquea lo ocupado en Google (PG-05) | Solo lo que **reserva la clienta** (el chat). El negocio puede cargar o mover una cita a mano encima, desde la agenda o desde Google: es su agenda y sabe lo que hace | No | ✅ Decidida (21/12/2026) |
 | PG-15 | Qué cuenta como «de todo el día» (PG-05) | Lo que en Google va de las 00:00 a las 00:00 (uno o varios días enteros) no bloquea. Si la dueña apunta «Vacaciones» de 00:00 a 23:59 a mano, sí bloquea | No | ✅ Decidida (21/12/2026) |
@@ -3186,6 +3206,9 @@ reglas que una cita a mano (PI-14).
 *Ejemplo:* la dueña pincha la cita de las 12:30 del martes, «Mover la cita»,
 elige las 13:00 y «Moverla aquí». La clienta recibe «Tu cita ha cambiado» y la
 entrada de Google se mueve sola.
+
+**Desde el 23/12/2026 (PC-27)** se mueve arrastrándola en el calendario, y estirando su borde de abajo cambia
+lo que dura. Las reglas y el email son los mismos. En el móvil sigue el botón «Mover».
 
 ### PG-13 a PG-18 · los detalles · ✅ decididas (21/12/2026)
 

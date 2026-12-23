@@ -434,12 +434,8 @@ describe('de la invitación a la primera cita', () => {
     expect(await dialogo.count()).toBe(0);
     await portal.getByRole('button', { name: /12:15 Clienta en el local/ }).click();
     const cita = portal.getByRole('dialog', { name: 'La cita' });
-    // Moverla encima de otra no se puede: lo dice la base (PI-14) y sigue donde estaba.
-    await cita.getByRole('button', { name: 'Mover' }).click();
-    await cita.getByLabel('Hora').fill('10:00');
-    await cita.getByRole('button', { name: 'Moverla aquí' }).click();
-    await cita.getByRole('alert').waitFor(ESPERA);
-    await cita.getByRole('button', { name: 'Volver' }).click();
+    // En el ordenador se mueve arrastrándola (agenda.e2e.ts): aquí solo se llama o se cancela (PC-27).
+    expect(await cita.getByRole('button', { name: 'Mover' }).count()).toBe(0);
     await portal.keyboard.press('Escape');
     await expect.poll(() => cita.count(), ESPERA).toBe(0);
 

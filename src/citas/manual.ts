@@ -86,6 +86,9 @@ async function citasEntre(tx: TransactionSql, businessId: string, primero: strin
       join public.customers c  on c.business_id = a.business_id and c.id = a.customer_id
      where a.business_id = ${businessId}::uuid
        and a.start_at >= ${desde} and a.start_at < ${hasta}
+       -- Una cita movida es otra nueva: la de antes no está cancelada para nadie, y no se enseña (PC-27).
+       and not (a.estado = 'cancelada' and exists (
+             select 1 from public.appointments m where m.business_id = a.business_id and m.reprogramada_desde = a.id))
      order by a.start_at, st.nombre, a.id`;
   return rows.map((r) => ({
     id: r.id,

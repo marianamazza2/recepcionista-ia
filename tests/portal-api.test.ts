@@ -522,6 +522,22 @@ describe('la agenda del portal (PC-16)', () => {
     // Lo mismo al moverla: se queda donde estaba.
     expect((await portal('POST', `negocio/citas/${cita.body.id}/mover`, { fecha: '2030-10-16', hora: '10:15', staffId: n.profesionalId }, sesion)).status).toBe(409);
 
+    // PC-27: alargarla o acortarla desde la agenda. La clienta recibe la hora de fin nueva, y la de antes no queda como cancelada.
+    const agendaDe = async (f: string) => ((await portal('GET', `negocio/agenda?fecha=${f}`, undefined, sesion)).body.dias[0].citas as { id: string; horaInicio: string; horaFin: string; estado: string }[]);
+    const [era] = (await agendaDe('2030-10-15')).filter((c) => c.id === cita.body.id);
+    const mover = (id: string, b: object) => portal('POST', `negocio/citas/${id}/mover`, { fecha: '2030-10-15', hora: era!.horaInicio, ...b }, sesion);
+    for (const duracionMin of [0, 4, 721, 30.5, '30']) expect((await mover(cita.body.id, { duracionMin })).status).toBe(400);
+    // Hasta después del cierre no cabe, y se queda como estaba.
+    expect((await mover(cita.body.id, { duracionMin: 720 })).status).toBe(409);
+    expect(await agendaDe('2030-10-15')).toContainEqual(expect.objectContaining({ id: cita.body.id, horaFin: era!.horaFin, estado: 'confirmada' }));
+    const corta = await mover(cita.body.id, { duracionMin: 20 });
+    expect(corta.status, JSON.stringify(corta.body)).toBe(200);
+    expect(email.enviados.at(-1)?.texto).toContain('ahora termina a las');
+    const citas = await agendaDe('2030-10-15');
+    expect(citas.find((c) => c.id === cita.body.id)).toBeUndefined();
+    expect(citas.find((c) => c.id === corta.body.id)).toMatchObject({ horaInicio: era!.horaInicio, estado: 'confirmada' });
+    cita.body.id = corta.body.id;
+
     // Cancelar desde el portal manda el aviso (PW-10).
     const cancelada = await portal('POST', `negocio/citas/${cita.body.id}/cancelar`, {}, sesion);
     expect(cancelada.body).toEqual({ cancelada: true });

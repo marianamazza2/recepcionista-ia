@@ -187,11 +187,16 @@ describe('Google Calendar desde el portal (Fase 7)', () => {
   });
 
   it('4. mueve la cita desde la agenda y la entrada de Google se mueve con ella', async () => {
-    await portal.getByRole('button', { name: /12:30 Clienta Google/ }).click();
-    await portal.getByRole('button', { name: 'Mover' }).click();
-    await portal.getByRole('dialog', { name: 'La cita' }).getByLabel('Hora').fill('13:00');
-    await portal.getByRole('button', { name: 'Moverla aquí' }).click();
-    await expect.poll(() => portal.getByText('Cita movida').isVisible(), ESPERA).toBe(true);
+    // Arrastrada media hora hacia abajo (PC-27: 72 px por hora).
+    const bloque = portal.getByRole('button', { name: /12:30 Clienta Google/ });
+    await bloque.scrollIntoViewIfNeeded();
+    const b = (await bloque.boundingBox())!;
+    await portal.mouse.move(b.x + 40, b.y + 15);
+    await portal.mouse.down();
+    await portal.mouse.move(b.x + 40, b.y + 51, { steps: 6 });
+    await portal.mouse.up();
+    await portal.getByRole('dialog', { name: 'Cambiar la cita' }).getByRole('button', { name: 'Mover' }).click();
+    await expect.poll(() => portal.getByText('Cita movida. Ya tiene su email.').isVisible(), ESPERA).toBe(true);
     // El mismo id de entrada, a la hora nueva (D-114).
     await expect.poll(() => falso.entrada(idDeEntrada(citaId))?.inicio.toISOString() ?? null, ESPERA).toBe(enMadrid(MARTES, '13:00').toISOString());
     expect(falso.entradas()).toHaveLength(1);

@@ -5,6 +5,7 @@
 // calendario no se achica, la cita se ve ya en su sitio mientras se escribe y,
 // al guardarla, la ventana se cierra y la cita queda en el calendario. Lo
 // escrito no se pierde sin preguntar. Lo mismo para ver una cita, y el móvil.
+// Y mover una cita arrastrándola, o cambiar lo que dura desde su borde de abajo.
 // Negocio inventado, en 2030, y modelo simulado: sin coste.
 // =============================================================================
 
@@ -35,6 +36,7 @@ let navegador: Browser;
 let n: TestBusiness;
 let sesion: string;
 const errores: string[] = [];
+const correo = new EmailDePrueba({ silencioso: true });
 
 async function abrir(width = 1360, height = 900): Promise<Page> {
   const yo = (await (await fetch(`${servidores.panelUrl}/api/portal/yo`, { headers: { authorization: `Bearer ${sesion}` } })).json()) as object;
@@ -83,7 +85,7 @@ beforeAll(async () => {
   await sql`insert into portal.alta (business_id, terminada_at) values (${n.businessId}, now()) on conflict (business_id) do update set terminada_at = now()`;
   sesion = await abrirSesion(sql, c);
   await construirPortal();
-  servidores = await iniciarServidores({ sql, model: new ModeloSimulado([]), settings: AJUSTES_DE_SERIE, email: new EmailDePrueba({ silencioso: true }), apiPort: puerto, demoPort: puerto + 100, panelPort: puerto + 300, auth: null });
+  servidores = await iniciarServidores({ sql, model: new ModeloSimulado([]), settings: AJUSTES_DE_SERIE, email: correo, apiPort: puerto, demoPort: puerto + 100, panelPort: puerto + 300, auth: null });
   navegador = await chromium.launch({ channel: 'chrome', headless: true });
 }, 120_000);
 beforeEach(async () => {
@@ -204,6 +206,169 @@ it('ver una cita también flota a su lado; y en el móvil, «Nueva cita» sube d
   const h = (await ventana(m).boundingBox())!;
   expect([h.x, Math.round(h.width), Math.round(h.y + h.height)]).toEqual([0, 390, 844]);
   await foto(m, 'movil');
+  await m.context().close();
+  expect(errores).toEqual([]);
+});
+
+const HORA = 72;
+const bloque = (p: Page, hora = '10:00') => p.getByRole('button', { name: new RegExp(`^${hora} Clienta del negocio`) });
+const confirmar = (p: Page) => p.getByRole('dialog', { name: 'Cambiar la cita' });
+/** Coge la cita (o su borde de abajo) y la lleva sin soltarla. */
+async function arrastrar(p: Page, dx: number, dy: number, estirar = false, hora = '10:00'): Promise<void> {
+  const b = (await bloque(p, hora).boundingBox())!;
+  const [x, y] = [b.x + 40, estirar ? b.y + b.height - 3 : b.y + 20];
+  await p.mouse.move(x, y);
+  await p.mouse.down();
+  await p.mouse.move(x + dx, y + dy, { steps: 8 });
+}
+const enBase = () => sql<{ inicio: Date; fin: Date; staff: string }[]>`select start_at as inicio, end_at as fin, staff_id as staff from public.appointments where business_id = ${n.businessId} and estado = 'confirmada'`;
+const a = (hora: string, dia = DIA) => localToUtc(dia, hora, 'Europe/Madrid');
+
+it('arrastrarla la mueve, tras confirmarlo; no cambia de persona y no deja rastro donde estaba', async () => {
+  const p = await abrir();
+  const emails = correo.enviados.length;
+  // Hacia la columna de al lado: la persona no cambia (PR-05).
+  await arrastrar(p, 330, HORA * 2.5);
+  expect(await borrador(p).innerText()).toMatch(/12:30\s*Clienta del negocio.*\s*Hasta las 13:30/);
+  await foto(p, 'arrastrando');
+  await p.mouse.up();
+  await confirmar(p).waitFor(ESPERA);
+  expect(await confirmar(p).innerText()).toMatch(/¿Mover la cita\?[\s\S]*12:30 a 13:30[\s\S]*con Única[\s\S]*Antes: 10:00 a 11:00/);
+  expect((await enBase())[0]!.inicio).toEqual(a('10:00'));
+  expect(correo.enviados.length).toBe(emails);
+  await p.waitForTimeout(200);
+  await foto(p, 'confirmar');
+
+  // «Dejarla como estaba»: nada cambia y nadie recibe nada.
+  await confirmar(p).getByRole('button', { name: 'Dejarla como estaba' }).click();
+  await expect.poll(() => borrador(p).count(), ESPERA).toBe(0);
+  expect((await bloque(p).boundingBox())!.height).toBeGreaterThan(60);
+
+  await arrastrar(p, 0, HORA * 2.5);
+  await p.mouse.up();
+  await confirmar(p).getByRole('button', { name: 'Mover' }).click();
+  await bloque(p, '12:30').waitFor(ESPERA);
+  await p.getByText('Cita movida. Ya tiene su email.').waitFor(ESPERA);
+  expect(await bloque(p).count()).toBe(0);
+  expect(await enBase()).toEqual([{ inicio: a('12:30'), fin: a('13:30'), staff: n.staffId }]);
+  expect(correo.enviados.length).toBe(emails + 1);
+
+  // La cita se abre con un clic normal, y ya no hay botón de mover.
+  await bloque(p, '12:30').click();
+  const cita = p.getByRole('dialog', { name: 'La cita' });
+  await cita.waitFor(ESPERA);
+  expect(await cita.locator('.tq-acciones').innerText()).toMatch(/^Llamar\s*Cancelar cita$/);
+  await foto(p, 'cita');
+  await p.context().close();
+  expect(errores).toEqual([]);
+});
+
+it('desde el borde de abajo se alarga y se acorta', async () => {
+  const p = await abrir();
+  await arrastrar(p, 0, HORA * 0.75, true);
+  expect(await borrador(p).innerText()).toMatch(/10:00[\s\S]*Hasta las 11:45/);
+  await foto(p, 'estirando');
+  await p.mouse.up();
+  expect(await confirmar(p).innerText()).toMatch(/¿Cambiar la duración\?[\s\S]*10:00 a 11:45/);
+  await confirmar(p).getByRole('button', { name: 'Cambiar' }).click();
+  await p.getByText('Duración cambiada. Ya tiene su email.').waitFor(ESPERA);
+  expect(await enBase()).toEqual([{ inicio: a('10:00'), fin: a('11:45'), staff: n.staffId }]);
+  expect(correo.enviados.at(-1)!.texto).toContain('ahora termina a las 11:45');
+
+  // Por mucho que se suba, no baja de un cuarto de hora.
+  await arrastrar(p, 0, -HORA * 4, true);
+  await p.mouse.up();
+  await confirmar(p).getByRole('button', { name: 'Cambiar' }).click();
+  await expect.poll(async () => (await enBase())[0]!.fin, ESPERA).toEqual(a('10:15'));
+  await p.context().close();
+  expect(errores).toEqual([]);
+});
+
+it('si no cabe lo dice y se queda como estaba; Esc suelta la cita; lo escrito en otra no se pierde', async () => {
+  await sql`insert into public.appointments (business_id, staff_id, service_id, customer_id, start_at, end_at) values (${n.businessId}, ${n.staffId}, ${n.serviceId}, ${n.customerId}, ${a('13:00')}, ${a('14:00')})`;
+  const p = await abrir();
+  await arrastrar(p, 0, HORA * 2.5);
+  await p.mouse.up();
+  await confirmar(p).getByRole('button', { name: 'Mover' }).click();
+  await confirmar(p).getByRole('alert').waitFor(ESPERA);
+  await foto(p, 'no-cabe');
+  await p.keyboard.press('Escape');
+  await expect.poll(() => confirmar(p).count(), ESPERA).toBe(0);
+  expect((await enBase()).map((c) => c.inicio.getTime()).sort()).toEqual([a('10:00').getTime(), a('13:00').getTime()]);
+
+  await arrastrar(p, 0, HORA);
+  await p.keyboard.press('Escape');
+  expect(await borrador(p).count()).toBe(0);
+  await p.mouse.up();
+  expect(await p.getByRole('dialog').count()).toBe(0);
+
+  await pinchar(p, 'Inés', '09:00', '16:00');
+  await ventana(p).getByLabel('Nombre de la clienta').fill('Sara Vega');
+  await arrastrar(p, 0, HORA * 0.5);
+  await p.mouse.up();
+  await ventana(p).getByRole('button', { name: 'Seguir con ella' }).click();
+  expect(await ventana(p).getByLabel('Nombre de la clienta').inputValue()).toBe('Sara Vega');
+  expect(await confirmar(p).count()).toBe(0);
+  await p.context().close();
+  expect(errores).toEqual([]);
+});
+
+it('en la semana se lleva a otro día; las canceladas y las pasadas no se mueven', async () => {
+  const p = await abrir();
+  await p.getByRole('button', { name: 'Semana' }).click();
+  await bloque(p).waitFor(ESPERA);
+  const [de, al] = [(await p.locator(`[data-dia="${DIA}"]`).boundingBox())!, (await p.locator('[data-dia="2030-10-17"]').boundingBox())!];
+  await arrastrar(p, al.x - de.x, HORA);
+  await foto(p, 'semana');
+  await p.mouse.up();
+  expect(await confirmar(p).innerText()).toMatch(/Jueves, 17 de octubre[\s\S]*Antes: martes, 15 de octubre, 10:00 a 11:00/);
+  await p.waitForTimeout(200);
+  await foto(p, 'semana-confirmar');
+  await confirmar(p).getByRole('button', { name: 'Mover' }).click();
+  await p.getByText('Cita movida.').waitFor(ESPERA);
+  expect((await enBase())[0]!.inicio).toEqual(a('11:00', '2030-10-17'));
+  expect(await p.getByRole('region', { name: 'La semana' }).isVisible()).toBe(true);
+
+  await sql`update public.appointments set estado = 'completada' where business_id = ${n.businessId} and estado = 'confirmada'`;
+  await p.reload();
+  await p.locator('input[type=date]').first().fill('2030-10-17');
+  await bloque(p, '11:00').waitFor(ESPERA);
+  expect(await p.locator('[data-estirar]').count()).toBe(0);
+  await arrastrar(p, 0, HORA, false, '11:00');
+  await p.mouse.up();
+  expect(await confirmar(p).count()).toBe(0);
+  await p.context().close();
+  expect(errores).toEqual([]);
+});
+
+it('con el dedo se mantiene pulsada; en el móvil, donde no hay rejilla, la cita conserva «Mover»', async () => {
+  const p = await abrir(1024, 760);
+  const b = (await bloque(p).boundingBox())!;
+  const cdp = await p.context().newCDPSession(p);
+  const dedo = (type: 'touchStart' | 'touchMove' | 'touchEnd', y = 0) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: b.x + 40, y }] });
+  // Deslizar sin esperar es desplazarse: no coge la cita.
+  await dedo('touchStart', b.y + 20);
+  await dedo('touchMove', b.y + 60);
+  await dedo('touchMove', b.y + 90);
+  expect(await borrador(p).count()).toBe(0);
+  await dedo('touchEnd');
+  await p.waitForTimeout(100);
+  await dedo('touchStart', b.y + 20);
+  await borrador(p).waitFor(ESPERA);
+  await dedo('touchMove', b.y + 20 + HORA / 2);
+  await dedo('touchMove', b.y + 20 + HORA);
+  await dedo('touchEnd');
+  await confirmar(p).waitFor(ESPERA);
+  expect(await confirmar(p).innerText()).toContain('11:00 a 12:00');
+  await p.context().close();
+
+  const m = await abrir(390, 844);
+  await bloque(m).click();
+  const cita = m.getByRole('dialog', { name: 'La cita' });
+  await cita.getByRole('button', { name: 'Mover' }).click();
+  await cita.getByLabel('Hora').fill('12:00');
+  await cita.getByRole('button', { name: 'Moverla aquí' }).click();
+  await cita.getByText('Cita movida').waitFor(ESPERA);
   await m.context().close();
   expect(errores).toEqual([]);
 });

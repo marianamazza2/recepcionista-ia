@@ -534,8 +534,9 @@ En el portal y en el panel, la misma: el **día** con una columna por
 profesional y las horas hacia abajo, la **semana** con una columna por día, lo
 cerrado sombreado, cada cita como un bloque. Se pincha un hueco para **cargar
 una cita a mano** (PI-14: a cualquier hora, nunca fuera de horario, en festivo
-ni encima de otra) y una cita para verla, moverla y **cancelarla** (con su
-email, PW-10), en una ventana sobre el calendario. Cada persona tiene su color y, en el móvil,
+ni encima de otra) y una cita para verla y **cancelarla** (con su email,
+PW-10), en una ventana sobre el calendario. Se arrastra para moverla, y su
+borde de abajo para cambiar lo que dura (PC-27). Cada persona tiene su color y, en el móvil,
 el día es una lista (PC-27).
 
 ### Turnos sueltos (PC-06)
@@ -796,7 +797,7 @@ crea una tabla nueva y se olvida de activarle RLS o de darle política.**
 | `tests/e2e/aceptacion.e2e.ts` | `npm run test:e2e`: el portal nuevo a prueba — cada ajuste uno a uno contra la base, de 320 a 1920 px y con zoom, solo teclado, contraste, toques de 44 px, la API caída, el menú y el teclado del móvil, y dos clientes con marcas distintas |
 | `tests/e2e/acceso.e2e.ts` | `npm run test:e2e`: entrar al portal y la primera vez con el enlace y la contraseña olvidada (PC-33 a PC-35), en todos los anchos |
 | `tests/e2e/alta-a-mano.e2e.ts` | `npm run test:e2e`: el alta sin el Asistente (PC-30 a PC-32), de Configuración a «Enviar a revisión», y la ayuda del menú con ratón, teclado y táctil |
-| `tests/e2e/agenda.e2e.ts` | `npm run test:e2e`: «Nueva cita» en una ventana sobre el calendario (PC-27) — a su lado y sin achicarlo, en cualquier columna y tamaño, guardar, no perder lo escrito, ver una cita y el móvil |
+| `tests/e2e/agenda.e2e.ts` | `npm run test:e2e`: «Nueva cita» en una ventana sobre el calendario (PC-27) — a su lado y sin achicarlo, en cualquier columna y tamaño, guardar, no perder lo escrito, ver una cita y el móvil; arrastrarla para moverla (también de día, en la semana) o cambiar su duración, con ratón y con el dedo |
 | `tests/e2e/inicio.e2e.ts` | `npm run test:e2e`: el Inicio del día a día (PC-24) — una sola fila de reservas en cualquier ancho, «Ver todas», la semana en franja, «Hoy» y «Esperan tu llamada» a la par, las tarjetas sin información y el móvil |
 | `tests/e2e/guia.e2e.ts` | `npm run test:e2e`: la guía de la primera vez (PC-23) — los dos recorridos, cerrar a mitad, saltar, otro navegador, repetirla, solo teclado, el móvil y la API caída |
 | `tests/e2e/google.e2e.ts` | `npm run test:e2e`: Google Calendar con el Google falso — conectar desde el portal (ida y vuelta), la cita en Google, PG-05 rayado en la agenda, mover la cita y la sección en el panel |

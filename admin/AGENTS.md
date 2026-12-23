@@ -111,8 +111,10 @@ pantalla.
     cita» se abren en `Ventana` (`ui.tsx`), que flota al lado de su hueco sin mover el
     calendario (en el móvil, desde abajo). Lo que se apunta se dibuja ya en la rejilla
     (`[data-borrador]`), y todo lo que lo cerraría pasa por `sinPerder`, que pregunta si
-    hay algo escrito; lo cubre `tests/e2e/agenda.e2e.ts`. La semana
-    solo se mira: pinchar una cita lleva a su día. En el móvil, una lista.
+    hay algo escrito; lo cubre `tests/e2e/agenda.e2e.ts`. Una cita se
+    mueve y cambia de duración arrastrándola (`arrastre.ts`): solo dice dónde se soltó;
+    `Confirmar` pregunta y llama a `citas/:id/mover` con `duracionMin`. Nunca se guarda
+    sin ese sí: sale un email. En la semana, pinchar una cita lleva a su día. En el móvil, una lista.
 11. **El portal tiene un solo menú** (PC-25, `portal/Marco.tsx`): Inicio,
     Agenda, Asistente y Configuración; la cuenta, en el nombre del negocio. En
     el móvil, una fila arriba y el menú tras la hamburguesa. Al entrar: el
