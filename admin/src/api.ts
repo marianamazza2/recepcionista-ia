@@ -178,6 +178,8 @@ export interface Servicio {
   precioVisible: boolean;
   activo: boolean;
   citasFuturas: number;
+  /** PC-27: su puesto por orden de alta, que decide su color. */
+  orden: number;
 }
 
 export interface Profesional {
@@ -326,6 +328,7 @@ export interface CitaAgenda {
   servicio: string;
   profesional: string;
   staffId: string;
+  orden: number;
   clienta: Clienta;
   notas: string | null;
   /** Fase 7 (PG-06): se canceló borrando su entrada en Google Calendar. */
@@ -369,8 +372,10 @@ export interface EstadoGoogle {
 export interface Agenda {
   desde: string;
   dias: DiaAgenda[];
-  profesionales: { id: string; nombre: string }[];
+  profesionales: { id: string; nombre: string; orden: number }[];
   hoy: string;
+  /** 'HH:MM' en el negocio, al pedirla. */
+  ahora: string;
   timezone: string;
 }
 
