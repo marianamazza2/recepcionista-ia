@@ -30,6 +30,7 @@ Poder atender a una **clínica real** cumpliendo lo que decidió Mariana: contra
 
 - **R.1 · Migración.** `businesses.contrato_firmado_el` (fecha); los códigos `contrato` y `privacidad` en `negocio_lo_que_falta()`; la tabla `accesos_conversacion` (con `business_id`, RLS y política) y la constancia de borrados; `app.borrar_clienta()` y `app.borrar_conversaciones_vencidas()` ampliadas. Tests SQL.
 - **R.2 · Emails y SMS.** Caduca el contenido (asunto, texto y destinatario), no la fila: el índice único de recordatorios y el recuento de envíos dependen de ella. Un email de una clienta borrada no se reintenta.
+- **R.2b · El resumen que se pasa al equipo.** `escalations.motivo` guarda «salud: …» con un resumen de lo que contó la clienta, y hoy ni caduca ni se borra con ella (visto en el código el 23/12/2026). Caduca a los 6 meses y se limpia al borrar a la clienta; queda solo el motivo (`salud`).
 - **R.3 · Registro de accesos.** En la ruta `GET conversaciones/:id` del panel, en la misma transacción que la lectura. Pantalla en el portal.
 - **R.4 · Firma y privacidad.** El campo en el panel, los avisos de lo que falta en palabras, y el texto de privacidad con botón «Copiar» en la sección del chat del portal.
 - **R.5 · Línea fija y prompt.** `avisoPrivacidad` y su marcado del enlace en el widget; la regla de no preguntar por salud en `src/core/prompt.ts`. Después, `npm run agent:eval` (avisar del coste).
@@ -38,7 +39,7 @@ Poder atender a una **clínica real** cumpliendo lo que decidió Mariana: contra
 - **R.7 · Tarea de cada noche.** `pg_cron` llama a las funciones de la base, sin pasar por Vercel. Programarla en la nube, **solo con el visto bueno de Mariana**.
 - **R.8 · Documentación.** `AGENTS.md` afectados, `README.md`, `docs/DECISIONES.md`, manual y cuestionario de alta (contrato y enlace de privacidad).
 
-**Orden:** R.1 → R.2 → R.6 → R.3 → R.6b → R.4 → R.5 → R.7 → R.8.
+**Orden:** R.1 → R.2 → R.2b → R.6 → R.3 → R.6b → R.4 → R.5 → R.7 → R.8.
 
 ## DUDAS QUE HAY QUE RESPETAR AL CONSTRUIR
 

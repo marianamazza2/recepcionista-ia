@@ -2916,6 +2916,9 @@ durante 24 horas. Protege más, pero retrasa el soporte cuando algo falla.
 hay que lanzarlo a mano. Y al borrar a una clienta, su nombre y su email
 **siguen en los emails enviados** que guardamos (comprobado en local el
 22/12/2026); con los SMS, apagados, pasaría lo mismo con el teléfono.
+Lo mismo pasa con el **resumen que se pasa al equipo** al derivar («salud: está
+embarazada y pregunta por el láser»): tampoco caduca ni se borra (visto el
+23/12/2026). Entra en esta misma regla.
 *Ejemplo:* María pide que la borren, le decimos que sí, y «Hola, María» sigue
 en la base.
 **Decidido.** Borrado automático **cada noche**. El texto de los emails y SMS
