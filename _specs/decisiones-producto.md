@@ -48,7 +48,7 @@ Las propuestas de los recordatorios (PN-01 a PN-10, Fase 6) están al final: ✅
 
 Las de Google Calendar (PG-01 a PG-11, Fase 7) están al final: ✅ **todas decididas** el 15/12/2026.
 
-Las de protección de datos (PL-01 a PL-10, RGPD, PD-11) están al final: ✅ **todas decididas** el 23/12/2026.
+Las de protección de datos (PL-01 a PL-12, RGPD, PD-11) están al final: ✅ **todas decididas** el 23/12/2026.
 
 ---
 
@@ -2827,6 +2827,8 @@ revisa un abogado de protección de datos, y si él pide algo distinto, se cambi
 | PL-08 | Evaluación de impacto | Preparamos una base común y cada clínica la adapta y la aprueba | ✅ 23/12/2026 |
 | PL-09 | Mirar la base directamente | Con clínicas reales, solo ante una incidencia concreta, y queda en el mismo registro | ✅ 23/12/2026 |
 | PL-10 | Borrar a una clienta con citas por venir | El portal avisa; si se confirma, se cancelan con su email y luego se borran sus datos | ✅ 23/12/2026 |
+| PL-11 | Si no sale el email de cancelación al borrar | La cita se cancela, pero los datos no se borran hasta que la clínica la avise y vuelva a pulsar «Borrar» | ✅ 23/12/2026 |
+| PL-12 | La lista «Derivaciones» del panel | Enseña solo el motivo; el resumen se lee al abrir la conversación, que queda apuntada | ✅ 23/12/2026 |
 
 ### Qué se guarda y quién lo recibe hoy (comprobado el 22/12/2026)
 
@@ -2968,6 +2970,29 @@ clínica: evita cancelar algo que María quería mantener, pero retrasa el borra
 
 **Cuándo se borra a alguien:** cuando ella lo pide, o si la clínica cargó una
 ficha por error. Nunca por llevar tiempo sin venir, faltar o cancelar (PD-13).
+
+### PL-11 · Si no sale el email de cancelación al borrar · ✅ decidida el 23/12/2026
+
+**Problema.** PL-10 cancela las citas y avisa por email antes de borrar. Si ese
+email falla y se borra igual, ya nadie puede avisar a la clienta.
+*Ejemplo:* María tiene cita el jueves; el email no sale, se borra su teléfono y
+el jueves está en la puerta.
+**Decidido.** La cita queda cancelada, pero **sus datos no se borran todavía**.
+El portal lo dice, la clínica la llama y vuelve a pulsar «Borrar».
+**Alternativa descartada.** Borrarla igual y decirle a la clínica que el email no
+salió: se borra antes, pero ya no tendría su teléfono.
+
+### PL-12 · La lista «Derivaciones» del panel · ✅ decidida el 23/12/2026
+
+**Problema.** Abrir una conversación queda apuntado (PL-05), pero la lista
+«Derivaciones» del panel de Mariana enseña el resumen de cada consulta sin abrir
+nada. Puede llevar datos de salud y no deja rastro.
+*Ejemplo:* Mariana lee en la lista que María pregunta por su medicación, y en el
+portal de Aurora no aparece nada.
+**Decidido.** La lista enseña **solo el motivo** («Pregunta de salud») y de quién
+es. El resumen se lee al abrir la conversación, que sí queda apuntada.
+**Alternativa descartada.** Apuntar cada vez que se abre la lista: deja rastro, pero
+llena el registro de la clínica de entradas que no dicen nada.
 
 ### PL-09 · Mirar la base directamente · ✅ decidida el 23/12/2026
 

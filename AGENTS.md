@@ -91,6 +91,11 @@ Reglas:
   producto que no está en `decisiones-producto.md`, se anota ahí como
   **⚠️ por confirmar** con una propuesta, y se le avisa a Mariana. No se
   implementa como si estuviera decidida.
+- **Toda decisión de producto que se le pida a Mariana se escribe primero como
+  regla**, no solo en el chat (Mariana, 23/12/2026): en `decisiones-producto.md`
+  (⚠️ por confirmar, con problema, ejemplo, propuesta y alternativa) y, en el
+  mismo turno, en Research Desk (hoy Numi Cube): la nota «Decisiones de
+  producto» y el manual. Cuando decide, se marca ✅ con la fecha en los tres.
 - Si `docs/` no existe en tu copia (es local), no lo recrees a ciegas: las
   decisiones técnicas nuevas se anotan igual, pidiéndole el archivo a Mariana
   o dejándolas en el comentario de cabecera del código/migración.
@@ -231,6 +236,12 @@ Postgres sin avisar.**
   nunca en Vercel, en el navegador ni en el chat.
 - Nada de desplegar (Vercel), contratar servicios ni conectar proveedores
   reales (email, SMS) sin el visto bueno explícito de Mariana.
+- **Emails de prueba: que no parezcan una suplantación** (incidente del
+  22/12/2026: Resend pausó la cuenta de Mariana y ningún email salió hasta que
+  la reactivó el 23/12). Resend no dijo el motivo; la sospecha es el asunto
+  «Tu código para el portal de Prueba Google»: una marca ajena junto a un
+  código de acceso. Desde entonces, reglas en
+  [`src/adapters/AGENTS.md`](src/adapters/AGENTS.md#antes-de-mandar-un-email-de-verdad).
 - Datos de salud: el RGPD está abierto (PD-11). No se añaden datos sensibles a
   emails, SMS, logs ni prompts más allá de lo que ya está decidido.
 
