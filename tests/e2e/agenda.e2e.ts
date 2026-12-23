@@ -59,6 +59,16 @@ async function pinchar(p: Page, quien: string, desde: string, hora: string): Pro
   const min = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3));
   await p.getByRole('button', { name: `Nueva cita con ${quien} a las ${desde}` }).click({ position: { x: 30, y: (min(hora) - min(desde)) * 1.2 + 4 } });
 }
+const boton = (p: Page) => p.getByRole('button', { name: /^Filtrar por persona/ });
+const panel = (p: Page) => p.getByRole('dialog', { name: 'Filtrar por persona' });
+/** Deja elegidas solo a esas personas; sin ninguna, a todo el equipo. */
+async function filtrar(p: Page, ...quienes: string[]): Promise<void> {
+  await boton(p).click();
+  await panel(p).getByLabel('Todo el equipo').check();
+  for (const x of quienes) await panel(p).getByLabel(x, { exact: true }).check();
+  await panel(p).getByRole('button', { name: 'Aplicar' }).click();
+  await expect.poll(() => panel(p).count(), ESPERA).toBe(0);
+}
 /** La ventana está entera en pantalla y no tapa la cita que se apunta. */
 async function bienPuesta(p: Page): Promise<void> {
   const [v, b, w] = [(await ventana(p).boundingBox())!, (await borrador(p).boundingBox())!, p.viewportSize()!];
@@ -145,15 +155,15 @@ it('el día sale arriba a la izquierda del calendario, y en negro solo si es hoy
       expect(f.y - c.y, 'pegado arriba').toBeLessThan(40);
       expect(f.x + f.width, 'sobre las horas').toBeLessThanOrEqual(col.x + 1);
       expect(f.y + f.height, 'encima de la rejilla').toBeLessThanOrEqual(col.y);
-      // No pisa ni el filtro ni los nombres.
-      for (const x of await calendario(p).locator('h2, [aria-label="De quién"] button').all()) {
+      // No pisa los nombres.
+      for (const x of await calendario(p).locator('h2').all()) {
         const r = (await x.boundingBox())!;
         expect(r.x >= f.x + f.width || r.y >= f.y + f.height, 'no se pisan').toBe(true);
       }
     };
     await enSuSitio();
     await foto(p, `fecha-otro-${ancho}`);
-    await p.getByRole('group', { name: 'De quién' }).getByRole('button', { name: 'Lucía', exact: true }).click();
+    await filtrar(p, 'Lucía');
     await expect.poll(() => p.locator('[data-persona]').count(), ESPERA).toBe(1);
     await enSuSitio();
     await foto(p, `fecha-filtrada-${ancho}`);
@@ -166,42 +176,89 @@ it('el día sale arriba a la izquierda del calendario, y en negro solo si es hoy
   expect(errores).toEqual([]);
 }, 60_000);
 
-it('los nombres filtran, de uno en uno o varios, en el día, la semana y el móvil', async () => {
+it('el filtro: casillas del equipo, una o varias, en el día, la semana y el móvil (PC-27)', async () => {
   const staff = await sql<{ id: string; nombre: string }[]>`select id, nombre from public.staff where business_id = ${n.businessId}`;
   for (const [nombre, h] of [['Lucía', '12:00'], ['Inés', '13:00']] as const) {
     await sql`insert into public.appointments (business_id, staff_id, service_id, customer_id, start_at, end_at) values (${n.businessId}, ${staff.find((x) => x.nombre === nombre)!.id}, ${n.serviceId}, ${n.customerId}, ${localToUtc(DIA, h, 'Europe/Madrid')}, ${localToUtc(DIA, h.replace(':00', ':45'), 'Europe/Madrid')})`;
   }
   for (const ancho of [1360, 390]) {
     const p = await abrir(ancho, 844);
-    const filtro = p.getByRole('group', { name: 'De quién' });
-    const tocar = (x: string) => filtro.getByRole('button', { name: x, exact: true }).click();
     const seVen = async (...horas: string[]) => {
       await expect.poll(async () => (await p.locator('.tq-bloque:not([data-borrador])').evaluateAll((xs) => xs.map((x) => x.getAttribute('aria-label')!.slice(0, 5)))).sort(), ESPERA).toEqual(horas);
     };
-    const pulsados = () => filtro.locator('[aria-pressed=true]').allInnerTexts();
-    const comprobar = async () => {
-      await seVen('10:00', '12:00', '13:00');
-      expect(await pulsados()).toEqual(['Todas']);
-      await tocar('Lucía');
-      await seVen('12:00');
-      expect(await p.getByText('1 de 3 citas').filter({ visible: true }).count()).toBe(1);
-      await tocar('Inés');
-      await seVen('12:00', '13:00');
-      expect(await pulsados()).toEqual(['Lucía', 'Inés']);
-      expect(await p.evaluate(`[...document.querySelectorAll('[aria-label="De quién"] button')].every((b) => b.getBoundingClientRect().height >= 43.5)`)).toBe(true);
-    };
-    await comprobar();
+    const marcadas = async () => (await panel(p).locator('label:has(input:checked)').allInnerTexts()).map((x) => x.trim());
+    // Ni la fila de nombres ni el botón «Nueva cita».
+    expect(await p.getByRole('button', { name: 'Nueva cita', exact: true }).count()).toBe(0);
+    expect(await p.getByRole('button', { name: 'Todas', exact: true }).count()).toBe(0);
+    await seVen('10:00', '12:00', '13:00');
+    expect(await boton(p).innerText()).toBe('');
+    await foto(p, `filtro-sin-${ancho}`);
+    await boton(p).click();
+    await panel(p).waitFor(ESPERA);
+    expect(await marcadas()).toEqual(['Todo el equipo']);
+    expect(await panel(p).getByRole('button', { name: 'Limpiar' }).isDisabled()).toBe(true);
+    await panel(p).getByLabel('Lucía', { exact: true }).check();
+    await panel(p).getByLabel('Inés', { exact: true }).check();
+    expect(await marcadas()).toEqual(['Lucía', 'Inés']);
+    await foto(p, `filtro-panel-${ancho}`);
+    // El panel, entero en pantalla y con casillas cómodas para el dedo.
+    const [c, v] = [(await panel(p).boundingBox())!, p.viewportSize()!];
+    expect(c.x >= 0 && c.y >= 0 && c.x + c.width <= v.width && c.y + c.height <= v.height + 1).toBe(true);
+    for (const l of await panel(p).locator('label').all()) expect((await l.boundingBox())!.height).toBeGreaterThanOrEqual(43.5);
+    // Nada cambia hasta «Aplicar», y cerrar sin aplicar lo olvida.
+    await seVen('10:00', '12:00', '13:00');
+    await p.keyboard.press('Escape');
+    await expect.poll(() => panel(p).count(), ESPERA).toBe(0);
+    await seVen('10:00', '12:00', '13:00');
+    await boton(p).click();
+    expect(await marcadas()).toEqual(['Todo el equipo']);
+    await panel(p).getByRole('button', { name: 'Cerrar' }).click();
+
+    await filtrar(p, 'Lucía');
+    await seVen('12:00');
+    expect(await p.getByText('1 de 3 citas').filter({ visible: true }).count()).toBe(1);
+    expect(await boton(p).getAttribute('aria-label')).toBe('Filtrar por persona: 1 elegida');
+    await filtrar(p, 'Lucía', 'Inés');
+    await seVen('12:00', '13:00');
+    expect(await boton(p).innerText()).toBe('2');
     expect(await p.locator('[data-persona]').count()).toBe(2);
     await foto(p, `filtro-dia-${ancho}`);
+    // Marcar a todas es todo el equipo; desmarcar a la última, también.
+    await boton(p).click();
+    await panel(p).getByLabel('Única', { exact: true }).check();
+    expect((await marcadas())[0]).toBe('Todo el equipo');
+    expect((await marcadas()).length).toBe(4);
+    for (const x of ['Única', 'Lucía', 'Inés']) await panel(p).getByLabel(x, { exact: true }).uncheck();
+    expect(await marcadas()).toEqual(['Todo el equipo']);
+    // «Limpiar» vuelve a todo el equipo de una vez.
+    await panel(p).getByRole('button', { name: 'Limpiar' }).click();
+    await expect.poll(() => panel(p).count(), ESPERA).toBe(0);
+    await seVen('10:00', '12:00', '13:00');
+    expect(await boton(p).innerText()).toBe('');
+
     if (ancho === 1360) {
-      // El filtro sigue al pasar a la semana.
+      // Con teclado: el foco entra en el panel y vuelve al botón.
+      await boton(p).focus();
+      await p.keyboard.press('Enter');
+      await panel(p).waitFor(ESPERA);
+      expect(await panel(p).evaluate((e: any) => e.contains(e.ownerDocument.activeElement))).toBe(true);
+      await panel(p).getByLabel('Inés', { exact: true }).focus();
+      await p.keyboard.press('Space');
+      await p.keyboard.press('Enter');
+      await seVen('13:00');
+      expect(await boton(p).evaluate((e: any) => e === e.ownerDocument.activeElement)).toBe(true);
+      // El filtro sigue al pasar a la semana. Ahí cada cita dice de quién es si cabe, y siempre al pasar el ratón.
+      await filtrar(p);
       await p.getByRole('button', { name: 'Semana', exact: true }).click();
-      await seVen('12:00', '13:00');
+      await seVen('10:00', '12:00', '13:00');
+      const unica = p.getByRole('button', { name: /^10:00 / });
+      expect(await unica.locator('[data-de]').innerText()).toBe('Única');
+      // También en una de 45 minutos.
+      expect(await p.getByRole('button', { name: /^12:00 / }).locator('[data-de]').innerText()).toBe('Lucía');
+      expect(await p.getByRole('button', { name: /^12:00 / }).getAttribute('title')).toBe('Con Lucía');
       await foto(p, 'filtro-semana');
-      await tocar('Todas');
-      await comprobar();
       // Apuntar pinchando la semana: con alguien de lo elegido, aunque «Única» también esté libre a esa hora.
-      await tocar('Lucía');
+      await filtrar(p, 'Inés');
       await seVen('13:00');
       const abierto = p.getByRole('button', { name: /^Nueva cita el martes.* desde las 09:00/ });
       await abierto.click({ position: { x: 20, y: 7 * 72 + 4 } });
@@ -210,12 +267,14 @@ it('los nombres filtran, de uno en uno o varios, en el día, la semana y el móv
       expect(await ventana(p).locator('select').nth(1).locator('option:checked').innerText()).toBe('Inés');
       await foto(p, 'filtro-semana-apuntar');
       await p.keyboard.press('Escape');
-      await p.getByRole('button', { name: 'Nueva cita', exact: true }).click();
-      expect(await ventana(p).locator('select').nth(1).locator('option:checked').innerText()).toBe('Inés');
-      await p.keyboard.press('Escape');
-      await tocar('Lucía');
+      await filtrar(p, 'Lucía', 'Inés');
       await p.getByRole('button', { name: 'Día', exact: true }).click();
       await seVen('12:00', '13:00');
+      // Con el ratón encima, el hueco dice a qué hora quedaría.
+      const libre = p.getByRole('button', { name: 'Nueva cita con Inés a las 13:45' });
+      await libre.hover({ position: { x: 30, y: 75 * 1.2 + 4 } });
+      expect(await libre.innerText()).toBe('15:00');
+      await foto(p, 'hueco-encima');
       // Apuntar con alguien que no está elegido: su columna sale, y la cita no queda escondida.
       await pinchar(p, 'Lucía', '09:00', '09:00');
       await ventana(p).getByLabel('Hora').fill('16:00');
@@ -223,7 +282,7 @@ it('los nombres filtran, de uno en uno o varios, en el día, la semana y el móv
       await expect.poll(() => borrador(p).count(), ESPERA).toBe(1);
       await ventana(p).getByLabel('Nombre de la clienta').fill('Berta Soler');
       // Con algo escrito, filtrar pregunta antes.
-      await tocar('Inés');
+      await boton(p).click();
       await ventana(p).getByRole('button', { name: 'Seguir con ella' }).click();
       await ventana(p).getByLabel('Teléfono').fill('+34611222334');
       await ventana(p).getByLabel('Email, para su confirmación').fill('berta2@example.com');
@@ -233,10 +292,6 @@ it('los nombres filtran, de uno en uno o varios, en el día, la semana y el móv
       await seVen('10:00', '12:00', '13:00', '16:00');
       await sql`delete from public.appointments where business_id = ${n.businessId} and start_at = ${localToUtc(DIA, '16:00', 'Europe/Madrid')}`;
     } else {
-      // Quitar los dos vuelve a enseñar a todas.
-      await tocar('Lucía');
-      await tocar('Inés');
-      await seVen('10:00', '12:00', '13:00');
       expect(await p.evaluate('document.documentElement.scrollWidth - window.innerWidth')).toBeLessThanOrEqual(0);
     }
     await p.context().close();
@@ -256,7 +311,8 @@ it('cabe entera en cualquier columna, hora y tamaño de ventana', async () => {
     await p.context().close();
   }
   const p = await abrir(800, 700);
-  await p.getByRole('button', { name: 'Nueva cita', exact: true }).click();
+  await pinchar(p, 'Inés', '09:00', '09:00');
+  await ventana(p).waitFor(ESPERA);
   const v = (await ventana(p).boundingBox())!;
   expect(v.x + v.width).toBeLessThanOrEqual(800);
   expect(v.y + v.height).toBeLessThanOrEqual(700);
@@ -299,7 +355,7 @@ it('pinchar fuera o Esc la cierra; con algo escrito, pregunta, y otro hueco la l
   expect(errores).toEqual([]);
 });
 
-it('ver una cita también flota a su lado; y en el móvil, «Nueva cita» sube desde abajo', async () => {
+it('ver una cita también flota a su lado; y en el móvil, la cita nueva sube desde abajo', async () => {
   const p = await abrir();
   const antes = await calendario(p).boundingBox();
   const bloque = p.getByRole('button', { name: /10:00 Clienta del negocio/ });
@@ -313,7 +369,7 @@ it('ver una cita también flota a su lado; y en el móvil, «Nueva cita» sube d
   await p.context().close();
 
   const m = await abrir(390, 844);
-  await m.getByRole('button', { name: 'Nueva cita', exact: true }).click();
+  await m.getByRole('button', { name: 'Nueva cita con Inés a las 09:00' }).tap();
   await ventana(m).waitFor(ESPERA);
   const h = (await ventana(m).boundingBox())!;
   expect([h.x, Math.round(h.width), Math.round(h.y + h.height)]).toEqual([0, 390, 844]);
@@ -610,9 +666,12 @@ it('en la semana se apuntan, se abren y se editan citas sin salir de ella', asyn
   expect(await ventana(p).getByLabel('Con').locator('option:checked').innerText()).not.toBe('Única');
   await p.keyboard.press('Escape');
 
-  // El botón «Nueva cita» tampoco cambia de vista.
-  await p.getByRole('button', { name: 'Nueva cita', exact: true }).click();
+  // Con teclado, y en un día lejano: Intro en el hueco abre la primera hora libre.
+  await p.locator('input[type=date]').first().fill('2031-03-12');
+  const lejos = p.getByRole('button', { name: /^Nueva cita el miércoles, 12 de marzo.* desde las 09:00/ });
+  await lejos.press('Enter');
   await ventana(p).waitFor(ESPERA);
+  expect([await ventana(p).getByLabel('Día').inputValue(), await ventana(p).getByLabel('Hora').inputValue()]).toEqual(['2031-03-12', '09:00']);
   expect(await semana.isVisible()).toBe(true);
   await p.context().close();
   expect(errores).toEqual([]);

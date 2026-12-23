@@ -116,8 +116,9 @@ pantalla.
     `Confirmar` pregunta y llama a `citas/:id/mover` con `duracionMin`. Nunca se guarda
     sin ese sí: sale un email. La semana hace lo
     mismo que el día (`HuecoSemana` para apuntar) y nada saca de la vista elegida. Al
-    pincharla se editan su día y sus horas (`Detalle`), por la misma ruta. Los
-    nombres de arriba filtran por persona (`Filtro`, varias a la vez) en las tres vistas;
+    pincharla se editan su día y sus horas (`Detalle`), por la misma ruta. El
+    botón de filtro abre las casillas del equipo (`Filtro`, varias a la vez) en las tres vistas;
+    no hay «Nueva cita» en la Agenda: se apunta en un hueco (`HuecoLibre`, un botón también para el teclado);
     las cuentas salen de `seVe`, y en la semana se apunta con alguien de lo elegido. En el móvil es
     la misma rejilla (`Dia movil`) y se coge con el dedo, manteniendo pulsado.
 11. **El portal tiene un solo menú** (PC-25, `portal/Marco.tsx`): Inicio,

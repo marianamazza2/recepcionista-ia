@@ -8,13 +8,16 @@
 //   · vista de SEMANA: igual, con un día por columna; abrir, apuntar o cambiar
 //     una cita no saca de ella (la vista la elige quien mira). Los días cerrados no salen, salvo que alguien trabaje (o
 //     quede alguna cita);
-//   · los nombres de arriba filtran: uno, dos o los que se elijan (`Filtro`), en
-//     el día, en la semana y en el móvil. Nada elegido es todo el equipo;
+//   · el botón de filtro, arriba, abre las casillas del equipo (`Filtro`): una,
+//     dos o las que se marquen, en el día, en la semana y en el móvil. Nada
+//     marcado es todo el equipo. Con una sola persona no sale. En la semana,
+//     cada cita dice de quién es si cabe;
 //   · el calendario se ve siempre: mientras falten servicios, equipo u horario,
-//     un aviso encima dice qué toca y «Nueva cita» o un hueco llevan a él. La
+//     un aviso encima dice qué toca y pinchar el calendario lleva a él. La
 //     franja en blanco es solo un dibujo (`rellenoDe`), no el horario;
-//   · «Nueva cita» siempre visible; pinchar un hueco libre trae puestas la
-//     persona y la hora. A cualquier hora, pero nunca fuera de horario, en
+//   · una cita se apunta pinchando un hueco libre, que trae puestas la persona
+//     y la hora; con el ratón encima se ve cuál. Con teclado, cada hueco es un
+//     botón. No hay botón «Nueva cita» (el del Inicio sigue). A cualquier hora, pero nunca fuera de horario, en
 //     festivo ni pisando otra (PI-14): eso lo decide la base, aquí no se
 //     repite ninguna regla;
 //   · la cita y el formulario salen en una ventana sobre el calendario, al lado
@@ -42,7 +45,7 @@
 // calcula la base (app.tramos_efectivos: PD-01, PI-19, PC-06).
 // =============================================================================
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type TouchEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type TouchEvent } from 'react';
 
 import type { Agenda as AgendaDatos, CitaAgenda, DiaAgenda, Negocio } from '../api';
 import { useArrastre, type Cambio } from '../arrastre';
@@ -86,7 +89,7 @@ interface Borrador extends Hueco {
 /** Un día con lo que se dibuja en blanco mientras no hay equipo u horario: solo se ve, no es el horario del negocio. */
 type DiaVisto = DiaAgenda & { relleno: { desde: string; hasta: string }[] };
 type Falta = 'servicios' | 'profesionales' | 'horario';
-type Abierto = { ver: string } | { nueva: Hueco } | { cambio: Cambio } | null;
+type Abierto = { filtro: true } | { ver: string } | { nueva: Hueco } | { cambio: Cambio } | null;
 
 const deTramo = (t: { desde: string; hasta: string }) => [minutos(t.desde), minutos(t.hasta)] as const;
 const vivas = (d: DiaAgenda) => d.citas.filter((c) => c.estado !== 'cancelada');
@@ -305,7 +308,8 @@ export function Agenda({ negocio: n, Marco, nueva, ver, verDia, alCerrar }: { ne
   const todas = semana ? visibles.flatMap(vivas) : vivas(dia);
   const total = todas.length;
   const vistas = todas.filter((c) => seVe(c.staffId)).length;
-  const filtrar = equipo.length > 1 ? <Filtro personas={equipo} elegidas={elegidas} elegir={(ids) => sinPerder(() => setFiltro(ids))} /> : null;
+  const filtrando = abierto !== null && 'filtro' in abierto;
+  const filtrar = equipo.length > 1 && !falta.includes('profesionales') ? <BotonFiltro cuantas={elegidas.length} abierto={filtrando} movil={movil} alPulsar={() => sinPerder(() => setAbierto(filtrando ? null : { filtro: true }))} /> : null;
   const titulo = semana ? tituloSemana(visibles[0]?.fecha ?? lunes, visibles.at(-1)?.fecha ?? masDias(lunes, 6)) : mayuscula(diaLargo(dia.fecha));
   const cerrado = semana ? visibles.length === 0 : dia.tramos.length === 0 && dia.relleno.length === 0 && total === 0;
   const mover = (veces: number) => irA(masDias(fecha, veces * (semana ? 7 : 1)));
@@ -323,13 +327,13 @@ export function Agenda({ negocio: n, Marco, nueva, ver, verDia, alCerrar }: { ne
             <OtroDia fecha={dia.fecha} ir={irA} />
           </div>
           <Selector etiqueta="Vista" valor={vista} opciones={[['dia', 'Día'], ['semana', 'Semana']] as const} elegir={(v) => sinPerder(() => setVista(v))} />
-          <button type="button" className="tq-boton !min-h-12 !px-[22px] !text-base" onClick={() => nuevaCita()}>Nueva cita</button>
+          {filtrar}
         </div>
       }
       accionesMovil={
         <>
           <OtroDia fecha={dia.fecha} ir={irA} />
-          <button type="button" className="tq-redondo !bg-negro !text-blanco" aria-label="Nueva cita" onClick={() => nuevaCita()}><Icono n="mas" tam={22} /></button>
+          {filtrar}
         </>
       }
     >
@@ -345,7 +349,6 @@ export function Agenda({ negocio: n, Marco, nueva, ver, verDia, alCerrar }: { ne
           {movil ? (
             <>
               <Tira dias={visibles.some((d) => d.fecha === dia.fecha) ? visibles : [...visibles, dia].sort((a, b) => a.fecha.localeCompare(b.fecha))} dia={dia} hoy={hoy} irA={irA} />
-              {filtrar ? <div className="-mx-4 mb-4 overflow-x-auto px-4 py-1">{filtrar}</div> : null}
               {cerrado ? <p className="!my-6 text-center text-base text-suave">Este día está cerrado.</p> : <Dia movil dia={dia} personas={columnas} ahora={dia.fecha === hoy ? ahora : null} elegida={cita?.id ?? null} borrador={borrador?.fecha === dia.fecha ? borrador : null} huecosDe={huecosDe} agarrar={agarrar} abrir={verCita} nueva={nuevaCita} />}
               <div className="mt-4 flex items-center justify-between">
                 <button type="button" className="tq-boton tq-boton--texto" onClick={() => irA(masDias(dia.fecha, -7))}><Icono n="atras" tam={16} />Semana anterior</button>
@@ -354,12 +357,17 @@ export function Agenda({ negocio: n, Marco, nueva, ver, verDia, alCerrar }: { ne
               </div>
             </>
           ) : semana ? (
-            <Semana dias={visibles} hoy={hoy} filtro={filtrar} seVe={seVe} personas={datos.profesionales} agarrar={agarrar} irA={(f) => sinPerder(() => { setElegida(f); setVista('dia'); })} ahora={ahora} elegida={cita?.id ?? null} borrador={borrador} abrir={verCita} nueva={enLaSemana} />
+            <Semana dias={visibles} hoy={hoy} conNombres={equipo.length > 1} seVe={seVe} personas={datos.profesionales} agarrar={agarrar} irA={(f) => sinPerder(() => { setElegida(f); setVista('dia'); })} ahora={ahora} elegida={cita?.id ?? null} borrador={borrador} abrir={verCita} nueva={enLaSemana} />
           ) : (
-            <Dia dia={dia} filtro={filtrar} personas={columnas} ahora={dia.fecha === hoy ? ahora : null} elegida={cita?.id ?? null} borrador={borrador?.fecha === dia.fecha ? borrador : null} huecosDe={huecosDe} agarrar={agarrar} abrir={verCita} nueva={nuevaCita} />
+            <Dia dia={dia} personas={columnas} ahora={dia.fecha === hoy ? ahora : null} elegida={cita?.id ?? null} borrador={borrador?.fecha === dia.fecha ? borrador : null} huecosDe={huecosDe} agarrar={agarrar} abrir={verCita} nueva={nuevaCita} />
           )}
         </div>
-        {abierto ? (
+        {filtrando && filtrar ? (
+          <Ventana nombre="Filtrar por persona" clave="filtro" debajo ancla={() => document.querySelector('[data-filtro]')} cerrar={cerrar}>
+            <Filtro personas={equipo} elegidas={elegidas} cerrar={cerrar} elegir={(ids) => sinPerder(() => setFiltro(ids))} />
+          </Ventana>
+        ) : null}
+        {abierto && !('filtro' in abierto) ? (
           <Ventana
             nombre={'ver' in abierto ? 'La cita' : 'nueva' in abierto ? 'Nueva cita' : 'Cambiar la cita'}
             clave={'ver' in abierto ? `${abierto.ver} ${cita ? 'ya' : ''}` : JSON.stringify(abierto)}
@@ -471,20 +479,38 @@ function OtroDia({ fecha, ir }: { fecha: string; ir: (f: string) => void }) {
 // El día y la semana, en rejilla
 // -----------------------------------------------------------------------------
 
-/** De quién se ven las citas: se tocan los nombres que se quieran. En su color, lo que se ve; en blanco, lo que no. */
-function Filtro({ personas, elegidas, elegir }: { personas: Persona[]; elegidas: string[]; elegir: (ids: string[]) => void }) {
-  const tocar = (id: string) => {
-    const ids = elegidas.includes(id) ? elegidas.filter((x) => x !== id) : [...elegidas, id];
-    elegir(ids.length === personas.length ? [] : ids);
-  };
+/** El botón del filtro: en negro y con cuántas personas, si hay alguna elegida. */
+function BotonFiltro({ cuantas: c, abierto, movil, alPulsar }: { cuantas: number; abierto: boolean; movil?: boolean; alPulsar: () => void }) {
   return (
-    <div role="group" aria-label="De quién" className="flex gap-2 md:flex-wrap">
-      <button type="button" aria-pressed={elegidas.length === 0} className={`tq-filtro ${elegidas.length ? '!border-borde' : ''}`} onClick={() => elegir([])}>Todas</button>
-      {personas.map((p) => {
-        const si = elegidas.includes(p.id);
-        return <button key={p.id} type="button" aria-pressed={si} className={`tq-filtro ${si || elegidas.length === 0 ? colorDePersona(p.orden) : '!border-borde'}`} onClick={() => tocar(p.id)}>{p.nombre}</button>;
-      })}
-    </div>
+    <button type="button" data-filtro aria-haspopup="dialog" aria-expanded={abierto} aria-label={`Filtrar por persona${c ? `: ${c === 1 ? '1 elegida' : `${c} elegidas`}` : ''}`} className={`tq-filtrar ${c ? 'tq-filtrar--puesto' : ''} ${movil ? 'tq-filtrar--movil' : ''}`} onClick={alPulsar}>
+      <Icono n="filtro" tam={22} />
+      {c ? <span aria-hidden="true">{c}</span> : null}
+    </button>
+  );
+}
+
+/** De quién se ven las citas. Sin nadie marcado es todo el equipo, y marcar a todas es lo mismo. Nada cambia hasta «Aplicar». */
+function Filtro({ personas, elegidas, elegir, cerrar }: { personas: Persona[]; elegidas: string[]; elegir: (ids: string[]) => void; cerrar: () => void }) {
+  const [marcadas, setMarcadas] = useState(elegidas);
+  const todas = marcadas.length === 0 || marcadas.length === personas.length;
+  const marcar = (id: string) => setMarcadas(marcadas.includes(id) ? marcadas.filter((x) => x !== id) : [...marcadas, id]);
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        elegir(todas ? [] : marcadas);
+      }}
+    >
+      <CabezaPanel titulo="Filtrar por persona" cerrar={cerrar} />
+      <ul className="!mt-3 max-h-[min(50vh,420px)] overflow-y-auto">
+        <li><label className="tq-casilla font-semibold"><input type="checkbox" checked={todas} onChange={() => setMarcadas([])} />Todo el equipo</label></li>
+        {personas.map((p) => <li key={p.id}><label className="tq-casilla"><input type="checkbox" checked={marcadas.includes(p.id)} onChange={() => marcar(p.id)} /><Persona nombre={p.nombre} orden={p.orden} /></label></li>)}
+      </ul>
+      <div className="mt-3 flex items-center justify-between gap-4 border-t border-linea pt-4">
+        <button type="button" className="tq-boton tq-boton--texto !px-0" disabled={marcadas.length === 0 && elegidas.length === 0} onClick={() => elegir([])}>Limpiar</button>
+        <button type="submit" className="tq-boton min-w-36">Aplicar</button>
+      </div>
+    </form>
   );
 }
 
@@ -523,7 +549,7 @@ function Horas({ movil, desde, hasta }: { movil?: boolean; desde: number; hasta:
 }
 
 /** Una cita en la rejilla, en el color de su persona. */
-function Bloque({ c, fecha, agarrar, desde, lugar, elegida, semana, estrecho = semana, abrir }: { c: CitaAgenda; fecha: string; agarrar: Agarre; desde: number; lugar: { carril: number; de: number }; elegida?: boolean; semana?: boolean; /** Poco sitio: la hora y el nombre de pila. */ estrecho?: boolean | undefined; abrir: () => void }) {
+function Bloque({ c, fecha, agarrar, desde, lugar, elegida, semana, conNombre, estrecho = semana, abrir }: { /** Decir también de quién es: en la semana no hay una columna por persona. */ conNombre?: boolean; c: CitaAgenda; fecha: string; agarrar: Agarre; desde: number; lugar: { carril: number; de: number }; elegida?: boolean; semana?: boolean; /** Poco sitio: la hora y el nombre de pila. */ estrecho?: boolean | undefined; abrir: () => void }) {
   const [a, b] = deTramo({ desde: c.horaInicio, hasta: c.horaFin });
   const alto = Math.max(22, (b - a) * PX - 2);
   const cancelada = c.estado === 'cancelada';
@@ -536,6 +562,7 @@ function Bloque({ c, fecha, agarrar, desde, lugar, elegida, semana, estrecho = s
       type="button"
       aria-label={etiquetaCita(c)}
       aria-pressed={elegida ?? false}
+      title={conNombre ? `Con ${c.profesional}` : undefined}
       className={`tq-bloque ${cancelada ? 'tq-bloque--cancelada' : colorDePersona(c.orden)} ${elegida ? '!border-negro' : ''} ${estrecho ? '!px-[7px] !py-1' : ''} ${agarrar.cambio?.cita.id === c.id ? 'opacity-40' : ''}`}
       style={{ top: (a - desde) * PX + 1, height: alto, left: `${(lugar.carril / lugar.de) * ancho}%`, width: `${ancho / lugar.de}%` }}
       onPointerDown={suelta ? (e) => agarrar.coger(e, c, fecha) : undefined}
@@ -544,7 +571,7 @@ function Bloque({ c, fecha, agarrar, desde, lugar, elegida, semana, estrecho = s
       {estrecho ? (
         <>
           {/* En una cita corta solo cabe una línea: el nombre; la hora la da la rejilla. */}
-          {alto >= 42 ? <span className="font-mono text-xs font-medium leading-[1.4]">{c.horaInicio}</span> : null}
+          {alto >= 42 ? <span className="w-full truncate text-xs leading-[1.4]"><span className="font-mono font-medium">{c.horaInicio}</span>{conNombre ? <> <span data-de>{c.profesional.split(' ')[0]}</span></> : null}</span> : null}
           <span className="w-full truncate text-sm font-semibold leading-[1.3]">{nombre.split(' ')[0]}</span>
         </>
       ) : (
@@ -572,6 +599,18 @@ function EnBorrador({ b, orden, desde, hasta }: { b: Pick<Borrador, 'hora' | 'mi
 
 const mudanza = (x: Cambio) => ({ hora: x.hora, min: x.min, clienta: x.cita.clienta.nombre ?? x.cita.clienta.telefono });
 
+/** Un rato libre: se pincha a cualquier hora y, con el ratón encima, se ve cuál. En el día lleva un «+» fijo, y si es de una hora o menos empieza al principio. */
+function HuecoLibre({ t, desde, etiqueta, enElDia, nueva }: { t: { desde: number; hasta: number }; desde: number; etiqueta: string; enElDia?: boolean; nueva: (m: number) => void }) {
+  const [encima, setEncima] = useState<number | null>(null);
+  const horaDe = (e: { clientY: number; currentTarget: Element }) =>
+    enElDia && t.hasta - t.desde <= 60 ? t.desde : Math.max(t.desde, Math.min(t.hasta - 15, Math.floor((t.desde + (e.clientY - e.currentTarget.getBoundingClientRect().top) / PX) / 15) * 15));
+  return (
+    <button type="button" className="tq-hueco" aria-label={etiqueta} style={{ top: (t.desde - desde) * PX, height: (t.hasta - t.desde) * PX }} onPointerMove={(e) => e.pointerType === 'mouse' && setEncima(horaDe(e))} onPointerLeave={() => setEncima(null)} onClick={(e) => nueva(e.detail === 0 ? t.desde : horaDe(e))}>
+      {encima !== null ? <span aria-hidden="true" style={{ top: (encima - t.desde) * PX, height: Math.min(36, (t.hasta - encima) * PX) }}><Icono n="mas" tam={14} />{hhmm(encima)}</span> : enElDia ? <Icono n="mas" tam={20} /> : null}
+    </button>
+  );
+}
+
 type HuecosDe = (p: Persona) => { desde: number; hasta: number }[];
 
 /** Qué día es, arriba a la izquierda del calendario, como en Google Calendar: hoy, en un círculo negro. Ya lo dice el título: aquí solo se ve. */
@@ -584,25 +623,17 @@ function FechaDelDia({ fecha, hoy, movil }: { fecha: string; hoy: boolean; movil
   );
 }
 
-function Dia({ movil, dia, filtro, personas: conocidas, ahora, elegida, borrador, huecosDe, agarrar, abrir, nueva }: { movil?: boolean; dia: DiaVisto; filtro?: ReactNode; personas: Persona[]; ahora: number | null; elegida: string | null; borrador: Borrador | null; huecosDe: HuecosDe; agarrar: Agarre; abrir: (c: CitaAgenda) => void; nueva: (h: Hueco) => void }) {
+function Dia({ movil, dia, personas: conocidas, ahora, elegida, borrador, huecosDe, agarrar, abrir, nueva }: { movil?: boolean; dia: DiaVisto; personas: Persona[]; ahora: number | null; elegida: string | null; borrador: Borrador | null; huecosDe: HuecosDe; agarrar: Agarre; abrir: (c: CitaAgenda) => void; nueva: (h: Hueco) => void }) {
   const { desde, hasta } = franja([dia]);
   // Sin equipo todavía, una columna sin nombre: el calendario se ve igual.
   const personas: Persona[] = conocidas.length > 0 ? conocidas : [{ id: '', nombre: 'Tu equipo', orden: 0 }];
   const [margen, ancho] = movil ? [44, 96] : [56, 158];
   const columnas: CSSProperties = { gridTemplateColumns: `${margen}px repeat(${personas.length}, minmax(0, 1fr))`, minWidth: margen + personas.length * ancho };
   const hueco = movil ? 'gap-1' : 'gap-2';
-  const suFecha = <FechaDelDia fecha={dia.fecha} hoy={ahora !== null} movil={movil ?? false} />;
-  /** Con el ratón, la hora de donde se pinchó, de cuarto en cuarto; con el teclado, la primera libre. */
-  const horaDe = (e: MouseEvent<HTMLButtonElement>, h: { desde: number; hasta: number }) => {
-    if (e.detail === 0 || h.hasta - h.desde <= 60) return hhmm(h.desde);
-    const m = h.desde + (e.clientY - e.currentTarget.getBoundingClientRect().top) / PX;
-    return hhmm(Math.max(h.desde, Math.min(h.hasta - 15, Math.floor(m / 15) * 15)));
-  };
   return (
     <section aria-label="El día" className={`overflow-x-auto rounded-2xl bg-blanco ${movil ? 'px-2 pb-5 pt-3.5' : 'pb-7 pl-2 pr-5 pt-5'}`}>
-      {filtro ? <div className="relative min-h-16 pb-5 pl-16"><div className="absolute left-0 top-0">{suFecha}</div>{filtro}</div> : null}
       <div className={`mb-[18px] grid items-center ${hueco}`} style={columnas}>
-        {filtro ? <span /> : suFecha}
+        <FechaDelDia fecha={dia.fecha} hoy={ahora !== null} movil={movil ?? false} />
         {personas.map((p) => {
           const tramos = dia.tramos.filter((t) => t.staffId === p.id);
           return (
@@ -620,11 +651,7 @@ function Dia({ movil, dia, filtro, personas: conocidas, ahora, elegida, borrador
           const lugar = carriles(citas);
           return (
             <Columna key={p.id} fecha={dia.fecha} persona={p.id} desde={desde} hasta={hasta} tramos={dia.tramos.filter((t) => t.staffId === p.id)} relleno={dia.relleno} avisar={() => nueva({ fecha: dia.fecha, hora: hhmm(desde), staffId: null })} ocupado={dia.ocupado}>
-              {huecosDe(p).map((h) => (
-                <button key={h.desde} type="button" className="tq-hueco" aria-label={`Nueva cita con ${p.nombre} a las ${hhmm(h.desde)}`} style={{ top: (h.desde - desde) * PX + 3, height: (h.hasta - h.desde) * PX - 6 }} onClick={(e) => nueva({ fecha: dia.fecha, hora: horaDe(e, h), staffId: p.id })}>
-                  <Icono n="mas" tam={20} />
-                </button>
-              ))}
+              {huecosDe(p).map((h) => <HuecoLibre key={h.desde} t={h} desde={desde} enElDia etiqueta={`Nueva cita con ${p.nombre} a las ${hhmm(h.desde)}`} nueva={(m) => nueva({ fecha: dia.fecha, hora: hhmm(m), staffId: p.id })} />)}
               {citas.map((c) => <Bloque key={c.id} c={c} fecha={dia.fecha} agarrar={agarrar} desde={desde} lugar={lugar.get(c.id) ?? { carril: 0, de: 1 }} estrecho={movil === true && personas.length > 1} elegida={c.id === elegida} abrir={() => abrir(c)} />)}
               {agarrar.cambio?.fecha === dia.fecha && agarrar.cambio.cita.staffId === p.id ? <EnBorrador b={mudanza(agarrar.cambio)} orden={p.orden} desde={desde} hasta={hasta} /> : null}
               {borrador?.staffId === p.id && borrador.hora && minutos(borrador.hora) >= desde && minutos(borrador.hora) < hasta ? <EnBorrador b={borrador} orden={p.orden} desde={desde} hasta={hasta} /> : null}
@@ -655,24 +682,12 @@ function abiertoDe(d: DiaAgenda, hoy: string, ahora: number): { desde: number; h
   return out.map((t) => ({ desde: Math.max(t.desde, minimo), hasta: t.hasta })).filter((t) => t.hasta - t.desde >= 15);
 }
 
-/** En la semana se pincha a cualquier hora abierta; con el ratón encima se ve cuál. */
-function HuecoSemana({ t, desde, etiqueta, nueva }: { t: { desde: number; hasta: number }; desde: number; etiqueta: string; nueva: (m: number) => void }) {
-  const [encima, setEncima] = useState<number | null>(null);
-  const horaDe = (e: { clientY: number; currentTarget: Element }) => Math.max(t.desde, Math.min(t.hasta - 15, Math.floor((t.desde + (e.clientY - e.currentTarget.getBoundingClientRect().top) / PX) / 15) * 15));
-  return (
-    <button type="button" className="tq-hueco-semana" aria-label={etiqueta} style={{ top: (t.desde - desde) * PX, height: (t.hasta - t.desde) * PX }} onPointerMove={(e) => e.pointerType === 'mouse' && setEncima(horaDe(e))} onPointerLeave={() => setEncima(null)} onClick={(e) => nueva(e.detail === 0 ? t.desde : horaDe(e))}>
-      {encima !== null ? <span aria-hidden="true" style={{ top: (encima - t.desde) * PX }}><Icono n="mas" tam={14} />{hhmm(encima)}</span> : null}
-    </button>
-  );
-}
-
-function Semana({ dias, hoy, ahora, filtro, seVe, personas, agarrar, elegida, borrador, irA, abrir, nueva }: { dias: DiaVisto[]; hoy: string; filtro: ReactNode; seVe: (staffId: string) => boolean; personas: Persona[]; agarrar: Agarre; ahora: number; elegida: string | null; borrador: Borrador | null; irA: (f: string) => void; abrir: (c: CitaAgenda) => void; nueva: (d: DiaAgenda, m: number) => void }) {
+function Semana({ dias, hoy, ahora, conNombres, seVe, personas, agarrar, elegida, borrador, irA, abrir, nueva }: { dias: DiaVisto[]; hoy: string; conNombres: boolean; seVe: (staffId: string) => boolean; personas: Persona[]; agarrar: Agarre; ahora: number; elegida: string | null; borrador: Borrador | null; irA: (f: string) => void; abrir: (c: CitaAgenda) => void; nueva: (d: DiaAgenda, m: number) => void }) {
   if (dias.length === 0) return <section aria-label="La semana" className="tq-tarjeta text-center text-suave">Esta semana está cerrado.</section>;
   const { desde, hasta } = franja(dias);
   const columnas: CSSProperties = { gridTemplateColumns: `56px repeat(${dias.length}, minmax(0, 1fr))`, minWidth: 56 + dias.length * 116 };
   return (
     <section aria-label="La semana" className="overflow-x-auto rounded-2xl bg-blanco pb-7 pl-2 pr-5 pt-5">
-      {filtro ? <div className="pb-4 pl-14">{filtro}</div> : null}
       <div className="mb-3.5 grid gap-1.5" style={columnas}>
         <span />
         {dias.map((d) => (
@@ -688,8 +703,8 @@ function Semana({ dias, hoy, ahora, filtro, seVe, personas, agarrar, elegida, bo
           return (
             // En la semana se junta a quien se ve: en blanco, cuando trabaja alguien.
             <Columna key={d.fecha} fecha={d.fecha} desde={desde} hasta={hasta} tramos={tramos} relleno={d.relleno} avisar={() => nueva(d, desde)} ocupado={d.ocupado}>
-              {abiertoDe({ ...d, tramos }, hoy, ahora).map((t) => <HuecoSemana key={t.desde} t={t} desde={desde} etiqueta={`Nueva cita el ${diaLargo(d.fecha)} desde las ${hhmm(t.desde)}`} nueva={(m) => nueva(d, m)} />)}
-              {citas.map((c) => <Bloque key={c.id} c={c} fecha={d.fecha} agarrar={agarrar} semana elegida={c.id === elegida} desde={desde} lugar={lugar.get(c.id) ?? { carril: 0, de: 1 }} abrir={() => abrir(c)} />)}
+              {abiertoDe({ ...d, tramos }, hoy, ahora).map((t) => <HuecoLibre key={t.desde} t={t} desde={desde} etiqueta={`Nueva cita el ${diaLargo(d.fecha)} desde las ${hhmm(t.desde)}`} nueva={(m) => nueva(d, m)} />)}
+              {citas.map((c) => <Bloque key={c.id} c={c} fecha={d.fecha} agarrar={agarrar} semana conNombre={conNombres} elegida={c.id === elegida} desde={desde} lugar={lugar.get(c.id) ?? { carril: 0, de: 1 }} abrir={() => abrir(c)} />)}
               {borrador?.fecha === d.fecha && borrador.hora && minutos(borrador.hora) >= desde && minutos(borrador.hora) < hasta ? <EnBorrador b={borrador} orden={personas.find((p) => p.id === borrador.staffId)?.orden ?? 0} desde={desde} hasta={hasta} /> : null}
               {agarrar.cambio?.fecha === d.fecha ? <EnBorrador b={mudanza(agarrar.cambio)} orden={agarrar.cambio.cita.orden} desde={desde} hasta={hasta} /> : null}
             </Columna>

@@ -436,7 +436,10 @@ describe('1, 4, 16 y Agenda en el móvil', () => {
     await hueco.waitFor(ESPERA);
     // Una columna por persona; al elegir a una, solo la suya.
     expect(await m.locator('[data-persona]').count()).toBe(2);
-    await m.getByRole('group', { name: 'De quién' }).getByRole('button').nth(1).click();
+    await m.getByRole('button', { name: /^Filtrar por persona/ }).click();
+    const casillas = m.getByRole('dialog', { name: 'Filtrar por persona' });
+    await casillas.getByRole('checkbox').nth(1).check();
+    await casillas.getByRole('button', { name: 'Aplicar' }).click();
     await expect.poll(() => m.locator('[data-persona]').count(), ESPERA).toBe(1);
     await hueco.click();
     await m.getByRole('button', { name: 'Cerrar', exact: true }).waitFor(ESPERA);

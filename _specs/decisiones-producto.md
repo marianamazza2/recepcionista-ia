@@ -1505,7 +1505,7 @@ escribe el spec de la fase, ella lo aprueba y entonces se construye.
 | PC-24 | El Inicio del portal | Con el alta terminada, el Inicio cuenta **qué ha hecho Tiqsi**: lo reservado desde el último cierre, las citas de hoy, quién espera una llamada y la semana en tres cifras. Durante el alta, los pasos que faltan | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
 | PC-25 | Un solo menú | Desaparece «Agente \| Portal». Menú fijo: **Inicio, Agenda, Asistente y Configuración**. Durante el alta se entra por el Asistente; después, por el Inicio | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
 | PC-26 | Configuración en cuatro grupos | Las 13 secciones seguidas pasan a **Tu negocio, Equipo y horarios, Lo que sabe Tiqsi, y Web y conexiones**, cada grupo en su pantalla. No se quita ningún ajuste | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
-| PC-27 | Cómo se ve la Agenda | Un color por persona; el detalle de la cita y «Nueva cita» se abren en una **ventana sobre el calendario**, como en Google Calendar. La cita se **mueve arrastrándola** y se alarga o se acorta desde su borde de abajo; al pincharla se editan su día y sus horas. Los **nombres de arriba filtran**: una persona o varias. En el móvil, igual | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
+| PC-27 | Cómo se ve la Agenda | Un color por persona; el detalle de la cita y «Nueva cita» se abren en una **ventana sobre el calendario**, como en Google Calendar. La cita se **mueve arrastrándola** y se alarga o se acorta desde su borde de abajo; al pincharla se editan su día y sus horas. Un **botón de filtro** elige de quién se ven las citas: una persona o varias. Se apunta pinchando un hueco. En el móvil, igual | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
 | PC-28 | El aspecto de Tiqsi | **«El negro es Tiqsi; el color es tu agenda.»** Blanco y negro de MAZZMKT; color solo para las personas del equipo y para avisar de algo. **Igual para todos los clientes:** solo personalizan el chat de su web | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
 | PC-29 | La mascota de Tiqsi | Un **timbre de recepción con pantalla de robot**, en blanco y negro. Es el logo del menú y sustituye al molinillo en el portal. Como personaje, como mucho una por pantalla. No sale en la web de las clínicas | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
 | PC-30 | El Inicio del alta, más claro | El recuadro negro dice qué hay que hacer («Configura tu negocio en 5 pasos») y ofrece **dos caminos: con el asistente o a mano**. Debajo, una sola tarjeta: cada paso, qué hay que completar y su botón | Mariana, sobre el diseño A | ✅ 23/12/2026 |
@@ -2162,16 +2162,16 @@ Aurora no encuentra dónde darle hora.
 de PC-16, no lo que se puede hacer:
 - **Un color por persona**, el mismo en el Inicio, la Agenda y Configuración.
 - **Ventana sobre el calendario** (en el móvil, desde abajo): ver la cita, llamar o cancelarla. Ver abajo.
-- **«Nueva cita» siempre visible**; pinchar un hueco libre sigue valiendo y trae puestas
-  la persona y la hora.
+- **Para apuntar se pincha un hueco libre,** que trae puestas la persona y la hora (desde el 23/12/2026 no hay botón
+  «Nueva cita» en la Agenda, ver abajo).
 - Una línea marca la hora que es. Lo que está fuera de horario, en gris.
 - La cita cancelada sigue tachada en su sitio y el hueco queda libre. Lo ocupado en
   Google sigue rayado (PG-05); no está en el dibujo porque el ejemplo no lo tiene conectado.
 
 **La ventana, como en Google Calendar** (Mariana, 23/12/2026; construida en local ese día). Sustituye al
 panel de la derecha, que achicaba el calendario:
-- **«Nueva cita» flota al lado del hueco pinchado** y el calendario no se mueve. Con el botón de arriba, se
-  abre junto al primer hueco libre del día.
+- **«Nueva cita» flota al lado del hueco pinchado** y el calendario no se mueve. Desde el botón del
+  Inicio, se abre junto al primer hueco libre del día.
 - **La cita se ve en su sitio mientras se escribe,** con su hora, lo que dura y el nombre. *Ejemplo:* Aurora
   pincha las 12:30 de Lucía, escribe «Berta Soler», y ya la ve ahí.
 - **Al guardar,** la ventana se cierra, la cita queda en el calendario y un aviso dice «Cita guardada. Ya
@@ -2206,10 +2206,18 @@ hasta «Guardar y avisar», que avisa de que a la clienta le llega un email. Si 
 profesional y el servicio no se cambian ahí (PR-05). *Ejemplo:* Berta pide pasar de las 10 a las 12 y Aurora, desde el
 móvil, pincha su cita y pone las 12:00.
 
-✅ **Los nombres de arriba filtran** (Mariana, 23/12/2026: «si se hace click en uno de ellos, o dos o los que sean»;
-construido en local ese día), en el día, en la semana y en el móvil. Se tocan los nombres que se quieran ver; tocar uno
-otra vez lo quita, y «Todas» vuelve a enseñar a todo el equipo. En su color, lo que se ve; en blanco, lo que no.
-*Ejemplo:* Aurora toca «Marta» y «Lucía» en la semana y desaparecen las citas de Inés; arriba lee «14 de 22 citas».
+✅ **Un botón de filtro, y sin «Nueva cita»** (Mariana, 23/12/2026: «las personas se verían así, con un check delante para
+filtrar» y «nueva cita se elimina, ya se entiende que se agrega haciendo click en el calendario»; construido en local ese
+día). Sustituye a la fila de nombres con «Todas», de unas horas antes. En el día, en la semana y en el móvil.
+- **El botón** está arriba a la derecha, donde estaba «Nueva cita». Abre las casillas del equipo: «Todo el equipo» y una por
+  persona, con su color. Se marcan una, dos o las que se quieran.
+- **Nada cambia hasta «Aplicar».** «Limpiar» vuelve a todo el equipo. Cerrar sin aplicar lo deja como estaba.
+- **Con alguien elegido,** el botón se pone negro con el número de personas. *Ejemplo:* Aurora marca a Marta y a Lucía, pulsa
+  «Aplicar» y desaparecen las citas de Inés; el botón dice «2» y arriba lee «14 de 22 citas».
+- **Una cita se apunta pinchando un hueco libre,** en cualquier vista y también con el teclado. Con el ratón encima, el hueco
+  se resalta con la hora que quedaría. El botón «Nueva cita» del Inicio sigue.
+- *Detalles de construcción (Mariana los puede cambiar):* con una sola persona, o sin equipo, el botón de filtro no sale. En la
+  semana, cada cita dice de quién es junto a la hora; en las muy cortas no cabe y sale al pasar el ratón o al abrirla.
 - Lo elegido sigue al cambiar de día o de vista. Al volver a entrar en la Agenda, sale todo el equipo.
 - En la semana, el gris de fuera de horario es el de quien se ve.
 - Al apuntar pinchando la semana, la cita sale con alguien de lo elegido que esté libre a esa hora.
@@ -2236,7 +2244,7 @@ solo una tarjeta y ponía «Cerrado».
 - **Un solo aviso encima** (✅ aprobado por Mariana el 23/12/2026: «me gusta lo del calendario»), con todo lo que falta para apuntar citas (servicios, equipo y horarios) y un botón que abre el
   Asistente en lo siguiente que toca, en el orden del alta. *Ejemplo:* «Para apuntar citas faltan tus servicios, tu equipo y
   tus horarios. Empieza por tus servicios.» Si falta una cosa: «Todavía no has cargado los horarios.».
-- **Pinchar un hueco o «Nueva cita»** mientras falte algo no abre el formulario: resalta el aviso.
+- **Pinchar el calendario, o «Nueva cita» en el Inicio,** mientras falte algo no abre el formulario: resalta el aviso.
 - **Sin horario** se dibuja una franja neutra de 9 a 20. Es solo un dibujo: no se guarda ni es el horario del negocio. Si ya
   está el horario y falta el equipo, se dibuja el del local.
 - **«Cerrado»** solo sale cuando el horario ya está y ese día no se abre, o es festivo.

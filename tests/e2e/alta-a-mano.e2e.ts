@@ -278,9 +278,10 @@ it('la Agenda enseña el calendario desde el primer día, con un solo aviso de l
     expect((await aviso(p).boundingBox())!.y, 'encima del calendario').toBeLessThan((await horas(p).first().boundingBox())!.y);
     expect(await p.evaluate('document.documentElement.scrollWidth - window.innerWidth'), n).toBeLessThanOrEqual(0);
     await foto(p, `agenda-${n}`);
-    for (const donde of [horas(p).first(), p.getByRole('button', { name: 'Nueva cita', exact: true })]) {
-      await p.evaluate('document.activeElement.blur()');
-      await donde.click();
+    // Sin equipo no hay a quién filtrar.
+    expect(await p.getByRole('button', { name: /^Filtrar por persona/ }).count(), n).toBe(0);
+    {
+      await horas(p).first().click();
       await expect.poll(() => aviso(p).evaluate((e: any) => e === e.ownerDocument.activeElement), ESPERA).toBe(true);
       expect(await p.getByRole('dialog').count(), n).toBe(0);
     }

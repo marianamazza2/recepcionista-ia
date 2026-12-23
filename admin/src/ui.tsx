@@ -205,6 +205,7 @@ const ICONOS = {
   adelante: <path d="M7.5 4.5 13 10l-5.5 5.5" />,
   atras: <path d="M12.5 4.5 7 10l5.5 5.5" />,
   cuenta: <path d="M6 8l4-4 4 4M6 12l4 4 4-4" />,
+  filtro: <path d="M3 5.5h7M14 5.5h3M12 3.5v4M3 10h2.5M9.5 10H17M7.5 8v4M3 14.5h7M14 14.5h3M12 12.5v4" />,
   hecho: <path d="M4.5 10.5 8.3 14.3 15.5 6.5" />,
   aviso: <><circle cx="10" cy="10" r="7" /><path d="M10 6.2v4.6M10 13.6v.1" /></>,
   opciones: <path d="M4.5 10h.01M10 10h.01M15.5 10h.01" />,
@@ -256,7 +257,7 @@ const AIRE = 12;
  * `ancla` busca lo señalado y `clave` dice cuándo ha cambiado: solo entonces se
  * recoloca, para que no salte mientras se escribe. Sin ancla, va centrada.
  */
-export function Ventana({ nombre, clave, ancla, cerrar, children }: { nombre: string; clave: string; ancla: () => Element | null; cerrar: () => void; children: ReactNode }) {
+export function Ventana({ nombre, clave, ancla, debajo, cerrar, children }: { nombre: string; clave: string; ancla: () => Element | null; /** Cuelga de un botón: debajo y alineada a su derecha. */ debajo?: boolean; cerrar: () => void; children: ReactNode }) {
   const movil = useMovil();
   const hoja = useRef<HTMLDialogElement>(null);
   const ultimo = useRef({ cerrar, ancla });
@@ -303,6 +304,11 @@ export function Ventana({ nombre, clave, ancla, cerrar, children }: { nombre: st
       const { offsetWidth: w, offsetHeight: h } = d;
       const [W, H] = [window.innerWidth, window.innerHeight];
       const dentro = (x: number, max: number) => Math.max(AIRE, Math.min(x, max - AIRE));
+      if (a && debajo) {
+        d.style.left = `${dentro(a.right - w, W - w)}px`;
+        d.style.top = `${dentro(a.bottom + 8, H - h)}px`;
+        return;
+      }
       const x = !a ? (W - w) / 2 : a.right + AIRE + w + AIRE <= W ? a.right + AIRE : a.left - AIRE - w >= AIRE ? a.left - AIRE - w : (W - w) / 2;
       d.style.left = `${dentro(x, W - w)}px`;
       d.style.top = `${dentro(a ? a.top : (H - h) / 2, H - h)}px`;
@@ -320,12 +326,12 @@ export function Ventana({ nombre, clave, ancla, cerrar, children }: { nombre: st
       o.disconnect();
       window.removeEventListener('resize', alCambiar);
     };
-  }, [movil, clave]);
+  }, [movil, clave, debajo]);
   return (
     <dialog
       ref={hoja}
       aria-label={nombre}
-      className={movil ? 'tq-hoja' : 'tq-ventana'}
+      className={movil ? 'tq-hoja' : `tq-ventana ${debajo ? '!w-80' : ''}`}
       onCancel={(e) => {
         e.preventDefault();
         cerrar();
