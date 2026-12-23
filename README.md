@@ -21,8 +21,7 @@ probada con un Google inventado, con una cuenta de pruebas de Google de verdad,
 contra la base de la nube y en la web publicada (plan de pruebas: 57 de 58 OK).
 Falta repetir los emails en la web publicada: Resend pausó la cuenta el
 22/12/2026 y la reactivó el 23/12/2026. En curso: el RGPD
-(PL-01 a PL-08 decididas el 23/12/2026; PL-09 y PL-10 por confirmar; spec
-escrito, sin construir). Ver [Google Calendar (Fase
+(PL-01 a PL-10 decididas el 23/12/2026; spec escrito, sin construir). Ver [Google Calendar (Fase
 7)](#google-calendar-fase-7). **Fase 6 (recordatorios) cerrada el 10/12/2026.** Antes, **Fase 9**
 (portal del cliente y alta por chat) cerrada el 20/11/2026, en local y en la nube, con el portal publicado en
 https://recepcionista-ia-api.vercel.app/portal/ (solo con el enlace de
@@ -797,7 +796,7 @@ tests siguen en Aurora.
 | Documentos del negocio y búsqueda (base de conocimiento, PB-01 a PB-09) y tope del chat del portal (PC-22) | 5: publicada y cerrada (PR #12, 9/12/2026) |
 | Recordatorios (y el proveedor de email real, PC-15) | 6: publicada y cerrada (PR #14 y #15, 10/12/2026). Resend conectado desde `avisos.mazzmkt.com`; la tarea corre en la nube cada 15 minutos |
 | Las citas en el Google Calendar del negocio (PG-01 a PG-11; la agenda sigue en Tiqsi, no es un `GoogleCalendarAdapter`) | 7: publicada (PR #17, 22/12/2026); falta repetir los emails (Resend, reactivado el 23/12/2026). Ver [Google Calendar (Fase 7)](#google-calendar-fase-7) |
-| RGPD de los datos de salud: contrato de encargado, aviso de privacidad, registro de accesos (PD-11) | en curso: PL-01 a PL-08 decididas (23/12/2026); spec en `_specs/fase-rgpd-proteccion-de-datos.md`, sin construir |
+| RGPD de los datos de salud: contrato de encargado, aviso de privacidad, registro de accesos (PD-11) | en curso: PL-01 a PL-10 decididas (23/12/2026); spec en `_specs/fase-rgpd-proteccion-de-datos.md`, sin construir |
 | WhatsApp (empresa dada de alta y verificación en Meta) | 8, después del RGPD |
 | Supabase Pro (el gratuito se pausa tras unos días sin uso) | antes del primer cliente real |
 

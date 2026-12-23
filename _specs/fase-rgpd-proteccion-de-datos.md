@@ -2,7 +2,7 @@
 ### Spec de ejecución · Recepcionista IA (Tiqsi)
 **Depende de:** `decisiones-producto.md` (**PL-01 a PL-10**, y las que toca: PD-13, PI-03, PI-06, PW-02), `src/db/AGENTS.md`, `src/api/AGENTS.md`, `supabase/AGENTS.md`, `admin/AGENTS.md`, `widget/AGENTS.md`.
 
-> **Estado (23/12/2026):** PL-01 a PL-08 decididas. **PL-09 y PL-10, por confirmar: no se construyen hasta que Mariana las decida.** Va antes de la Fase 8. Rama `rgpd`, un solo PR.
+> **Estado (23/12/2026):** PL-01 a PL-10 decididas. Va antes de la Fase 8. Rama `rgpd`, un solo PR.
 
 ---
 
@@ -21,7 +21,8 @@ Poder atender a una **clínica real** cumpliendo lo que decidió Mariana: contra
 7. **Borrar a una clienta** limpia también sus emails y SMS. No queda su nombre, email ni teléfono en ninguna tabla de clientas, citas, chats o envíos. Las citas se quedan sin nombre.
 8. **En el portal**, por cada clienta: «Descargar sus datos» y «Borrar a esta clienta», con confirmación. Queda constancia del borrado sin datos de ella.
 9. **Aislamiento:** un negocio no ve, descarga ni borra nada de otro. El negocio sale de la sesión (PC-02).
-10. El plan de pruebas está ejecutado, en local y en la nube, y los tests anteriores siguen en verde.
+10. **Leer un chat directamente en la base** de la nube (skill `consultar-base`) con un negocio real se apunta en el mismo registro y tapa nombre, teléfono y email (PL-09).
+11. El plan de pruebas está ejecutado, en local y en la nube, y los tests anteriores siguen en verde.
 
 ---
 
@@ -33,14 +34,15 @@ Poder atender a una **clínica real** cumpliendo lo que decidió Mariana: contra
 - **R.4 · Firma y privacidad.** El campo en el panel, los avisos de lo que falta en palabras, y el texto de privacidad con botón «Copiar» en la sección del chat del portal.
 - **R.5 · Línea fija y prompt.** `avisoPrivacidad` y su marcado del enlace en el widget; la regla de no preguntar por salud en `src/core/prompt.ts`. Después, `npm run agent:eval` (avisar del coste).
 - **R.6 · Datos de una clienta.** Una sola función para descargar y otra para borrar, usadas por el portal, el panel y `npm run borrado` (PC-05).
+- **R.6b · Leer la base (PL-09).** Un comando que apunta el acceso y enseña la conversación con los datos tapados; la skill `consultar-base` pasa a usarlo contra la nube.
 - **R.7 · Tarea de cada noche.** `pg_cron` llama a las funciones de la base, sin pasar por Vercel. Programarla en la nube, **solo con el visto bueno de Mariana**.
 - **R.8 · Documentación.** `AGENTS.md` afectados, `README.md`, `docs/DECISIONES.md`, manual y cuestionario de alta (contrato y enlace de privacidad).
 
-**Orden:** R.1 → R.2 → R.6 → R.3 → R.4 → R.5 → R.7 → R.8.
+**Orden:** R.1 → R.2 → R.6 → R.3 → R.6b → R.4 → R.5 → R.7 → R.8.
 
 ## DUDAS QUE HAY QUE RESPETAR AL CONSTRUIR
 
-- **Una clienta con citas futuras:** al borrarla, el portal avisa de cuántas tiene. Qué pasa con ellas es PL-10, por confirmar: decidida antes de R.6.
+- **Una clienta con citas futuras:** al borrarla, el portal avisa de cuántas tiene. Si la clínica confirma, se cancelan con su email y después se borran los datos (PL-10).
 - **Emails por mandar** en el momento del borrado: no salen.
 - **Las copias de seguridad** conservan lo borrado hasta que se renuevan. Se dice en el contrato; no se promete un borrado instantáneo.
 

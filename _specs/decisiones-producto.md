@@ -48,7 +48,7 @@ Las propuestas de los recordatorios (PN-01 a PN-10, Fase 6) están al final: ✅
 
 Las de Google Calendar (PG-01 a PG-11, Fase 7) están al final: ✅ **todas decididas** el 15/12/2026.
 
-Las de protección de datos (PL-01 a PL-08, RGPD, PD-11) están al final: ✅ **decididas** el 23/12/2026; PL-09 y PL-10, que salieron después, ⚠️ **por confirmar**.
+Las de protección de datos (PL-01 a PL-10, RGPD, PD-11) están al final: ✅ **todas decididas** el 23/12/2026.
 
 ---
 
@@ -2825,8 +2825,8 @@ revisa un abogado de protección de datos, y si él pide algo distinto, se cambi
 | PL-06 | Borrar de verdad | Borrado diario automático, y que incluya los emails enviados | ✅ 23/12/2026 |
 | PL-07 | Política de privacidad de la clínica | Le damos el texto para añadir a la suya; sin enlace, no se activa | ✅ 23/12/2026 |
 | PL-08 | Evaluación de impacto | Preparamos una base común y cada clínica la adapta y la aprueba | ✅ 23/12/2026 |
-| PL-09 | Mirar la base directamente | Con clínicas reales, solo ante una incidencia concreta, y queda en el mismo registro | ⚠️ por confirmar |
-| PL-10 | Borrar a una clienta con citas por venir | Se cancelan primero, con su email, y luego se borran sus datos | ⚠️ por confirmar |
+| PL-09 | Mirar la base directamente | Con clínicas reales, solo ante una incidencia concreta, y queda en el mismo registro | ✅ 23/12/2026 |
+| PL-10 | Borrar a una clienta con citas por venir | El portal avisa; si se confirma, se cancelan con su email y luego se borran sus datos | ✅ 23/12/2026 |
 
 ### Qué se guarda y quién lo recibe hoy (comprobado el 22/12/2026)
 
@@ -2951,18 +2951,22 @@ abogado una vez. Cada clínica la adapta y la aprueba.
 **Alternativa descartada.** Hacerla solo cuando una clínica la pida: se ahorra trabajo
 ahora, pero puede retrasar la primera venta.
 
-### PL-10 · Borrar a una clienta que tiene citas por venir · ⚠️ por confirmar (salió al escribir el spec)
+### PL-10 · Borrar a una clienta que tiene citas por venir · ✅ decidida el 23/12/2026
 
 **Problema.** Al borrarla se van su nombre, su email y su teléfono. Si tiene una
 cita el jueves, la profesional vería «clienta borrada» y nadie podría avisarla.
 *Ejemplo:* María pide el borrado el lunes y tiene una limpieza el jueves a las 11.
-**Propuesta.** El portal enseña sus citas por venir y, al confirmar, **las
-cancela primero**: María recibe el email de cancelación, el hueco queda libre y
+**Decidido.** El portal **avisa antes** con sus citas por venir («María tiene
+una cita el jueves a las 11. Si la borras, se cancelará»), para que la clínica
+pueda parar y preguntarle. Si confirma, **las cancela primero**: María recibe el email de cancelación, el hueco queda libre y
 después se borran sus datos.
-**Alternativa.** No dejar borrarla hasta que pase la cita o la cancele la
+**Alternativa descartada.** No dejar borrarla hasta que pase la cita o la cancele la
 clínica: evita cancelar algo que María quería mantener, pero retrasa el borrado.
 
-### PL-09 · Mirar la base directamente · ⚠️ por confirmar (salió al escribir el spec)
+**Cuándo se borra a alguien:** cuando ella lo pide, o si la clínica cargó una
+ficha por error. Nunca por llevar tiempo sin venir, faltar o cancelar (PD-13).
+
+### PL-09 · Mirar la base directamente · ✅ decidida el 23/12/2026
 
 **Problema.** El registro de PL-05 apunta lo que se abre desde el panel. Pero
 las conversaciones también se pueden leer **directamente en la base de la
@@ -2971,10 +2975,10 @@ esta clienta». Eso no dejaría rastro, y el texto pasa además por la cuenta de
 Claude Code, que no es la del chat.
 *Ejemplo:* Aurora ve en su portal que nadie abrió el chat de María, y no es
 verdad: se leyó por el otro camino.
-**Propuesta.** Con clínicas reales, solo ante una incidencia concreta que pida
+**Decidido.** Con clínicas reales, solo ante una incidencia concreta que pida
 Mariana; la consulta se apunta en el mismo registro y tapa nombre, teléfono y
 email. Los negocios de prueba siguen como hasta ahora.
-**Alternativa.** Prohibirlo del todo con clínicas reales y mirar solo por el
+**Alternativa descartada.** Prohibirlo del todo con clínicas reales y mirar solo por el
 panel: más limpio, pero investigar un fallo sería más lento.
 
 **Fuentes (consultadas el 22/12/2026):**
