@@ -15,6 +15,10 @@ aplicación.
 - Leen de `.env` **solo la línea que necesitan** (`sed -n 's/^VAR=//p'`), sin
   hacer `source`: el archivo puede tener caracteres que el shell no traga.
 - Lo que ya esté en el entorno manda sobre `.env`.
+- **Contra la nube, nunca `set …` en la sesión** (ni `set
+  default_transaction_read_only`): el pooler reutiliza la conexión y el ajuste
+  se lo queda el siguiente cliente, también la web publicada. Va dentro de la
+  transacción: `begin transaction read only; … rollback;` (23/12/2026).
 - Mensajes de error que dicen cómo arreglarlo ("Falta X en .env", "corré
   supabase link…").
 - Se ejecutan desde cualquier carpeta: resuelven la raíz con
