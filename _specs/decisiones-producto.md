@@ -44,7 +44,7 @@ Las propuestas del panel interno (PI-01 a PI-14, Fase 4) están al final: todas 
 
 Las propuestas de la base de conocimiento (PB-01 a PB-09, Fase 5) están al final: todas ✅ decididas el 23/11/2026. Y **PC-22** (el tope del chat del portal), ✅ decidida el 23/11/2026.
 
-Las propuestas de los recordatorios (PN-01 a PN-10, Fase 6) están al final: ✅ **todas decididas** el 09/12/2026.
+Las propuestas de los recordatorios (PN-01 a PN-10, Fase 6) están al final: ✅ **todas decididas** el 09/12/2026. **PN-11** (avisar a la clínica por email), ⚠️ por confirmar desde el 23/12/2026.
 
 Las de Google Calendar (PG-01 a PG-11, Fase 7) están al final: ✅ **todas decididas** el 15/12/2026.
 
@@ -2383,6 +2383,7 @@ PC-15 antes del primer cliente real.
 | PN-08 | «No quiero recordatorios» | En la página de la cita y al pie del email; vale para todas sus citas de ese negocio; las confirmaciones siguen llegando. Se puede deshacer | No | ✅ decidida 09/12/2026 (Mariana) |
 | PN-09 | Proveedor de email y remitente | **Resend**, desde el Marketplace de Vercel. **De serie (A):** sale con el nombre del negocio desde un dominio de MAZZMKT y las respuestas van al email del negocio («responder a»). **Si el negocio lo pide y tiene dominio propio (B):** sale desde su dominio (citas@sunegocio.com), verificado una vez. Cumple PC-15 | Sí: dominio propio (solo si lo pide) | ✅ decidida 09/12/2026 (Mariana) |
 | PN-10 | Quién paga | MAZZMKT, dentro del precio (céntimos al mes). Cada email cuenta en el consumo del negocio, aparte de la IA, y no toca su tope | No | ✅ decidida 09/12/2026 (Mariana) |
+| PN-11 | Avisar a la clínica cuando su recepcionista no puede terminar | Propuesta: email automático a la clínica, con copia a Mariana, con el motivo de una lista fija y sin nada del chat | ⚠️ por confirmar |
 
 ### PN-01 · Cuándo sale el recordatorio · ✅ decidida 09/12/2026 (Mariana)
 
@@ -2532,6 +2533,28 @@ PC-15.
 (confirmación y recordatorio). Cada email enviado se apunta en el
 **consumo** del negocio, aparte de la IA, para ver cuántos manda cada uno; no
 cuenta para el tope de la IA (PW-04).
+
+### PN-11 · Avisar a la clínica cuando su recepcionista no puede terminar · ⚠️ por confirmar (23/12/2026)
+
+**Problema.** Cuando el agente no puede seguir, le dice a la clienta «he pasado tu
+consulta al equipo» y le da el teléfono. Pero a la clínica **no le llega nada**: la
+derivación solo se ve en el panel de Mariana (PI-07 dejó los emails para más
+adelante) y el portal no la enseña.
+*Ejemplo:* María quiere reservar, el sistema falla y llama a Aurora. Aurora no
+sabe de qué le habla y escribe a Mariana, que tampoco lo sabía.
+**Pedido por Mariana:** que el aviso les llegue solo, por email, a la clínica y a
+ella; sin tareas manuales y sin compartir datos sensibles leídos de la base.
+**Propuesta.**
+- **Cuándo:** cada vez que el agente pasa algo al equipo (falló el sistema, pide
+  una persona, queja, cambio fuera de plazo, pregunta que no sabe o de salud). No
+  cuando no hay hueco y se le ofrecen otras horas: eso es lo normal.
+- **A la clínica:** el motivo, de una lista fija («No se pudo terminar la reserva
+  por un fallo del sistema»), la hora, y el nombre y el teléfono de la clienta si
+  los dio, para que la llamen.
+- **A Mariana:** el mismo aviso sin nombre ni teléfono, con el enlace a su panel.
+- **Nunca** lo que escribió la clienta, el resumen del agente ni el tratamiento.
+**Alternativa.** Avisar solo de los fallos del sistema: menos emails, pero la
+clínica seguiría sin enterarse de quien pide hablar con ella.
 
 ---
 
@@ -2830,7 +2853,7 @@ revisa un abogado de protección de datos, y si él pide algo distinto, se cambi
 | PL-11 | Si no sale el email de cancelación al borrar | La cita se cancela, pero los datos no se borran hasta que la clínica la avise y vuelva a pulsar «Borrar» | ✅ 23/12/2026 |
 | PL-12 | La lista «Derivaciones» del panel | Enseña solo el motivo; el resumen se lee al abrir la conversación, que queda apuntada | ✅ 23/12/2026 |
 | PL-13 | Soporte a las clínicas | Escriben al email de soporte; se mira, y Mariana revisa y manda la respuesta. Nada automático | ✅ 23/12/2026 |
-| PL-14 | El motivo que ve la clínica al leer un chat desde la base | Propuesta: Mariana aprueba la frase antes de que se lea | ⚠️ por confirmar |
+| PL-14 | El motivo que ve la clínica al leer un chat desde la base | Propuesta: se elige de una lista fija, sin texto libre | ⚠️ por confirmar |
 
 ### Qué se guarda y quién lo recibe hoy (comprobado el 22/12/2026)
 
@@ -3013,10 +3036,12 @@ portal de la clínica: quién, cuándo y el motivo. Sale en cuanto se lee, y el
 motivo es una frase escrita que Mariana no ha visto antes (PL-13).
 *Ejemplo:* Aurora abre su portal y lee «fallo al reservar» antes de que Mariana
 le haya contestado.
-**Propuesta.** Claude Code le enseña la frase a Mariana y solo lee el chat cuando
-ella la aprueba.
-**Alternativa.** Que el portal enseñe solo quién y cuándo («MAZZMKT, soporte»), y el
-motivo quede guardado para MAZZMKT: menos que revisar, pero la clínica ve menos.
+**Propuesta (cambiada el 23/12/2026: Mariana no quiere pasos manuales).** El motivo
+se elige de una **lista fija** («Fallo al reservar», «Fallo al cambiar o cancelar»,
+«Respuesta incorrecta», «Consulta de la clínica»). No se puede escribir texto
+libre, así que no puede llevar datos de la clienta y nadie tiene que revisarlo.
+**Alternativa.** Mariana aprueba cada frase antes de que se lea el chat: más
+control, pero es un paso a mano cada vez.
 
 ### PL-09 · Mirar la base directamente · ✅ decidida el 23/12/2026
 
