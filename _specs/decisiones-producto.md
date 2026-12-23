@@ -1505,7 +1505,7 @@ escribe el spec de la fase, ella lo aprueba y entonces se construye.
 | PC-24 | El Inicio del portal | Con el alta terminada, el Inicio cuenta **qué ha hecho Tiqsi**: lo reservado desde el último cierre, las citas de hoy, quién espera una llamada y la semana en tres cifras. Durante el alta, los pasos que faltan | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
 | PC-25 | Un solo menú | Desaparece «Agente \| Portal». Menú fijo: **Inicio, Agenda, Asistente y Configuración**. Durante el alta se entra por el Asistente; después, por el Inicio | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
 | PC-26 | Configuración en cuatro grupos | Las 13 secciones seguidas pasan a **Tu negocio, Equipo y horarios, Lo que sabe Tiqsi, y Web y conexiones**, cada grupo en su pantalla. No se quita ningún ajuste | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
-| PC-27 | Cómo se ve la Agenda | Un color por persona; el detalle de la cita y «Nueva cita» se abren en un **panel al lado**, sin tapar el día. En el móvil, lista del día | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
+| PC-27 | Cómo se ve la Agenda | Un color por persona; el detalle de la cita y «Nueva cita» se abren en una **ventana sobre el calendario**, como en Google Calendar. En el móvil, lista del día | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
 | PC-28 | El aspecto de Tiqsi | **«El negro es Tiqsi; el color es tu agenda.»** Blanco y negro de MAZZMKT; color solo para las personas del equipo y para avisar de algo. **Igual para todos los clientes:** solo personalizan el chat de su web | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
 | PC-29 | La mascota de Tiqsi | Un **timbre de recepción con pantalla de robot**, en blanco y negro. Es el logo del menú y sustituye al molinillo en el portal. Como personaje, como mucho una por pantalla. No sale en la web de las clínicas | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
 | PC-30 | El Inicio del alta, más claro | El recuadro negro dice qué hay que hacer («Configura tu negocio en 5 pasos») y ofrece **dos caminos: con el asistente o a mano**. Debajo, una sola tarjeta: cada paso, qué hay que completar y su botón | Mariana, sobre el diseño A | ✅ 23/12/2026 |
@@ -2125,12 +2125,24 @@ Aurora no encuentra dónde darle hora.
 **Regla (Mariana, 23/12/2026: «me parecen bien todas las propuestas»).** Cambia el aspecto
 de PC-16, no lo que se puede hacer:
 - **Un color por persona**, el mismo en el Inicio, la Agenda y Configuración.
-- **Panel al lado** (en el móvil, desde abajo): ver la cita, moverla, llamar o cancelarla.
+- **Ventana sobre el calendario** (en el móvil, desde abajo): ver la cita, moverla, llamar o cancelarla. Ver abajo.
 - **«Nueva cita» siempre visible**; pinchar un hueco libre sigue valiendo y trae puestas
   la persona y la hora.
 - Una línea marca la hora que es. Lo que está fuera de horario, en gris.
 - La cita cancelada sigue tachada en su sitio y el hueco queda libre. Lo ocupado en
   Google sigue rayado (PG-05); no está en el dibujo porque el ejemplo no lo tiene conectado.
+
+**La ventana, como en Google Calendar** (Mariana, 23/12/2026; construida en local ese día). Sustituye al
+panel de la derecha, que achicaba el calendario:
+- **«Nueva cita» flota al lado del hueco pinchado** y el calendario no se mueve. Con el botón de arriba, se
+  abre junto al primer hueco libre del día.
+- **La cita se ve en su sitio mientras se escribe,** con su hora, lo que dura y el nombre. *Ejemplo:* Aurora
+  pincha las 12:30 de Lucía, escribe «Berta Soler», y ya la ve ahí.
+- **Al guardar,** la ventana se cierra, la cita queda en el calendario y un aviso dice «Cita guardada. Ya
+  tiene su email».
+- **Pinchar fuera o Esc la cierra.** Si hay algo escrito, antes pregunta «¿Descartar esta cita?». Pinchar otro
+  hueco la lleva allí sin perder lo escrito.
+- **Ver una cita** usa la misma ventana (detalle de construcción, para que el calendario no se achique nunca).
 
 Las reglas de siempre no cambian: nada fuera de horario, en festivo ni encima de otra cita
 (PI-14), y lo decide la base.

@@ -108,7 +108,10 @@ pantalla.
     CSS, sin librería de calendario (D-89). **Qué horas están abiertas no se
     calcula aquí**: viene de la API (`app.tramos_efectivos`), así que lo
     sombreado es exactamente lo que el motor considera cerrado. La cita y «Nueva
-    cita» se abren en el panel de al lado (en el móvil, desde abajo). La semana
+    cita» se abren en `Ventana` (`ui.tsx`), que flota al lado de su hueco sin mover el
+    calendario (en el móvil, desde abajo). Lo que se apunta se dibuja ya en la rejilla
+    (`[data-borrador]`), y todo lo que lo cerraría pasa por `sinPerder`, que pregunta si
+    hay algo escrito; lo cubre `tests/e2e/agenda.e2e.ts`. La semana
     solo se mira: pinchar una cita lleva a su día. En el móvil, una lista.
 11. **El portal tiene un solo menú** (PC-25, `portal/Marco.tsx`): Inicio,
     Agenda, Asistente y Configuración; la cuenta, en el nombre del negocio. En

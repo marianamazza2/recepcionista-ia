@@ -429,9 +429,11 @@ describe('de la invitación a la primera cita', () => {
       select origen from public.appointments where business_id = ${negocioId} and start_at = ${localToUtc('2030-10-15', '12:15', 'Europe/Madrid')}`;
     expect(c!.origen).toBe('manual');
 
-    // Al guardarla, la cita queda abierta al lado (PC-27).
+    // Al guardarla, la ventana se cierra, lo dice un aviso y la cita está en su sitio (PC-27).
+    await portal.getByText('Cita guardada. Ya tiene su email.').waitFor(ESPERA);
+    expect(await dialogo.count()).toBe(0);
+    await portal.getByRole('button', { name: /12:15 Clienta en el local/ }).click();
     const cita = portal.getByRole('dialog', { name: 'La cita' });
-    expect(await cita.textContent()).toContain('Cita guardada. Ya tiene su email.');
     // Moverla encima de otra no se puede: lo dice la base (PI-14) y sigue donde estaba.
     await cita.getByRole('button', { name: 'Mover' }).click();
     await cita.getByLabel('Hora').fill('10:00');

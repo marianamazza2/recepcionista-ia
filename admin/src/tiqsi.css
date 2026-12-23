@@ -250,7 +250,7 @@ a.tq-boton--contorno{color:var(--blanco);border-color:var(--blanco)}
 .tq-boton--archivo:focus-within{outline:3px solid var(--negro);outline-offset:2px}
 .tq-boton--archivo[aria-disabled=true]{background:var(--local);border-color:var(--local);color:var(--texto-suave);cursor:not-allowed}
 @media(max-width:767px){.tq-hundido .tq-hundido{padding:12px 0}.tq-hora::-webkit-calendar-picker-indicator{display:none}.tq-hora{text-align:center}}
-/* La agenda (PC-27): el bloque de una cita, un hueco libre y lo ocupado en Google. */
+/* La agenda (PC-27): el bloque de una cita, la que se está apuntando, un hueco libre y lo ocupado en Google. */
 .tq-bloque{position:absolute;z-index:1;display:flex;flex-direction:column;padding:3px 10px;border:2px solid transparent;border-radius:var(--radio-campo);text-align:left;overflow:hidden;cursor:pointer}
 .tq-bloque:hover{border-color:currentColor}
 .tq-bloque--cancelada{background:var(--blanco);color:var(--texto-suave);border-color:var(--borde);text-decoration:line-through}
@@ -266,7 +266,10 @@ a.tq-boton--contorno{color:var(--blanco);border-color:var(--blanco)}
 .tq-hoja::backdrop{background:var(--color-velo)}
 @media(min-width:768px){.tq-hoja{margin:auto;width:400px;border-radius:var(--radio-tarjeta);padding:26px}}
 .tq-panel{width:330px;max-width:100%;display:flex;flex-direction:column;gap:16px;padding:26px;border-radius:var(--radio-tarjeta);background:var(--blanco)}
-.tq-panel--lado{position:sticky;top:20px;flex:none;margin:0;max-height:calc(100dvh - 40px);overflow-y:auto;border:0;color:var(--negro)}
+.tq-ventana{position:fixed;z-index:30;inset:auto;margin:0;width:400px;max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow-y:auto;padding:26px;border:0;border-radius:var(--radio-tarjeta);background:var(--blanco);color:var(--negro);box-shadow:var(--sombra-flotante)}
+.tq-ventana[open]{display:flex;flex-direction:column;gap:16px}
+.tq-bloque--borrador{z-index:2;pointer-events:none;border-color:var(--negro);box-shadow:var(--sombra-flotante)}
+.tq-toast{position:fixed;z-index:40;left:50%;bottom:24px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);padding:14px 22px;border-radius:var(--radio-pildora);background:var(--negro);color:var(--blanco);font:500 15px/1.4 var(--font-texto);box-shadow:var(--sombra-flotante)}
 .tq-panel__hora{padding:16px 18px;border-radius:var(--radio-bloque)}
 .tq-aviso{display:flex;align-items:center;gap:8px;font-weight:600}
 .tq-aviso--error{color:var(--peligro)}

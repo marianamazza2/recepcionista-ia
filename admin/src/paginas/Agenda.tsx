@@ -12,8 +12,10 @@
 //     persona y la hora. A cualquier hora, pero nunca fuera de horario, en
 //     festivo ni pisando otra (PI-14): eso lo decide la base, aquí no se
 //     repite ninguna regla;
-//   · la cita y el formulario salen en un panel al lado; si no cabe, por
-//     encima (en el móvil, desde abajo). Desde ahí se mueve (Fase 7: el mismo
+//   · la cita y el formulario salen en una ventana sobre el calendario, al lado
+//     de su hueco, como en Google Calendar: el calendario no se achica (en el
+//     móvil, desde abajo). Lo que se está apuntando se ve ya en su sitio, y no
+//     se pierde sin preguntar. Desde la cita se mueve (Fase 7: el mismo
 //     camino que al moverla en Google, PG-10), se llama o se cancela, con su
 //     email de aviso (PW-10);
 //   · en el móvil, el día es una lista por horas; al elegir a una persona salen
@@ -30,7 +32,7 @@
 // calcula la base (app.tramos_efectivos: PD-01, PI-19, PC-06).
 // =============================================================================
 
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type TouchEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode, type TouchEvent } from 'react';
 
 import type { Agenda as AgendaDatos, CitaAgenda, DiaAgenda, Negocio } from '../api';
 import { carriles } from '../carriles';
@@ -38,7 +40,7 @@ import { diaLargo, diaSemana, lunesDe, masDias, mayuscula, nombreMes, numero } f
 import { horaCorta } from '../horario';
 import { huecosLibres, minutos, hhmm } from '../huecos';
 import { useApiNegocio } from '../negocio-api';
-import { Aviso, Cargando, Icono, PanelLateral, Persona, Selector, colorDePersona, telefonoEscrito, useAccion, useCarga, useMovil } from '../ui';
+import { Aviso, Cargando, Icono, Persona, Selector, colorDePersona, telefonoEscrito, useAccion, useCarga, useMovil, Ventana } from '../ui';
 
 const ESTADO: Record<string, string> = { completada: 'Completada', no_show: 'No se presentó' };
 const ORIGEN: Record<string, string> = { agente: 'La reservó Tiqsi', manual: 'La apuntaste tú', externo: 'Viene de fuera' };
@@ -64,6 +66,11 @@ interface Hueco {
   fecha: string;
   hora: string;
   staffId: string | null;
+}
+/** La cita que se está apuntando, para dibujarla ya en su sitio. */
+interface Borrador extends Hueco {
+  min: number;
+  clienta: string;
 }
 type Abierto = { ver: string; aviso?: string } | { nueva: Hueco } | null;
 
@@ -92,10 +99,21 @@ export function Agenda({ negocio: n, Marco, nueva, alCerrar }: { negocio: Negoci
   const [vista, setVista] = useState<'dia' | 'semana'>('dia');
   const [quien, setQuien] = useState<string | null>(null);
   const [abierto, setAbierto] = useState<Abierto>(null);
+  const [borrador, setBorrador] = useState<Borrador | null>(null);
+  const [guardada, setGuardada] = useState<string | null>(null);
+  // Hay algo escrito en «Nueva cita»: nada la cierra sin preguntar antes.
+  const escrito = useRef(false);
+  const [descartar, setDescartar] = useState<{ seguir: () => void } | null>(null);
   const hoyAqui = new Intl.DateTimeFormat('en-CA', { timeZone: n.timezone }).format(new Date());
   const lunes = lunesDe(elegida ?? hoyAqui);
   const { datos, error, recargar } = useCarga(() => pedir<AgendaDatos>('GET', `agenda?fecha=${lunes}&dias=7`), [n.id, lunes]);
   const ahora = useAhora(datos);
+
+  useEffect(() => {
+    if (!guardada) return;
+    const t = setTimeout(() => setGuardada(null), 6000);
+    return () => clearTimeout(t);
+  }, [guardada]);
 
   // Al volver a la pestaña se pone al día: Tiqsi reserva mientras tanto.
   useEffect(() => {
@@ -132,19 +150,33 @@ export function Agenda({ negocio: n, Marco, nueva, alCerrar }: { negocio: Negoci
   const huecosDe = (p: Persona, d: DiaAgenda = dia) =>
     d.fecha < hoy ? [] : huecosLibres(d.tramos.filter((t) => t.staffId === p.id), vivas(d).filter((c) => c.staffId === p.id), d.fecha === hoy ? ahora : 0);
 
-  const irA = (f: string) => {
-    setElegida(f);
+  const quitar = () => {
+    escrito.current = false;
+    setDescartar(null);
+    setBorrador(null);
     setAbierto(null);
   };
-  const cerrar = () => {
-    setAbierto(null);
-    alCerrar?.();
+  /** Lo que cerraría «Nueva cita»: si hay algo escrito, primero se pregunta. */
+  const sinPerder = (hacer: () => void) => {
+    const seguir = () => {
+      quitar();
+      hacer();
+    };
+    if (escrito.current) setDescartar({ seguir });
+    else seguir();
   };
+  const irA = (f: string) => sinPerder(() => setElegida(f));
+  const cerrar = () => sinPerder(() => alCerrar?.());
+  const verCita = (c: CitaAgenda) => sinPerder(() => setAbierto({ ver: c.id }));
   function nuevaCita(h?: Hueco) {
     // Sin hueco pinchado: el primero que quede libre ese día.
     const primero = columnas.map((p) => ({ p, h: huecosDe(p)[0] })).filter((x) => x.h).sort((a, b) => a.h!.desde - b.h!.desde)[0];
     setVista('dia');
-    setAbierto({ nueva: h ?? { fecha: dia.fecha < hoy ? hoy : dia.fecha, hora: primero ? hhmm(primero.h!.desde) : '10:00', staffId: primero?.p.id ?? null } });
+    setDescartar(null);
+    const hueco = h ?? { fecha: dia.fecha < hoy ? hoy : dia.fecha, hora: primero ? hhmm(primero.h!.desde) : '10:00', staffId: primero?.p.id ?? null };
+    // Ya, sin esperar al formulario: la ventana se coloca a su lado.
+    setBorrador((b) => ({ min: 30, clienta: '', ...b, ...hueco }));
+    setAbierto({ nueva: hueco });
   }
 
   const cita = abierto && 'ver' in abierto ? dia.citas.find((c) => c.id === abierto.ver) : undefined;
@@ -165,7 +197,7 @@ export function Agenda({ negocio: n, Marco, nueva, alCerrar }: { negocio: Negoci
             <button type="button" className="tq-redondo" aria-label="Siguiente" onClick={() => mover(1)}><Icono n="adelante" /></button>
             <OtroDia fecha={dia.fecha} ir={irA} />
           </div>
-          <Selector etiqueta="Vista" valor={vista} opciones={[['dia', 'Día'], ['semana', 'Semana']] as const} elegir={(v) => { setVista(v); setAbierto(null); }} />
+          <Selector etiqueta="Vista" valor={vista} opciones={[['dia', 'Día'], ['semana', 'Semana']] as const} elegir={(v) => sinPerder(() => setVista(v))} />
           <button type="button" className="tq-boton !min-h-12 !px-[22px] !text-base" disabled={activas.length === 0} onClick={() => nuevaCita()}>Nueva cita</button>
         </div>
       }
@@ -183,28 +215,40 @@ export function Agenda({ negocio: n, Marco, nueva, alCerrar }: { negocio: Negoci
           {pedirAlAgente ? <button type="button" className="tq-boton" onClick={() => pedirAlAgente('profesionales')}>Pídeselo al Asistente</button> : null}
         </div>
       ) : null}
-      <div className="flex items-start gap-5" data-guia="agenda">
-        <div className="min-w-0 flex-1">
+      <div data-guia="agenda">
+        <div>
           {movil ? (
-            <Lista dias={visibles.some((d) => d.fecha === dia.fecha) ? visibles : [...visibles, dia].sort((a, b) => a.fecha.localeCompare(b.fecha))} dia={dia} hoy={hoy} personas={columnas} quien={quien} setQuien={setQuien} huecosDe={huecosDe} irA={irA} abrir={(c) => setAbierto({ ver: c.id })} nueva={nuevaCita} />
+            <Lista dias={visibles.some((d) => d.fecha === dia.fecha) ? visibles : [...visibles, dia].sort((a, b) => a.fecha.localeCompare(b.fecha))} dia={dia} hoy={hoy} personas={columnas} quien={quien} setQuien={setQuien} huecosDe={huecosDe} irA={irA} abrir={verCita} nueva={nuevaCita} />
           ) : semana ? (
             <Semana dias={visibles} hoy={hoy} personas={datos.profesionales} irA={(f) => { irA(f); setVista('dia'); }} abrir={(f, c) => { setElegida(f); setVista('dia'); setAbierto({ ver: c.id }); }} />
           ) : columnas.length > 0 ? (
-            <Dia dia={dia} personas={columnas} ahora={dia.fecha === hoy ? ahora : null} elegida={cita?.id ?? null} huecosDe={huecosDe} abrir={(c) => setAbierto({ ver: c.id })} nueva={nuevaCita} />
+            <Dia dia={dia} personas={columnas} ahora={dia.fecha === hoy ? ahora : null} elegida={cita?.id ?? null} borrador={borrador?.fecha === dia.fecha ? borrador : null} huecosDe={huecosDe} abrir={verCita} nueva={nuevaCita} />
           ) : null}
         </div>
         {abierto ? (
-          <PanelLateral nombre={'ver' in abierto ? 'La cita' : 'Nueva cita'} cerrar={cerrar}>
+          <Ventana
+            nombre={'ver' in abierto ? 'La cita' : 'Nueva cita'}
+            clave={'ver' in abierto ? `${abierto.ver} ${cita ? 'ya' : ''}` : JSON.stringify(abierto.nueva)}
+            ancla={() => document.querySelector('[data-guia="agenda"] :is([data-borrador], .tq-bloque[aria-pressed="true"])')}
+            cerrar={cerrar}
+          >
             {'nueva' in abierto ? (
               <NuevaCita
-                key={JSON.stringify(abierto.nueva)}
                 negocio={n}
                 hueco={abierto.nueva}
                 cerrar={cerrar}
-                alCrear={(id, f) => {
+                alCambiar={(b, hayAlgo) => {
+                  escrito.current = hayAlgo;
+                  setBorrador(b);
+                }}
+                descartar={descartar}
+                noDescartar={() => setDescartar(null)}
+                alCrear={(f) => {
+                  quitar();
                   setElegida(f);
                   recargar();
-                  setAbierto({ ver: id, aviso: 'Cita guardada. Ya tiene su email.' });
+                  setGuardada('Cita guardada. Ya tiene su email.');
+                  alCerrar?.();
                 }}
               />
             ) : cita ? (
@@ -226,9 +270,10 @@ export function Agenda({ negocio: n, Marco, nueva, alCerrar }: { negocio: Negoci
               // Recién guardada o movida: aparece en cuanto vuelve la agenda.
               <Aviso ok={abierto.aviso ?? null} />
             )}
-          </PanelLateral>
+          </Ventana>
         ) : null}
       </div>
+      <div role="status">{guardada ? <p className="tq-toast">{guardada}</p> : null}</div>
     </Marco>
   );
 }
@@ -333,9 +378,21 @@ function Bloque({ c, desde, lugar, elegida, semana, abrir }: { c: CitaAgenda; de
   );
 }
 
+/** La cita que se está apuntando, en su sitio y con lo que dura. Lo cuenta ya el formulario: aquí solo se ve. */
+function EnBorrador({ b, orden, desde, hasta }: { b: Borrador; orden: number; desde: number; hasta: number }) {
+  const m = minutos(b.hora);
+  const alto = Math.max(24, (Math.min(m + b.min, hasta) - m) * PX - 2);
+  return (
+    <div data-borrador aria-hidden="true" className={`tq-bloque tq-bloque--borrador inset-x-0 ${colorDePersona(orden)}`} style={{ top: (m - desde) * PX + 1, height: alto }}>
+      <span className={`flex w-full items-baseline gap-2 font-semibold ${alto < 28 ? 'text-[13px] leading-none' : 'text-[15px] leading-[1.35]'}`}><span className="font-mono text-[13px] font-medium">{b.hora}</span><span className="truncate">{b.clienta || 'Nueva cita'}</span></span>
+      {alto >= 40 ? <span className="text-sm leading-[1.3]">Hasta las {hhmm(m + b.min)}</span> : null}
+    </div>
+  );
+}
+
 type HuecosDe = (p: Persona) => { desde: number; hasta: number }[];
 
-function Dia({ dia, personas, ahora, elegida, huecosDe, abrir, nueva }: { dia: DiaAgenda; personas: Persona[]; ahora: number | null; elegida: string | null; huecosDe: HuecosDe; abrir: (c: CitaAgenda) => void; nueva: (h: Hueco) => void }) {
+function Dia({ dia, personas, ahora, elegida, borrador, huecosDe, abrir, nueva }: { dia: DiaAgenda; personas: Persona[]; ahora: number | null; elegida: string | null; borrador: Borrador | null; huecosDe: HuecosDe; abrir: (c: CitaAgenda) => void; nueva: (h: Hueco) => void }) {
   const { desde, hasta } = franja([dia]);
   const columnas: CSSProperties = { gridTemplateColumns: `56px repeat(${personas.length}, minmax(0, 1fr))`, minWidth: 56 + personas.length * 158 };
   /** Con el ratón, la hora de donde se pinchó, de cuarto en cuarto; con el teclado, la primera libre. */
@@ -371,6 +428,7 @@ function Dia({ dia, personas, ahora, elegida, huecosDe, abrir, nueva }: { dia: D
                 </button>
               ))}
               {citas.map((c) => <Bloque key={c.id} c={c} desde={desde} lugar={lugar.get(c.id) ?? { carril: 0, de: 1 }} elegida={c.id === elegida} abrir={() => abrir(c)} />)}
+              {borrador?.staffId === p.id && borrador.hora && minutos(borrador.hora) >= desde && minutos(borrador.hora) < hasta ? <EnBorrador b={borrador} orden={p.orden} desde={desde} hasta={hasta} /> : null}
             </Columna>
           );
         })}
@@ -477,7 +535,7 @@ function Lista({ dias, dia, hoy, personas, quien, setQuien, huecosDe, irA, abrir
 }
 
 // -----------------------------------------------------------------------------
-// El panel de al lado: la cita y la cita nueva
+// La ventana: la cita y la cita nueva
 // -----------------------------------------------------------------------------
 
 function CabezaPanel({ titulo, sub, cerrar }: { titulo: string; sub?: string; cerrar: () => void }) {
@@ -537,8 +595,8 @@ function Detalle({ cita: c, fecha, avisoInicial: aviso, alMover, alCancelar, cer
       ) : paso === 'mover' ? (
         <div className="flex flex-col gap-3.5 rounded-[14px] bg-fondo p-4">
           <div className="grid grid-cols-[4fr_3fr] gap-2">
-            <label className="min-w-0"><span className="etiqueta">Día</span><input className="campo !px-2.5" type="date" value={destino.fecha} onChange={(e) => setDestino({ ...destino, fecha: e.target.value })} /></label>
-            <label className="min-w-0"><span className="etiqueta">Hora</span><input className="campo !px-2.5" type="time" value={destino.hora} onChange={(e) => setDestino({ ...destino, hora: e.target.value })} /></label>
+              <label className="min-w-0"><span className="etiqueta">Día</span><input className="campo !px-2.5" type="date" value={destino.fecha} onChange={(e) => setDestino({ ...destino, fecha: e.target.value })} /></label>
+              <label className="min-w-0"><span className="etiqueta">Hora</span><input className="campo !px-2.5" type="time" value={destino.hora} onChange={(e) => setDestino({ ...destino, hora: e.target.value })} /></label>
           </div>
           {a.error ? <p role="alert" className="font-semibold text-peligro">{a.error}</p> : null}
           <div className="flex gap-2">
@@ -560,17 +618,42 @@ function Detalle({ cita: c, fecha, avisoInicial: aviso, alMover, alCancelar, cer
   );
 }
 
-function NuevaCita({ negocio: n, hueco, cerrar, alCrear }: { negocio: Negocio; hueco: Hueco; cerrar: () => void; alCrear: (id: string, fecha: string) => void }) {
+interface PropsNuevaCita {
+  negocio: Negocio;
+  hueco: Hueco;
+  cerrar: () => void;
+  /** Lo que se dibuja en el calendario, y si ya hay algo escrito. */
+  alCambiar: (b: Borrador, escrito: boolean) => void;
+  descartar: { seguir: () => void } | null;
+  noDescartar: () => void;
+  alCrear: (fecha: string) => void;
+}
+
+function NuevaCita({ negocio: n, hueco, cerrar, alCambiar, descartar, noDescartar, alCrear }: PropsNuevaCita) {
   const { pedir } = useApiNegocio();
   const personas = n.profesionales.filter((p) => p.activo);
   const servicios = n.servicios.filter((s) => s.activo && personas.some((p) => p.servicioIds.includes(s.id)));
   // El primer servicio que haga la persona de ese hueco.
-  const suyo = servicios.find((s) => personas.some((p) => p.id === hueco.staffId && p.servicioIds.includes(s.id)));
+  const hace = (staffId: string | null, serviceId: string) => personas.some((p) => p.id === staffId && p.servicioIds.includes(serviceId));
+  const suyo = servicios.find((s) => hace(hueco.staffId, s.id));
   const [f, setF] = useState({ serviceId: (suyo ?? servicios[0])?.id ?? '', staffId: hueco.staffId ?? '', fecha: hueco.fecha, hora: hueco.hora, nombre: '', telefono: '', email: '', notas: '' });
   const [falta, setFalta] = useState<string | null>(null);
   const a = useAccion();
   const quienes = personas.filter((p) => p.servicioIds.includes(f.serviceId));
   const staff = quienes.some((p) => p.id === f.staffId) ? f.staffId : (quienes[0]?.id ?? '');
+  // Pinchar otro hueco la lleva allí con lo que ya estaba escrito.
+  const antes = useRef(hueco);
+  useEffect(() => {
+    if (antes.current === hueco) return;
+    antes.current = hueco;
+    setFalta(null);
+    setF((x) => ({ ...x, fecha: hueco.fecha, hora: hueco.hora, staffId: hueco.staffId ?? x.staffId, serviceId: hueco.staffId && !hace(hueco.staffId, x.serviceId) && suyo ? suyo.id : x.serviceId }));
+  }, [hueco]);
+  const min = servicios.find((s) => s.id === f.serviceId)?.duracionMin ?? 30;
+  // Lo que se escribe se ve a la vez en el calendario.
+  useLayoutEffect(() => {
+    alCambiar({ fecha: f.fecha, hora: f.hora, staffId: staff || null, min, clienta: f.nombre.trim() }, [f.nombre, f.telefono, f.email, f.notas].some((x) => x.trim() !== ''));
+  }, [f, staff, min]);
   const pon = (k: keyof typeof f) => (e: { target: { value: string } }) => {
     setF({ ...f, [k]: e.target.value });
     setFalta(null);
@@ -579,8 +662,8 @@ function NuevaCita({ negocio: n, hueco, cerrar, alCrear }: { negocio: Negocio; h
     // PN-07: sin email no se reserva, tampoco a mano.
     if (!f.nombre.trim() || !f.telefono.trim() || !f.email.trim()) return setFalta('Faltan su nombre, su teléfono o su email.');
     void a.hacer(async () => {
-      const r = await pedir<{ id: string }>('POST', 'citas', { serviceId: f.serviceId, staffId: staff, fecha: f.fecha, hora: f.hora, email: f.email.trim(), telefono: f.telefono, nombre: f.nombre, notas: f.notas || null });
-      alCrear(r.id, f.fecha);
+      await pedir('POST', 'citas', { serviceId: f.serviceId, staffId: staff, fecha: f.fecha, hora: f.hora, email: f.email.trim(), telefono: f.telefono, nombre: f.nombre, notas: f.notas || null });
+      alCrear(f.fecha);
     });
   };
   if (servicios.length === 0) {
@@ -608,11 +691,23 @@ function NuevaCita({ negocio: n, hueco, cerrar, alCrear }: { negocio: Negocio; h
         <label className="min-w-0"><span className="etiqueta">Hora</span><input className="campo !px-2.5" type="time" value={f.hora} onChange={pon('hora')} /></label>
       </div>
       <label><span className="etiqueta">Nombre de la clienta</span><input className="campo" autoComplete="off" value={f.nombre} onChange={pon('nombre')} /></label>
-      <label><span className="etiqueta">Teléfono</span><input className="campo" type="tel" autoComplete="off" value={f.telefono} onChange={pon('telefono')} /></label>
-      <label><span className="etiqueta">Email, para su confirmación</span><input className="campo" type="email" autoComplete="off" value={f.email} onChange={pon('email')} /></label>
+      <div className="grid gap-3.5 md:grid-cols-[2fr_3fr] md:gap-x-2.5">
+        <label className="min-w-0"><span className="etiqueta">Teléfono</span><input className="campo" type="tel" autoComplete="off" value={f.telefono} onChange={pon('telefono')} /></label>
+        <label className="min-w-0"><span className="etiqueta">Email, para su confirmación</span><input className="campo" type="email" autoComplete="off" value={f.email} onChange={pon('email')} /></label>
+      </div>
       <label><span className="etiqueta">Notas, si quieres</span><input className="campo" autoComplete="off" value={f.notas} onChange={pon('notas')} /></label>
       {falta || a.error ? <p role="alert" className="font-semibold text-peligro">{falta ?? a.error}</p> : null}
-      <button type="submit" className="tq-boton !min-h-12" disabled={a.ocupado || !staff || !f.fecha || !f.hora}>{a.ocupado ? 'Guardando' : 'Guardar cita'}</button>
+      {descartar ? (
+        <div role="alertdialog" aria-label="Descartar la cita" className="flex flex-col gap-3.5 rounded-[14px] bg-fondo p-4">
+          <p className="text-base"><strong className="font-semibold">¿Descartar esta cita?</strong><br />Lo que has escrito se perderá.</p>
+          <div className="tq-acciones">
+            <button type="button" autoFocus className="tq-boton" onClick={noDescartar}>Seguir con ella</button>
+            <button type="button" className="tq-boton tq-boton--peligro-texto" onClick={descartar.seguir}>Descartarla</button>
+          </div>
+        </div>
+      ) : (
+        <button type="submit" className="tq-boton !min-h-12" disabled={a.ocupado || !staff || !f.fecha || !f.hora}>{a.ocupado ? 'Guardando' : 'Guardar cita'}</button>
+      )}
     </form>
   );
 }

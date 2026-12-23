@@ -6,7 +6,7 @@
 // las tarjetas. Los estilos están en tiqsi.css.
 // =============================================================================
 
-import { useCallback, useEffect, useState, type ReactNode, useRef } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useState, type ReactNode, useRef } from 'react';
 
 import { ErrorApi } from './api';
 
@@ -222,47 +222,93 @@ export function Selector<T extends string>({ etiqueta, valor, opciones, elegir }
   );
 }
 
-/** ¿Cabe el panel al lado, o va por encima? */
-const ANCHO_PANEL = 1100;
+/** Lo que separa la ventana de lo que señala y del borde de la pantalla. */
+const AIRE = 12;
 
 /**
- * El panel de al lado (PC-27). Si no cabe, se abre por encima: en el móvil,
- * desde abajo. Al abrirse toma el foco y al cerrarse lo devuelve; Esc lo cierra.
+ * La ventana de la cita (PC-27): flota sobre el calendario, al lado de lo que
+ * señala, y el calendario no se mueve ni se achica. En el móvil sube desde
+ * abajo. Al abrirse toma el foco y al cerrarse lo devuelve; Esc la cierra, y
+ * pinchar fuera, también (en un botón manda el botón).
+ *
+ * `ancla` busca lo señalado y `clave` dice cuándo ha cambiado: solo entonces se
+ * recoloca, para que no salte mientras se escribe. Sin ancla, va centrada.
  */
-export function PanelLateral({ nombre, cerrar, children }: { nombre: string; cerrar: () => void; children: ReactNode }) {
-  const encima = !useAncho(ANCHO_PANEL);
+export function Ventana({ nombre, clave, ancla, cerrar, children }: { nombre: string; clave: string; ancla: () => Element | null; cerrar: () => void; children: ReactNode }) {
+  const movil = useMovil();
   const hoja = useRef<HTMLDialogElement>(null);
-  const ultimo = useRef(cerrar);
-  ultimo.current = cerrar;
-  // Primero este: guarda de dónde venía antes de que el panel tome el foco.
-  useEffect(() => {
+  const ultimo = useRef({ cerrar, ancla });
+  ultimo.current = { cerrar, ancla };
+  // Los tres, antes de pintar: si no, se vería un instante descolocada.
+  // Primero este: guarda de dónde venía antes de que la ventana tome el foco.
+  useLayoutEffect(() => {
     const antes = document.activeElement as HTMLElement | null;
     return () => {
       if (antes?.isConnected) antes.focus({ preventScroll: true });
     };
   }, []);
   // Es el mismo elemento en los dos casos: al girar la tableta no se pierde lo escrito.
-  useEffect(() => {
+  useLayoutEffect(() => {
     const d = hoja.current!;
-    if (encima) d.showModal();
+    if (movil) d.showModal();
     else d.show();
-    const tecla = (e: KeyboardEvent) => e.key === 'Escape' && !encima && ultimo.current();
+    const tecla = (e: KeyboardEvent) => e.key === 'Escape' && !movil && ultimo.current.cerrar();
+    const fuera = (e: PointerEvent) => {
+      const t = e.target as Element;
+      if (!movil && !d.contains(t) && !t.closest('a, button, input, select, label')) ultimo.current.cerrar();
+    };
     document.addEventListener('keydown', tecla);
+    document.addEventListener('pointerdown', fuera);
     return () => {
       document.removeEventListener('keydown', tecla);
+      document.removeEventListener('pointerdown', fuera);
       d.close();
     };
-  }, [encima]);
+  }, [movil]);
+  useLayoutEffect(() => {
+    const d = hoja.current!;
+    if (movil) {
+      d.style.left = d.style.top = '';
+      return;
+    }
+    const buscar = () => {
+      const e = ultimo.current.ancla();
+      e?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      return e?.getBoundingClientRect();
+    };
+    let a = buscar();
+    const colocar = () => {
+      const { offsetWidth: w, offsetHeight: h } = d;
+      const [W, H] = [window.innerWidth, window.innerHeight];
+      const dentro = (x: number, max: number) => Math.max(AIRE, Math.min(x, max - AIRE));
+      const x = !a ? (W - w) / 2 : a.right + AIRE + w + AIRE <= W ? a.right + AIRE : a.left - AIRE - w >= AIRE ? a.left - AIRE - w : (W - w) / 2;
+      d.style.left = `${dentro(x, W - w)}px`;
+      d.style.top = `${dentro(a ? a.top : (H - h) / 2, H - h)}px`;
+    };
+    const alCambiar = () => {
+      a = buscar();
+      colocar();
+    };
+    colocar();
+    // Si crece (un aviso, «Mover»), no se sale por abajo.
+    const o = new ResizeObserver(colocar);
+    o.observe(d);
+    window.addEventListener('resize', alCambiar);
+    return () => {
+      o.disconnect();
+      window.removeEventListener('resize', alCambiar);
+    };
+  }, [movil, clave]);
   return (
     <dialog
       ref={hoja}
       aria-label={nombre}
-      className={encima ? 'tq-hoja' : 'tq-panel tq-panel--lado'}
+      className={movil ? 'tq-hoja' : 'tq-ventana'}
       onCancel={(e) => {
         e.preventDefault();
         cerrar();
       }}
-      onClick={(e) => encima && e.target === hoja.current && cerrar()}
+      onClick={(e) => movil && e.target === hoja.current && cerrar()}
     >
       {children}
     </dialog>
