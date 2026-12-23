@@ -144,6 +144,22 @@ pantalla.
     cita» (día y hora, misma profesional y servicio) llama a
     `citas/:id/mover`, el mismo camino que usa Google al mover una entrada.
 
+18. **Privacidad (RGPD)**: `paginas/Privacidad.tsx`, la misma en el panel
+    (pestaña) y en el portal (`#/privacidad`). Lo que se busca va en el cuerpo
+    de la petición, nunca en la dirección. Borrar pide confirmación enseñando
+    sus citas por venir (PL-10). La fecha del contrato (PL-01) está en
+    «Publicar» y solo se edita con `ver: panel`. El texto para su web (PL-07)
+    sale de la API, no del código. «Derivaciones» enseña solo el motivo (PL-12).
+19. **La guía de la primera vez (PC-23)**: `src/portal/guia.ts` (los carteles,
+    cuándo salen y dónde se colocan; puro, con `tests/guia.test.ts`) y
+    `src/portal/CartelGuia.tsx` (el cartel). Señala por `data-guia` (el marco
+    del portal) o por el `id` de una sección de la ficha: si cambiás uno de
+    esos, cambialo también en `guia.ts`. Lo visto se guarda en la cuenta
+    (`POST /api/portal/guia`), nunca en el navegador. Su aspecto es provisional hasta el rediseño.
+20. **En el portal solo se mueve `main`**; la página entera, nunca: así la barra
+    de arriba no desaparece. Por eso `main` es `relative`: sin eso, un campo
+    oculto (`sr-only`) de la ficha estira la página.
+
 ## Tests
 
 `npm run test:e2e` incluye `tests/e2e/panel.e2e.ts` y

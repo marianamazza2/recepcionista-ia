@@ -156,8 +156,8 @@ select test.succeeds(
 -- =============================================================================
 select test.ok(
   public.negocio_lo_que_falta('10101010-1010-4010-8010-000000000001')
-    = array['profesional', 'horario', 'telefono', 'dominio'],
-  'PI-03: a un negocio con un servicio y una profesional que no lo hace le falta profesional, horario, teléfono y dominio'
+    = array['profesional', 'horario', 'telefono', 'dominio', 'contrato', 'privacidad'],
+  'PI-03: a un negocio con un servicio y una profesional que no lo hace le falta profesional, horario, teléfono, dominio, contrato y privacidad'
 );
 
 select test.throws(
@@ -173,7 +173,8 @@ insert into public.business_hours (business_id, weekday, hora_apertura, hora_cie
 insert into public.business_hours (business_id, weekday, hora_apertura, hora_cierre)
 select '10101010-1010-4010-8010-000000000002', d, '00:00', '24:00' from generate_series(0, 6) d;
 update public.businesses
-   set telefono_humano = '+34910000000', widget_dominios = array['example.test']
+   set telefono_humano = '+34910000000', widget_dominios = array['example.test'],
+       contrato_firmado_el = date '2026-12-01', privacidad_url = 'https://example.test/privacidad'
  where id = '10101010-1010-4010-8010-000000000001';
 
 select test.ok(

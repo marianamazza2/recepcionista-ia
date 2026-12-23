@@ -142,17 +142,19 @@ export class BusinessNotFoundError extends Error {
   }
 }
 
-export async function loadBusinessConfig(sql: Sql, ref: BusinessRef): Promise<BusinessConfig> {
+/** `pausados`: también un negocio en pausa (solo para borrar a una clienta, PL-10). */
+export async function loadBusinessConfig(sql: Sql, ref: BusinessRef, opciones: { pausados?: boolean } = {}): Promise<BusinessConfig> {
+  const estados = opciones.pausados ? ['activo', 'trial', 'pausado'] : ['activo', 'trial'];
   // Primero se resuelve el negocio (todavía no hay tenant que declarar); el
   // resto se lee ya dentro de su transacción. Un negocio pausado no atiende.
   const [b] =
     'slug' in ref
       ? await sql<BusinessRow[]>`
           select * from public.businesses
-           where slug = ${ref.slug} and estado in ('activo', 'trial')`
+           where slug = ${ref.slug} and estado::text in ${sql(estados)}`
       : await sql<BusinessRow[]>`
           select * from public.businesses
-           where id = ${ref.id}::uuid and estado in ('activo', 'trial')`;
+           where id = ${ref.id}::uuid and estado::text in ${sql(estados)}`;
   if (!b) {
     throw new BusinessNotFoundError(ref);
   }

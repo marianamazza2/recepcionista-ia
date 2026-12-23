@@ -465,7 +465,7 @@ function DetalleCita({
         <div className="min-w-0">
           <h2 className="text-base font-semibold">{c.horaInicio}–{c.horaFin} · {c.servicio}</h2>
           <p className="mt-1 text-sm text-slate-600">Con {c.profesional}</p>
-          <p className="mt-1 text-sm">{c.clienta.nombre ?? 'Sin nombre'} · {c.clienta.telefono}{c.clienta.email ? ` · ${c.clienta.email}` : ''}</p>
+          <p className="mt-1 text-sm">{c.clienta.nombre ?? 'Sin nombre'}{c.clienta.telefono ? ` · ${c.clienta.telefono}` : ''}{c.clienta.email ? ` · ${c.clienta.email}` : ''}</p>
           {c.notas ? <p className="mt-1 text-sm text-slate-500">{c.notas}</p> : null}
           <p className="mt-1 text-xs text-slate-400">
             {ESTADO[c.estado]}

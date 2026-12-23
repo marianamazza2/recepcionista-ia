@@ -5,7 +5,8 @@
 --   · el texto del chat caduca a los 6 meses y la conversación y la ficha se
 --     quedan; el consumo no se toca;
 --   · borrar a una clienta: su texto se va, sus conversaciones se desligan, su
---     ficha queda anónima y sus citas siguen en la agenda;
+--     ficha queda anónima y sus citas PASADAS siguen en la agenda (con citas por
+--     venir se niega: PL-10, en el test 21);
 --   · PI-20: una profesional que no trabaja ningún día no cuenta en "lo que
 --     falta" y el negocio no se puede activar sin nadie con días.
 -- =============================================================================
@@ -16,8 +17,8 @@ begin;
 -- -----------------------------------------------------------------------------
 -- PD-13 · retención
 -- -----------------------------------------------------------------------------
-insert into public.businesses (id, nombre, slug, telefono_humano, widget_dominios) values
-  ('14141414-1414-4414-8414-000000000001', 'Borrado A', 'test-borrado-a', '+34910000789', array['x.test']);
+insert into public.businesses (id, nombre, slug, telefono_humano, widget_dominios, contrato_firmado_el, privacidad_url) values
+  ('14141414-1414-4414-8414-000000000001', 'Borrado A', 'test-borrado-a', '+34910000789', array['x.test'], date '2026-12-01', 'https://x.test/privacidad');
 insert into public.customers (id, business_id, telefono, nombre, email) values
   ('14141414-1414-4414-8414-0000000000c1', '14141414-1414-4414-8414-000000000001', '+34600111222', 'María', 'maria@x.test'),
   ('14141414-1414-4414-8414-0000000000c2', '14141414-1414-4414-8414-000000000001', '+34600111333', 'Bea', 'bea@x.test');
@@ -69,7 +70,7 @@ insert into public.staff (id, business_id, nombre) values
 insert into public.appointments (business_id, staff_id, service_id, customer_id, start_at, end_at) values
   ('14141414-1414-4414-8414-000000000001', '14141414-1414-4414-8414-0000000000b1',
    '14141414-1414-4414-8414-0000000000a1', '14141414-1414-4414-8414-0000000000c2',
-   now() + interval '2 days', now() + interval '2 days 1 hour');
+   now() - interval '2 days', now() - interval '2 days' + interval '1 hour');
 
 select test.ok(
   (select citas from app.borrar_clienta('14141414-1414-4414-8414-000000000001', '14141414-1414-4414-8414-0000000000c2')) = 1,

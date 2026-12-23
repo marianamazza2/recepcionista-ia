@@ -244,10 +244,29 @@ describe('el panel en el navegador', () => {
     await seccion('chat').screenshot({ path: join(CAPTURAS, '15-logo-conservado.png') });
   });
 
+  it('sin contrato ni privacidad no se activa: se ponen y ya no falta nada (PL-01, PL-07)', async () => {
+    const falta = seccion('publicar').getByRole('group', { name: 'Falta para activar' });
+    expect(await falta.textContent()).toMatch(/La fecha de firma del contrato.*El enlace a su política de privacidad/);
+    expect(await seccion('publicar').getByRole('button', { name: 'Activar' }).isDisabled()).toBe(true);
+    await seccion('publicar').screenshot({ path: join(CAPTURAS, 'rgpd-falta-contrato.png') });
+    await seccion('chat').getByLabel('Política de privacidad (enlace)').fill('https://panel-e2e.test/privacidad');
+    await seccion('chat').getByRole('button', { name: 'Guardar' }).click();
+    await expect.poll(() => falta.textContent(), ESPERA).not.toContain('política de privacidad');
+    // Una fecha futura se rechaza con palabras.
+    const fecha = seccion('publicar').getByLabel('Contrato de protección de datos: firmado el');
+    await fecha.fill('2099-01-01');
+    await seccion('publicar').getByRole('button', { name: 'Guardar la fecha' }).click();
+    await expect.poll(() => seccion('publicar').getByRole('alert').textContent(), ESPERA).toBe('La fecha de firma no puede ser futura ni anterior a 2026.');
+    await fecha.fill('2026-12-01');
+    await seccion('publicar').getByRole('button', { name: 'Guardar la fecha' }).click();
+    await expect.poll(() => seccion('publicar').getByRole('status').textContent(), ESPERA).toBe('Guardado.');
+    await seccion('publicar').screenshot({ path: join(CAPTURAS, 'rgpd-contrato-puesto.png') });
+  });
+
   it('con lo mínimo completo se activa y da el código del widget', async () => {
     await expect.poll(() => seccion('publicar').textContent(), ESPERA).toContain('Tiene lo mínimo para atender');
     await seccion('publicar').getByRole('button', { name: 'Activar' }).click();
-    await expect.poll(() => seccion('publicar').getByRole('status').textContent(), ESPERA).toBe('Negocio activado.');
+    await expect.poll(() => seccion('publicar').getByRole('status').last().textContent(), ESPERA).toBe('Negocio activado.');
     const [b] = await sql<{ estado: string; key: string }[]>`select estado, widget_key as key from public.businesses where id = ${negocioId}`;
     expect(b!.estado).toBe('activo');
     expect(await seccion('publicar').locator('pre').textContent()).toBe(`<script src="${servidores.apiUrl}/widget.js" data-key="${b!.key}" async></script>`);

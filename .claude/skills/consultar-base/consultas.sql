@@ -4,12 +4,17 @@
 -- Cada bloque empieza con "-- @nombre" y pide variables de psql (negocio, conv,
 -- tel). Cómo ejecutarlas: ver SKILL.md (@ consulta.sh).
 -- Horas siempre en la zona del negocio.
+--
+-- PL-09: con una clínica de verdad (`contrato_firmado_el` puesto) no sale ningún
+-- chat y se tapan nombre, teléfono, email, textos y resúmenes. Toda consulta
+-- nueva que los enseñe lleva el mismo `case`. Se mira con to_jsonb para que
+-- valga también en una base que aún no tenga esa columna.
 -- =============================================================================
 
 -- @conversaciones  (variables: negocio = slug)
 -- Las últimas 15 conversaciones del negocio.
 select v.id, v.canal, v.estado,
-       coalesce(c.nombre, '(sin identificar)') as clienta,
+       case when c.id is null then '(sin identificar)' when to_jsonb(b)->>'contrato_firmado_el' is not null then '[tapado]' else coalesce(c.nombre, '(sin nombre)') end as clienta,
        v.ultimo_mensaje_at at time zone b.timezone as ultimo_mensaje,
        (select count(*) from public.messages m where m.business_id = v.business_id and m.conversation_id = v.id and m.rol = 'user') as mensajes_clienta,
        (select sum(m.tokens_in + m.tokens_out) from public.messages m where m.business_id = v.business_id and m.conversation_id = v.id) as tokens
@@ -34,6 +39,7 @@ select to_char(m.created_at at time zone b.timezone, 'DD/MM HH24:MI:SS') as cuan
   from public.messages m
   join public.businesses b on b.id = m.business_id
  where m.conversation_id = :'conv'
+   and to_jsonb(b)->>'contrato_firmado_el' is null
  order by m.created_at;
 
 -- @resultados  (variables: conv)
@@ -48,6 +54,7 @@ select to_char(m.created_at at time zone b.timezone, 'HH24:MI:SS') as cuando,
   cross join lateral jsonb_array_elements(m.tool_calls->'mensajes') as msg
   cross join lateral jsonb_array_elements(case jsonb_typeof(msg->'content') when 'array' then msg->'content' else '[]'::jsonb end) as bloque
  where m.conversation_id = :'conv'
+   and to_jsonb(b)->>'contrato_firmado_el' is null
    and bloque->>'type' in ('tool_use', 'tool_result')
  order by m.created_at;
 
@@ -71,7 +78,7 @@ select 'conversación', v.id, null, v.canal::text, v.ultimo_mensaje_at at time z
 
 -- @citas  (variables: negocio)
 -- Las últimas 15 citas creadas, en hora local.
-select a.id, c.nombre as clienta, s.nombre as profesional, sv.nombre as servicio,
+select a.id, case when to_jsonb(b)->>'contrato_firmado_el' is not null then '[tapado]' else c.nombre end as clienta, s.nombre as profesional, sv.nombre as servicio,
        a.start_at at time zone b.timezone as cuando, a.estado, a.origen,
        a.created_at at time zone b.timezone as creada
   from public.appointments a
@@ -85,7 +92,10 @@ select a.id, c.nombre as clienta, s.nombre as profesional, sv.nombre as servicio
 
 -- @derivaciones  (variables: negocio)
 -- Lo que se pasó al equipo y sigue sin resolver.
-select e.created_at at time zone b.timezone as cuando, e.motivo, e.conversation_id
+select e.created_at at time zone b.timezone as cuando,
+       -- De una clínica, solo el código («salud»), sin el resumen (PL-12).
+       case when to_jsonb(b)->>'contrato_firmado_el' is not null then coalesce(substring(e.motivo from '^([a-z_]+)(?:: |$)'), 'otro') else e.motivo end as motivo,
+       e.conversation_id
   from public.escalations e
   join public.businesses b on b.id = e.business_id
  where b.slug = :'negocio' and not e.resuelta
@@ -105,7 +115,10 @@ select e.tipo, sum(e.cantidad) as cantidad, round(sum(e.coste_estimado), 4) as c
 -- @emails  (variables: negocio)
 -- Los últimos emails: confirmación, cancelación y código (PW-18, PA-16). El
 -- enlace y el código se guardan tapados.
-select m.created_at at time zone b.timezone as cuando, m.tipo, m.email, m.estado, m.proveedor, m.asunto, m.error
+select m.created_at at time zone b.timezone as cuando, m.tipo,
+       case when to_jsonb(b)->>'contrato_firmado_el' is not null then '[tapado]' else m.email end as email, m.estado, m.proveedor,
+       case when to_jsonb(b)->>'contrato_firmado_el' is not null then '[tapado]' else m.asunto end as asunto,
+       case when m.error is not null and to_jsonb(b)->>'contrato_firmado_el' is not null then '[tapado]' else m.error end as error
   from public.email_messages m
   join public.businesses b on b.id = m.business_id
  where b.slug = :'negocio'
@@ -114,7 +127,9 @@ select m.created_at at time zone b.timezone as cuando, m.tipo, m.email, m.estado
 
 -- @sms  (variables: negocio)
 -- Los últimos SMS (PW-07; apagados desde PW-18, 13/11/2026). El enlace se guarda tapado.
-select m.created_at at time zone b.timezone as cuando, m.estado, m.proveedor, m.texto, m.error
+select m.created_at at time zone b.timezone as cuando, m.estado, m.proveedor,
+       case when to_jsonb(b)->>'contrato_firmado_el' is not null then '[tapado]' else m.texto end as texto,
+       case when m.error is not null and to_jsonb(b)->>'contrato_firmado_el' is not null then '[tapado]' else m.error end as error
   from public.sms_messages m
   join public.businesses b on b.id = m.business_id
  where b.slug = :'negocio'

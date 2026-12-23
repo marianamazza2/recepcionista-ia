@@ -233,12 +233,18 @@ export async function conLockDeConversacion<T>(
   esperaMaxMs: number,
   fn: () => Promise<T>,
 ): Promise<{ valor: T } | null> {
+  // app.borrar_clienta (PL-06) usa esta misma clave para esperar al turno en curso.
+  return conLock(sql, `widget:conversation:${conversationId}`, esperaMaxMs, fn);
+}
+
+/** Lo mismo con cualquier clave (PL-10: borrar a una clienta, de una en una). */
+export async function conLock<T>(sql: Sql, clave: string, esperaMaxMs: number, fn: () => Promise<T>): Promise<{ valor: T } | null> {
   const limite = Date.now() + esperaMaxMs;
   for (;;) {
     let conseguido = false;
     const r = await sql.begin(async (tx) => {
       const [l] = await tx<{ ok: boolean }[]>`
-        select pg_try_advisory_xact_lock(hashtextextended('widget:conversation:' || ${conversationId}::text, 0)) as ok`;
+        select pg_try_advisory_xact_lock(hashtextextended(${clave}::text, 0)) as ok`;
       if (!l!.ok) return undefined;
       conseguido = true;
       // Lo que tarde el turno, más margen: el statement_timeout de Supabase

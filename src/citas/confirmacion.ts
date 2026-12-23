@@ -284,6 +284,11 @@ export async function mandar(
   const onError = deps.onError ?? (() => {});
   const emailId = preparado.emailId;
   try {
+    // PL-06: si entre medias se borró a la clienta, este email ya no sale.
+    const [borrado] = await inTenant(deps.sql, config.id, (tx) => tx<{ id: string }[]>`
+      select id from public.email_messages
+       where business_id = ${config.id}::uuid and id = ${emailId}::uuid and contenido_borrado_at is not null`);
+    if (borrado) return { emailId, estado: 'fallido' };
     const r = await deps.email.enviar({
       para: preparado.para,
       remitente: config.nombre,
@@ -309,7 +314,7 @@ export async function mandar(
       deps.sql,
       config.id,
       (tx) => tx`
-        update public.email_messages set estado = 'fallido', error = ${motivo}
+        update public.email_messages set estado = 'fallido', error = case when contenido_borrado_at is null then ${motivo}::text end
          where business_id = ${config.id}::uuid and id = ${emailId}::uuid`,
     );
     return { emailId, estado: 'fallido' };

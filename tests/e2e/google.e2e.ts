@@ -110,6 +110,8 @@ beforeAll(async () => {
   await api('portal/invitacion', 'POST', { token }, '');
   const e = [...email.enviados].reverse().find((x) => x.para === correo && /\b\d{6}\b/.test(x.texto))!;
   cuenta = await api('portal/cuenta', 'POST', { token, codigo: /\b(\d{6})\b/.exec(e.texto)![1], password: 'una-contraseña-larga' }, '');
+  // La guía de la primera vez (PC-23) se prueba en guia.e2e.ts.
+  await sql`update portal.cuentas set guia_entrada_at = now(), guia_portal_at = now() where business_id = ${negocioId}`;
   // Una cita antes de conectar: al conectar, se copian las futuras.
   const c = await api(
     'portal/negocio/citas',

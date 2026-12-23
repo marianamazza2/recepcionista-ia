@@ -128,6 +128,12 @@ No se declara una herramienta que todavía no hace nada (por eso
   datos de un negocio concreto. Si añadís un modo, añadí su caso.
 - Los escenarios del eval comprueban lo grave, no el estilo (D-56).
 
+## Datos de salud (PL-03, RGPD)
+
+El prompt (`cuandoDerivar`) le prohíbe preguntar por la salud, repetir lo que la
+clienta cuente y apuntarlo en la cita. Los dos últimos escenarios de
+`agent:eval` lo comprueban.
+
 ## Si cambiás algo de acá
 
 **Obligatorio:** si tu cambio toca la arquitectura, una regla de negocio o la

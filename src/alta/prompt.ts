@@ -141,6 +141,8 @@ export function configuracionEnPalabras(n: NegocioPanel): string {
   );
   lineas.push(`Preguntas frecuentes cargadas: ${n.preguntas.length}.`);
   lineas.push(`El chat en su web: ${n.chat.dominios.length ? `dominios ${n.chat.dominios.join(', ')}` : 'sin dominios (el chat todavía no aparece en su web)'}; color ${n.chat.color}; logo ${n.chat.logo ? 'puesto' : 'sin poner'}.`);
+  // PL-01, PL-06 y PL-07: esto no se hace por el chat; se le dice dónde está.
+  lineas.push(`Enlace a su política de privacidad: ${n.chat.privacidadUrl ? 'puesto' : 'sin poner (se pone en Configuración, en «El chat en tu web»)'}. Contrato de protección de datos: ${n.contratoFirmadoEl ? `firmado el ${n.contratoFirmadoEl}` : 'sin firmar (lo gestiona MAZZMKT; tú no puedes cambiarlo)'}. Descargar o borrar los datos de una clienta: en Privacidad, en el menú (tú no puedes hacerlo).`);
   lineas.push(`Falta para poder activarlo: ${n.loQueFalta.length ? n.loQueFalta.join(', ') : 'nada'}.`);
   return lineas.join('\n');
 }

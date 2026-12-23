@@ -69,7 +69,8 @@ async function alta(nombre: string): Promise<{ id: string; servicioId: string; p
   n = await panel('POST', `negocios/${id}/profesionales`, { nombre: 'Núria', activo: true, servicioIds: [servicioId] });
   const profesionalId = n.body.profesionales[0].id as string;
   await panel('PUT', `negocios/${id}/horario`, { staffId: null, tramos: SEMANA });
-  await panel('PUT', `negocios/${id}/chat`, { dominios: ['localhost'], color: '#336699', logo: null, privacidadUrl: null, topeMensualUsd: 50 });
+  await panel('PUT', `negocios/${id}/chat`, { dominios: ['localhost'], color: '#336699', logo: null, privacidadUrl: 'https://negocio.test/privacidad', topeMensualUsd: 50 });
+  await panel('PUT', `negocios/${id}/contrato`, { fecha: '2026-12-01' }); // PL-01
   return { id, servicioId, profesionalId };
 }
 
@@ -490,5 +491,30 @@ describe('el aviso de alta terminada (PC-13)', () => {
 
     const revisada = await panel('POST', `negocios/${n.id}/alta/revisada`);
     expect(revisada.body.map((a: { businessId: string }) => a.businessId)).not.toContain(n.id);
+  });
+});
+
+describe('la guía de la primera vez (PC-23)', () => {
+  it('se guarda por cuenta, y solo la propia', async () => {
+    const n = await alta('Guía Test');
+    const una = await cuentaDePrueba(n.id, `una-${randomUUID().slice(0, 6)}@ejemplo.test`);
+    const otra = await cuentaDePrueba(n.id, `otra-${randomUUID().slice(0, 6)}@ejemplo.test`);
+    expect((await portal('GET', 'yo', undefined, una)).body.guia).toEqual({ entrada: false, portal: false });
+
+    expect((await portal('POST', 'guia', { recorrido: 'entrada' }, una)).status).toBe(200);
+    expect((await portal('POST', 'guia', { recorrido: 'entrada' }, una)).status).toBe(200); // repetirla no falla
+    expect((await portal('GET', 'chats', undefined, una)).body.guia).toEqual({ entrada: true, portal: false });
+    expect((await portal('GET', 'yo', undefined, otra)).body.guia).toEqual({ entrada: false, portal: false });
+  });
+
+  it('sin sesión del portal, o con la del panel, no se marca nada', async () => {
+    expect((await portal('POST', 'guia', { recorrido: 'entrada' })).status).toBe(401);
+    expect((await portal('POST', 'guia', { recorrido: 'entrada' }, tokenPanel)).status).toBe(401);
+  });
+
+  it('una guía que no existe se rechaza', async () => {
+    const n = await alta('Guía Mal Test');
+    const s = await cuentaDePrueba(n.id, `mal-${randomUUID().slice(0, 6)}@ejemplo.test`);
+    expect((await portal('POST', 'guia', { recorrido: 'otra' }, s)).status).toBe(400);
   });
 });

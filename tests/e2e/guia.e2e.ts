@@ -1,0 +1,223 @@
+// =============================================================================
+// La guía de la primera vez en el navegador (PC-23) — npm run test:e2e
+// =============================================================================
+// El plan de _specs/guia-primera-vez.md: los dos recorridos enteros, saltar,
+// cerrar a mitad, otro navegador, repetirla, el teclado y el móvil. Con dos
+// cuentas inventadas y el modelo simulado (sin coste). Las capturas quedan en
+// PORTAL_CAPTURAS.
+// =============================================================================
+
+import { mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+import { chromium, type Browser, type Page } from 'playwright-core';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+import { EmailDePrueba } from '../../src/adapters/email/prueba.js';
+import { AJUSTES_DE_SERIE } from '../../src/core/agent.js';
+import { createSql } from '../../src/db/client.js';
+import { abrirSesion, crearCuentaConInvitacion, crearInvitacion, invitacionPorToken, type CuentaPortal } from '../../src/db/portal.js';
+import { construirPortal } from '../../src/dev/panel-build.js';
+import { iniciarServidores } from '../../src/dev/server.js';
+import { createTestBusiness } from '../helpers/fixtures.js';
+import { ModeloSimulado, texto } from '../helpers/modelo-simulado.js';
+
+const sql = createSql(undefined, { max: 6 });
+const ESPERA = { timeout: 8_000 };
+const CAPTURAS = process.env.PORTAL_CAPTURAS ?? join(tmpdir(), 'recepcionista-portal-e2e');
+const PC = { width: 1280, height: 860 };
+const MOVIL = { width: 390, height: 780 };
+const puerto = 3700 + Math.floor(Math.random() * 40);
+
+let servidores: Awaited<ReturnType<typeof iniciarServidores>>;
+let navegador: Browser;
+const negocios: string[] = [];
+const errores: string[] = [];
+
+async function cuentaNueva(slug: string): Promise<CuentaPortal> {
+  const n = await createTestBusiness(sql, slug);
+  negocios.push(n.businessId);
+  const { token } = await crearInvitacion(sql, n.businessId, `${slug}-${Date.now()}@ejemplo.test`);
+  const i = await invitacionPorToken(sql, token);
+  if (!i.ok) throw new Error('invitación');
+  return (await crearCuentaConInvitacion(sql, i.invitacion, 'x'))!;
+}
+
+/** Un navegador nuevo (sin nada guardado) con la sesión de esa cuenta. */
+async function entrar(c: CuentaPortal, viewport = PC): Promise<Page> {
+  const sessionToken = await abrirSesion(sql, c);
+  const yo = (await (await fetch(`${servidores.panelUrl}/api/portal/yo`, { headers: { authorization: `Bearer ${sessionToken}` } })).json()) as object;
+  const ctx = await navegador.newContext({ viewport, reducedMotion: 'reduce' });
+  await ctx.addInitScript((s) => sessionStorage.setItem('recepcionista-portal:sesion', s), JSON.stringify({ sessionToken, ...yo }));
+  const p = await ctx.newPage();
+  p.on('pageerror', (e) => errores.push(e.message));
+  await p.goto(`${servidores.panelUrl}/portal/`);
+  await p.getByLabel('Tu perfil').waitFor(ESPERA);
+  return p;
+}
+
+const cartel = (p: Page, titulo: string) => p.getByRole('dialog', { name: titulo });
+const siguiente = (p: Page) => p.getByRole('dialog').getByRole('button', { name: 'Siguiente' }).click();
+const vista = async (c: CuentaPortal) =>
+  (await sql<{ e: boolean; p: boolean }[]>`select guia_entrada_at is not null as e, guia_portal_at is not null as p from portal.cuentas where id = ${c.id}`)[0]!;
+
+/** El cartel, entero en pantalla y sin pisar lo que señala (si cabe en la pantalla). */
+async function bienPuesto(p: Page, objetivo: string, pisar = false): Promise<void> {
+  await p.waitForTimeout(400);
+  const c = (await p.getByRole('dialog').boundingBox())!;
+  const v = p.viewportSize()!;
+  expect(c.x).toBeGreaterThanOrEqual(0);
+  expect(c.y).toBeGreaterThanOrEqual(0);
+  expect(c.x + c.width).toBeLessThanOrEqual(v.width);
+  expect(c.y + c.height).toBeLessThanOrEqual(v.height);
+  const o = (await p.locator(objetivo).first().boundingBox())!;
+  expect(o.y, `${objetivo} se ve`).toBeLessThan(v.height - 40);
+  expect(o.y + o.height, `${objetivo} se ve`).toBeGreaterThan(40);
+  if (!pisar) {
+    const pisa = c.x < o.x + o.width && o.x < c.x + c.width && c.y < o.y + o.height && o.y < c.y + c.height;
+    expect(pisa, `el cartel tapa ${objetivo}`).toBe(false);
+  }
+}
+
+beforeAll(async () => {
+  mkdirSync(CAPTURAS, { recursive: true });
+  await construirPortal();
+  servidores = await iniciarServidores({
+    sql,
+    model: new ModeloSimulado([texto('Dime de qué sector es tu negocio.')]),
+    settings: AJUSTES_DE_SERIE,
+    email: new EmailDePrueba({ silencioso: true }),
+    apiPort: puerto,
+    demoPort: puerto + 100,
+    panelPort: puerto + 300,
+    auth: null,
+  });
+  navegador = await chromium.launch({ channel: 'chrome', headless: true });
+}, 120_000);
+
+afterAll(async () => {
+  await navegador?.close();
+  await servidores?.cerrar();
+  for (const id of negocios) await sql`delete from public.businesses where id = ${id}`;
+  await sql.end();
+});
+
+describe('la guía de la primera vez (PC-23)', () => {
+  it('entrada: cerrar a mitad la repite; entera, atrás y adelante, acaba en «Empezar el alta»', async () => {
+    const c = await cuentaNueva('test-guia-entrada');
+    const p = await entrar(c);
+    await cartel(p, 'Habla con tu agente').waitFor(ESPERA);
+    await bienPuesto(p, '[data-guia="caja"]');
+    await p.screenshot({ path: join(CAPTURAS, 'guia-pc-1.png') });
+    await siguiente(p);
+    await cartel(p, '¿No sabes por dónde empezar?').waitFor(ESPERA);
+    expect(await vista(c)).toEqual({ e: false, p: false });
+
+    await p.reload();
+    await cartel(p, 'Habla con tu agente').waitFor(ESPERA);
+    await siguiente(p);
+    await bienPuesto(p, '[data-guia="sugerencias"]');
+    await p.screenshot({ path: join(CAPTURAS, 'guia-pc-2.png') });
+    await siguiente(p);
+    await cartel(p, 'Agente y Portal').waitFor(ESPERA);
+    await bienPuesto(p, '[data-guia="selector"]');
+    await p.screenshot({ path: join(CAPTURAS, 'guia-pc-3.png') });
+    await siguiente(p);
+    await cartel(p, 'Lo que falta de tu alta').waitFor(ESPERA);
+    await p.locator('[data-guia="alta"]').waitFor(ESPERA);
+    await bienPuesto(p, '[data-guia="alta"]', true);
+    await p.screenshot({ path: join(CAPTURAS, 'guia-pc-4.png') });
+    await p.getByRole('button', { name: 'Atrás' }).click();
+    await cartel(p, 'Agente y Portal').waitFor(ESPERA);
+    await p.locator('[data-guia="selector"]').waitFor(ESPERA);
+    await siguiente(p);
+    await p.getByRole('dialog').getByRole('button', { name: 'Empezar el alta' }).click();
+    await p.getByText('Dime de qué sector es tu negocio.').waitFor(ESPERA);
+    expect(await p.getByRole('dialog').count()).toBe(0);
+    await expect.poll(() => vista(c), ESPERA).toEqual({ e: true, p: false });
+  });
+
+  it('teclado: el foco no se escapa, Esc salta y en otro navegador ya no sale', async () => {
+    const c = await cuentaNueva('test-guia-teclado');
+    const p = await entrar(c);
+    await cartel(p, 'Habla con tu agente').waitFor(ESPERA);
+    const enCartel = () => p.locator('[role="dialog"]:focus-within').count().then((n) => n === 1);
+    for (let i = 0; i < 6; i++) {
+      await p.keyboard.press(i < 3 ? 'Tab' : 'Shift+Tab');
+      expect(await enCartel(), `tabulador ${i}`).toBe(true);
+    }
+    await p.getByRole('button', { name: 'Siguiente' }).focus();
+    await p.keyboard.press('Enter');
+    await cartel(p, '¿No sabes por dónde empezar?').waitFor(ESPERA);
+    expect(await enCartel()).toBe(true);
+    await p.keyboard.press('Escape');
+    await expect.poll(() => p.getByRole('dialog').count(), ESPERA).toBe(0);
+    await expect.poll(() => vista(c), ESPERA).toEqual({ e: true, p: false });
+    // El portal vuelve a responder.
+    await p.getByLabel('Escribe tu mensaje').fill('hola');
+
+    const otro = await entrar(c);
+    await otro.waitForTimeout(600);
+    expect(await otro.getByRole('dialog').count()).toBe(0);
+    // A medias, en el círculo solo está la del chat.
+    await otro.getByRole('button', { name: 'Tu perfil' }).click();
+    expect(await otro.getByRole('menuitem', { name: 'Guía del portal' }).count()).toBe(0);
+    await otro.getByRole('menuitem', { name: 'Ver la guía' }).click();
+    await cartel(otro, 'Habla con tu agente').waitFor(ESPERA);
+  });
+
+  it('portal: con el alta terminada salen los 5, en ordenador y en móvil', async () => {
+    const PASOS = [
+      ['Tu agenda', '[data-guia="agenda"]'],
+      ['Festivos y ausencias', '#festivos'],
+      ['Documentos y preguntas frecuentes', '#documentos'],
+      ['El chat en tu web', '#chat'],
+      ['Google Calendar', '#google'],
+    ] as const;
+    for (const [nombre, tamano] of [['pc', PC], ['movil', MOVIL]] as const) {
+      const c = await cuentaNueva(`test-guia-portal-${nombre}`);
+      await sql`update portal.cuentas set guia_entrada_at = now() where id = ${c.id}`;
+      await sql`insert into portal.alta (business_id, secciones_hechas, terminada_at) values (${c.businessId}, '{negocio,servicios,profesionales,horario,reglas}', now())
+        on conflict (business_id) do update set terminada_at = now()`;
+      const p = await entrar(c, tamano);
+      for (const [i, [titulo, objetivo]] of PASOS.entries()) {
+        await cartel(p, titulo).waitFor(ESPERA);
+        expect(await p.getByRole('dialog').textContent()).toContain(`${i + 1} de 5`);
+        await p.locator(objetivo).waitFor(ESPERA);
+        await bienPuesto(p, objetivo, true);
+        // La barra de arriba no se va al buscar la sección.
+        expect((await p.getByLabel('Tu perfil').boundingBox())!.y, titulo).toBeGreaterThanOrEqual(0);
+        await p.screenshot({ path: join(CAPTURAS, `guia-portal-${nombre}-${i + 1}.png`) });
+        if (i < 4) await siguiente(p);
+      }
+      await p.getByRole('button', { name: 'Terminar' }).click();
+      await expect.poll(() => vista(c), ESPERA).toEqual({ e: true, p: true });
+      await p.getByRole('button', { name: 'Tu perfil' }).click();
+      await p.getByRole('menuitem', { name: 'Guía del portal' }).click();
+      await cartel(p, 'Tu agenda').waitFor(ESPERA);
+    }
+  });
+
+  it('en el móvil, la de entrada no tapa lo que señala; y si la API falla, el portal sigue', async () => {
+    const c = await cuentaNueva('test-guia-movil');
+    const p = await entrar(c, MOVIL);
+    await p.route('**/api/portal/guia', (r) => r.abort());
+    for (const [i, [titulo, objetivo]] of ([['Habla con tu agente', '[data-guia="caja"]'], ['¿No sabes por dónde empezar?', '[data-guia="sugerencias"]'], ['Agente y Portal', '[data-guia="menu"]']] as const).entries()) {
+      await cartel(p, titulo).waitFor(ESPERA);
+      await bienPuesto(p, objetivo);
+      await p.screenshot({ path: join(CAPTURAS, `guia-movil-${i + 1}.png`) });
+      await siguiente(p);
+    }
+    await cartel(p, 'Lo que falta de tu alta').waitFor(ESPERA);
+    await bienPuesto(p, '[data-guia="alta"]', true);
+    await p.screenshot({ path: join(CAPTURAS, 'guia-movil-4.png') });
+    await p.getByRole('button', { name: 'Saltar' }).click();
+    await expect.poll(() => p.getByRole('dialog').count(), ESPERA).toBe(0);
+    expect(await vista(c)).toEqual({ e: false, p: false });
+    await p.reload();
+    await cartel(p, 'Habla con tu agente').waitFor(ESPERA);
+  });
+
+  it('sin errores en la página', () => expect(errores).toEqual([]));
+});

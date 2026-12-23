@@ -23,12 +23,12 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 
-import { ErrorApi, type AvisoDeValor, type CitaAfectada, type Documento, type Documentos as DocumentosNegocio, type Negocio, type Profesional, type Servicio, type Tramo } from '../api';
+import { ErrorApi, type AvisoDeValor, type CitaAfectada, type Documento, type Documentos as DocumentosNegocio, type Negocio, type PrivacidadNegocio, type Profesional, type Servicio, type Tramo } from '../api';
 import { useApiNegocio } from '../negocio-api';
 import { avisosHorario, copiarDia, copiarLibres, estadoDia, fueraDelLocal, LABORABLES, ponerEstado, TODA_LA_SEMANA, trabajaAlgunDia, type EstadoDia } from '../horario';
 import { GoogleCalendar } from './Google';
 import { LogoNoValido, prepararLogo, textoSobre } from '../logo';
-import { Aviso, Bloque, fechaCorta, SEMANA, useAccion } from '../ui';
+import { Aviso, Bloque, fechaCorta, SEMANA, useAccion, useCarga } from '../ui';
 
 type Props = { negocio: Negocio; poner: (n: Negocio) => void };
 
@@ -165,6 +165,7 @@ const SECCION_DE_FALTA: Record<string, string> = {
   horario: 'horarios',
   telefono: 'datos',
   dominio: 'chat',
+  privacidad: 'chat',
 };
 
 function IrA({ seccion }: { seccion: string | undefined }) {
@@ -173,6 +174,63 @@ function IrA({ seccion }: { seccion: string | undefined }) {
     <button type="button" className="ml-1 text-xs underline opacity-80 hover:opacity-100" onClick={() => document.getElementById(seccion)?.scrollIntoView({ behavior: 'smooth' })}>
       Ir
     </button>
+  );
+}
+
+/** PL-01: la fecha de firma. Mariana la pone; el negocio solo la ve. */
+function Contrato({ negocio: n, poner }: Props) {
+  const { pedir, ver } = useApiNegocio();
+  const [fecha, setFecha] = useState(n.contratoFirmadoEl ?? '');
+  const [version, setVersion] = useState(n.versiones.contrato); // PI-22
+  const a = useAccion();
+  if (ver === 'portal') {
+    return <p className="mt-4 text-sm">Contrato de protección de datos: {n.contratoFirmadoEl ? `firmado el ${fechaCorta(n.contratoFirmadoEl)}` : 'sin firmar'}.</p>;
+  }
+  return (
+    <div className="mt-4">
+      <label className="block">
+        <span className="etiqueta">Contrato de protección de datos: firmado el</span>
+        <span className="flex flex-wrap items-center gap-2">
+          <input className="campo max-w-48" type="date" min="2026-01-01" value={fecha} onChange={(e) => setFecha(e.target.value)} />
+          <button
+            type="button"
+            className="boton-suave"
+            disabled={a.ocupado || fecha === (n.contratoFirmadoEl ?? '')}
+            onClick={() => void a.hacer(async () => guardado(setVersion, (r) => r.versiones.contrato, poner, await pedir('PUT', 'contrato', { fecha: fecha || null, version })))}
+          >
+            Guardar la fecha
+          </button>
+        </span>
+      </label>
+      <p className="mt-1 text-xs text-slate-500">Sin esta fecha no se puede activar. El negocio la ve en su portal, pero no la cambia.</p>
+      <Aviso error={a.error} ok={a.ok} />
+    </div>
+  );
+}
+
+/** PL-07: el texto que añade a la política de privacidad de su web. */
+function TextoPrivacidad() {
+  const { pedir } = useApiNegocio();
+  const { datos } = useCarga(() => pedir<PrivacidadNegocio>('GET', 'privacidad'), []);
+  const [copiado, setCopiado] = useState(false);
+  if (!datos) return null;
+  if (!datos.texto) return <p className="mt-4 text-sm text-slate-500">El texto para la política de privacidad de la web todavía no está listo. MAZZMKT avisará.</p>;
+  const copiar = async () => {
+    try {
+      await navigator.clipboard.writeText(datos.texto!);
+      setCopiado(true);
+      setTimeout(() => setCopiado(false), 2000);
+    } catch {
+      setCopiado(false);
+    }
+  };
+  return (
+    <details className="mt-4 rounded-md border border-slate-200 px-3 py-2 text-sm">
+      <summary className="cursor-pointer font-medium">Texto para la política de privacidad de la web</summary>
+      <p className="mt-2 text-slate-600">Se añade a la política de privacidad que ya tiene la web. Hay que rellenar lo que va entre [corchetes].</p>
+      <pre aria-label="Texto de privacidad" className="mt-2 max-h-72 overflow-y-auto whitespace-pre-wrap rounded-md bg-slate-50 p-3 font-sans text-sm">{datos.texto}</pre>
+      <button type="button" className="boton-suave mt-2" onClick={() => void copiar()}>{copiado ? 'Copiado' : 'Copiar el texto'}</button>
+    </details>
   );
 }
 
@@ -204,7 +262,7 @@ function Publicar({ negocio: n, poner }: Props) {
           <ul className="mt-1 space-y-0.5">
             {n.loQueFalta.map((f) => (
               <li key={f.codigo}>
-                {f.texto.charAt(0).toUpperCase() + f.texto.slice(1)} <IrA seccion={SECCION_DE_FALTA[f.codigo]} />
+                {f.texto.charAt(0).toUpperCase() + f.texto.slice(1)}{ver === 'portal' && f.codigo === 'contrato' ? ' (lo gestiona MAZZMKT contigo)' : ''} <IrA seccion={SECCION_DE_FALTA[f.codigo]} />
               </li>
             ))}
           </ul>
@@ -229,6 +287,7 @@ function Publicar({ negocio: n, poner }: Props) {
           Tu chat lo publica MAZZMKT: cuando aquí no falte nada, lo revisan y lo activan en tu web.
         </p>
       ) : null}
+      <Contrato negocio={n} poner={poner} />
       {ver === 'panel' ? (
       <>
       <div className="mt-4 flex flex-wrap gap-2">
@@ -1175,6 +1234,7 @@ function Chat({ negocio: n, poner }: Props) {
           {avisoLogo ? <p className="mt-2 text-xs text-slate-600">{avisoLogo}</p> : null}
         </div>
       </div>
+      <TextoPrivacidad />
       <button
         type="button"
         className="boton mt-4"

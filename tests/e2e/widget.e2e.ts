@@ -114,7 +114,7 @@ describe('la demo en el navegador', () => {
     await abrirWidget(pagina);
     expect(await widget(pagina, '.cabecera h2').textContent()).toBe('Clínica Olea');
     expect(await widget(pagina, '.aviso').textContent()).toBe(
-      'Chat atendido por inteligencia artificial. Al escribir aceptas nuestra política de privacidad.',
+      'Chat atendido por inteligencia artificial. No cuentes aquí datos de salud. Más información en nuestra política de privacidad.',
     );
     // La de la base: en la nube apunta a la demo publicada (PW-08).
     const [n] = await sql<{ url: string }[]>`select privacidad_url as url from public.businesses where id = ${OLEA.businessId}`;
@@ -154,6 +154,18 @@ describe('la demo en el navegador', () => {
     await abrirWidget(pagina);
     await expect.poll(() => widget(pagina, '.m').count(), ESPERA).toBe(5); // bienvenida + 2 de la clienta + 2 respuestas
     expect(await widget(pagina, '.m.clienta').first().textContent()).toBe(PRIMER_MENSAJE);
+  });
+
+  it('en el móvil el aviso se lee entero, con su enlace (PL-03)', async () => {
+    const movil = await (await navegador.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true })).newPage();
+    await abrirWidget(movil);
+    const caja = (await widget(movil, '.aviso').boundingBox())!;
+    expect(caja.x).toBeGreaterThanOrEqual(0);
+    expect(caja.x + caja.width).toBeLessThanOrEqual(375);
+    expect(caja.y + caja.height).toBeLessThanOrEqual(812);
+    expect(await widget(movil, '.aviso').evaluate((e) => e.scrollWidth <= e.clientWidth && e.scrollHeight <= e.clientHeight + 1)).toBe(true);
+    expect(await widget(movil, '.aviso a').isVisible()).toBe(true);
+    if (process.env.WIDGET_CAPTURAS) await movil.screenshot({ path: `${process.env.WIDGET_CAPTURAS}/aviso-movil.png` });
   });
 
   it('desde otro navegador no se ve', async () => {

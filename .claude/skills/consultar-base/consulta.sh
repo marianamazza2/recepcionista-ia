@@ -3,6 +3,9 @@
 #   consulta.sh <nombre> [var=valor …]          contra DATABASE_URL de .env
 #   NUBE=1 consulta.sh <nombre> [var=valor …]   contra Supabase (con-supabase.sh)
 # Ejemplo: consulta.sh conversacion conv=630282a3-…
+#
+# Clínicas de verdad (PL-09): si el negocio tiene contrato firmado, los chats no
+# se enseñan aquí (sale con código 3) y las demás consultas tapan los datos.
 set -euo pipefail
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RAIZ="$(cd "$DIR/../../.." && pwd)"
@@ -15,9 +18,31 @@ for a in "$@"; do VARS+=(-v "$a"); done
 # Solo lectura: la sesión no puede escribir aunque la consulta lo intentara.
 SQL="set default_transaction_read_only = on;
 $SQL"
-if [ "${NUBE:-}" = "1" ]; then
-  printf "%s\n" "$SQL" | "$RAIZ/scripts/con-supabase.sh" psql -X -q -v ON_ERROR_STOP=1 "${VARS[@]}" -f -
-  exit $?
+correr() {
+  if [ "${NUBE:-}" = "1" ]; then
+    "$RAIZ/scripts/con-supabase.sh" psql -X -q -v ON_ERROR_STOP=1 "${VARS[@]}" "$@" -f -
+  else
+    psql "${DATABASE_URL:-$(sed -n 's/^DATABASE_URL=//p' "$RAIZ/.env" | tail -n 1)}" -X -q -v ON_ERROR_STOP=1 "${VARS[@]}" "$@" -f -
+  fi
+}
+
+# PL-09: el chat de una clínica solo se lee con el comando que lo apunta y lo
+# tapa. to_jsonb: vale también en una base sin esa columna todavía.
+if [ "$NOMBRE" = conversacion ] || [ "$NOMBRE" = resultados ]; then
+  CLINICA="$(printf "%s\n" "set default_transaction_read_only = on;
+select 'si' from public.conversations v join public.businesses b on b.id = v.business_id
+ where v.id = :'conv' and to_jsonb(b)->>'contrato_firmado_el' is not null;" | correr -At)"
+  if [ -n "$CLINICA" ]; then
+    COMANDO='npm run conversacion -- --conv <id> --motivo "<motivo>"'
+    [ "${NUBE:-}" = "1" ] && COMANDO="./scripts/con-supabase.sh $COMANDO"
+    cat >&2 <<FIN
+Es una clínica de verdad (tiene contrato firmado): sus chats no se leen aquí (PL-09).
+Solo si Mariana pidió mirar una incidencia concreta:
+  $COMANDO
+Queda apuntado en el registro que ve la clínica y salen tapados los datos de la clienta.
+FIN
+    exit 3
+  fi
 fi
-URL="${DATABASE_URL:-$(sed -n 's/^DATABASE_URL=//p' "$RAIZ/.env" | tail -n 1)}"
-printf "%s\n" "$SQL" | exec psql "$URL" -X -q -v ON_ERROR_STOP=1 "${VARS[@]}" -f -
+
+printf "%s\n" "$SQL" | correr

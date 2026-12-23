@@ -111,6 +111,24 @@ código de PA-16 (`enviarCodigo`, de `citas/codigo.ts`). Ver la cabecera de `web
 - Sin el tratamiento en el email (puede ser un dato de salud, ⚠️ por
   confirmar con Mariana). En la base, el enlace y el código van tapados.
 
+### Antes de mandar un email de verdad
+
+Resend pausó la cuenta el 22/12/2026, a los minutos de mandar «Tu código para
+el portal de Prueba Google» (motivo no confirmado; ver el `AGENTS.md` raíz,
+§6). Con la cuenta pausada no sale **ningún** email de **ningún** negocio.
+
+- **Ningún negocio de prueba lleva el nombre de una marca ajena** (Google,
+  WhatsApp, Instagram, un banco, una clínica real…): el nombre sale en el
+  remitente y en el asunto. Usá nombres inventados y neutros («Clínica de
+  Prueba»). El `slug` puede decir lo que se prueba; el nombre, no.
+- **Solo a `hola@mazzmkt.com`**, nunca a direcciones inventadas: los rebotes
+  también hacen que pausen una cuenta.
+- **Los justos.** Primero, con el proveedor de prueba; de verdad, uno de cada
+  tipo, sin tandas ni bucles.
+- **Si Resend empieza a rechazar envíos, se para**: no se reintenta en bucle,
+  ni se crea otra cuenta o clave para seguir. Se le avisa a Mariana, que es
+  quien habla con Resend.
+
 ## sms/ — `SmsProvider` (apagado desde PW-18)
 
 - **Nadie lo llama hoy**: los recordatorios van por email (PN-02); se queda

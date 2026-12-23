@@ -30,7 +30,7 @@ src/
 ```
 api → adapters/channels → core → config, db, adapters/booking
                        ↘ citas → core (time, tools/common, tools/reservas → plazo de PR-07), adapters/email, db
-api/admin → db (negocios, visor, personas, usage, portal, conocimiento), citas (manual), adapters/channels (probar el chat), portal (emails), conocimiento (Documentos)
+api/admin → db (negocios, visor, personas, usage, portal, conocimiento), citas (manual, clienta: borrarla cancelando antes sus citas), adapters/channels (probar el chat), portal (emails), conocimiento (Documentos)
 api/portal → api/admin/negocio (LAS MISMAS rutas de configuración, PC-05), db/portal, portal, alta
 alta → db (negocios, portal, conversations, widget, usage, adjuntos, conocimiento), citas (manual), conocimiento (documentos), core (solo agent: tipos y BETA_FALLBACKS)
 conocimiento → db (conocimiento, negocios, usage, adjuntos), config, core (phone, costes, el cliente del modelo)

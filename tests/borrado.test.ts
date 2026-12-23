@@ -1,4 +1,4 @@
-// Borrado de datos: retención del chat y derecho de supresión (PD-13), y el
+// Borrado de datos (con el RGPD, el resto en privacidad.test.ts): retención del chat y derecho de supresión (PD-13), y el
 // aviso de la profesional que no trabaja ningún día (PI-20). Sin coste de API.
 //
 // Decidido el 13/11/2026. Lo que garantiza la base está en el test SQL 14; acá
@@ -98,7 +98,7 @@ describe('PD-13: borrar a una clienta porque lo pide', () => {
     const conv = await conversacionCon('0', c!.id);
     await sql`
       insert into public.appointments (business_id, staff_id, service_id, customer_id, start_at, end_at)
-      values (${N.businessId}, ${N.staffId}, ${N.serviceId}, ${c!.id}, now() + interval '3 days', now() + interval '3 days 1 hour')`;
+      values (${N.businessId}, ${N.staffId}, ${N.serviceId}, ${c!.id}, now() - interval '3 days', now() - interval '3 days' + interval '1 hour')`;
 
     const r = await borrarClienta(sql, N.businessId, c!.id);
     expect(r.mensajes).toBe(2);

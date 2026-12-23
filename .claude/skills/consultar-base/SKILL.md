@@ -7,7 +7,8 @@ description: Mira qué pasó en la base del Recepcionista IA, solo leyendo — u
 
 Las consultas están en `consultas.sql`, al lado de este archivo, y se
 ejecutan con `consulta.sh`. La sesión se abre en **solo lectura**: no puede
-modificar nada aunque se intente. **Esta skill nunca escribe en la base.** Si
+modificar nada aunque se intente. **Esta skill nunca escribe en la base**
+(lo único que se escribe es el apunte de `npm run conversacion`, más abajo). Si
 hace falta corregir datos, se le pregunta a Mariana y se hace aparte.
 
 ```bash
@@ -29,6 +30,31 @@ NUBE=1 $S <consulta> [var=valor …]     # Supabase en la nube
 | `consumo` | `negocio` | Mensajes, tokens, citas y coste en US$ del mes, frente al tope (PW-04) |
 | `emails` | `negocio` | Los últimos emails: confirmación, cancelación y código (PW-18, PA-16) |
 | `sms` | `negocio` | Los últimos SMS (apagados desde PW-18) |
+
+## Clínicas de verdad (PL-09, obligatorio)
+
+Es una clínica de verdad todo negocio con la fecha de firma del contrato
+puesta. Con ellas:
+
+- **`conversacion` y `resultados` se niegan** (código 3). El chat se lee solo
+  con este comando, que lo apunta en el registro que ve la clínica y tapa el
+  nombre, el teléfono y el email:
+
+  ```bash
+  npm run conversacion -- --conv <uuid> --motivo "Fallo al reservar"
+  ./scripts/con-supabase.sh npm run conversacion -- --conv <uuid> --motivo "…"   # la nube
+  ```
+
+- **Solo ante una incidencia concreta que pida Mariana.** El motivo sale de una
+  lista (PL-14): «Fallo al reservar», «Fallo al cambiar o cancelar»,
+  «Respuesta incorrecta», «Consulta de la clínica».
+- **Las demás consultas** salen con nombre, email, textos y resúmenes tapados.
+- **No lo rodees** con `psql` ni con otra consulta: dejaría sin apuntar algo
+  que la clínica tiene derecho a ver.
+- **Lo que encuentres se lo contás a Mariana**, que revisa y contesta a la
+  clínica (PL-13). Nunca le escribas vos.
+
+Los negocios de prueba siguen como siempre.
 
 ## Cómo investigar "el agente dijo algo raro"
 
@@ -55,5 +81,6 @@ NUBE=1 $S <consulta> [var=valor …]     # Supabase en la nube
 
 Un bloque nuevo en `consultas.sql` que empiece con `-- @nombre  (variables:
 …)` y un comentario de para qué sirve, filtrando por negocio y con horas
-`at time zone b.timezone`. Probalo con `consulta.sh` y añadí su fila a la
-tabla de arriba.
+`at time zone b.timezone`. Si enseña algo de una clienta, tapalo con
+clínicas de verdad como hacen las demás. Probalo con `consulta.sh` y añadí su
+fila a la tabla de arriba.

@@ -12,6 +12,7 @@ import { Invitacion } from './Invitacion';
 import { Agenda } from './Agenda';
 import { Conversaciones, Derivaciones } from './Conversaciones';
 import { Ficha } from './Ficha';
+import { Privacidad } from './Privacidad';
 import { Probar } from './Probar';
 
 const SECCIONES = [
@@ -20,6 +21,7 @@ const SECCIONES = [
   ['probar', 'Probar el chat'],
   ['conversaciones', 'Conversaciones'],
   ['derivaciones', 'Derivaciones'],
+  ['privacidad', 'Privacidad'],
   ['portal', 'Su portal'],
 ] as const;
 
@@ -64,6 +66,8 @@ export function NegocioPagina({ id, seccion, sub }: { id: string; seccion: strin
           <Derivaciones negocio={n} onCambio={recargar} />
         ) : partes[0] === 'agenda' ? (
           <Agenda negocio={n} />
+        ) : partes[0] === 'privacidad' ? (
+          <Privacidad negocio={n} />
         ) : partes[0] === 'portal' ? (
           <Invitacion negocio={n} poner={poner} />
         ) : (

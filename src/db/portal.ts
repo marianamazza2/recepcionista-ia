@@ -262,6 +262,31 @@ export async function crearCuentaConInvitacion(
 }
 
 // -----------------------------------------------------------------------------
+// La guía de la primera vez (PC-23)
+// -----------------------------------------------------------------------------
+
+export const RECORRIDOS_GUIA = ['entrada', 'portal'] as const;
+export type RecorridoGuia = (typeof RECORRIDOS_GUIA)[number];
+
+/** Qué recorridos terminó o saltó ya esta cuenta. */
+export async function guiaDeLaCuenta(sql: Sql, businessId: string, cuentaId: string): Promise<Record<RecorridoGuia, boolean>> {
+  const [r] = await sql<{ entrada: boolean; portal: boolean }[]>`
+    select guia_entrada_at is not null as entrada, guia_portal_at is not null as portal
+      from portal.cuentas where id = ${cuentaId}::uuid and business_id = ${businessId}::uuid`;
+  // Sin cuenta no hay nada que enseñar.
+  return r ? { entrada: r.entrada, portal: r.portal } : { entrada: true, portal: true };
+}
+
+/** Marca un recorrido como visto. Repetirlo no cambia la primera fecha. */
+export async function marcarGuiaVista(sql: Sql, businessId: string, cuentaId: string, recorrido: RecorridoGuia, ahora: Date = new Date()): Promise<void> {
+  await sql`
+    update portal.cuentas
+       set guia_entrada_at = case when ${recorrido} = 'entrada' then coalesce(guia_entrada_at, ${ahora}) else guia_entrada_at end,
+           guia_portal_at  = case when ${recorrido} = 'portal'  then coalesce(guia_portal_at,  ${ahora}) else guia_portal_at  end
+     where id = ${cuentaId}::uuid and business_id = ${businessId}::uuid`;
+}
+
+// -----------------------------------------------------------------------------
 // Sesiones
 // -----------------------------------------------------------------------------
 

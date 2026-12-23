@@ -26,7 +26,7 @@ ni ids, ni ajustes internos, ni tope. `logo` es la imagen entera como data URL
 
 ```json
 { "nombre": "…", "color": "#…", "logo": "data:image/…;base64,…|null", "bienvenida": "…|null",
-  "aviso": { "texto": "Chat atendido por inteligencia artificial. Al escribir aceptas nuestra política de privacidad.", "enlace": "https://…|null" },
+  "aviso": { "texto": "Chat atendido por inteligencia artificial. No cuentes aquí datos de salud. Más información en nuestra política de privacidad.", "enlace": "https://…|null" },
   "maxCaracteres": 1000 }
 ```
 
@@ -101,11 +101,16 @@ activar incompleto, además `falta: [códigos]`; en una cita, `motivo`.
 | `POST …/documentos/:did/valores/:vid` `{usar: configuracion|documento, citas?}` | PB-04/PB-01: «¿cuál es el correcto?». `configuracion` corrige el texto del documento; `documento` cambia la configuración con las validaciones de siempre (409 si el documento quedó viejo; un horario con citas, `citas_afectadas` como en PI-21) | la lista |
 | `GET negocios/:id/conversaciones?filtro=todas|derivadas|pruebas` | Lista (PI-06) | lista |
 | `GET negocios/:id/conversaciones/:cid` | Una conversación: líneas (clienta, asistente, herramienta con entrada y resultado), derivaciones, coste | detalle |
-| `GET negocios/:id/derivaciones` · `POST …/derivaciones/:eid/resolver` | Pendientes y marcar resuelta (PI-07) | lista de pendientes |
+| `GET negocios/:id/derivaciones` · `POST …/derivaciones/:eid/resolver` | Pendientes, solo con el código del motivo (PL-12), y marcar resuelta (PI-07) | lista de pendientes |
 | `GET negocios/:id/agenda?fecha=AAAA-MM-DD` | Las citas del día (de serie, hoy en la zona del negocio) | `{fecha, citas}` |
 | `POST negocios/:id/citas` `{serviceId, staffId, fecha, hora, email, telefono, nombre, notas?}` | Cita a mano (PR-04, PI-14). El email es obligatorio (PN-07): sin él, 400 | `201 {id, email}` (`email`: estado del envío de la confirmación) |
 | `POST negocios/:id/citas/:aid/cancelar` | Cancelar desde la agenda, con su email de aviso (PW-10) | `{cancelada}` |
 | `POST negocios/:id/probar` `{sessionToken?, clientMessageId?, texto}` | Probar el chat (PI-13): como `POST /api/chat`, marcado como prueba | como `/api/chat` |
+| `PUT negocios/:id/contrato` `{fecha|null, version}` | La fecha de firma (PL-01). Solo en el panel; futura o imposible, 409 | el negocio |
+| `GET negocios/:id/privacidad` | Contrato, texto para su web (PL-07), quién leyó cada conversación (PL-05) y los borrados | `{totalAccesos, accesos, borrados, …}` |
+| `POST negocios/:id/clientas/buscar` `{texto}` | Por un trozo del nombre, email o teléfono. En el cuerpo, nunca en la dirección | `{clientas}` |
+| `GET negocios/:id/clientas/:cid/datos` | Todo lo suyo en un archivo (PL-06). Desde el panel queda apuntado | `{nombre, html}` |
+| `POST negocios/:id/clientas/:cid/borrar` `{citas: preguntar|cancelar}` | Con citas por venir y `preguntar`, 409 con ellas (PL-10); 409 también si no sale el email de cancelación (PL-11) | `{citas, canceladas, yaBorrada}` |
 | `GET consumo?mes=AAAA-MM` | El mes de todos los negocios, con las pruebas aparte (PI-11), el chat del portal con su tope y su aviso (`portal`, PC-22) y lo que costó leer documentos (`documentos`, PB-07) | lista de informes |
 
 ### Validaciones de la ficha (aceptación Fase 4)

@@ -10,6 +10,10 @@
 // guarda sus bloques tool_use en tool_calls.mensajes y la fila `tool` que la
 // sigue, los tool_result con el mismo id.
 //
+// PL-05 (RGPD, 23/12/2026): abrir una conversación deja registro
+// (db/accesos.ts). Las listas no: solo traen quién es y cuándo escribió, y las
+// derivaciones, además, el código del motivo (PL-12), nunca el resumen.
+//
 // Siempre dentro del negocio (inTenant + business_id, T-03): un negocio no ve
 // las conversaciones de otro aunque se pida su id.
 // =============================================================================
@@ -17,6 +21,7 @@
 import type { Sql } from 'postgres';
 
 import { textoParaLaClienta } from '../core/guardrails.js';
+import { apuntarAcceso, type QuienLee } from './accesos.js';
 import { inTenant } from './tenant.js';
 
 export type FiltroConversaciones = 'todas' | 'derivadas' | 'pruebas';
@@ -120,7 +125,11 @@ function resultadoLegible(content: unknown): unknown {
   }
 }
 
-export async function leerConversacion(sql: Sql, businessId: string, conversationId: string): Promise<ConversacionDetalle | null> {
+/**
+ * La conversación entera. PL-05: quien la lee queda apuntado en la misma
+ * transacción; si no se puede apuntar, falla y no se enseña nada.
+ */
+export async function leerConversacion(sql: Sql, businessId: string, conversationId: string, lee: QuienLee): Promise<ConversacionDetalle | null> {
   return inTenant(sql, businessId, async (tx) => {
     const [c] = await tx<
       { id: string; created_at: Date; ultimo_mensaje_at: Date; canal: string; estado: ConversacionResumen['estado']; prueba: boolean; nombre: string | null; telefono: string | null; coste: string; tokens: string }[]
@@ -134,6 +143,7 @@ export async function leerConversacion(sql: Sql, businessId: string, conversatio
         left join public.customers cu on cu.business_id = c.business_id and cu.id = c.customer_id
        where c.business_id = ${businessId}::uuid and c.id = ${conversationId}::uuid`;
     if (!c) return null;
+    await apuntarAcceso(tx, businessId, conversationId, lee);
 
     const filas = await tx<{ rol: 'user' | 'assistant' | 'tool'; contenido: string | null; tool_calls: unknown; created_at: Date }[]>`
       select rol, contenido, tool_calls, created_at from public.messages
@@ -195,6 +205,7 @@ export async function leerConversacion(sql: Sql, businessId: string, conversatio
 export interface DerivacionPendiente {
   id: string;
   conversationId: string;
+  /** Solo el código («salud»). El resumen se lee al abrir la conversación (PL-12). */
   motivo: string | null;
   creada: Date;
   prueba: boolean;
@@ -206,7 +217,7 @@ export async function derivacionesPendientes(sql: Sql, businessId: string): Prom
     sql,
     businessId,
     (tx) => tx<{ id: string; conversation_id: string; motivo: string | null; created_at: Date; prueba: boolean; nombre: string | null; telefono: string | null }[]>`
-      select e.id, e.conversation_id, e.motivo, e.created_at, c.prueba, cu.nombre, cu.telefono
+      select e.id, e.conversation_id, app.motivo_sin_resumen(e.motivo) as motivo, e.created_at, c.prueba, cu.nombre, cu.telefono
         from public.escalations e
         join public.conversations c on c.business_id = e.business_id and c.id = e.conversation_id
         left join public.customers cu on cu.business_id = c.business_id and cu.id = c.customer_id

@@ -7,6 +7,7 @@ adapta a estos documentos, no al revés.
 |---|---|
 | `mazzmkt-recepcionista-ia-spec.md` | **El maestro.** Alcance del MVP, arquitectura de 4 capas, modelo de datos, herramientas, interfaz de adaptadores, requisitos no funcionales y plan de fases. Las secciones se citan como "maestro §N" |
 | `fase-N-*.md` | Spec de ejecución de cada fase: objetivo, Definition of Done, tareas numeradas (N.1, N.2…), fuera de alcance, orden de trabajo y prompt de arranque |
+| `guia-primera-vez.md` | La guía de carteles del portal (PC-23), con su plan de pruebas |
 | `decisiones-producto.md` | **Fuente de verdad de las reglas de negocio**, en lenguaje de producto. Se sube a GitHub a propósito |
 
 ## Los códigos de decisión
@@ -22,6 +23,7 @@ adapta a estos documentos, no al revés.
 | `PB-` | La base de conocimiento: los documentos del negocio (Fase 5) | PB-01 manda la ficha |
 | `PN-` | Los recordatorios y avisos a la clienta (Fase 6) | PN-01 cuándo sale el recordatorio |
 | `PG-` | Las citas en el Google Calendar del negocio (Fase 7) | PG-02 qué dice cada cita |
+| `PL-` | La protección de datos: contrato, proveedores, accesos y borrado (RGPD, PD-11) | PL-05 quién lee las conversaciones |
 | `D-` / `T-` / `DT-` | Decisiones técnicas, trampas y deuda técnica | viven en `docs/DECISIONES.md` (local) |
 
 Cada regla distingue **regla del motor** (igual para todos) y **ajuste por
