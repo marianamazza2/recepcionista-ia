@@ -339,6 +339,8 @@ describe('de la invitación a la primera cita', () => {
     // La portada dice lo que hay puesto (PC-26) y lleva a cada sección.
     const portada = portal.getByRole('region', { name: 'Tu negocio' });
     await expect.poll(() => portada.getByRole('link', { name: /^Datos del local/ }).textContent(), ESPERA).toContain('Calle Mayor 12, 28013 Madrid');
+    // Solo los cuatro grupos y Privacidad: sin recuadro del Asistente encima (Mariana, 23/12/2026).
+    expect(await portal.locator('main section').evaluateAll((xs) => xs.map((x) => (x as unknown as { getAttribute: (n: string) => string | null }).getAttribute('aria-label')))).toEqual(['Tu negocio', 'Equipo y horarios', 'Lo que sabe Tiqsi', 'Web y conexiones', 'Privacidad']);
     await portal.screenshot({ path: join(CAPTURAS, '6-portal-configuracion-portada.png'), fullPage: true });
     await portada.getByRole('link', { name: /^Servicios/ }).click();
     await expect.poll(() => portal.locator('#servicios').getByRole('button', { name: /^Limpieza facial/ }).isVisible(), ESPERA).toBe(true);

@@ -56,21 +56,6 @@ function Portada({ negocio: n }: { negocio: Negocio }) {
   for (const [g, texto] of [['sabe', filas.sabe[1]![2]], ['web', filas.web[2]![2]]] as const) if (/revisar/.test(texto)) pideAtencion[g] = texto.split('. ')[1]!;
   return (
     <Pantalla titulo="Configuración" sub={movil ? undefined : 'Todo lo que Tiqsi necesita para atender como tú'}>
-      <section aria-label="Pídeselo al Asistente" className="tq-sobre-negro rounded-tarjeta bg-negro text-blanco">
-        {movil ? (
-          <a href="#/asistente" className="flex min-h-[84px] items-center gap-4 rounded-tarjeta px-5 no-underline">
-            <Icono n="asistente" tam={24} />
-            <span className="flex-1"><b className="block text-lg font-semibold">También puedes pedirlo</b>«El peeling ahora cuesta 65 €»</span>
-            <Icono n="adelante" />
-          </a>
-        ) : (
-          <div className="flex flex-wrap items-center gap-5 px-8 py-6">
-            <Icono n="asistente" tam={24} />
-            <div className="flex-1 basis-60"><h2 className="tq-titulo-tarjeta">También puedes pedirlo</h2><p className="!mt-1 text-base">«El peeling ahora cuesta 65 €»</p></div>
-            <a className="tq-boton tq-boton--sobre-negro" href="#/asistente">Abrir el Asistente</a>
-          </div>
-        )}
-      </section>
       <div className="grid gap-3 md:gap-6 lg:grid-cols-2">
         {grupos.map((g) => (
           <section key={g} aria-label={GRUPOS[g].titulo} data-guia={`config-${g}`} className={movil ? 'tq-seccion' : 'tq-tarjeta'}>

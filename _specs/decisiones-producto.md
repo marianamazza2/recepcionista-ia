@@ -2197,6 +2197,8 @@ cuatro grupos, y cada línea dice lo que hay puesto ahora. Cada grupo abre su pa
 - **Lo que sabe Tiqsi:** preguntas frecuentes, documentos y cómo habla (tono y bienvenida).
 - **Web y conexiones:** el chat en tu web, recordatorios y Google Calendar.
 - «Lo que falta» deja de ser una sección: está en el Inicio (PC-24).
+- **La portada son solo los cuatro grupos y Privacidad** (Mariana, 23/12/2026: «lo negro no»). Se quita el recuadro
+  negro «También puedes pedirlo», que llevaba al Asistente: para eso ya está en el menú.
 
 **La zona horaria** se elige de una lista de ciudades, en vez de escribir «Europe/Madrid».
 **Las listas largas** enseñan las primeras filas y «Ver los 12 servicios»; al tocar una, se
