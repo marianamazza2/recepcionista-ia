@@ -1949,6 +1949,28 @@ tiene una foto, lo que sea, lo tira ahí.»* Aceptó las seis propuestas:
    el agente ve datos de personas que no son del negocio (una lista de
    clientas, un historial), no los usa y lo avisa.
 
+### PC-34 · Recuperar la contraseña del portal · ⚠️ por confirmar
+
+**Problema.** El portal no tiene «He olvidado mi contraseña». *Ejemplo:* Estética Aurora la olvida
+un lunes a las 9 y no puede ver su agenda hasta que MAZZMKT se lo arregle a mano.
+**Propuesta:** un enlace debajo de «Entrar». Escribe su email, le llega un código y elige una
+contraseña nueva, como al crear la cuenta. Nunca se dice si ese email tiene cuenta, el código caduca
+y al cambiarla se cierran las sesiones abiertas.
+**Alternativa:** que Mariana le mande desde su panel un enlace para cambiarla. Es menos trabajo, pero
+depende de que ella esté disponible.
+
+### PC-33 · El acceso al portal con la cara de Tiqsi · ⚠️ por confirmar
+
+**Problema (Mariana, 23/12/2026).** La pantalla para entrar es una tarjeta sola en una página vacía:
+no se ve que es Tiqsi. *Ejemplo:* Clínica Brisa abre el enlace por primera vez y no reconoce la marca.
+**Propuesta (1 · La recepción):** a la izquierda, un panel negro con la mascota y «Mientras tú atiendes,
+Tiqsi da las citas»; a la derecha, el formulario. En el móvil, lo negro va arriba. Vale igual para
+crear la cuenta con el enlace, el error y la sesión caducada.
+**Alternativas:** 2 · El mostrador (todo negro, con el timbre apoyado en la tarjeta) y 3 · En claro
+(sin tarjeta, con la marca arriba).
+**En las tres:** un botón para ver la contraseña. No cambia quién puede entrar ni cómo (PC-02).
+**Diseño:** `https://claude.ai/artifact/2PpxE4suezSMki8ms9PXBK`, páginas «Acceso 1», «Acceso 2» y «Acceso 3».
+
 ### PC-32 · El alta también se puede hacer a mano · ✅ decidida 23/12/2026 · construida en local el 23/12/2026
 
 **Problema.** Mariana pide que el Inicio ofrezca hacer el alta «a mano» (PC-30). Hoy un paso solo
