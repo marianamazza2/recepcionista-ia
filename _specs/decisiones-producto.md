@@ -1501,13 +1501,13 @@ escribe el spec de la fase, ella lo aprueba y entonces se construye.
 | PC-22 | Tope del chat del portal | El chat del portal (el alta y los cambios de después) tiene **su propio tope al mes**, aparte del de las clientas. De serie, **5 US$** (unos 100 mensajes). Al 80 %, aviso a Mariana; al llegar, el chat se pausa hasta el mes siguiente y **Configuración a mano sigue funcionando** | Sí (lo cambia Mariana) | ✅ decidida 23/11/2026 |
 | PC-15 | Proveedor de email antes del primer cliente | Se elige y se conecta **antes de mandar el primer enlace a un cliente real** (la cuenta se confirma con un código al email) | — | ✅ decidida 18/11/2026 |
 | PC-16 | Dónde ve el negocio sus citas | Una **agenda visual en su portal**, en esta fase: el día con una columna por profesional y la semana; pinchar un hueco para cargar una cita y una cita para verla o cancelarla. La agenda del panel interno pasa a ser igual de visual. Su Google Calendar, en la Fase 7; su programa de gestión, cuando un cliente lo traiga | — | ✅ decidida 18/11/2026 |
-| PC-23 | Guía para quien entra por primera vez | Carteles cortos en dos momentos: al entrar por primera vez (4) y al terminar el alta (5). Se pueden saltar y volver a ver desde el nombre del negocio. Con el diseño nuevo, 4 y 5, y las dos empiezan en Inicio | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
-| PC-24 | El Inicio del portal | Con el alta terminada, el Inicio cuenta **qué ha hecho Tiqsi**: lo reservado desde el último cierre, las citas de hoy, quién espera una llamada y la semana en tres cifras. Durante el alta, los pasos que faltan | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
-| PC-25 | Un solo menú | Desaparece «Agente \| Portal». Menú fijo: **Inicio, Agenda, Asistente y Configuración**. Durante el alta se entra por el Asistente; después, por el Inicio | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
-| PC-26 | Configuración en cuatro grupos | Las 13 secciones seguidas pasan a **Tu negocio, Equipo y horarios, Lo que sabe Tiqsi, y Web y conexiones**, cada grupo en su pantalla. No se quita ningún ajuste | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
-| PC-27 | Cómo se ve la Agenda | Un color por persona; el detalle de la cita y «Nueva cita» se abren en una **ventana sobre el calendario**, como en Google Calendar. La cita se **mueve arrastrándola** y se alarga o se acorta desde su borde de abajo; al pincharla se editan su día y sus horas. Un **botón de filtro** elige de quién se ven las citas: una persona o varias. Se apunta pinchando un hueco. En el móvil, igual | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
-| PC-28 | El aspecto de Tiqsi | **«El negro es Tiqsi; el color es tu agenda.»** Blanco y negro de MAZZMKT; color solo para las personas del equipo y para avisar de algo. **Igual para todos los clientes:** solo personalizan el chat de su web | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
-| PC-29 | La mascota de Tiqsi | Un **timbre de recepción con pantalla de robot**, en blanco y negro. Es el logo del menú y sustituye al molinillo en el portal. Como personaje, como mucho una por pantalla. No sale en la web de las clínicas | — | ✅ decidida 23/12/2026 (construida en local; falta la nube) |
+| PC-23 | Guía para quien entra por primera vez | Carteles cortos en dos momentos: al entrar por primera vez (4) y al terminar el alta (5). Se pueden saltar y volver a ver desde el nombre del negocio. Con el diseño nuevo, 4 y 5, y las dos empiezan en Inicio | — | ✅ decidida 23/12/2026 (construida y probada; falta mergear) |
+| PC-24 | El Inicio del portal | Con el alta terminada, el Inicio cuenta **qué ha hecho Tiqsi**: lo reservado desde el último cierre, las citas de hoy, quién espera una llamada y la semana en tres cifras. Durante el alta, los pasos que faltan | — | ✅ decidida 23/12/2026 (construida y probada; falta mergear) |
+| PC-25 | Un solo menú | Desaparece «Agente \| Portal». Menú fijo: **Inicio, Agenda, Asistente y Configuración**. Durante el alta se entra por el Asistente; después, por el Inicio | — | ✅ decidida 23/12/2026 (construida y probada; falta mergear) |
+| PC-26 | Configuración en cuatro grupos | Las 13 secciones seguidas pasan a **Tu negocio, Equipo y horarios, Lo que sabe Tiqsi, y Web y conexiones**, cada grupo en su pantalla. No se quita ningún ajuste | — | ✅ decidida 23/12/2026 (construida y probada; falta mergear) |
+| PC-27 | Cómo se ve la Agenda | Un color por persona; el detalle de la cita y «Nueva cita» se abren en una **ventana sobre el calendario**, como en Google Calendar. La cita se **mueve arrastrándola** y se alarga o se acorta desde su borde de abajo; al pincharla se editan su día y sus horas. Un **botón de filtro** elige de quién se ven las citas: una persona o varias. Se apunta pinchando un hueco. En el móvil, igual | — | ✅ decidida 23/12/2026 (construida y probada; falta mergear) |
+| PC-28 | El aspecto de Tiqsi | **«El negro es Tiqsi; el color es tu agenda.»** Blanco y negro de MAZZMKT; color solo para las personas del equipo y para avisar de algo. **Igual para todos los clientes:** solo personalizan el chat de su web | — | ✅ decidida 23/12/2026 (construida y probada; falta mergear) |
+| PC-29 | La mascota de Tiqsi | Un **timbre de recepción con pantalla de robot**, en blanco y negro. Es el logo del menú y sustituye al molinillo en el portal. Como personaje, como mucho una por pantalla. No sale en la web de las clínicas | — | ✅ decidida 23/12/2026 (construida y probada; falta mergear) |
 | PC-30 | El Inicio del alta, más claro | El recuadro negro dice qué hay que hacer («Configura tu negocio en 5 pasos») y ofrece **dos caminos: con el asistente o a mano**. Debajo, una sola tarjeta: cada paso, qué hay que completar y su botón | Mariana, sobre el diseño A | ✅ 23/12/2026 |
 | PC-31 | Ayuda del menú | Cada opción del menú dice para qué es: al pasar el ratón o con el teclado; en tableta y móvil, escrito debajo del nombre | Aprobado por Mariana | ✅ 23/12/2026 |
 | PC-32 | El alta también se puede hacer a mano | Un paso rellenado en Configuración **cuenta igual** que con el asistente, y el alta se cierra con un botón en Inicio | Aprobado por Mariana | ✅ 23/12/2026 |
@@ -1952,7 +1952,7 @@ tiene una foto, lo que sea, lo tira ahí.»* Aceptó las seis propuestas:
    el agente ve datos de personas que no son del negocio (una lista de
    clientas, un historial), no los usa y lo avisa.
 
-### PC-36 · «Completar» un paso con el Asistente, dato a dato · ✅ decidida y construida en local el 23/12/2026
+### PC-36 · «Completar» un paso con el Asistente, dato a dato · ✅ decidida, construida y probada el 23/12/2026 (falta mergear)
 
 **Problema.** Al pulsar «Completar», el Asistente se saltaba casillas que sí están en Configuración.
 *Ejemplo:* Estética Aurora completaba «Tu negocio» y nadie le preguntaba el nombre ni la zona horaria.
@@ -1980,7 +1980,7 @@ Cambia PC-08 (la zona horaria sí se pregunta) y lo del nombre en el guion del a
 - **Dos ajustes de reservas** (cada cuánto se ofrecen horas y si el margen de la última cita cabe antes de
   cerrar) ya vienen puestos (PC-12): salen en el resumen, y se cambian si lo pide.
 
-### PC-34 · Recuperar la contraseña del portal · ✅ decidida y construida en local el 23/12/2026
+### PC-34 · Recuperar la contraseña del portal · ✅ decidida, construida y probada el 23/12/2026 (falta mergear)
 
 **Problema.** El portal no tenía «He olvidado mi contraseña». *Ejemplo:* Estética Aurora la olvida
 un lunes a las 9 y no podía ver su agenda hasta que MAZZMKT se lo arreglara a mano.
@@ -1992,7 +1992,7 @@ seis cifras, elige una contraseña nueva y entra.
 - Al cambiarla **se cierran las sesiones abiertas** de esa cuenta en otros dispositivos.
 **Descartado:** que Mariana mande el enlace desde su panel (depende de que esté disponible).
 
-### PC-35 · El primer acceso, paso a paso · ✅ decidida y construida en local el 23/12/2026
+### PC-35 · El primer acceso, paso a paso · ✅ decidida, construida y probada el 23/12/2026 (falta mergear)
 
 **Lo que dijo Mariana (23/12/2026):** la primera vez se entra siempre con un enlace personal. El email
 ya lo ha puesto ella, sale **autocompletado**, y la persona elige su contraseña.
@@ -2007,7 +2007,7 @@ cifras a ese correo → escribe el código, elige su contraseña y entra. Despu�
 **El código se mantiene** (Mariana, 23/12/2026: «de acuerdo al flujo establecido»). *Ejemplo:* Mariana pasa el enlace por WhatsApp y Aurora lo
 reenvía a un grupo: sin el código, cualquiera del grupo podría crear la cuenta y ver la agenda.
 
-### PC-33 · El acceso al portal con la cara de Tiqsi · ✅ decidida y construida en local el 23/12/2026
+### PC-33 · El acceso al portal con la cara de Tiqsi · ✅ decidida, construida y probada el 23/12/2026 (falta mergear)
 
 **Problema (Mariana, 23/12/2026).** La pantalla para entrar es una tarjeta sola en una página vacía:
 no se ve que es Tiqsi. *Ejemplo:* Clínica Brisa abre el enlace por primera vez y no reconoce la marca.
@@ -2019,7 +2019,7 @@ crear la cuenta con el enlace, el error y la sesión caducada.
 **Además:** un botón para ver la contraseña. No cambia quién puede entrar ni cómo (PC-02).
 **Diseño:** `https://claude.ai/artifact/2PpxE4suezSMki8ms9PXBK`, páginas «Acceso 1», «Acceso 2» y «Acceso 3».
 
-### PC-32 · El alta también se puede hacer a mano · ✅ decidida 23/12/2026 · construida en local el 23/12/2026
+### PC-32 · El alta también se puede hacer a mano · ✅ decidida 23/12/2026 · construida y probada el 23/12/2026 (falta mergear)
 
 **Problema.** Mariana pide que el Inicio ofrezca hacer el alta «a mano» (PC-30). Hoy un paso solo
 se marca como hecho si lo guarda el asistente, y el alta solo se cierra diciéndoselo a él.
@@ -2039,7 +2039,7 @@ le faltan los horarios.
 **Alternativa descartada:** que a mano se rellene todo, pero el alta se cierre siempre con el asistente. Es
 menos trabajo, pero obliga a pasar por el chat a quien eligió no usarlo.
 
-### PC-31 · Ayuda del menú · ✅ decidida 23/12/2026 · construida en local el 23/12/2026
+### PC-31 · Ayuda del menú · ✅ decidida 23/12/2026 · construida y probada el 23/12/2026 (falta mergear)
 
 **Problema (Mariana, 23/12/2026).** El menú dice «Agenda, Asistente, Configuración», pero no
 para qué es cada una. *Ejemplo:* Clínica Brisa entra por primera vez y no sabe si el Asistente
@@ -2063,7 +2063,7 @@ el menú queda cargado para quien entra todos los días.
 **Diseño:** página «La ayuda del menú» del documento de propuestas (ver PC-30). La pieza falta
 en el design system «Tiqsi», igual que el engranaje: se añaden desde la cuenta de Claude que lo tiene.
 
-### PC-30 · El Inicio del alta, más claro · ✅ decidida 23/12/2026 · construida en local el 23/12/2026
+### PC-30 · El Inicio del alta, más claro · ✅ decidida 23/12/2026 · construida y probada el 23/12/2026 (falta mergear)
 
 **Problema (Mariana, 23/12/2026).** Con el alta a medias no se entiende el recorrido, los pasos
 explican poco y las dos tarjetas tienen tamaños distintos, con un hueco debajo de «Y después».
@@ -2103,7 +2103,7 @@ cuenta al cerrar el alta.
 **Diseño:** «Tiqsi · Portal · Propuestas del Inicio en el alta», en Design:
 `https://claude.ai/artifact/2PpxE4suezSMki8ms9PXBK`. Las pantallas aprobadas no se han tocado.
 
-### PC-29 · La mascota de Tiqsi · ✅ decidida 23/12/2026 · construida en local el 23/12/2026
+### PC-29 · La mascota de Tiqsi · ✅ decidida 23/12/2026 · construida y probada el 23/12/2026 (falta mergear)
 
 **Problema.** Tiqsi no tenía cara propia: lo acompañaba el molinillo, que es de MAZZMKT.
 **Regla (Mariana, 23/12/2026):** la mascota de Tiqsi es un **timbre de recepción con
@@ -2129,7 +2129,7 @@ pantalla de robot**. El molinillo se elimina del portal y ella lo reemplaza:
 registrada.
 **Diseño:** «Tiqsi · Portal», en Design, página «5 · Mascota»; y `Mascota` en el design system.
 
-### PC-28 · El aspecto de Tiqsi · ✅ decidida 23/12/2026 · construida en local el 23/12/2026
+### PC-28 · El aspecto de Tiqsi · ✅ decidida 23/12/2026 · construida y probada el 23/12/2026 (falta mergear)
 
 **Problema.** El portal no se parece a MAZZMKT y cada pantalla resuelve a su manera los
 botones, los campos y los colores. *Ejemplo:* el violeta sale en el círculo de la cuenta
@@ -2153,7 +2153,7 @@ de su web; su Agenda y su menú siguen en blanco y negro.
 **Diseño:** «Tiqsi», en Design (design system). Al construir una pantalla del portal se
 parte de ahí; si falta una pieza, se añade allí primero.
 
-### PC-27 · Cómo se ve la Agenda · ✅ decidida 23/12/2026 · construida en local el 23/12/2026
+### PC-27 · Cómo se ve la Agenda · ✅ decidida 23/12/2026 · construida y probada el 23/12/2026 (falta mergear)
 
 **Problema.** Todas las citas son iguales, el detalle sale debajo de la rejilla y para
 apuntar una cita hay que saber que se pincha un hueco. *Ejemplo:* llama una clienta y
@@ -2268,7 +2268,7 @@ nadie cambia de color.
 
 **Diseño:** «Tiqsi · Portal», página «4 · Agenda», en Design.
 
-### PC-26 · Configuración en cuatro grupos · ✅ decidida 23/12/2026 · construida en local el 23/12/2026
+### PC-26 · Configuración en cuatro grupos · ✅ decidida 23/12/2026 · construida y probada el 23/12/2026 (falta mergear)
 
 **Problema.** Configuración son 13 secciones seguidas: más de ocho pantallas de móvil.
 *Ejemplo:* para decir que Núria no viene el jueves, Aurora baja por servicios, equipo,
@@ -2314,7 +2314,7 @@ colapsen»):
 **Diseño:** «Tiqsi · Portal», página «3 · Configuración», en Design. Las cinco pantallas
 están aprobadas por Mariana (23/12/2026: «sí, las tres», por las tres últimas).
 
-### PC-25 · Un solo menú · ✅ decidida 23/12/2026 · construida en local el 23/12/2026
+### PC-25 · Un solo menú · ✅ decidida 23/12/2026 · construida y probada el 23/12/2026 (falta mergear)
 
 **Problema.** «Agente | Portal» partía el producto en dos: en el día a día se entraba a
 un chat vacío, y «Agente» se confundía con la recepcionista que atiende a las clientas.
@@ -2369,7 +2369,7 @@ La guía (PC-23) ya señala el menú nuevo.
 
 **Diseño:** «Tiqsi · Portal», página «2 · Menú y Asistente», en Design.
 
-### PC-24 · El Inicio del portal · ✅ decidida 23/12/2026 · construida en local el 23/12/2026
+### PC-24 · El Inicio del portal · ✅ decidida 23/12/2026 · construida y probada el 23/12/2026 (falta mergear)
 
 **Problema.** Con el alta terminada, el Inicio seguía enseñando cinco checks verdes y
 no contaba nada del día a día.

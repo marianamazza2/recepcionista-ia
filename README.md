@@ -857,8 +857,8 @@ tests siguen en Aurora.
 | SMS (apagado desde PW-18; los recordatorios van por email, PN-02) | si un negocio lo pide (PW-07) |
 | Encender el borrado de cada noche en la nube (PL-06; construido) | con el RGPD, con visto bueno |
 | Avisar a la clínica por email cuando su recepcionista no puede terminar (PN-11) | su propio PR, después del RGPD |
-| Guía para quien entra por primera vez (PC-23) | construida y probada en local (23/12/2026), ya con el diseño nuevo; falta la nube. [`_specs/guia-primera-vez.md`](_specs/guia-primera-vez.md) |
-| El portal nuevo (PC-23 a PC-36) | construido y probado en local (23/12/2026); falta la nube. [`_specs/portal-rediseno.md`](_specs/portal-rediseno.md) |
+| Guía para quien entra por primera vez (PC-23) | construida y probada en local y con la base de la nube, que ya está al día (23/12/2026); falta mergear. [`_specs/guia-primera-vez.md`](_specs/guia-primera-vez.md) |
+| El portal nuevo (PC-23 a PC-36) | construido y probado en local y con la base de la nube, que ya está al día (23/12/2026); falta mergear el PR #19 y probar el Asistente con el modelo real. [`_specs/portal-rediseno.md`](_specs/portal-rediseno.md) |
 | Documentos del negocio y búsqueda (base de conocimiento, PB-01 a PB-09) y tope del chat del portal (PC-22) | 5: publicada y cerrada (PR #12, 9/12/2026) |
 | Recordatorios (y el proveedor de email real, PC-15) | 6: publicada y cerrada (PR #14 y #15, 10/12/2026). Resend conectado desde `avisos.mazzmkt.com`; la tarea corre en la nube cada 15 minutos |
 | Las citas en el Google Calendar del negocio (PG-01 a PG-11; la agenda sigue en Tiqsi, no es un `GoogleCalendarAdapter`) | 7: publicada y cerrada (PR #17, 23/12/2026; 58 de 58 pruebas OK). Ver [Google Calendar (Fase 7)](#google-calendar-fase-7) |
