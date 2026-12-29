@@ -58,6 +58,9 @@ async function cabe(p: Page): Promise<void> {
     expect(cupula.x >= negro.x && cupula.x + cupula.width <= negro.x + negro.width, `${width}`).toBe(true);
     expect(await p.locator('.tq-logo').filter({ visible: true }).count(), `${width}`).toBe(1);
     expect(await p.getByText('by mazzmkt', { exact: true }).filter({ visible: true }).count(), `${width}`).toBe(1);
+    // Una sola escala en el formulario (PC-33): el título, 16 y 14 px; una letra para el título y otra para lo demás.
+    const letras = await p.evaluate<string[]>(`[...new Set([...document.querySelectorAll('main *')].filter((e) => e.matches('input:not([type=hidden])') || [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((e) => { const c = getComputedStyle(e); return (e.tagName === 'H1' ? 'título ' : '') + c.fontSize + ' ' + c.fontFamily.split(',')[0].replaceAll('"', ''); }))].sort()`);
+    expect(letras, `${width}`).toEqual(['14px DM Sans', '16px DM Sans', `título ${width >= 1024 ? 34 : 28}px Inter Tight`]);
     // Lo negro, al lado desde 1024 y encima por debajo.
     const [h, m] = [(await p.locator('header').boundingBox())!, (await p.locator('main').boundingBox())!];
     expect(width >= 1024 ? h.x + h.width <= m.x : h.y + h.height <= m.y + 1, `${width}`).toBe(true);
@@ -87,6 +90,9 @@ it('entrar: ver la contraseña, equivocarse, entrar y volver con la sesión cadu
   const p = await abrir('');
   await p.getByRole('heading', { name: 'Hola de nuevo' }).waitFor(ESPERA);
   await foto(p, '1-entrar');
+  // «¿Has olvidado tu contraseña?», debajo de «Entrar» (PC-34).
+  const [boton, olvidada] = [(await p.getByRole('button', { name: 'Entrar' }).boundingBox())!, (await p.getByRole('link', { name: '¿Has olvidado tu contraseña?' }).boundingBox())!];
+  expect(olvidada.y).toBeGreaterThanOrEqual(boton.y + boton.height);
   await cabe(p);
   const clave = p.getByLabel('Contraseña', { exact: true });
   await p.getByLabel('Email').fill(n.correo);
@@ -169,7 +175,7 @@ it('la contraseña olvidada: el código al email, una nueva y dentro', async () 
 
   const p = await abrir('');
   await p.getByLabel('Email').fill(n.correo);
-  await p.getByRole('link', { name: 'La he olvidado' }).click();
+  await p.getByRole('link', { name: '¿Has olvidado tu contraseña?' }).click();
   await p.getByRole('heading', { name: 'Recupera tu contraseña' }).waitFor(ESPERA);
   // El email ya escrito viene puesto, y no va en la dirección.
   expect(await p.getByLabel('Email').inputValue()).toBe(n.correo);
@@ -178,7 +184,7 @@ it('la contraseña olvidada: el código al email, una nueva y dentro', async () 
   await cabe(p);
   await p.goBack();
   await p.getByRole('heading', { name: 'Hola de nuevo' }).waitFor(ESPERA);
-  await p.getByRole('link', { name: 'La he olvidado' }).click();
+  await p.getByRole('link', { name: '¿Has olvidado tu contraseña?' }).click();
 
   await p.getByRole('button', { name: 'Enviarme el código' }).click();
   await p.getByRole('heading', { name: 'Elige otra contraseña' }).waitFor(ESPERA);

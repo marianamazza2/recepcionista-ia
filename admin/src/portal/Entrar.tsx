@@ -12,6 +12,9 @@
 //   · `Recepcion` es el marco de todas (PC-33): lo negro con el logo, la firma y
 //     la mascota asomada a la izquierda (arriba en el móvil y la tableta) y el
 //     formulario al lado.
+//   · El formulario usa la escala del portal y nada más: el título, 16 px para
+//     leer y escribir, y 14 px para etiquetas, ayudas y enlaces; pesos 400 y 500
+//     y dos tonos, negro y suave.
 //
 // Lo lee el cliente: español de España, de tú.
 // =============================================================================
@@ -19,11 +22,14 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 
 import { abrirInvitacion, cambiarPassword, crearCuenta, entrar, ErrorApi, pedirRecuperar, sesionCaducada } from './api';
-import { Aviso, Logo, Mascota, useAccion } from '../ui';
+import { Aviso, Icono, Logo, Mascota, useAccion } from '../ui';
 
 const CAMPO = 'campo !min-h-12 !px-3.5';
 const BOTON = 'tq-boton !min-h-13 w-full !text-base';
-const ENLACE = 'min-h-11 cursor-pointer text-[15px] font-medium underline underline-offset-4 disabled:text-suave';
+const ENLACE = 'inline-flex min-h-11 cursor-pointer items-center text-sm font-medium underline decoration-borde underline-offset-4 hover:decoration-negro disabled:text-suave';
+const AYUDA = '!mt-1.5 text-sm text-suave';
+/** Lo que va debajo del botón, centrado con él. */
+const DEBAJO = 'mt-2 flex flex-wrap justify-center gap-x-6';
 
 /** El email escrito, para no repetirlo al ir a recuperar la contraseña. Nunca en la dirección. */
 let emailEscrito = '';
@@ -37,8 +43,8 @@ export function Entrar() {
     void a.hacer(() => entrar(email.trim(), password), '');
   };
   return (
-    <Recepcion saludo titulo="Hola de nuevo" sub="Entra para ver tu agenda y lo que Tiqsi ha reservado.">
-      <form onSubmit={enviar} className="flex flex-col gap-4.5">
+    <Recepcion titulo="Hola de nuevo" sub="Entra para ver tu agenda y lo que Tiqsi ha reservado.">
+      <form onSubmit={enviar} className="flex flex-col gap-5">
         {sesionCaducada() ? (
           <p role="status" className="rounded-bloque bg-fondo-cerrado px-4 py-3.5">Tu sesión ha caducado. Vuelve a entrar y seguimos donde lo dejaste.</p>
         ) : null}
@@ -46,17 +52,14 @@ export function Entrar() {
           <label className="etiqueta" htmlFor="email">Email</label>
           <input id="email" className={CAMPO} type="email" autoComplete="username" required value={email} onChange={(e) => setEmail((emailEscrito = e.target.value))} />
         </div>
-        {/* El enlace va detrás en el código: con el tabulador, del email se pasa a la contraseña. */}
-        <div className="relative">
-          <Contrasena etiqueta="Contraseña" autoComplete="current-password" valor={password} poner={setPassword} />
-          <a href="#/recuperar" className={`${ENLACE} absolute -top-3.5 right-0 inline-flex items-center`}>La he olvidado</a>
-        </div>
+        <Contrasena etiqueta="Contraseña" autoComplete="current-password" valor={password} poner={setPassword} />
         <div>
           <button type="submit" className={BOTON} disabled={a.ocupado}>{a.ocupado ? 'Entrando…' : 'Entrar'}</button>
           <Aviso error={a.error} />
+          <div className={DEBAJO}><a href="#/recuperar" className={ENLACE}>¿Has olvidado tu contraseña?</a></div>
         </div>
       </form>
-      <p className="text-suave"><strong className="font-medium text-negro">¿Es tu primera vez?</strong> Entra con el enlace que te ha pasado mazzmkt.</p>
+      <p className="border-t border-linea pt-6 text-center text-sm text-suave"><strong className="block font-medium text-negro">¿Es tu primera vez?</strong> Entra con el enlace que te ha pasado mazzmkt.</p>
     </Recepcion>
   );
 }
@@ -71,7 +74,7 @@ export function Recuperar() {
   const [distintas, setDistintas] = useState(false);
   const a = useAccion();
   const otro = useAccion();
-  const volver = <a href="#/" className={`${ENLACE} inline-flex items-center self-start`}>Volver a entrar</a>;
+  const volver = <a href="#/" className={ENLACE}>Volver a entrar</a>;
 
   const pedir = (e: FormEvent) => {
     e.preventDefault();
@@ -89,7 +92,7 @@ export function Recuperar() {
   if (!pedido) {
     return (
       <Recepcion titulo="Recupera tu contraseña" sub="Escribe el email con el que entras y te enviamos un código para elegir otra.">
-        <form onSubmit={pedir} className="flex flex-col gap-4.5">
+        <form onSubmit={pedir} className="flex flex-col gap-5">
           <div>
             <label className="etiqueta" htmlFor="email">Email</label>
             <input id="email" className={CAMPO} type="email" autoComplete="username" required value={email} onChange={(e) => setEmail((emailEscrito = e.target.value))} />
@@ -97,15 +100,15 @@ export function Recuperar() {
           <div>
             <button type="submit" className={BOTON} disabled={a.ocupado}>{a.ocupado ? 'Enviando…' : 'Enviarme el código'}</button>
             <Aviso error={a.error} />
+            <div className={DEBAJO}>{volver}</div>
           </div>
         </form>
-        {volver}
       </Recepcion>
     );
   }
   return (
     <Recepcion titulo="Elige otra contraseña" sub={<>Si <strong className="font-medium text-negro [overflow-wrap:anywhere]">{email.trim()}</strong> tiene cuenta, le acaba de llegar un código. Si no lo ves, mira en el correo no deseado.</>}>
-      <form onSubmit={cambiar} className="flex flex-col gap-4.5">
+      <form onSubmit={cambiar} className="flex flex-col gap-5">
         <input type="hidden" autoComplete="username" value={email.trim()} readOnly />
         <Codigo valor={codigo} poner={setCodigo}>
           <button type="button" className={ENLACE} disabled={otro.ocupado} onClick={() => void otro.hacer(() => pedirRecuperar(email.trim()).then(() => setCodigo('')), 'Hecho. Usa solo el código del último correo.')}>{otro.ocupado ? 'Enviando…' : 'Enviar otro código'}</button>
@@ -116,12 +119,12 @@ export function Recuperar() {
         <div>
           <button type="submit" className={BOTON} disabled={a.ocupado}>{a.ocupado ? 'Guardando…' : 'Guardar y entrar'}</button>
           <Aviso error={distintas ? NO_COINCIDEN : a.error} />
+          <div className={DEBAJO}>
+            <button type="button" className={ENLACE} onClick={() => setPedido(false)}>Usar otro email</button>
+            {volver}
+          </div>
         </div>
       </form>
-      <div className="flex flex-wrap gap-x-6">
-        <button type="button" className={ENLACE} onClick={() => setPedido(false)}>Usar otro email</button>
-        {volver}
-      </div>
     </Recepcion>
   );
 }
@@ -200,11 +203,11 @@ export function CrearCuenta({ token }: { token: string }) {
   }
   return (
     <Recepcion titulo={`Bienvenida al portal de ${negocio}`} sub="Confirma que eres tú con el código y elige tu contraseña. Solo se hace la primera vez.">
-      <form onSubmit={crear} className="flex flex-col gap-4.5">
+      <form onSubmit={crear} className="flex flex-col gap-5">
         <div>
           <label className="etiqueta" htmlFor="email">Tu email</label>
           <input id="email" className={`${CAMPO} !border-transparent !bg-fondo-cerrado`} type="email" autoComplete="username" readOnly aria-describedby="email-ayuda" value={correo} />
-          <p id="email-ayuda" className="!mt-1.5 text-sm text-suave">Con él entrarás siempre. ¿No es el tuyo? Díselo a mazzmkt.</p>
+          <p id="email-ayuda" className={AYUDA}>Con él entrarás siempre. ¿No es el tuyo? Díselo a mazzmkt.</p>
         </div>
         <Codigo valor={codigo} poner={setCodigo}>
           <button type="button" className={ENLACE} disabled={otro.ocupado} onClick={enviarOtro}>{otro.ocupado ? 'Enviando…' : 'Enviar otro código'}</button>
@@ -229,9 +232,10 @@ function Codigo({ valor, poner, children }: { valor: string; poner: (v: string) 
   return (
     <div>
       <label className="etiqueta" htmlFor="codigo">Código que te hemos enviado</label>
-      <input id="codigo" className={`${CAMPO} font-mono !tracking-[0.2em]`} inputMode="numeric" autoComplete="one-time-code" maxLength={6} required aria-describedby="codigo-ayuda" value={valor} onChange={(e) => poner(e.target.value)} />
-      <p id="codigo-ayuda" className="!mt-1.5 text-sm text-suave">Está en tu correo y caduca en 10 minutos.</p>
-      {children}
+      <input id="codigo" className={`${CAMPO} tabular-nums`} inputMode="numeric" autoComplete="one-time-code" maxLength={6} required aria-describedby="codigo-ayuda" value={valor} onChange={(e) => poner(e.target.value)} />
+      <p id="codigo-ayuda" className={AYUDA}>Está en tu correo y caduca en 10 minutos.</p>
+      {/* El botón mide 44 px para el dedo; lo que le sobra por abajo no suma al hueco entre campos. */}
+      <div className="-mb-3">{children}</div>
     </div>
   );
 }
@@ -252,10 +256,10 @@ function Contrasena({ etiqueta, autoComplete, minimo, ayuda, valor, poner }: { e
     <div>
       <label className="etiqueta" htmlFor="password">{etiqueta}</label>
       <div className="relative">
-        <input id="password" className={`${CAMPO} !pr-22`} type={vista ? 'text' : 'password'} autoComplete={autoComplete} required minLength={minimo} aria-describedby={ayuda ? 'password-ayuda' : undefined} value={valor} onChange={(e) => poner(e.target.value)} />
-        <button type="button" aria-label={vista ? 'Ocultar la contraseña' : 'Ver la contraseña'} className={`${ENLACE} absolute right-0.5 top-0.5 min-w-16 rounded-campo px-3 !text-sm`} onClick={() => setVista((v) => !v)}>{vista ? 'Ocultar' : 'Ver'}</button>
+        <input id="password" className={`${CAMPO} !pr-13`} type={vista ? 'text' : 'password'} autoComplete={autoComplete} required minLength={minimo} aria-describedby={ayuda ? 'password-ayuda' : undefined} value={valor} onChange={(e) => poner(e.target.value)} />
+        <button type="button" aria-label={vista ? 'Ocultar la contraseña' : 'Ver la contraseña'} className="absolute right-0.5 top-0.5 flex h-11 w-11 items-center justify-center rounded-campo text-suave hover:text-negro" onClick={() => setVista((v) => !v)}><Icono n={vista ? 'ocultar' : 'ver'} /></button>
       </div>
-      {ayuda ? <p id="password-ayuda" className="!mt-1.5 text-sm text-suave">{ayuda}</p> : null}
+      {ayuda ? <p id="password-ayuda" className={AYUDA}>{ayuda}</p> : null}
     </div>
   );
 }
@@ -265,7 +269,7 @@ function Contrasena({ etiqueta, autoComplete, minimo, ayuda, valor, poner }: { e
  * va arriba. El logo, pequeño; la que manda es la mascota, que se asoma por abajo
  * a la derecha (`.tq-asoma`). «mazzmkt», siempre en minúsculas.
  */
-function Recepcion({ titulo, sub, saludo, children }: { titulo: string; sub?: ReactNode; saludo?: boolean; children?: ReactNode }) {
+function Recepcion({ titulo, sub, children }: { titulo: string; sub?: ReactNode; children?: ReactNode }) {
   return (
     <div className="flex min-h-dvh flex-col bg-negro lg:flex-row lg:bg-blanco lg:p-4">
       <header className="tq-asoma relative overflow-hidden px-6 pb-14 pt-6 text-blanco lg:min-w-0 lg:flex-1 lg:rounded-hoja lg:bg-negro lg:px-10 lg:py-9">
@@ -279,10 +283,10 @@ function Recepcion({ titulo, sub, saludo, children }: { titulo: string; sub?: Re
         <Mascota tam={216} />
       </header>
       <main className="flex min-w-0 flex-1 justify-center rounded-t-hoja bg-fondo px-6 pb-10 pt-8 lg:items-center lg:rounded-none lg:bg-blanco lg:p-11">
-        <div className="flex w-full max-w-[460px] flex-col gap-6 lg:gap-8">
+        <div className="flex w-full max-w-[460px] flex-col gap-6 text-base lg:max-w-[400px] lg:gap-8 [&_.tq-aviso]:font-medium">
           <div>
-            <h1 className={`tq-titular !text-[34px] [overflow-wrap:anywhere] ${saludo ? 'lg:!text-[60px]' : 'lg:!text-[42px]'}`}>{titulo}</h1>
-            {sub ? <p className="!mt-2.5 text-base text-suave lg:!mt-3 lg:text-[17px]">{sub}</p> : null}
+            <h1 className="tq-titulo-pantalla text-balance [overflow-wrap:anywhere] max-lg:!text-[28px]">{titulo}</h1>
+            {sub ? <p className="!mt-2 text-suave">{sub}</p> : null}
           </div>
           {children}
         </div>
