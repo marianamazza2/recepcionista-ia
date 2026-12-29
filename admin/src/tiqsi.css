@@ -194,6 +194,9 @@ a.tq-boton--contorno{color:var(--blanco);border-color:var(--blanco)}
 .tq-menu__marca{padding:0 12px}
 .tq-logo{display:block;flex:none;height:auto}
 .tq-menu__marca .tq-logo{width:112px}
+/* La mascota asomada por abajo, a la derecha, en el acceso (PC-33): la cúpula entera, sin la base. La cara no se corta nunca. */
+.tq-asoma .tq-mascota{position:absolute;right:10px;bottom:0;width:min(38vw,190px);height:auto;transform:translateY(23.6%);pointer-events:none}
+@media(min-width:1024px){.tq-asoma .tq-mascota{right:1%;width:min(66%,68vh)}}
 .tq-guia-luz{position:absolute;pointer-events:none;border-radius:var(--radio-tarjeta);box-shadow:0 0 0 9999px var(--velo)}.tq-velo{position:absolute;inset:0;background:var(--velo)}
 @media(prefers-reduced-motion:no-preference){.tq-guia-luz{transition:all .2s}}
 .tq-guia{box-sizing:border-box;width:100%;max-width:380px;padding:var(--esp-24);border-radius:var(--radio-tarjeta);background:var(--blanco);color:var(--negro);box-shadow:var(--sombra-flotante)}

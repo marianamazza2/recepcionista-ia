@@ -130,11 +130,12 @@ pantalla.
     Su mascota suena una vez al entrar (`Mascota tipo="noche"`, `.tq-timbre`, PC-29): todo
     en CSS y dentro de `prefers-reduced-motion: no-preference`.
     El logo es `Logo` (`ui.tsx`, PC-29): el nombre con la q hecha timbre, en el menú y en la entrada.
-    `Mascota` es el timbre suelto: personaje e icono. «by MAZZMKT» solo va en la entrada.
+    `Mascota` es el timbre suelto: personaje e icono. «by mazzmkt» (en minúsculas) solo va en la entrada.
     Cada opción dice para qué es (PC-31): una frase por opción en `MENU`, al
     lado con ratón o teclado y escrita debajo donde no hay ratón
     (`@media (hover: none)`); va con `position: fixed` porque el menú recorta.
-    **El acceso** (`portal/Entrar.tsx`, PC-33): todo va en el marco `Recepcion`.
+    **El acceso** (`portal/Entrar.tsx`, PC-33): todo va en el marco `Recepcion`,
+    con el logo pequeño y la mascota asomada (`.tq-asoma`).
     La primera vez, el email viene del enlace y no se edita (PC-35). La contraseña
     olvidada (`#/recuperar`, PC-34) nunca dice si un email tiene cuenta.
     En el ordenador, el recuadro negro del Inicio enseña una fila de reservas y «Ver todas»

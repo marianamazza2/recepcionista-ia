@@ -52,8 +52,12 @@ async function cabe(p: Page): Promise<void> {
     await p.setViewportSize({ width, height: 900 });
     expect(await p.evaluate('document.documentElement.scrollWidth - window.innerWidth'), `${width}`).toBeLessThanOrEqual(0);
     expect(await p.evaluate(`[...document.querySelectorAll('main button, main input:not([type=hidden])')].filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => e.outerHTML)`), `${width}`).toEqual([]);
+    expect(await p.locator('.tq-mascota').filter({ visible: true }).count(), `${width}`).toBe(1);
+    // La cara, entera: la cúpula no se sale de lo negro por los lados (PC-33).
+    const [cupula, negro] = [(await p.locator('header .tq-mascota path').boundingBox())!, (await p.locator('header').boundingBox())!];
+    expect(cupula.x >= negro.x && cupula.x + cupula.width <= negro.x + negro.width, `${width}`).toBe(true);
     expect(await p.locator('.tq-logo').filter({ visible: true }).count(), `${width}`).toBe(1);
-    expect(await p.getByText('by MAZZMKT').filter({ visible: true }).count(), `${width}`).toBe(1);
+    expect(await p.getByText('by mazzmkt', { exact: true }).filter({ visible: true }).count(), `${width}`).toBe(1);
     // Lo negro, al lado desde 1024 y encima por debajo.
     const [h, m] = [(await p.locator('header').boundingBox())!, (await p.locator('main').boundingBox())!];
     expect(width >= 1024 ? h.x + h.width <= m.x : h.y + h.height <= m.y + 1, `${width}`).toBe(true);
@@ -81,7 +85,7 @@ it('entrar: ver la contraseña, equivocarse, entrar y volver con la sesión cadu
   await crearCuentaConInvitacion(sql, i.invitacion, await hashPassword(CLAVE));
 
   const p = await abrir('');
-  await p.getByRole('heading', { name: 'Entra en tu portal' }).waitFor(ESPERA);
+  await p.getByRole('heading', { name: 'Hola de nuevo' }).waitFor(ESPERA);
   await foto(p, '1-entrar');
   await cabe(p);
   const clave = p.getByLabel('Contraseña', { exact: true });
@@ -108,7 +112,7 @@ it('entrar: ver la contraseña, equivocarse, entrar y volver con la sesión cadu
     await r.continue();
     expect((await llega).status()).toBe(401);
   }
-  await p.getByRole('heading', { name: 'Entra en tu portal' }).waitFor(ESPERA);
+  await p.getByRole('heading', { name: 'Hola de nuevo' }).waitFor(ESPERA);
   await p.getByLabel('Email').fill(n.correo);
   expect(await p.getByRole('status').filter({ hasText: 'Tu sesión ha caducado' }).isVisible()).toBe(true);
   await foto(p, '3-caducada');
@@ -151,7 +155,7 @@ it('la primera vez: el email fijo, otro código, contraseñas distintas y dentro
   const otra = await abrir(`invitacion/${n.token}`);
   await otra.getByRole('heading', { name: 'Este enlace ya no sirve' }).waitFor(ESPERA);
   await otra.getByRole('link', { name: 'entra con tu email y tu contraseña' }).click();
-  await otra.getByRole('heading', { name: 'Entra en tu portal' }).waitFor(ESPERA);
+  await otra.getByRole('heading', { name: 'Hola de nuevo' }).waitFor(ESPERA);
   await otra.context().close();
 }, 60_000);
 
@@ -165,7 +169,7 @@ it('la contraseña olvidada: el código al email, una nueva y dentro', async () 
 
   const p = await abrir('');
   await p.getByLabel('Email').fill(n.correo);
-  await p.getByRole('link', { name: 'He olvidado mi contraseña' }).click();
+  await p.getByRole('link', { name: 'La he olvidado' }).click();
   await p.getByRole('heading', { name: 'Recupera tu contraseña' }).waitFor(ESPERA);
   // El email ya escrito viene puesto, y no va en la dirección.
   expect(await p.getByLabel('Email').inputValue()).toBe(n.correo);
@@ -173,8 +177,8 @@ it('la contraseña olvidada: el código al email, una nueva y dentro', async () 
   await foto(p, '5-recuperar');
   await cabe(p);
   await p.goBack();
-  await p.getByRole('heading', { name: 'Entra en tu portal' }).waitFor(ESPERA);
-  await p.getByRole('link', { name: 'He olvidado mi contraseña' }).click();
+  await p.getByRole('heading', { name: 'Hola de nuevo' }).waitFor(ESPERA);
+  await p.getByRole('link', { name: 'La he olvidado' }).click();
 
   await p.getByRole('button', { name: 'Enviarme el código' }).click();
   await p.getByRole('heading', { name: 'Elige otra contraseña' }).waitFor(ESPERA);
@@ -236,7 +240,7 @@ it('si no se puede abrir o hay demasiados códigos, no dice que el enlace no sir
   await p.reload();
   await p.getByText('No hay conexión.').waitFor(ESPERA);
   await p.evaluate(`void (window.location.hash = '#/')`);
-  await p.getByRole('heading', { name: 'Entra en tu portal' }).waitFor(ESPERA);
+  await p.getByRole('heading', { name: 'Hola de nuevo' }).waitFor(ESPERA);
   await foto(p, 'movil-entrar');
   await p.context().close();
   expect(errores).toEqual([]);

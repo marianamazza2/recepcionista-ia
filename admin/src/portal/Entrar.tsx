@@ -9,8 +9,8 @@
 //     cambia; el código que llega a ese correo confirma que es suyo.
 //   · La contraseña olvidada (PC-34): el email, el código que le llega y la
 //     contraseña nueva. Nunca se dice si ese email tiene cuenta.
-//   · `Recepcion` es el marco de todas (PC-33): lo negro con el logo y la firma
-//     «by MAZZMKT» (PC-29) a la izquierda (arriba en el móvil y la tableta) y el
+//   · `Recepcion` es el marco de todas (PC-33): lo negro con el logo, la firma y
+//     la mascota asomada a la izquierda (arriba en el móvil y la tableta) y el
 //     formulario al lado.
 //
 // Lo lee el cliente: español de España, de tú.
@@ -19,7 +19,7 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 
 import { abrirInvitacion, cambiarPassword, crearCuenta, entrar, ErrorApi, pedirRecuperar, sesionCaducada } from './api';
-import { Aviso, Logo, useAccion } from '../ui';
+import { Aviso, Logo, Mascota, useAccion } from '../ui';
 
 const CAMPO = 'campo !min-h-12 !px-3.5';
 const BOTON = 'tq-boton !min-h-13 w-full !text-base';
@@ -37,7 +37,7 @@ export function Entrar() {
     void a.hacer(() => entrar(email.trim(), password), '');
   };
   return (
-    <Recepcion titulo="Entra en tu portal">
+    <Recepcion saludo titulo="Hola de nuevo" sub="Entra para ver tu agenda y lo que Tiqsi ha reservado.">
       <form onSubmit={enviar} className="flex flex-col gap-4.5">
         {sesionCaducada() ? (
           <p role="status" className="rounded-bloque bg-fondo-cerrado px-4 py-3.5">Tu sesión ha caducado. Vuelve a entrar y seguimos donde lo dejaste.</p>
@@ -46,14 +46,17 @@ export function Entrar() {
           <label className="etiqueta" htmlFor="email">Email</label>
           <input id="email" className={CAMPO} type="email" autoComplete="username" required value={email} onChange={(e) => setEmail((emailEscrito = e.target.value))} />
         </div>
-        <Contrasena etiqueta="Contraseña" autoComplete="current-password" valor={password} poner={setPassword} />
+        {/* El enlace va detrás en el código: con el tabulador, del email se pasa a la contraseña. */}
+        <div className="relative">
+          <Contrasena etiqueta="Contraseña" autoComplete="current-password" valor={password} poner={setPassword} />
+          <a href="#/recuperar" className={`${ENLACE} absolute -top-3.5 right-0 inline-flex items-center`}>La he olvidado</a>
+        </div>
         <div>
           <button type="submit" className={BOTON} disabled={a.ocupado}>{a.ocupado ? 'Entrando…' : 'Entrar'}</button>
           <Aviso error={a.error} />
-          <a href="#/recuperar" className={`${ENLACE} mt-2 inline-flex items-center`}>He olvidado mi contraseña</a>
         </div>
       </form>
-      <p className="text-suave">¿Es tu primera vez? Entra con el enlace que te ha pasado MAZZMKT.</p>
+      <p className="text-suave"><strong className="font-medium text-negro">¿Es tu primera vez?</strong> Entra con el enlace que te ha pasado mazzmkt.</p>
     </Recepcion>
   );
 }
@@ -201,7 +204,7 @@ export function CrearCuenta({ token }: { token: string }) {
         <div>
           <label className="etiqueta" htmlFor="email">Tu email</label>
           <input id="email" className={`${CAMPO} !border-transparent !bg-fondo-cerrado`} type="email" autoComplete="username" readOnly aria-describedby="email-ayuda" value={correo} />
-          <p id="email-ayuda" className="!mt-1.5 text-sm text-suave">Con él entrarás siempre. ¿No es el tuyo? Díselo a MAZZMKT.</p>
+          <p id="email-ayuda" className="!mt-1.5 text-sm text-suave">Con él entrarás siempre. ¿No es el tuyo? Díselo a mazzmkt.</p>
         </div>
         <Codigo valor={codigo} poner={setCodigo}>
           <button type="button" className={ENLACE} disabled={otro.ocupado} onClick={enviarOtro}>{otro.ocupado ? 'Enviando…' : 'Enviar otro código'}</button>
@@ -257,25 +260,29 @@ function Contrasena({ etiqueta, autoComplete, minimo, ayuda, valor, poner }: { e
   );
 }
 
-/** El marco del acceso (PC-33). Partido en dos desde 1024 px; por debajo, lo negro va arriba. */
-function Recepcion({ titulo, sub, children }: { titulo: string; sub?: ReactNode; children?: ReactNode }) {
+/**
+ * El marco del acceso (PC-33): partido en dos desde 1024 px; por debajo, lo negro
+ * va arriba. El logo, pequeño; la que manda es la mascota, que se asoma por abajo
+ * a la derecha (`.tq-asoma`). «mazzmkt», siempre en minúsculas.
+ */
+function Recepcion({ titulo, sub, saludo, children }: { titulo: string; sub?: ReactNode; saludo?: boolean; children?: ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col bg-negro lg:flex-row lg:bg-fondo lg:p-4">
-      <header className="px-6 pb-8 pt-7 text-blanco lg:flex lg:min-w-0 lg:flex-1 lg:flex-col lg:justify-between lg:gap-10 lg:rounded-hoja lg:bg-negro lg:p-11">
-        <div className="mx-auto flex max-w-[400px] items-end justify-between gap-3 lg:mx-0">
-          <Logo className="w-40 lg:w-[360px]" />
-          <span className="text-sm text-texto-suave-sobre-negro lg:hidden">by MAZZMKT</span>
+    <div className="flex min-h-dvh flex-col bg-negro lg:flex-row lg:bg-blanco lg:p-4">
+      <header className="tq-asoma relative overflow-hidden px-6 pb-14 pt-6 text-blanco lg:min-w-0 lg:flex-1 lg:rounded-hoja lg:bg-negro lg:px-10 lg:py-9">
+        <div className="mx-auto flex max-w-[460px] items-center justify-between gap-3 lg:max-w-none">
+          <Logo className="w-20 lg:w-[88px]" />
+          <span className="text-sm text-texto-suave-sobre-negro">by mazzmkt</span>
         </div>
-        <div className="mx-auto max-w-[400px] pt-6 lg:mx-0 lg:max-w-[520px] lg:pt-0">
-          <p className="tq-titular !text-[28px] lg:!text-[52px]">Mientras tú atiendes, Tiqsi da las citas.</p>
-          <p className="!mt-6 text-base text-texto-suave-sobre-negro max-lg:hidden">by MAZZMKT</p>
+        <div className="mx-auto max-w-[460px] pt-8 lg:mx-0 lg:max-w-[620px] lg:pt-[9vh]">
+          <p className="tq-titular max-w-[7.5em] !text-[28px] lg:max-w-none lg:!text-[clamp(40px,3.7vw,60px)]">Mientras tú atiendes, Tiqsi da las citas.</p>
         </div>
+        <Mascota tam={216} />
       </header>
-      <main className="flex min-w-0 flex-1 justify-center rounded-t-hoja bg-fondo px-6 pb-10 pt-8 lg:items-center lg:rounded-none lg:p-11">
-        <div className="flex w-full max-w-[400px] flex-col gap-6 lg:gap-7">
+      <main className="flex min-w-0 flex-1 justify-center rounded-t-hoja bg-fondo px-6 pb-10 pt-8 lg:items-center lg:rounded-none lg:bg-blanco lg:p-11">
+        <div className="flex w-full max-w-[460px] flex-col gap-6 lg:gap-8">
           <div>
-            <h1 className="tq-titular !text-[30px] [overflow-wrap:anywhere] lg:!text-[38px]">{titulo}</h1>
-            {sub ? <p className="!mt-2.5 text-base text-suave">{sub}</p> : null}
+            <h1 className={`tq-titular !text-[34px] [overflow-wrap:anywhere] ${saludo ? 'lg:!text-[60px]' : 'lg:!text-[42px]'}`}>{titulo}</h1>
+            {sub ? <p className="!mt-2.5 text-base text-suave lg:!mt-3 lg:text-[17px]">{sub}</p> : null}
           </div>
           {children}
         </div>

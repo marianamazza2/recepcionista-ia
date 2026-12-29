@@ -2018,7 +2018,7 @@ Cambia PC-08 (la zona horaria sí se pregunta) y lo del nombre en el guion del a
 **Problema.** El portal no tenía «He olvidado mi contraseña». *Ejemplo:* Estética Aurora la olvida
 un lunes a las 9 y no podía ver su agenda hasta que MAZZMKT se lo arreglara a mano.
 **Regla (Mariana, 23/12/2026: «tiene que haber una opción de olvidé mi contraseña, y que se reenvíe un
-email»):** debajo de «Entrar», **«He olvidado mi contraseña»**. Escribe su email, le llega un código de
+email»):** junto a «Contraseña», **«La he olvidado»** (hasta el 29/12, debajo de «Entrar»). Escribe su email, le llega un código de
 seis cifras, elige una contraseña nueva y entra.
 - El código caduca a los 10 minutos, tiene tres intentos y vale una vez; como mucho, cinco por hora.
 - **Nunca se dice si ese email tiene cuenta:** la pantalla y la respuesta son iguales.
@@ -2047,7 +2047,19 @@ no se ve que es Tiqsi. *Ejemplo:* Clínica Brisa abre el enlace por primera vez 
 **Regla (Mariana eligió «1 · La recepción», 23/12/2026):** a la izquierda, un panel negro con el logo (PC-29; hasta el 29/12, la mascota) y «Mientras tú atiendes,
 Tiqsi da las citas»; a la derecha, el formulario. En el móvil y la tableta, lo negro va arriba. Vale igual para
 crear la cuenta con el enlace, el error y la sesión caducada.
-**Descartadas:** 2 · El mostrador (todo negro, con el timbre apoyado en la tarjeta) y 3 · En claro
+**Rediseñada (Mariana, 29/12/2026: «El timbre en grande me gusta […] como que se asoma de la derecha»; construida
+en local).** El logo nuevo salió gigante y la derecha se veía «chata». Ahora:
+- En lo negro, el logo pequeño arriba a la izquierda, «by mazzmkt» arriba a la derecha, la frase, y **el timbre en
+  grande, asomado por abajo a la derecha, con la cara entera** («no quiero que se corte»). En el móvil, igual y más pequeño.
+- El formulario, sobre blanco: **«Hola de nuevo»** en grande y «Entra para ver tu agenda y lo que Tiqsi ha reservado»;
+  «La he olvidado», junto a «Contraseña». Las demás pantallas del acceso llevan el mismo marco, con su título.
+- **La marca se escribe «mazzmkt», en minúsculas** (Mariana, 29/12/2026: «siempre en minúsculas»). Hecho en el acceso.
+  ⚠️ **Por confirmar:** hacerlo también en el resto del portal, el panel y los emails (propuesta: sí), y dejar como
+  esté el nombre legal en contratos y privacidad. Alternativa: solo en la firma y el acceso.
+- *Descartadas ese día:* el timbre pequeño encima de la frase con el formulario en una tarjeta, y una conversación de
+  ejemplo en lo negro.
+
+**Descartadas (23/12):** 2 · El mostrador (todo negro, con el timbre apoyado en la tarjeta) y 3 · En claro
 (sin tarjeta, con la marca arriba).
 **Además:** un botón para ver la contraseña. No cambia quién puede entrar ni cómo (PC-02).
 **Diseño:** `https://claude.ai/artifact/2PpxE4suezSMki8ms9PXBK`, páginas «Acceso 1», «Acceso 2» y «Acceso 3».
@@ -2165,7 +2177,7 @@ ojos y lleva encima el botón, con la misma proporción que en el timbre) y **si
 para que arriba solo sobresalga el botón. *Ejemplo:* Aurora abre el portal y arriba del menú lee «Tiqsi», con
 la carita en la q. El timbre no cambia: sigue como personaje y como icono donde el nombre no quepa.
 - **Dónde va** (Mariana, 29/12/2026: «Sí, ponlo»): en el **menú**, en lugar del timbre y sin «by MAZZMKT»; en la
-  **entrada**, grande, en lugar del timbre, con **«by MAZZMKT» pequeño y en gris**, que solo sale ahí.
+  **entrada**, **pequeño** («tiene que ser algo sutil»), con «by mazzmkt» en gris, que solo sale ahí (PC-33).
   *Descartado:* dejar la firma también en el menú, que le quita sitio al nombre.
 
 **Pendiente antes de usar el timbre o el logo como marca oficial:** comprobar que no se parezcan a una marca

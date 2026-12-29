@@ -59,7 +59,7 @@ function EstadoEnLaWeb({ estado }: { estado: SesionPortal['negocio']['estado'] }
   );
 }
 
-/** Sin «by MAZZMKT»: la firma va solo en la entrada (PC-29). */
+/** Sin «by mazzmkt»: la firma va solo en la entrada (PC-29). */
 function Marca() {
   return <div className="tq-menu__marca"><Logo /></div>;
 }
