@@ -176,6 +176,56 @@ it('el día sale arriba a la izquierda del calendario, y en negro solo si es hoy
   expect(errores).toEqual([]);
 }, 60_000);
 
+it('el horario va pegado a su nombre, o debajo si no cabe, y nunca toca la columna de al lado (PC-27)', async () => {
+  const partido = [['09:30', '14:00'], ['16:00', '20:00']] as const;
+  const extra: string[] = [];
+  const alta = async (nombre: string) => {
+    const [s] = await sql<{ id: string }[]>`insert into public.staff (business_id, nombre) values (${n.businessId}, ${nombre}) returning id`;
+    extra.push(s!.id);
+    return s!.id;
+  };
+  const conPartido = async (id: string) => {
+    for (const [a, b] of partido) await sql`insert into public.business_hours (business_id, staff_id, weekday, hora_apertura, hora_cierre) values (${n.businessId}, ${id}, 2, ${a}, ${b})`;
+  };
+  try {
+    await conPartido(await alta('Marta Vidal'));
+    await conPartido(await alta('María Fernanda González'));
+    const libre = await alta('Nuria Libre');
+    await sql`insert into public.staff_dias_libres (business_id, staff_id, weekday) values (${n.businessId}, ${libre}, 2)`;
+    const ausente = await alta('Pilar Ausente');
+    await sql`insert into public.time_off (business_id, staff_id, desde, hasta) values (${n.businessId}, ${ausente}, ${localToUtc(DIA, '00:00', 'Europe/Madrid')}, ${localToUtc('2030-10-16', '00:00', 'Europe/Madrid')})`;
+    for (const ancho of [1360, 1024, 390]) {
+      const p = await abrir(ancho, 844);
+      for (const quienes of [['Marta Vidal'], ['Marta Vidal', 'Lucía', 'Inés'], []]) {
+        await filtrar(p, ...quienes);
+        const total = quienes.length || 7;
+        await expect.poll(() => p.locator('[data-cabecera]').count(), ESPERA).toBe(total);
+        await foto(p, `horario-${ancho}-${total}`);
+        const cabeceras = await p.locator('[data-cabecera]').evaluateAll((es) =>
+          es.map((e) => {
+            const r = (x: typeof e) => { const b = x.getBoundingClientRect(); return { x: b.x, y: b.y, fin: b.right, abajo: b.bottom, ancho: b.width }; };
+            return { nombre: e.textContent, caja: r(e), pastilla: r(e.querySelector('h2 > span')!), horario: r(e.lastElementChild!) };
+          }),
+        );
+        expect(new Set(cabeceras.map((c) => Math.round(c.pastilla.y))).size, `${ancho}, ${total}: los nombres, a la misma altura`).toBe(1);
+        for (const [i, c] of cabeceras.entries()) {
+          const donde = `${ancho}, ${total} personas, ${c.nombre}`;
+          const limite = cabeceras[i + 1]?.caja.x ?? c.caja.fin;
+          expect(c.pastilla.fin, donde).toBeLessThanOrEqual(limite - 8);
+          if (c.horario.ancho <= 1) continue; // En el móvil con varias, solo para el lector de pantalla.
+          expect(c.horario.fin, donde).toBeLessThanOrEqual(limite - 8);
+          if (c.horario.y >= c.pastilla.abajo) expect(Math.abs(c.horario.x - c.pastilla.x), donde).toBeLessThanOrEqual(1);
+          else expect(Math.abs(c.horario.x - c.pastilla.fin - 8), donde).toBeLessThanOrEqual(1);
+        }
+      }
+      await p.context().close();
+    }
+  } finally {
+    for (const id of extra) await sql`delete from public.staff where id = ${id}`;
+  }
+  expect(errores).toEqual([]);
+}, 90_000);
+
 it('el filtro: casillas del equipo, una o varias, en el día, la semana y el móvil (PC-27)', async () => {
   const staff = await sql<{ id: string; nombre: string }[]>`select id, nombre from public.staff where business_id = ${n.businessId}`;
   for (const [nombre, h] of [['Lucía', '12:00'], ['Inés', '13:00']] as const) {

@@ -45,7 +45,7 @@
 // calcula la base (app.tramos_efectivos: PD-01, PI-19, PC-06).
 // =============================================================================
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type TouchEvent } from 'react';
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type TouchEvent } from 'react';
 
 import type { Agenda as AgendaDatos, CitaAgenda, DiaAgenda, Negocio } from '../api';
 import { useArrastre, type Cambio } from '../arrastre';
@@ -632,14 +632,16 @@ function Dia({ movil, dia, personas: conocidas, ahora, elegida, borrador, huecos
   const hueco = movil ? 'gap-1' : 'gap-2';
   return (
     <section aria-label="El día" className={`overflow-x-auto rounded-2xl bg-blanco ${movil ? 'px-2 pb-5 pt-3.5' : 'pb-7 pl-2 pr-5 pt-5'}`}>
-      <div className={`mb-[18px] grid items-center ${hueco}`} style={columnas}>
+      <div className={`mb-[18px] grid items-start ${hueco}`} style={columnas}>
         <FechaDelDia fecha={dia.fecha} hoy={ahora !== null} movil={movil ?? false} />
         {personas.map((p) => {
           const tramos = dia.tramos.filter((t) => t.staffId === p.id);
           return (
-            <div key={p.id} className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-              <h2 className="min-w-0">{p.id === '' ? <span className="text-[15px] font-normal text-suave">{p.nombre}</span> : <Persona nombre={movil && personas.length > 1 ? p.nombre.split(' ')[0]! : p.nombre} orden={p.orden} />}</h2>
-              <span className={`text-[13px] text-suave ${movil && personas.length > 1 && tramos.length ? 'tq-solo-lector' : ''}`}>{tramos.length ? tramos.map((t) => `${horaCorta(t.desde)} a ${horaCorta(t.hasta)}`).join(', ') : p.id === '' ? '' : dia.relleno.length ? 'Sin horario' : 'No trabaja'}</span>
+            // El horario, pegado a su nombre y nunca a la columna de al lado; si no cabe, debajo.
+            // El aire de arriba centra los nombres con la fecha y los deja a la misma altura aunque alguno lleve el horario debajo.
+            <div key={p.id} data-cabecera className={`flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 pr-3 ${movil ? 'pt-[11px]' : 'pt-[15px]'}`}>
+              <h2 className="flex min-w-0">{p.id === '' ? <span className="text-[15px] font-normal text-suave">{p.nombre}</span> : <Persona nombre={movil && personas.length > 1 ? p.nombre.split(' ')[0]! : p.nombre} orden={p.orden} />}</h2>
+              <span className={`text-[13px] text-suave ${movil && personas.length > 1 && tramos.length ? 'tq-solo-lector' : ''}`}>{tramos.length ? tramos.map((t, i) => <Fragment key={t.desde}>{i > 0 ? ', ' : ''}<span className="whitespace-nowrap">{horaCorta(t.desde)} a {horaCorta(t.hasta)}</span></Fragment>) : p.id === '' ? '' : dia.relleno.length ? 'Sin horario' : 'No trabaja'}</span>
             </div>
           );
         })}
