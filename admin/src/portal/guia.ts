@@ -2,10 +2,10 @@
 // La guía de la primera vez: qué carteles, cuándo salen y dónde (PC-23)
 // =============================================================================
 // Dos recorridos cortos con texto fijo (no gastan IA): el de ENTRADA (5), al
-// entrar por primera vez, y el del PORTAL (5), al terminar el alta. Los dos
-// empiezan en Inicio y siguen el orden del menú, sin saltarse ninguna
-// opción (el del portal no repite el Asistente: viene de él). Aquí solo
-// hay datos y funciones puras (tests/guia.test.ts); el cartel es CartelGuia.tsx.
+// entrar por primera vez, y el del PORTAL (6), al terminar el alta. Los dos
+// empiezan en Inicio y pasan por las cuatro opciones del menú, en su orden.
+// Aquí solo hay datos y funciones puras (tests/guia.test.ts); el cartel es
+// CartelGuia.tsx. Ir al Asistente enseña un chat vacío: no crea ninguno.
 //
 // Cada paso dice en qué pantalla está y qué señala: un `data-guia` del portal.
 //
@@ -32,6 +32,14 @@ interface Alta {
   hechas: string[];
 }
 
+/** El del Asistente con el alta ya hecha: el mismo en los dos recorridos. */
+const ASISTENTE: Paso = {
+  ruta: 'asistente',
+  objetivo: ['[data-guia="caja"]'],
+  titulo: 'Y aquí hablamos',
+  texto: 'Pídeme aquí cualquier cambio, como en cualquier chat. Antes de guardar, te enseño un resumen.',
+};
+
 export function pasosDe(recorrido: Recorrido, alta: Alta): Paso[] {
   if (recorrido === 'entrada') {
     const agenda: Paso = { ruta: 'agenda', objetivo: ['[data-guia="agenda"]'], titulo: 'Aquí, tus citas', texto: 'En Agenda verás las que reserve yo y las que apuntes tú, día a día.' };
@@ -40,7 +48,7 @@ export function pasosDe(recorrido: Recorrido, alta: Alta): Paso[] {
       return [
         { ruta: 'inicio', objetivo: ['[data-guia="banda"]'], titulo: 'Hola, soy Tiqsi', texto: 'Esto es Inicio. Aquí ves cada día lo que he reservado, tus citas y quién espera una llamada.' },
         agenda,
-        { ruta: 'asistente', objetivo: ['[data-guia="caja"]'], titulo: 'Y aquí hablamos', texto: 'Pídeme aquí cualquier cambio, como en cualquier chat. Antes de guardar, te enseño un resumen.' },
+        ASISTENTE,
         configuracion,
       ];
     }
@@ -80,6 +88,7 @@ export function pasosDe(recorrido: Recorrido, alta: Alta): Paso[] {
       titulo: 'Tu agenda',
       texto: 'Cada persona tiene su color. Toca un hueco libre para apuntar una cita, o una cita para verla, moverla o cancelarla.',
     },
+    ASISTENTE,
     {
       ruta: 'configuracion',
       objetivo: ['[data-guia="config-equipo"]'],

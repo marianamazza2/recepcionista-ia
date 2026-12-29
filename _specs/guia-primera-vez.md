@@ -4,7 +4,7 @@
 
 > **Estado (23/12/2026):** decidida por Mariana. Va en la rama del rediseño, con un solo PR. El aspecto de los carteles es **provisional**: toma el del diseño que está haciendo Mariana cuando ella lo pase.
 >
-> **Cambio posterior:** los dos recorridos empiezan en Inicio y son 4 y 5 carteles. El orden que vale es el de **PC-23** en `decisiones-producto.md`.
+> **Cambio posterior:** los dos recorridos empiezan en Inicio y son 5 y 6 carteles, y los dos pasan por las cuatro opciones del menú. El orden que vale es el de **PC-23** en `decisiones-producto.md`.
 
 ## OBJETIVO
 

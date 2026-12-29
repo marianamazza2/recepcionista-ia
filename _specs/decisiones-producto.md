@@ -2499,7 +2499,12 @@ comienza en el menú desde asistente en vez desde el inicio»; construido en loc
 - **Pasa por todo el menú** (Mariana, 23/12/2026: «no entiendo por qué de inicio pasa a asistente en vez de pasar por agenda
   y no pasa por la configuración»; construido en local). La de entrada son ahora **5**: Inicio · los cinco pasos · Agenda ·
   Asistente · Configuración, donde termina con «Empezar el alta». Cada cartel abre su pantalla, y se quita el que señalaba el
-  menú. La del final no cambia: no repite el Asistente porque se viene de él.
+  menú.
+- **La del final también pasa por el Asistente** (Mariana, 29/12/2026: «la guía no pasa por asistente y debería pasar por
+  asistente»; construido en local ese día). Son **6**: Inicio · Agenda · Asistente · los tres de Configuración. Así, la
+  primera vez, con el alta a medias y recién terminada se pasa por las cuatro opciones del menú. *Ejemplo:* Aurora termina el
+  alta y el tercer cartel le señala la caja del Asistente: «Pídeme aquí cualquier cambio». El texto lo propuso Claude Code;
+  Mariana lo puede cambiar. Pasar por ahí no crea un chat ni gasta IA. Cuándo sale cada guía no cambia.
 - **Tiqsi** no va dibujada en el cartel: ya sale en el recuadro negro que señala (PC-29, una por pantalla).
 - **Las demás veces no cambia PC-25:** durante el alta se entra por el Asistente.
 

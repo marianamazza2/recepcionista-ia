@@ -220,8 +220,8 @@ pantalla.
     cuándo salen y dónde se colocan; puro, con `tests/guia.test.ts`) y
     `src/portal/CartelGuia.tsx` (el cartel). Señala por `data-guia` (el marco
     del portal) o por el `id` de una tarjeta de Configuración: si cambiás uno
-    de esos, cambialo también en `guia.ts`. Son 5 y 5; los dos
-    empiezan en Inicio y siguen el orden del menú (la primera vez, `App.tsx` abre Inicio). Lo visto se guarda en la cuenta
+    de esos, cambialo también en `guia.ts`. Son 5 y 6; los dos
+    empiezan en Inicio y pasan por las cuatro opciones del menú, en su orden (la primera vez, `App.tsx` abre Inicio). Lo visto se guarda en la cuenta
     (`POST /api/portal/guia`), nunca en el navegador.
 20. **En el portal solo se mueve `main`**; la página entera, nunca: así la barra
     de arriba no desaparece. Por eso `main` es `relative`: sin eso, un campo

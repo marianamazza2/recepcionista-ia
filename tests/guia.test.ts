@@ -33,11 +33,19 @@ describe('los carteles', () => {
     const rutas = (r: 'entrada' | 'portal', terminada = false) => pasosDe(r, { terminada, hechas: [] }).map((x) => x.ruta);
     expect(rutas('entrada')).toEqual(['inicio', 'inicio', 'agenda', 'asistente', 'configuracion']);
     expect(rutas('entrada', true)).toEqual(['inicio', 'agenda', 'asistente', 'configuracion']);
-    expect(rutas('portal', true)).toEqual(['inicio', 'agenda', 'configuracion', 'configuracion', 'configuracion']);
+    expect(rutas('portal', true)).toEqual(['inicio', 'agenda', 'asistente', 'configuracion', 'configuracion', 'configuracion']);
     expect(finalDe('entrada', NUEVA)).toEqual({ boton: 'Empezar el alta', pedido: 'empezar' });
     expect(finalDe('entrada', { terminada: false, hechas: ['negocio'] })).toEqual({ boton: 'Seguir con el alta', pedido: 'seguir' });
     expect(finalDe('entrada', { terminada: true, hechas: [] })).toEqual({ boton: 'Terminar' });
     expect(finalDe('portal', NUEVA)).toEqual({ boton: 'Terminar' });
+  });
+  it('pasan por las cuatro opciones del menú: la primera vez, con el alta a medias y recién terminada', () => {
+    const casos = [['entrada', []], ['entrada', ['negocio', 'servicios']], ['portal', ['negocio', 'servicios', 'profesionales', 'horario', 'reglas']]] as const;
+    for (const [recorrido, hechas] of casos) {
+      const pasos = pasosDe(recorrido, { terminada: recorrido === 'portal', hechas: [...hechas] });
+      expect([...new Set(pasos.map((x) => x.ruta))], `${recorrido}, ${hechas.length} hechas`).toEqual(['inicio', 'agenda', 'asistente', 'configuracion']);
+      expect(pasos.find((x) => x.ruta === 'asistente')!.objetivo).toEqual(['[data-guia="caja"]']);
+    }
   });
   it('nunca se salen de la pantalla, y van pegados sin tapar lo que señalan', () => {
     const cartel = { width: 340, height: 200 };
