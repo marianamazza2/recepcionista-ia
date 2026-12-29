@@ -1507,7 +1507,7 @@ escribe el spec de la fase, ella lo aprueba y entonces se construye.
 | PC-26 | Configuración en cuatro grupos | Las 13 secciones seguidas pasan a **Tu negocio, Equipo y horarios, Lo que sabe Tiqsi, y Web y conexiones**, cada grupo en su pantalla. No se quita ningún ajuste | — | ✅ decidida 23/12/2026 (construida y probada; falta mergear) |
 | PC-27 | Cómo se ve la Agenda | Un color por persona; el detalle de la cita y «Nueva cita» se abren en una **ventana sobre el calendario**, como en Google Calendar. La cita se **mueve arrastrándola** y se alarga o se acorta desde su borde de abajo; al pincharla se editan su día y sus horas. Un **botón de filtro** elige de quién se ven las citas: una persona o varias. Se apunta pinchando un hueco. En el móvil, igual | — | ✅ decidida 23/12/2026 (construida y probada; falta mergear) |
 | PC-28 | El aspecto de Tiqsi | **«El negro es Tiqsi; el color es tu agenda.»** Blanco y negro de MAZZMKT; color solo para las personas del equipo y para avisar de algo. **Igual para todos los clientes:** solo personalizan el chat de su web | — | ✅ decidida 23/12/2026 (construida y probada; falta mergear) |
-| PC-29 | La mascota de Tiqsi | Un **timbre de recepción con pantalla de robot**, en blanco y negro. Es el logo del menú y sustituye al molinillo en el portal. Como personaje, como mucho una por pantalla. No sale en la web de las clínicas | — | ✅ decidida 23/12/2026 (construida y probada; falta mergear) |
+| PC-29 | La mascota de Tiqsi | Un **timbre de recepción con pantalla de robot**, en blanco y negro. Es el logo del menú y sustituye al molinillo en el portal. Como personaje, como mucho una por pantalla. No sale en la web de las clínicas. **Logo con el nombre:** «Tiqsi» con la q hecha timbre y sin puntos en las íes | — | ✅ decidida 23/12/2026 (construida y probada; falta mergear). Logo con el nombre: ✅ 29/12/2026 (sin construir; ⚠️ dónde va) |
 | PC-30 | El Inicio del alta, más claro | El recuadro negro dice qué hay que hacer («Configura tu negocio en 5 pasos») y ofrece **dos caminos: con el asistente o a mano**. Debajo, una sola tarjeta: cada paso, qué hay que completar y su botón | Mariana, sobre el diseño A | ✅ 23/12/2026 |
 | PC-31 | Ayuda del menú | Cada opción del menú dice para qué es: al pasar el ratón o con el teclado; en tableta y móvil, escrito debajo del nombre | Aprobado por Mariana | ✅ 23/12/2026 |
 | PC-32 | El alta también se puede hacer a mano | Un paso rellenado en Configuración **cuenta igual** que con el asistente, y el alta se cierra con un botón en Inicio | Aprobado por Mariana | ✅ 23/12/2026 |
@@ -2158,7 +2158,17 @@ pantalla de robot**. El molinillo se elimina del portal y ella lo reemplaza:
 **En la web de las clínicas no sale:** en su chat manda la marca de la clínica (Mariana,
 «el resto todo ok», 23/12/2026).
 
-**Pendiente antes de usarla como logotipo oficial:** comprobar que no se parezca a una marca
+**El logo con el nombre** (Mariana, 29/12/2026: «con el botón sin los 2 puntos de la i»; ✅ decidido el
+dibujo, **sin construir**): el timbre solo, con el nombre pequeño debajo, le resultaba «chato». El nombre
+pasa a ser el logo: «Tiqsi», con la **q convertida en el timbre** (redonda, su hueco es la pantalla con los
+ojos y lleva encima el botón, con la misma proporción que en el timbre) y **sin los puntos de las dos íes**,
+para que arriba solo sobresalga el botón. *Ejemplo:* Aurora abre el portal y arriba del menú lee «Tiqsi», con
+la carita en la q. El timbre no cambia: sigue como personaje y como icono donde el nombre no quepa.
+- ⚠️ **Dónde va, por confirmar.** Propuesta: en el menú, el logo nuevo en lugar del timbre y de «Tiqsi by
+  MAZZMKT»; en la entrada, grande, en lugar del timbre, con «by MAZZMKT» pequeño y en gris. Alternativa:
+  dejar «by MAZZMKT» también en el menú. Hasta entonces, el portal sigue como dice la regla.
+
+**Pendiente antes de usar el timbre o el logo como marca oficial:** comprobar que no se parezcan a una marca
 registrada.
 **Diseño:** «Tiqsi · Portal», en Design, página «5 · Mascota»; y `Mascota` en el design system.
 
