@@ -1512,7 +1512,7 @@ escribe el spec de la fase, ella lo aprueba y entonces se construye.
 | PC-31 | Ayuda del menú | Cada opción del menú dice para qué es: al pasar el ratón o con el teclado; en tableta y móvil, escrito debajo del nombre | Aprobado por Mariana | ✅ 23/12/2026 |
 | PC-32 | El alta también se puede hacer a mano | Un paso rellenado en Configuración **cuenta igual** que con el asistente, y el alta se cierra con un botón en Inicio | Aprobado por Mariana | ✅ 23/12/2026 |
 | PC-36 | «Completar» un paso con el Asistente | Pregunta **las mismas casillas que Configuración, una a una**, y al terminar propone seguir con el paso siguiente | Idea de Mariana | ✅ 23/12/2026 |
-| PC-37 | Hablar con el Asistente del portal | Propuesta: un **micrófono en la caja** para dictar; el texto se revisa y se envía como siempre. Sin construir | Consulta de Mariana | ⚠️ por confirmar (29/12/2026) |
+| PC-37 | Dictar al Asistente del portal | Un **micrófono en la caja** para dictar; el texto se revisa y se envía como siempre. La conversación hablada en directo queda aplazada | Mariana: «iremos con la opcion A · Dictar» | ✅ decidida 29/12/2026 (sin construir) |
 
 ### PC-01 · Dos altas distintas · ✅ decidida el 05/11/2026
 
@@ -1953,20 +1953,20 @@ tiene una foto, lo que sea, lo tira ahí.»* Aceptó las seis propuestas:
    el agente ve datos de personas que no son del negocio (una lista de
    clientas, un historial), no los usa y lo avisa.
 
-### PC-37 · Hablar con el Asistente del portal · ⚠️ por confirmar (consulta de Mariana, 29/12/2026) · sin construir
+### PC-37 · Dictar al Asistente del portal · ✅ decidida el 29/12/2026 · sin construir
 
 **Problema.** Escribir todo el alta (servicios, precios, horarios) es pesado, sobre todo en el móvil.
 *Ejemplo:* Estética Aurora tiene 14 servicios. En el móvil, entre cita y cita, son 14 nombres, precios y duraciones a dedo.
 
-**Propuesta: dictado.** Un micrófono en la caja de escribir. Habla, el texto aparece en la caja, lo revisa y lo envía.
+**Decidido (Mariana, 29/12/2026: «iremos con la opcion A · Dictar»): dictado.** Un micrófono en la caja de escribir. Habla, el texto aparece en la caja, lo revisa y lo envía.
 - El Asistente, sus reglas y el resumen antes de guardar (PC-03) no cambian: recibe texto, como ahora.
 - **El audio no se guarda.** Lo que cuesta cuenta en el tope del chat del portal (PC-22).
 - *Ejemplo:* Aurora dice «limpieza facial, sesenta euros, una hora», lee el texto en la caja, corrige y lo envía.
 
-**Alternativa: conversación hablada en directo,** como una llamada con el Asistente. Es más cara y más compleja. Se
-valoraría después, viendo cuánto se usa el dictado.
+**Aplazado: la conversación hablada en directo,** como una llamada con el Asistente. Es más cara y más compleja. Se
+valorará después, viendo cuánto se usa el dictado.
 
-**Fuera de esta propuesta:** el chat de las clientas y la voz telefónica (excluida en el maestro).
+**Fuera:** el chat de las clientas y la voz telefónica (excluida en el maestro).
 
 **Precios oficiales de OpenAI** (consultados el 29/12/2026 en developers.openai.com/api/docs/pricing):
 
@@ -1984,8 +1984,6 @@ Claude (*client delegation*).
   5 de marzo de 2026.
 - **Lo que guardan:** no entrenan con los datos de la API. Por defecto tienen registros de abuso de hasta 30 días. Su tabla
   dice que la transcripción no deja ninguno y que la voz en directo sí, 30 días.
-
-**Falta decidir (Mariana):** si se hace el dictado, si se prefiere la conversación en directo o si se deja para más adelante.
 
 ### PC-36 · «Completar» un paso con el Asistente, dato a dato · ✅ decidida, construida y probada el 23/12/2026 (falta mergear)
 
