@@ -2535,6 +2535,8 @@ comienza en el menú desde asistente en vez desde el inicio»; construido en loc
   y no pasa por la configuración»; construido en local). La de entrada son ahora **5**: Inicio · los cinco pasos · Agenda ·
   Asistente · Configuración, donde termina con «Empezar el alta». Cada cartel abre su pantalla, y se quita el que señalaba el
   menú.
+- **El cartel del Asistente, con el alta sin terminar,** dice (texto de Mariana, 29/12/2026): «Cuéntame cómo es tu negocio, como
+  en cualquier chat, y yo voy cargando la información en la sección de Configuración.» El resumen antes de guardar (PC-03) sigue.
 - **La del final también pasa por el Asistente** (Mariana, 29/12/2026: «la guía no pasa por asistente y debería pasar por
   asistente»; construido en local ese día). Son **6**: Inicio · Agenda · Asistente · los tres de Configuración. Así, la
   primera vez, con el alta a medias y recién terminada se pasa por las cuatro opciones del menú. *Ejemplo:* Aurora termina el

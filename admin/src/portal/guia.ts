@@ -70,7 +70,7 @@ export function pasosDe(recorrido: Recorrido, alta: Alta): Paso[] {
         ruta: 'asistente',
         objetivo: ['[data-guia="caja"]'],
         titulo: 'Y aquí hablamos',
-        texto: 'Cuéntame cómo es tu negocio, como en cualquier chat, y yo lo preparo. Antes de guardar, te enseño un resumen.',
+        texto: 'Cuéntame cómo es tu negocio, como en cualquier chat, y yo voy cargando la información en la sección de Configuración.',
       },
       configuracion,
     ];

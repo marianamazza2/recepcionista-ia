@@ -227,6 +227,8 @@ describe('la guía de la primera vez (PC-23)', () => {
       await cartel(p, titulo).waitFor(ESPERA);
       const ruta = new URL(p.url()).hash;
       if (!rutas.includes(ruta)) rutas.push(ruta);
+      // El texto es de Mariana (29/12/2026).
+      if (titulo === 'Y aquí hablamos') expect(await p.getByRole('dialog').innerText()).toContain('y yo voy cargando la información en la sección de Configuración.');
       if (titulo !== 'Y todo, a mano') await siguiente(p);
     }
     expect(rutas).toEqual(['#/inicio', '#/agenda', '#/asistente', '#/configuracion']);
