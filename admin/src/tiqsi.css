@@ -281,6 +281,9 @@ nav .tq-chats input,.tq-menu-abierto nav .tq-chats .tq-chats__fila a{font-size:1
 .tq-escribir{display:flex;align-items:center;gap:4px;padding:6px;border:1px solid var(--borde);border-radius:var(--radio-pildora);background:var(--blanco)}
 .tq-escribir:focus-within{border-color:var(--negro);box-shadow:0 0 0 2px var(--negro)}
 .tq-escribir :is(input,textarea){min-width:0;flex:1;min-width:0;min-height:44px;border:0;outline:0!important;background:none;color:var(--negro);font:400 16px/1.4 var(--font-texto)}
+/* La caja del chat crece por líneas enteras: con 22,4 px de línea medía 44 y necesitaba 44,4, y salía una barra
+   aun vacía. Muy larga, se desplaza sin barra a la vista (Mariana, 29/12/2026). */
+.tq-escribir textarea{line-height:22px;scrollbar-width:none}
 .tq-escribir .tq-boton--texto{border-radius:50%}
 .tq-sugerencia{width:100%;min-height:84px;padding:16px 20px;display:flex;flex-direction:column;justify-content:center;gap:4px;border:0;border-radius:var(--radio-bloque);background:var(--blanco);color:var(--negro);text-align:left;font:inherit;cursor:pointer}
 @media(max-width:767px){.tq-sugerencia{min-height:0;padding:12px 16px;gap:2px}}

@@ -1,8 +1,8 @@
 // =============================================================================
 // Los chats dentro del menú negro (PC-25), en Chrome
 // =============================================================================
-// La flecha, «Nuevo chat», muchos chats, buscar, renombrar, borrar, el teclado
-// y el menú del móvil. Sin IA: los chats se crean en la base.
+// La flecha, «Nuevo chat», muchos chats, buscar, renombrar, borrar, el teclado,
+// el menú del móvil y la caja de escribir. Sin IA: los chats se crean en la base.
 // =============================================================================
 
 import { mkdirSync } from 'node:fs';
@@ -91,7 +91,8 @@ beforeAll(async () => {
     panelPort: puerto + 300,
     auth: null,
   });
-  navegador = await chromium.launch({ channel: 'chrome', headless: true });
+  // Con las barras de desplazamiento siempre visibles, como con ratón en macOS: Playwright las esconde.
+  navegador = await chromium.launch({ channel: 'chrome', headless: true, ignoreDefaultArgs: ['--hide-scrollbars'] });
 }, 120_000);
 
 afterAll(async () => {
@@ -300,6 +301,62 @@ describe('los chats en el menú (PC-25)', () => {
     await flecha(p).tap();
     await expect.poll(() => lista(p).count(), ESPERA).toBe(0);
     await ctx.close();
+  });
+
+  it('la caja de escribir crece con el texto y nunca enseña una barra de desplazamiento', async () => {
+    const c = await conChats('test-chats-caja', ['Datos del negocio']);
+    for (const [nombre, tamano] of [['pc', PC], ['movil', MOVIL]] as const) {
+      const p = await entrar(c, tamano);
+      // Testigo: en este navegador las barras ocupan sitio. Si no, la prueba no vería nada.
+      expect(await p.evaluate(`(() => { const d = document.createElement('div'); d.style.cssText = 'overflow-y:scroll;width:100px;height:50px'; document.body.append(d); const w = d.offsetWidth - d.clientWidth; d.remove(); return w; })()`)).toBeGreaterThan(0);
+      for (const donde of ['nuevo', 'chat'] as const) {
+        await p.evaluate(`location.hash = '#/asistente'`);
+        if (donde === 'chat') {
+          const [x] = await sql<{ id: string }[]>`select id from public.conversations where business_id = ${c.businessId}`;
+          await sql`insert into public.messages (business_id, conversation_id, rol, contenido) select ${c.businessId}, ${x!.id}, 'user', 'Hola' where not exists (select 1 from public.messages where conversation_id = ${x!.id})`;
+          await p.evaluate(`location.hash = '#/chat/${x!.id}'`);
+        }
+        const caja = p.getByPlaceholder(donde === 'chat' ? 'Escribe aquí' : 'Escríbelo con tus palabras');
+        await caja.waitFor(ESPERA);
+        // `falta`: lo que necesita de verdad menos lo que mide. Con 0,4 px ya salía la barra con la caja vacía, y scrollHeight, redondeado, no lo ve.
+        const medir = () =>
+          caja.evaluate((e: any) => {
+            const alto = e.getBoundingClientRect().height as number;
+            const suyo = e.style.height;
+            const rows = e.rows;
+            e.style.height = 'auto';
+            e.rows = Math.max(1, e.value.split('\n').length);
+            const falta = e.getBoundingClientRect().height - alto;
+            e.style.height = suyo;
+            e.rows = rows;
+            return { barra: e.offsetWidth - e.clientWidth, alto, falta };
+          });
+        const altos: number[] = [];
+        for (const [cuanto, t] of [['vacia', ''], ['una', 'Cerramos el lunes'], ['varias', 'Lunes\nMartes\nMiércoles'], ['larga', 'Un festivo más\n'.repeat(30)]] as const) {
+          await caja.fill(t);
+          const m = await medir();
+          await foto(p, `caja-${nombre}-${donde}-${cuanto}`);
+          expect.soft(m.barra, `${nombre}, ${donde}, ${cuanto}: barra`).toBe(0);
+          if (cuanto !== 'larga') expect.soft(m.falta, `${nombre}, ${donde}, ${cuanto}: le falta alto`).toBeLessThanOrEqual(0);
+          altos.push(m.alto);
+        }
+        expect(altos[1]).toBe(altos[0]);
+        expect(altos[2]).toBeGreaterThan(altos[1]!);
+        expect(altos[3]).toBe(200);
+        // Muy larga: sigue desplazándose con el teclado y con la rueda.
+        const arriba = () => caja.evaluate((e: any) => e.scrollTop as number);
+        await caja.press('ControlOrMeta+ArrowUp');
+        await expect.poll(arriba, ESPERA).toBe(0);
+        await caja.press('ControlOrMeta+ArrowDown');
+        await expect.poll(arriba, ESPERA).toBeGreaterThan(100);
+        await caja.hover();
+        await p.mouse.wheel(0, -2000);
+        await expect.poll(arriba, ESPERA).toBe(0);
+        await caja.fill('');
+        expect((await medir()).alto).toBe(altos[0]);
+      }
+      await p.context().close();
+    }
   });
 
   it('sin errores en la página', () => expect(errores).toEqual([]));
