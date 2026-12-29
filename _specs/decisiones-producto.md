@@ -1507,7 +1507,7 @@ escribe el spec de la fase, ella lo aprueba y entonces se construye.
 | PC-26 | Configuración en cuatro grupos | Las 13 secciones seguidas pasan a **Tu negocio, Equipo y horarios, Lo que sabe Tiqsi, y Web y conexiones**, cada grupo en su pantalla. No se quita ningún ajuste | — | ✅ decidida 23/12/2026 (construida y probada; falta mergear) |
 | PC-27 | Cómo se ve la Agenda | Un color por persona; el detalle de la cita y «Nueva cita» se abren en una **ventana sobre el calendario**, como en Google Calendar. La cita se **mueve arrastrándola** y se alarga o se acorta desde su borde de abajo; al pincharla se editan su día y sus horas. Un **botón de filtro** elige de quién se ven las citas: una persona o varias. Se apunta pinchando un hueco. En el móvil, igual | — | ✅ decidida 23/12/2026 (construida y probada; falta mergear) |
 | PC-28 | El aspecto de Tiqsi | **«El negro es Tiqsi; el color es tu agenda.»** Blanco y negro de MAZZMKT; color solo para las personas del equipo y para avisar de algo. **Igual para todos los clientes:** solo personalizan el chat de su web | — | ✅ decidida 23/12/2026 (construida y probada; falta mergear) |
-| PC-29 | La mascota de Tiqsi | Un **timbre de recepción con pantalla de robot**, en blanco y negro. Es el logo del menú y sustituye al molinillo en el portal. Como personaje, como mucho una por pantalla. No sale en la web de las clínicas. **Logo con el nombre:** «Tiqsi» con la q hecha timbre y sin puntos en las íes | — | ✅ decidida 23/12/2026 (construida y probada; falta mergear). Logo con el nombre: ✅ 29/12/2026 (sin construir; ⚠️ dónde va) |
+| PC-29 | La mascota de Tiqsi | Un **timbre de recepción con pantalla de robot**, en blanco y negro. Sustituye al molinillo en el portal. Como personaje, como mucho una por pantalla. No sale en la web de las clínicas. **Logo con el nombre:** «Tiqsi» con la q hecha timbre y sin puntos en las íes | — | ✅ decidida 23/12/2026 (construida y probada; falta mergear). Logo con el nombre: ✅ 29/12/2026 (construido en local) |
 | PC-30 | El Inicio del alta, más claro | El recuadro negro dice qué hay que hacer («Configura tu negocio en 5 pasos») y ofrece **dos caminos: con el asistente o a mano**. Debajo, una sola tarjeta: cada paso, qué hay que completar y su botón | Mariana, sobre el diseño A | ✅ 23/12/2026 |
 | PC-31 | Ayuda del menú | Cada opción del menú dice para qué es: al pasar el ratón o con el teclado; en tableta y móvil, escrito debajo del nombre | Aprobado por Mariana | ✅ 23/12/2026 |
 | PC-32 | El alta también se puede hacer a mano | Un paso rellenado en Configuración **cuenta igual** que con el asistente, y el alta se cierra con un botón en Inicio | Aprobado por Mariana | ✅ 23/12/2026 |
@@ -2044,7 +2044,7 @@ reenvía a un grupo: sin el código, cualquiera del grupo podría crear la cuent
 
 **Problema (Mariana, 23/12/2026).** La pantalla para entrar es una tarjeta sola en una página vacía:
 no se ve que es Tiqsi. *Ejemplo:* Clínica Brisa abre el enlace por primera vez y no reconoce la marca.
-**Regla (Mariana eligió «1 · La recepción», 23/12/2026):** a la izquierda, un panel negro con la mascota y «Mientras tú atiendes,
+**Regla (Mariana eligió «1 · La recepción», 23/12/2026):** a la izquierda, un panel negro con el logo (PC-29; hasta el 29/12, la mascota) y «Mientras tú atiendes,
 Tiqsi da las citas»; a la derecha, el formulario. En el móvil y la tableta, lo negro va arriba. Vale igual para
 crear la cuenta con el enlace, el error y la sesión caducada.
 **Descartadas:** 2 · El mostrador (todo negro, con el timbre apoyado en la tarjeta) y 3 · En claro
@@ -2141,15 +2141,15 @@ cuenta al cerrar el alta.
 **Problema.** Tiqsi no tenía cara propia: lo acompañaba el molinillo, que es de MAZZMKT.
 **Regla (Mariana, 23/12/2026):** la mascota de Tiqsi es un **timbre de recepción con
 pantalla de robot**. El molinillo se elimina del portal y ella lo reemplaza:
-- **Es el logo del menú** (idea de Mariana, aprobada el 23/12/2026): el timbre pequeño arriba
-  a la izquierda y debajo «Tiqsi by MAZZMKT».
+- **Es parte del logo** (Mariana, 29/12/2026): va dentro de la q de «Tiqsi» (abajo, «El logo con el nombre»).
+  Hasta entonces, el logo del menú era el timbre solo, con «Tiqsi by MAZZMKT» debajo.
 - **Como personaje:** la banda del Inicio (también durante el alta; es la que señala el primer
   cartel de la guía, PC-23) y «Guardando».
 - **No se reparte por las pantallas.** Como mucho una por pantalla, sin contar el logo del
   menú ni «Guardando». No va en el chat nuevo, la franja de Configuración, la Agenda, los
   botones ni junto a cada mensaje. Tampoco al marcar la última llamada: la celebración es solo confeti (PC-24).
 - **Al entrar en el Inicio, suena** (Mariana, 23/12/2026; construida en local): con el alta terminada, el
-  timbre del recuadro negro da dos toques, como quien avisa, y se queda **recta, idéntica al logo**. La sonrisa que se le
+  timbre del recuadro negro da dos toques, como quien avisa, y se queda **recta, idéntica al icono**. La sonrisa que se le
   dibujaba al final se quitó el mismo día (Mariana: «borrar la sonrisa del tiqsi […] así queda tal cual es el logo»). *Ejemplo:* Aurora abre el portal y Tiqsi
   «suena» para contarle que ha reservado 22 citas. Es una vez por entrada, sin sonido de verdad. Quien tiene
   pedido «menos movimiento» en su ordenador o móvil la ve quieta.
@@ -2158,15 +2158,15 @@ pantalla de robot**. El molinillo se elimina del portal y ella lo reemplaza:
 **En la web de las clínicas no sale:** en su chat manda la marca de la clínica (Mariana,
 «el resto todo ok», 23/12/2026).
 
-**El logo con el nombre** (Mariana, 29/12/2026: «con el botón sin los 2 puntos de la i»; ✅ decidido el
-dibujo, **sin construir**): el timbre solo, con el nombre pequeño debajo, le resultaba «chato». El nombre
+**El logo con el nombre** (Mariana, 29/12/2026: «con el botón sin los 2 puntos de la i»; ✅ construido
+en local): el timbre solo, con el nombre pequeño debajo, le resultaba «chato». El nombre
 pasa a ser el logo: «Tiqsi», con la **q convertida en el timbre** (redonda, su hueco es la pantalla con los
 ojos y lleva encima el botón, con la misma proporción que en el timbre) y **sin los puntos de las dos íes**,
 para que arriba solo sobresalga el botón. *Ejemplo:* Aurora abre el portal y arriba del menú lee «Tiqsi», con
 la carita en la q. El timbre no cambia: sigue como personaje y como icono donde el nombre no quepa.
-- ⚠️ **Dónde va, por confirmar.** Propuesta: en el menú, el logo nuevo en lugar del timbre y de «Tiqsi by
-  MAZZMKT»; en la entrada, grande, en lugar del timbre, con «by MAZZMKT» pequeño y en gris. Alternativa:
-  dejar «by MAZZMKT» también en el menú. Hasta entonces, el portal sigue como dice la regla.
+- **Dónde va** (Mariana, 29/12/2026: «Sí, ponlo»): en el **menú**, en lugar del timbre y sin «by MAZZMKT»; en la
+  **entrada**, grande, en lugar del timbre, con **«by MAZZMKT» pequeño y en gris**, que solo sale ahí.
+  *Descartado:* dejar la firma también en el menú, que le quita sitio al nombre.
 
 **Pendiente antes de usar el timbre o el logo como marca oficial:** comprobar que no se parezcan a una marca
 registrada.

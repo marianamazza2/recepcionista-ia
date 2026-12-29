@@ -363,10 +363,18 @@ it('al marcar la última llamada cae confeti, sin mover la tarjeta; al volver a 
   expect(errores).toEqual([]);
 });
 
-it('al entrar, Tiqsi suena una vez y acaba recta, idéntica al logo; con «menos movimiento», ya está así (PC-29)', async () => {
-  // El mismo dibujo que el logo de la entrada y del menú, pieza a pieza, y sin nada más.
+it('al entrar, Tiqsi suena una vez y acaba recta, idéntica al timbre; con «menos movimiento», ya está así (PC-29)', async () => {
+  // El dibujo del timbre, pieza a pieza, y sin nada más: ni sonrisa ni adornos.
   const piezas = (p: Page, donde: string) => p.evaluate(`[...document.querySelector('${donde}').querySelectorAll('rect, path')].map((x) => x.outerHTML)`) as Promise<string[]>;
-  const comoElLogo = async (p: Page) => expect(await piezas(p, '.tq-banda .tq-mascota')).toEqual(await piezas(p, '.tq-mascota:not(.tq-banda *)'));
+  const TIMBRE = [
+    '<rect x="112" y="54" width="16" height="34"></rect>',
+    '<rect x="98" y="40" width="44" height="24" rx="12"></rect>',
+    '<path fill-rule="evenodd" d="M26 190C26 122 64 78 120 78C176 78 214 122 214 190ZM80 110A32 32 0 0 0 80 174H160A32 32 0 0 0 160 110Z"></path>',
+    '<rect x="78.5" y="124.5" width="21" height="35" rx="10.5"></rect>',
+    '<rect x="140.5" y="124.5" width="21" height="35" rx="10.5"></rect>',
+    '<rect x="12" y="200" width="216" height="24" rx="12"></rect>',
+  ];
+  const comoElTimbre = async (p: Page) => expect(await piezas(p, '.tq-banda .tq-mascota')).toEqual(TIMBRE);
   for (const ancho of [1360, 390]) {
     const p = await conDatos(ancho, () => LLENO, 'no-preference');
     const tiqsi = p.locator('.tq-banda .tq-mascota');
@@ -387,15 +395,18 @@ it('al entrar, Tiqsi suena una vez y acaba recta, idéntica al logo; con «menos
       await tiqsi.screenshot({ path: join(CAPTURAS, `inicio-timbre-${ancho}-${ms}.png`) });
     }
     if (ancho === 1360) {
-      await comoElLogo(p);
-      await p.locator('nav .tq-mascota, aside .tq-mascota').first().screenshot({ path: join(CAPTURAS, 'inicio-timbre-logo.png') });
+      await comoElTimbre(p);
+      // El menú lleva el logo con el nombre, no otro timbre.
+      expect(await p.locator('aside').getByRole('img', { name: 'Tiqsi', exact: true }).count()).toBe(1);
+      expect(await p.locator('aside .tq-mascota').count()).toBe(0);
+      await p.locator('aside .tq-logo').screenshot({ path: join(CAPTURAS, 'inicio-logo-menu.png') });
     }
     await foto(p, `timbre-final-${ancho}`);
     await p.context().close();
   }
   const quieta = await conDatos(1360, () => LLENO);
   expect(await quieta.evaluate(`document.querySelector('.tq-banda .tq-mascota').getAnimations({ subtree: true }).length`)).toBe(0);
-  await comoElLogo(quieta);
+  await comoElTimbre(quieta);
   await quieta.context().close();
   expect(errores).toEqual([]);
 });

@@ -52,7 +52,8 @@ async function cabe(p: Page): Promise<void> {
     await p.setViewportSize({ width, height: 900 });
     expect(await p.evaluate('document.documentElement.scrollWidth - window.innerWidth'), `${width}`).toBeLessThanOrEqual(0);
     expect(await p.evaluate(`[...document.querySelectorAll('main button, main input:not([type=hidden])')].filter((e) => e.getBoundingClientRect().height < 43.5).map((e) => e.outerHTML)`), `${width}`).toEqual([]);
-    expect(await p.locator('.tq-mascota').filter({ visible: true }).count(), `${width}`).toBe(1);
+    expect(await p.locator('.tq-logo').filter({ visible: true }).count(), `${width}`).toBe(1);
+    expect(await p.getByText('by MAZZMKT').filter({ visible: true }).count(), `${width}`).toBe(1);
     // Lo negro, al lado desde 1024 y encima por debajo.
     const [h, m] = [(await p.locator('header').boundingBox())!, (await p.locator('main').boundingBox())!];
     expect(width >= 1024 ? h.x + h.width <= m.x : h.y + h.height <= m.y + 1, `${width}`).toBe(true);

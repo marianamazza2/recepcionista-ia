@@ -29,7 +29,7 @@ import { createPortal } from 'react-dom';
 
 import { salir, type SesionPortal } from './api';
 import { ListaChats, type PropsChats } from './Chats';
-import { Icono, ir, Mascota, useMovil, type NombreIcono } from '../ui';
+import { Icono, ir, Logo, useMovil, type NombreIcono } from '../ui';
 
 export type Seccion = 'inicio' | 'agenda' | 'asistente' | 'configuracion';
 
@@ -59,13 +59,9 @@ function EstadoEnLaWeb({ estado }: { estado: SesionPortal['negocio']['estado'] }
   );
 }
 
+/** Sin «by MAZZMKT»: la firma va solo en la entrada (PC-29). */
 function Marca() {
-  return (
-    <div role="img" aria-label="Tiqsi by MAZZMKT" className="tq-menu__marca">
-      <Mascota tam={40} />
-      <small><b>Tiqsi</b> by MAZZMKT</small>
-    </div>
-  );
+  return <div className="tq-menu__marca"><Logo /></div>;
 }
 
 interface PropsMarco {

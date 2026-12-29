@@ -9,8 +9,9 @@
 //     cambia; el código que llega a ese correo confirma que es suyo.
 //   · La contraseña olvidada (PC-34): el email, el código que le llega y la
 //     contraseña nueva. Nunca se dice si ese email tiene cuenta.
-//   · `Recepcion` es el marco de todas (PC-33): lo negro con la mascota a la
-//     izquierda (arriba en el móvil y la tableta) y el formulario al lado.
+//   · `Recepcion` es el marco de todas (PC-33): lo negro con el logo y la firma
+//     «by MAZZMKT» (PC-29) a la izquierda (arriba en el móvil y la tableta) y el
+//     formulario al lado.
 //
 // Lo lee el cliente: español de España, de tú.
 // =============================================================================
@@ -18,7 +19,7 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
 
 import { abrirInvitacion, cambiarPassword, crearCuenta, entrar, ErrorApi, pedirRecuperar, sesionCaducada } from './api';
-import { Aviso, Mascota, useAccion } from '../ui';
+import { Aviso, Logo, useAccion } from '../ui';
 
 const CAMPO = 'campo !min-h-12 !px-3.5';
 const BOTON = 'tq-boton !min-h-13 w-full !text-base';
@@ -261,10 +262,13 @@ function Recepcion({ titulo, sub, children }: { titulo: string; sub?: ReactNode;
   return (
     <div className="flex min-h-dvh flex-col bg-negro lg:flex-row lg:bg-fondo lg:p-4">
       <header className="px-6 pb-8 pt-7 text-blanco lg:flex lg:min-w-0 lg:flex-1 lg:flex-col lg:justify-between lg:gap-10 lg:rounded-hoja lg:bg-negro lg:p-11">
-        <p className="mx-auto max-w-[400px] text-texto-suave-sobre-negro lg:!mx-0 lg:text-base"><span className="font-medium text-blanco">Tiqsi</span> by MAZZMKT</p>
-        <div className="mx-auto flex max-w-[400px] flex-row-reverse items-end justify-between gap-4 pt-5 lg:mx-0 lg:max-w-[520px] lg:flex-col lg:items-start lg:gap-10 lg:pt-0">
-          <span className="shrink-0 lg:-ml-1 lg:[&>svg]:size-[220px]"><Mascota tam={92} /></span>
+        <div className="mx-auto flex max-w-[400px] items-end justify-between gap-3 lg:mx-0">
+          <Logo className="w-40 lg:w-[360px]" />
+          <span className="text-sm text-texto-suave-sobre-negro lg:hidden">by MAZZMKT</span>
+        </div>
+        <div className="mx-auto max-w-[400px] pt-6 lg:mx-0 lg:max-w-[520px] lg:pt-0">
           <p className="tq-titular !text-[28px] lg:!text-[52px]">Mientras tú atiendes, Tiqsi da las citas.</p>
+          <p className="!mt-6 text-base text-texto-suave-sobre-negro max-lg:hidden">by MAZZMKT</p>
         </div>
       </header>
       <main className="flex min-w-0 flex-1 justify-center rounded-t-hoja bg-fondo px-6 pb-10 pt-8 lg:items-center lg:rounded-none lg:p-11">

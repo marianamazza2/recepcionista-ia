@@ -129,6 +129,8 @@ pantalla.
     Asistente durante el alta (la primera vez, el Inicio, por la guía), el Inicio después (`portal/Inicio.tsx`, PC-24).
     Su mascota suena una vez al entrar (`Mascota tipo="noche"`, `.tq-timbre`, PC-29): todo
     en CSS y dentro de `prefers-reduced-motion: no-preference`.
+    El logo es `Logo` (`ui.tsx`, PC-29): el nombre con la q hecha timbre, en el menú y en la entrada.
+    `Mascota` es el timbre suelto: personaje e icono. «by MAZZMKT» solo va en la entrada.
     Cada opción dice para qué es (PC-31): una frase por opción en `MENU`, al
     lado con ratón o teclado y escrita debajo donde no hay ratón
     (`@media (hover: none)`); va con `position: fixed` porque el menú recorta.

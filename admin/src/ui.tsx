@@ -133,7 +133,7 @@ export function useAncho(minimo: number): boolean {
 /**
  * La mascota: un timbre de recepción con pantalla de robot (PC-29). «noche» es
  * la de la banda del Inicio: al aparecer suena dos veces, como un timbre que
- * avisa, y queda recta, idéntica al logo; «cargando» se balancea junto a «Guardando».
+ * avisa, y queda recta, como en el icono; «cargando» se balancea junto a «Guardando».
  */
 export function Mascota({ tam, tipo = 'normal' }: { tam: number; tipo?: 'normal' | 'noche' | 'cargando' }) {
   const campana = (
@@ -151,6 +151,23 @@ export function Mascota({ tam, tipo = 'normal' }: { tam: number; tipo?: 'normal'
     <svg className={`tq-mascota ${tipo === 'cargando' ? 'tq-mascota--cargando' : ''}`} viewBox="12 24 216 216" width={tam} height={tam} fill="currentColor" aria-hidden="true">
       {tipo === 'noche' ? <g className="tq-timbre">{campana}</g> : campana}
       <rect x="12" y="200" width="216" height="24" rx="12" />
+    </svg>
+  );
+}
+
+/**
+ * El logo: «Tiqsi» con la q hecha timbre (PC-29), los ojos en su hueco y el botón
+ * encima, y las íes sin punto para que solo sobresalga el botón. Las letras
+ * parten de Inter Tight, ya a contorno. Donde el nombre no quepa va <Mascota>.
+ */
+export function Logo({ className = '' }: { className?: string }) {
+  return (
+    <svg className={`tq-logo ${className}`} viewBox="3 1 490 191" fill="currentColor" role="img" aria-label="Tiqsi">
+      <path d="M3.9 27V1H126.3V27H80.7V150H49.6V27ZM136.3 150V38.2H167.2V150ZM447.2 70.1 418.9 71.8Q417.8 66.5 413 62.6Q408.2 58.8 400.1 58.8Q392.9 58.8 388.1 61.8Q383.2 64.8 383.2 69.8Q383.2 73.8 386.3 76.7Q389.5 79.5 397.2 81.1L417.5 85.1Q433.8 88.4 441.8 95.8Q449.8 103.2 449.8 115.3Q449.8 126.4 443.4 134.7Q437 142.9 425.8 147.6Q414.6 152.2 400.1 152.2Q377.9 152.2 364.7 142.9Q351.6 133.6 349.4 117.7L379.7 116.1Q381.2 122.9 386.5 126.4Q391.8 129.9 400.1 129.9Q408.2 129.9 413.2 126.7Q418.3 123.5 418.3 118.6Q418.3 110.3 403.9 107.4L384.6 103.4Q368.3 100.1 360.3 92.1Q352.3 84.1 352.3 71.6Q352.3 60.8 358.2 53Q364.1 45.2 374.7 41Q385.4 36.8 399.7 36.8Q420.9 36.8 433 45.8Q445.2 54.7 447.2 70.1ZM461.7 150V38.2H492.6V150Z" />
+      <path fillRule="evenodd" d="M181.3 93.7C181.3 55.2 209.3 37.2 253.3 37.2H267.3C311.3 37.2 339.3 55.2 339.3 93.7V192H308.3V150.2H253.3C209.3 150.2 181.3 132.2 181.3 93.7ZM236.3 63.7H280.3A30 30 0 0 1 310.3 93.7V93.7A30 30 0 0 1 280.3 123.7H236.3A30 30 0 0 1 206.3 93.7V93.7A30 30 0 0 1 236.3 63.7Z" />
+      <path d="M238.3 77.2H238.3A10 10 0 0 1 248.3 87.2V100.2A10 10 0 0 1 238.3 110.2H238.3A10 10 0 0 1 228.3 100.2V87.2A10 10 0 0 1 238.3 77.2ZM278.3 77.2H278.3A10 10 0 0 1 288.3 87.2V100.2A10 10 0 0 1 278.3 110.2H278.3A10 10 0 0 1 268.3 100.2V87.2A10 10 0 0 1 278.3 77.2Z" />
+      <path d="M250.3 1.8H270.3A11 11 0 0 1 281.3 12.8V12.8A11 11 0 0 1 270.3 23.8H250.3A11 11 0 0 1 239.3 12.8V12.8A11 11 0 0 1 250.3 1.8Z" />
+      <rect x="252.8" y="17.8" width="15" height="23.4" />
     </svg>
   );
 }
