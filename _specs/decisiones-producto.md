@@ -2018,7 +2018,7 @@ Cambia PC-08 (la zona horaria sí se pregunta) y lo del nombre en el guion del a
 **Problema.** El portal no tenía «He olvidado mi contraseña». *Ejemplo:* Estética Aurora la olvida
 un lunes a las 9 y no podía ver su agenda hasta que MAZZMKT se lo arreglara a mano.
 **Regla (Mariana, 23/12/2026: «tiene que haber una opción de olvidé mi contraseña, y que se reenvíe un
-email»):** junto a «Contraseña», **«La he olvidado»** (hasta el 29/12, debajo de «Entrar»). Escribe su email, le llega un código de
+email»):** debajo de «Entrar», **«¿Has olvidado tu contraseña?»**. Escribe su email, le llega un código de
 seis cifras, elige una contraseña nueva y entra.
 - El código caduca a los 10 minutos, tiene tres intentos y vale una vez; como mucho, cinco por hora.
 - **Nunca se dice si ese email tiene cuenta:** la pantalla y la respuesta son iguales.
@@ -2051,8 +2051,12 @@ crear la cuenta con el enlace, el error y la sesión caducada.
 en local).** El logo nuevo salió gigante y la derecha se veía «chata». Ahora:
 - En lo negro, el logo pequeño arriba a la izquierda, «by mazzmkt» arriba a la derecha, la frase, y **el timbre en
   grande, asomado por abajo a la derecha, con la cara entera** («no quiero que se corte»). En el móvil, igual y más pequeño.
-- El formulario, sobre blanco: **«Hola de nuevo»** en grande y «Entra para ver tu agenda y lo que Tiqsi ha reservado»;
-  «La he olvidado», junto a «Contraseña». Las demás pantallas del acceso llevan el mismo marco, con su título.
+- El formulario, sobre blanco: **«Hola de nuevo»** y «Entra para ver tu agenda y lo que Tiqsi ha reservado»;
+  las demás pantallas del acceso llevan el mismo marco, con su título.
+- **Una sola escala de letras en el formulario** (Mariana, 29/12/2026: «no hay una armonía de tipografías»; OK a la
+  propuesta el mismo día): el título como los del resto del portal, un tamaño para leer y escribir y otro menor para
+  etiquetas, ayudas y enlaces. «¿Has olvidado tu contraseña?» va **debajo de «Entrar»**, centrado; ver la contraseña es
+  un **ojo** dentro del campo, y «¿Es tu primera vez?» va aparte, bajo una línea.
 - **La marca se escribe «mazzmkt», en minúsculas** (Mariana, 29/12/2026: «siempre en minúsculas»). Hecho en el acceso.
   ⚠️ **Por confirmar:** hacerlo también en el resto del portal, el panel y los emails (propuesta: sí), y dejar como
   esté el nombre legal en contratos y privacidad. Alternativa: solo en la firma y el acceso.
@@ -2061,7 +2065,7 @@ en local).** El logo nuevo salió gigante y la derecha se veía «chata». Ahora
 
 **Descartadas (23/12):** 2 · El mostrador (todo negro, con el timbre apoyado en la tarjeta) y 3 · En claro
 (sin tarjeta, con la marca arriba).
-**Además:** un botón para ver la contraseña. No cambia quién puede entrar ni cómo (PC-02).
+**Además:** un botón (un ojo) para ver la contraseña. No cambia quién puede entrar ni cómo (PC-02).
 **Diseño:** `https://claude.ai/artifact/2PpxE4suezSMki8ms9PXBK`, páginas «Acceso 1», «Acceso 2» y «Acceso 3».
 
 ### PC-32 · El alta también se puede hacer a mano · ✅ decidida 23/12/2026 · construida y probada el 23/12/2026 (falta mergear)

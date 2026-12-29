@@ -135,7 +135,8 @@ pantalla.
     lado con ratón o teclado y escrita debajo donde no hay ratón
     (`@media (hover: none)`); va con `position: fixed` porque el menú recorta.
     **El acceso** (`portal/Entrar.tsx`, PC-33): todo va en el marco `Recepcion`,
-    con el logo pequeño y la mascota asomada (`.tq-asoma`).
+    con el logo pequeño y la mascota asomada (`.tq-asoma`). El formulario usa una sola escala: el título
+    (`tq-titulo-pantalla`), 16 px para leer y escribir y 14 px para etiquetas, ayudas y enlaces; lo mide `acceso.e2e.ts`.
     La primera vez, el email viene del enlace y no se edita (PC-35). La contraseña
     olvidada (`#/recuperar`, PC-34) nunca dice si un email tiene cuenta.
     En el ordenador, el recuadro negro del Inicio enseña una fila de reservas y «Ver todas»
