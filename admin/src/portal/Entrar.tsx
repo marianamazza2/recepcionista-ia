@@ -11,7 +11,7 @@
 //     contraseña nueva. Nunca se dice si ese email tiene cuenta.
 //   · `Recepcion` es el marco de todas (PC-33): lo negro con el logo, la firma y
 //     la mascota asomada a la izquierda (arriba en el móvil y la tableta) y el
-//     formulario al lado.
+//     formulario al lado. Al abrir la página, la mascota sube y suena, una vez.
 //   · El formulario usa la escala del portal y nada más: el título, 16 px para
 //     leer y escribir, y 14 px para etiquetas, ayudas y enlaces; pesos 400 y 500
 //     y dos tonos, negro y suave.
@@ -33,6 +33,8 @@ const DEBAJO = 'mt-2 flex flex-wrap justify-center gap-x-6';
 
 /** El email escrito, para no repetirlo al ir a recuperar la contraseña. Nunca en la dirección. */
 let emailEscrito = '';
+/** Tiqsi ya ha subido: al pasar de una pantalla del acceso a otra no se repite; al recargar, sí (PC-33). */
+let yaSubio = false;
 
 export function Entrar() {
   const [email, setEmail] = useState(emailEscrito);
@@ -267,12 +269,17 @@ function Contrasena({ etiqueta, autoComplete, minimo, ayuda, valor, poner }: { e
 /**
  * El marco del acceso (PC-33): partido en dos desde 1024 px; por debajo, lo negro
  * va arriba. El logo, pequeño; la que manda es la mascota, que se asoma por abajo
- * a la derecha (`.tq-asoma`). «mazzmkt», siempre en minúsculas.
+ * a la derecha (`.tq-asoma`). Al abrir la página sube y, al llegar, suena como en
+ * el Inicio: todo en CSS, sin esperar por ella. «mazzmkt», siempre en minúsculas.
  */
 function Recepcion({ titulo, sub, children }: { titulo: string; sub?: ReactNode; children?: ReactNode }) {
+  const [sube] = useState(() => !yaSubio);
+  useEffect(() => {
+    yaSubio = true;
+  }, []);
   return (
     <div className="flex min-h-dvh flex-col bg-negro lg:flex-row lg:bg-blanco lg:p-4">
-      <header className="tq-asoma relative overflow-hidden px-6 pb-14 pt-6 text-blanco lg:min-w-0 lg:flex-1 lg:rounded-hoja lg:bg-negro lg:px-10 lg:py-9">
+      <header className={`tq-asoma ${sube ? 'tq-asoma--sube' : ''} relative overflow-hidden px-6 pb-14 pt-6 text-blanco lg:min-w-0 lg:flex-1 lg:rounded-hoja lg:bg-negro lg:px-10 lg:py-9`}>
         <div className="mx-auto flex max-w-[460px] items-center justify-between gap-3 lg:max-w-none">
           <Logo className="w-20 lg:w-[88px]" />
           <span className="text-sm text-texto-suave-sobre-negro">by mazzmkt</span>
@@ -280,7 +287,7 @@ function Recepcion({ titulo, sub, children }: { titulo: string; sub?: ReactNode;
         <div className="mx-auto max-w-[460px] pt-8 lg:mx-0 lg:max-w-[620px] lg:pt-[9vh]">
           <p className="tq-titular max-w-[7.5em] !text-[28px] lg:max-w-none lg:!text-[clamp(40px,3.7vw,60px)]">Mientras tú atiendes, Tiqsi da las citas.</p>
         </div>
-        <Mascota tam={216} />
+        <Mascota tam={216} tipo={sube ? 'noche' : 'normal'} />
       </header>
       <main className="flex min-w-0 flex-1 justify-center rounded-t-hoja bg-fondo px-6 pb-10 pt-8 lg:items-center lg:rounded-none lg:bg-blanco lg:p-11">
         <div className="flex w-full max-w-[460px] flex-col gap-6 text-base lg:max-w-[400px] lg:gap-8 [&_.tq-aviso]:font-medium">
