@@ -114,6 +114,9 @@ Lo que no se puede romper se comprueba en el código, aquí:
   botones, esa bienvenida es `bienvenidaDelAlta` (`prompt.ts`), sin llamar a la IA; `ABREN_UN_PASO` tiene que coincidir con
   `admin/src/portal/pedir.ts` (hay test). El Asistente abre con «¿Qué quieres cambiar?» y las
   sugerencias (PC-25). Para el cliente se llama «Asistente», nunca «Agente».
+- **Un chat largo sigue en otra conversación sin perder nada.** Lo hablado desde
+  lo último guardado se copia con el mensaje (`sinGuardarDe`), y con un resumen sin contestar se
+  espera a que conteste. En la nueva hace falta otro resumen antes de guardar (PC-03).
 - **Una respuesta fija también va al historial como mensaje del asistente.**
   Este chat no deriva tras un error (el de las clientas sí, PA-06): si el
   turno quedara sin respuesta, la API rechazaría todos los mensajes

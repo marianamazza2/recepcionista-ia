@@ -172,7 +172,7 @@ npm run test:sql            # tests SQL de supabase/tests/
 npm run test:e2e            # la demo y el panel en Google Chrome con el modelo simulado (necesita Chrome)
 npm run chat -- --negocio estetica-aurora     # conversar por la Terminal (usa la API real)
 npm run agent:eval          # escenarios con el modelo real (cuesta céntimos)
-npm run alta:eval           # el chat del alta y del portal con el modelo real (≈ 1 US$ el escenario largo)
+npm run alta:eval           # el chat del alta y del portal con el modelo real (todos, ≈ 5 US$; con `-- --solo N`, solo uno)
 npm run dev                 # demo del widget (:4310 web, :4311 servidor), panel (:4312/panel/) y portal del cliente (:4312/portal/), con la API real
 npm run consumo -- --negocio estetica-aurora  # consumo del mes y % del tope
 npm run borrado             # qué caduca (PD-13, PL-06); con --si lo borra; --programar, la tarea de cada noche en la nube (con visto bueno)

@@ -544,6 +544,54 @@ describe('una conversación del alta muy larga (alta:eval, 19/11/2026)', () => {
     const [c] = await sql<{ alta: boolean }[]>`select alta from public.conversations where id = ${despues.conversationId}`;
     expect(c!.alta).toBe(true);
   });
+
+  /** Un servicio contado y su resumen enseñado, sin contestar, en una conversación que ya gastó `tokens`. */
+  async function conResumen(tokens: number) {
+    const id = await negocioNuevo(`Alta Resumen ${randomUUID().slice(0, 6)}`);
+    await hablar(id, new ModeloSimulado([texto('¿Cuánto dura?')]), 'Limpieza facial, 55 euros');
+    await hablar(id, new ModeloSimulado([resumen('servicios'), texto('¿Está todo bien?')]), '60 minutos y 10 de margen');
+    const chatId = chatAbierto.get(id)!;
+    await sql`
+      update public.messages set tool_calls = jsonb_set(tool_calls, '{usage}', ${sql.json({ input_tokens: 0, output_tokens: 0, cache_read_input_tokens: tokens, cache_creation_input_tokens: 0 })})
+       where id = (select id from public.messages where conversation_id = ${chatId} and rol = 'assistant' order by created_at desc, id desc limit 1)`;
+    return { id, chatId };
+  }
+  const guardarLimpieza = herramientas({ name: 'guardar_servicios', input: { servicios: [{ nombre: 'Limpieza facial', duracion_min: 60, margen_min: 10, precio: 55, descripcion: null }] } });
+  const servicios = async (id: string) => (await sql<{ nombre: string }[]>`select nombre from public.services where business_id = ${id}`).map((s) => s.nombre);
+
+  it('con un resumen sin contestar no cambia de conversación: el «sí» guarda (30/12/2026)', async () => {
+    const { id, chatId } = await conResumen(460_000);
+    await hablar(id, new ModeloSimulado([guardarLimpieza, texto('Guardado.')]), 'Sí, está todo bien.');
+    const { cadenaDelChat } = await import('../src/db/portal.js');
+    expect(await cadenaDelChat(sql, id, chatId)).toHaveLength(1);
+    expect(await servicios(id)).toEqual(['Limpieza facial']);
+  });
+
+  it('si ya no cabe, la nueva lleva lo hablado sin guardar, y sin otro resumen no guarda (PC-03)', async () => {
+    const { id, chatId } = await conResumen(560_000);
+    const m = new ModeloSimulado([guardarLimpieza, texto('Te lo confirmo otra vez.')]);
+    await hablar(id, m, 'Sí, está todo bien.');
+    const { cadenaDelChat } = await import('../src/db/portal.js');
+    expect(await cadenaDelChat(sql, id, chatId)).toHaveLength(2);
+    const mio = JSON.stringify(m.peticiones[0]!.messages[0]);
+    for (const x of ['Limpieza facial, 55 euros', '60 minutos y 10 de margen', 'Resumen enseñado', 'Sí, está todo bien.']) expect(mio).toContain(x);
+    expect(await servicios(id)).toEqual([]);
+    // Lo que se ve en el chat es solo su mensaje, sin la copia.
+    const [u] = await sql<{ contenido: string }[]>`select contenido from public.messages where business_id = ${id} and rol = 'user' order by created_at desc, id desc limit 1`;
+    expect(u!.contenido).toBe('Sí, está todo bien.');
+  });
+
+  it('lo ya guardado no se copia a la nueva', async () => {
+    const { id, chatId } = await conResumen(0);
+    await hablar(id, new ModeloSimulado([guardarLimpieza, texto('Guardado. ¿Seguimos?')]), 'Sí');
+    await sql`update public.messages set tool_calls = jsonb_set(tool_calls, '{usage}', ${sql.json({ input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 460_000, cache_creation_input_tokens: 0 })})
+       where id = (select id from public.messages where conversation_id = ${chatId} and rol = 'assistant' order by created_at desc, id desc limit 1)`;
+    const m = new ModeloSimulado([texto('¿Cómo se llama?')]);
+    await hablar(id, m, 'Vamos con el equipo');
+    const mio = JSON.stringify(m.peticiones[0]!.messages[0]);
+    expect(mio).toContain('Guardado. ¿Seguimos?');
+    expect(mio).not.toContain('55 euros');
+  });
 });
 
 describe('el chat del portal después del alta (PC-04, PC-10, PC-06)', () => {

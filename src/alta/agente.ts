@@ -41,7 +41,7 @@ import { listarDocumentos } from '../db/conocimiento.js';
 import { leerNegocio, type NegocioPanel } from '../db/negocios.js';
 import { expandirAdjuntos, marcaDeAdjunto } from './adjuntos.js';
 import { ligarAdjuntos, MAX_ADJUNTOS_POR_MENSAJE, type AdjuntoResumido } from '../db/adjuntos.js';
-import { cadenaDelChat, chatDelMensaje, continuarChat, crearChat, esElResumenPendiente, estadoDelAlta, recortarTitulo, renombrarChat, SECCIONES_DEL_ALTA, type SeccionDelAlta } from '../db/portal.js';
+import { cadenaDelChat, chatDelMensaje, continuarChat, crearChat, esElResumenPendiente, estadoDelAlta, recortarTitulo, renombrarChat, SECCIONES_DEL_ALTA, sinGuardarDe, type SeccionDelAlta } from '../db/portal.js';
 import { costePortalDelMes, eventosDelTurno, registrarUso, topeAlcanzado, type LlamadaRegistrada } from '../db/usage.js';
 import { conLockDeConversacion, filasDelTurno, findUserMessage } from '../db/widget.js';
 import { contextoDelDia, definiciones, ejecutar, GUARDAN, type ContextoPortal, type Resumen } from './herramientas.js';
@@ -51,6 +51,8 @@ type MessageParam = Anthropic.Beta.BetaMessageParam;
 
 /** A partir de esta fracción del tope de tokens, el turno siguiente empieza otra conversación. */
 const UMBRAL_NUEVA_CONVERSACION = 0.75;
+/** Con un resumen esperando su «sí», se aguanta un poco más: así ese «sí» guarda sin volver a preguntar. */
+const UMBRAL_CON_RESUMEN = 0.9;
 
 /** Tope de vueltas y de tokens de una conversación del portal. */
 export const LIMITES_PORTAL = {
@@ -318,10 +320,17 @@ async function ejecutarTurno(
   // confirmado ya está guardado sección a sección y `portal.alta` sabe qué
   // falta: la nueva sigue desde ahí, sin repetir nada. Para el cliente es el
   // MISMO chat (PC-17): la nueva apunta a la vieja y el historial las junta.
+  // Lo hablado y aún sin guardar va con el mensaje, para no perderlo.
   let continuacion = false;
-  if (total(await usageAcumulado(sql, businessId, conversationId)) >= LIMITES_PORTAL.maxTokensConversacion * UMBRAL_NUEVA_CONVERSACION) {
-    conversationId = await continuarChat(sql, businessId, conversationId);
-    continuacion = true;
+  let sinGuardar = '';
+  const gastado = total(await usageAcumulado(sql, businessId, conversationId)) / LIMITES_PORTAL.maxTokensConversacion;
+  if (gastado >= UMBRAL_NUEVA_CONVERSACION) {
+    const pendiente = await sinGuardarDe(sql, businessId, conversationId);
+    if (!pendiente.esperaRespuesta || gastado >= UMBRAL_CON_RESUMEN) {
+      conversationId = await continuarChat(sql, businessId, conversationId);
+      continuacion = true;
+      sinGuardar = pendiente.texto;
+    }
   }
 
   const ctx: ContextoPortal = {
@@ -356,6 +365,7 @@ async function ejecutarTurno(
     {
       role: 'user',
       content: [
+        ...(sinGuardar ? [{ type: 'text' as const, text: `(Copia de lo último de este chat, todavía sin guardar. No es un mensaje nuevo.)\n${sinGuardar}\n(Fin de la copia. Lo que sigue es su mensaje de ahora.)` }] : []),
         ...mandados.map(marcaDeAdjunto),
         ...(p.texto ? [{ type: 'text' as const, text: p.texto }] : mandados.length ? [{ type: 'text' as const, text: '(Sin texto: solo estos archivos.)' }] : []),
       ],
@@ -368,7 +378,7 @@ async function ejecutarTurno(
           text:
             contextoDelDia(p.ficha, now()) +
             (continuacion
-              ? '\nEsta conversación sigue a otra que se hizo muy larga. Lo que el cliente ya confirmó está guardado: míralo con ver_configuracion si lo necesitas. No vuelvas a saludar ni a preguntar lo ya guardado: contesta a su mensaje y sigue por la sección en la que vas.'
+              ? '\nEsta conversación sigue a otra que se hizo muy larga. Lo que el cliente ya confirmó está guardado: míralo con ver_configuracion si lo necesitas. No vuelvas a saludar ni a preguntar lo ya guardado: contesta a su mensaje y sigue por la sección en la que vas. Lo hablado y aún sin guardar va copiado antes de su mensaje: úsalo, no se lo vuelvas a pedir, y para guardarlo enseña otra vez el resumen con proponer_resumen.'
               : ''),
         },
       ],

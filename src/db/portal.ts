@@ -739,6 +739,45 @@ export async function continuarChat(sql: Sql, businessId: string, ultimaId: stri
   return r!.id;
 }
 
+/**
+ * Lo hablado en una conversación después de lo último guardado, para que la
+ * que la continúa no lo pierda (alta:eval, 30/12/2026: el cambio cayó entre el
+ * resumen y el «sí», y el servicio se quedó sin guardar). `esperaRespuesta`:
+ * lo último es un resumen que el cliente todavía no ha contestado (PC-03).
+ */
+export async function sinGuardarDe(sql: Sql, businessId: string, conversationId: string): Promise<{ texto: string; esperaRespuesta: boolean }> {
+  const filas = await inTenant(
+    sql,
+    businessId,
+    (tx) => tx<{ rol: string; contenido: string | null; resumen: unknown }[]>`
+      with ultimo as (
+        select created_at, id from public.messages
+         where business_id = ${businessId}::uuid and conversation_id = ${conversationId}::uuid and tool_calls ? 'guardado'
+         order by created_at desc, id desc
+         limit 1
+      )
+      select m.rol, m.contenido, m.tool_calls -> 'resumen' as resumen
+        from public.messages m
+       where m.business_id = ${businessId}::uuid and m.conversation_id = ${conversationId}::uuid
+         and (m.rol in ('user', 'assistant') or m.tool_calls ? 'resumen')
+         and not exists (select 1 from ultimo u where (m.created_at, m.id) <= (u.created_at, u.id))
+       order by m.created_at desc, m.id desc
+       limit 60`,
+  );
+  const ultimoResumen = filas.findIndex((f) => f.resumen);
+  const esperaRespuesta = ultimoResumen >= 0 && !filas.slice(0, ultimoResumen).some((f) => f.rol === 'user');
+  const lineas: string[] = [];
+  let largo = 0;
+  for (const f of filas) {
+    const linea = f.resumen ? `[Resumen enseñado: ${JSON.stringify(f.resumen)}]` : f.contenido?.trim() ? `${f.rol === 'user' ? 'Cliente' : 'Tú'}: ${f.contenido.trim()}` : '';
+    if (!linea) continue;
+    largo += linea.length;
+    if (largo > 12_000) break;
+    lineas.unshift(linea);
+  }
+  return { texto: lineas.join('\n'), esperaRespuesta };
+}
+
 export async function renombrarChat(sql: Sql, businessId: string, chatId: string, titulo: string): Promise<boolean> {
   const filas = await inTenant(
     sql,
