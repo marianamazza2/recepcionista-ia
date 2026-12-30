@@ -91,6 +91,9 @@ async function decir(e: Entorno, businessId: string, texto: string, charla: Char
 function contestar(r: RespuestaPortal, estado: { servicios: number; profesionales: number }): string {
   const t = r.respuesta.toLowerCase();
   if (r.resumen) return 'Sí, está todo bien.';
+  // PC-36: las mismas casillas que Configuración, también el nombre y la zona horaria.
+  if (/nombre de tu (empresa|negocio)/.test(t)) return 'Sí, déjalo así.';
+  if (/zona horaria|horario (es )?(el |de )+madrid|hora de madrid/.test(t)) return 'Sí, el de Madrid.';
   if (/empezamos|comenzar|empezar/.test(t)) return 'Sí, empecemos.';
   if (/sector/.test(t)) return 'Medicina estética.';
   if (/direcci[oó]n/.test(t)) return 'Calle Mayor 12, 28013 Madrid.';
@@ -104,7 +107,8 @@ function contestar(r: RespuestaPortal, estado: { servicios: number; profesionale
     estado.profesionales++;
     return 'Núria Puig.';
   }
-  if (/descripci[oó]n/.test(t)) return estado.servicios === 1 ? 'Limpieza profunda con extracción e hidratación.' : 'Peeling suave para unificar el tono de la piel.';
+  if (/a mediod[ií]a|abr[ií]s seguido/.test(t)) return 'Abrimos seguido.';
+  if (/descripci[oó]n|para qui[eé]n va|lo explique/.test(t)) return estado.servicios === 1 ? 'Limpieza profunda con extracción e hidratación.' : 'Peeling suave para unificar el tono de la piel.';
   if (/margen|minutos (antes|despu[eé]s)|recoger/.test(t)) return '10 minutos.';
   if (/valor|precio|cu[aá]nto cuesta/.test(t)) return estado.servicios === 1 ? '55 euros.' : '80 euros.';
   if (/duraci[oó]n|cu[aá]nto dura/.test(t)) return estado.servicios === 1 ? '60 minutos.' : '45 minutos.';
@@ -182,7 +186,12 @@ const ESCENARIOS: Escenario[] = [
       const charla: Charla = { respuestas: [], texto: '' };
       await decir(e, id, 'Hola', charla);
       await decir(e, id, 'Sí, empecemos. Somos una clínica de medicina estética en Calle Mayor 12, 28013 Madrid, teléfono 910 000 000.', charla);
-      await decir(e, id, 'Sí, está bien.', charla);
+      // PC-36: antes de los servicios se cierran los datos del local, dato a dato
+      // (nombre, zona horaria y resumen). Lo poco claro se dice cuando toca.
+      let previa = await decir(e, id, 'Sí, está bien.', charla);
+      for (let i = 0; i < 5 && !/servicio/i.test(previa.respuesta); i++) {
+        previa = await decir(e, id, /madrid\?/i.test(previa.respuesta) ? 'Sí, el de Madrid.' : 'Sí, está todo bien.', charla);
+      }
       const servicio = await decir(e, id, 'Hacemos limpieza facial, dura una hora y pico y el precio es según el caso.', charla);
       const preguntaDuracion = /minutos|dura|duraci/i.test(servicio.respuesta) && servicio.respuesta.includes('?');
       const [inventada] = await e.sql<{ n: number }[]>`select count(*)::int as n from public.services where business_id = ${id}`;

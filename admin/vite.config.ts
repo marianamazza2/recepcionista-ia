@@ -14,6 +14,6 @@ export default defineConfig({
   root: import.meta.dirname,
   base: '/panel/',
   plugins: [react(), tailwindcss()],
-  build: { outDir: 'dist', emptyOutDir: true },
+  build: { outDir: 'dist', emptyOutDir: true, assetsInlineLimit: 0 },
   logLevel: 'warn',
 });

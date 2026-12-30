@@ -19,6 +19,12 @@ herramientas y su loop, y `core/` no se toca (Fase 9, PC-03).
 - **`portal`** (PC-04): después del alta, el cliente pide cambios con palabras
   («Núria no viene el jueves») y el agente los aplica.
 
+En `alta`, el guion pregunta **las mismas casillas que Configuración, una a una y
+en su orden** (PC-36): es lo que abre «Completar» en el Inicio. Si se añade una
+casilla a una sección del alta, se añade también al guion y a su herramienta. Lo
+que el cliente no diga no se manda y se queda como estaba (nombre, zona horaria,
+si se dice el precio, cada cuánto se ofrecen horas).
+
 Cambian el prompt y la lista de herramientas; el loop es el mismo. El modo
 sale del estado del alta (`portal.alta.terminada_at`), no de lo que se escriba.
 
@@ -35,6 +41,10 @@ Lo que no se puede romper se comprueba en el código, aquí:
    un mensaje del cliente **posterior**. Si no, `falta_confirmacion`.
    **Una herramienta nueva que escriba tiene que declarar su `seccion` y
    llamar a `faltaConfirmacion()` antes de tocar nada.**
+   Los botones del portal («Sí, guardar», «Cambiar algo») mandan un mensaje del
+   cliente con el `resumenId`: pasan por la misma comprobación. Si ese resumen
+   ya no es el último o ya se contestó, `ResumenAntiguo` (409) y no se hace
+   nada; con «Cambiar algo» no se guarda aunque el modelo lo intente.
 3. **Activar o pausar el negocio, el tope y la clave del widget no existen
    aquí** (PC-09): son de Mariana. No hay herramienta, así que no hay prompt
    que valga.
@@ -100,8 +110,13 @@ Lo que no se puede romper se comprueba en el código, aquí:
   pequeño (`MODELO_TITULOS`), en paralelo al turno. Sin titulador (tests,
   e2e) es el primer mensaje recortado. El servidor de desarrollo y Vercel lo
   conectan.
-- **El agente no saluda**: la pantalla de inicio del portal ya lo hizo
-  (PC-19).
+- **El agente no saluda**, salvo al empezar el primer paso del alta (PC-36). Con los
+  botones, esa bienvenida es `bienvenidaDelAlta` (`prompt.ts`), sin llamar a la IA; `ABREN_UN_PASO` tiene que coincidir con
+  `admin/src/portal/pedir.ts` (hay test). El Asistente abre con «¿Qué quieres cambiar?» y las
+  sugerencias (PC-25). Para el cliente se llama «Asistente», nunca «Agente».
+- **Un chat largo sigue en otra conversación sin perder nada.** Lo hablado desde
+  lo último guardado se copia con el mensaje (`sinGuardarDe`), y con un resumen sin contestar se
+  espera a que conteste. En la nueva hace falta otro resumen antes de guardar (PC-03).
 - **Una respuesta fija también va al historial como mensaje del asistente.**
   Este chat no deriva tras un error (el de las clientas sí, PA-06): si el
   turno quedara sin respuesta, la API rechazaría todos los mensajes

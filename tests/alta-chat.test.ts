@@ -16,13 +16,15 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { EmailDePrueba } from '../src/adapters/email/prueba.js';
-import { turnoDelPortal, type PortalChatDeps } from '../src/alta/agente.js';
+import { ResumenAntiguo, turnoDelPortal, type PortalChatDeps } from '../src/alta/agente.js';
 import { AJUSTES_DE_SERIE, type AgentSettings } from '../src/core/agent.js';
 import { localToUtc } from '../src/core/time.js';
 import { createSql } from '../src/db/client.js';
 import { crearNegocio, leerNegocio } from '../src/db/negocios.js';
-import { estadoDelAlta } from '../src/db/portal.js';
+import { cadenaDelChat, estadoDelAlta, mensajesDelChat } from '../src/db/portal.js';
 import { costeDelMes, informeConsumo } from '../src/db/usage.js';
+import { PEDIDOS } from '../admin/src/portal/pedir.js';
+import { ABREN_EL_ALTA, ABREN_UN_PASO } from '../src/alta/prompt.js';
 import { herramientas, ModeloSimulado, texto, type Guion } from './helpers/modelo-simulado.js';
 
 vi.setConfig({ testTimeout: Number(process.env.TEST_TIMEOUT_MS ?? 120_000) }); // contra la nube, más (tests/AGENTS.md)
@@ -64,6 +66,55 @@ afterAll(async () => {
 });
 
 // -----------------------------------------------------------------------------
+
+describe('los botones del resumen (portal nuevo · N.6; PC-03)', () => {
+  const datos = { sector: 'estética', direccion: 'Calle Mayor 12, 28013 Madrid', telefono: '910000000' };
+  const pulsar = (businessId: string, m: ModeloSimulado, resumenId: string, respuesta: 'guardar' | 'cambiar') =>
+    turnoDelPortal(deps(m), { businessId, texto: respuesta === 'guardar' ? 'Sí, guardar' : 'Quiero cambiar algo', clientMessageId: randomUUID(), chatId: chatAbierto.get(businessId)!, boton: { resumenId, respuesta } });
+  const guardar = () => new ModeloSimulado([herramientas({ name: 'guardar_negocio', input: datos }), texto('Hecho.')]);
+
+  it('«Sí, guardar» guarda una sola vez, aunque se pulse dos a la vez, y al reabrir el chat sale como guardado', async () => {
+    const id = await negocioNuevo(`Botones ${randomUUID().slice(0, 6)}`);
+    const r = await hablar(id, new ModeloSimulado([resumen('negocio'), texto('Mira si está bien.')]), 'Mis datos');
+    expect(r.resumen!.id).toMatch(/^[0-9a-f-]{36}$/);
+    const [m1, m2] = [guardar(), guardar()];
+    const dos = await Promise.allSettled([pulsar(id, m1, r.resumen!.id, 'guardar'), pulsar(id, m2, r.resumen!.id, 'guardar')]);
+    expect(dos.map((x) => x.status).sort()).toEqual(['fulfilled', 'rejected']);
+    expect((dos.find((x) => x.status === 'rejected') as PromiseRejectedResult).reason).toBeInstanceOf(ResumenAntiguo);
+    expect(m1.peticiones.length + m2.peticiones.length).toBe(2); // solo un turno llegó al modelo
+    expect((dos.find((x) => x.status === 'fulfilled') as PromiseFulfilledResult<{ guardado: string[] }>).value.guardado).toEqual(['guardar_negocio']);
+    expect((await leerNegocio(sql, id))!.direccion).toBe(datos.direccion);
+
+    const cadena = await cadenaDelChat(sql, id, r.chat.id);
+    const ms = await mensajesDelChat(sql, id, cadena);
+    expect(ms.map((x) => x.rol)).toEqual(['cliente', 'asistente', 'cliente', 'asistente']);
+    expect(ms[1]!.resumen).toMatchObject({ id: r.resumen!.id, seccion: 'negocio' });
+    expect(ms[3]!.guardado).toEqual(['guardar_negocio']);
+  });
+
+  it('«Cambiar algo» no guarda aunque el modelo se equivoque; escribir «sí» guarda', async () => {
+    const id = await negocioNuevo(`Botones ${randomUUID().slice(0, 6)}`);
+    const r = await hablar(id, new ModeloSimulado([resumen('negocio'), texto('Mira si está bien.')]), 'Mis datos');
+    const c = await pulsar(id, guardar(), r.resumen!.id, 'cambiar');
+    expect(c.guardado).toEqual([]);
+    expect((await leerNegocio(sql, id))!.direccion).toBeNull();
+    await hablar(id, new ModeloSimulado([resumen('negocio'), texto('¿Y así?')]), 'El teléfono es otro');
+    expect((await hablar(id, guardar(), 'sí')).guardado).toEqual(['guardar_negocio']);
+    expect((await leerNegocio(sql, id))!.direccion).toBe(datos.direccion);
+  });
+
+  it('el botón de un resumen antiguo no hace nada', async () => {
+    const id = await negocioNuevo(`Botones ${randomUUID().slice(0, 6)}`);
+    const viejo = await hablar(id, new ModeloSimulado([resumen('negocio'), texto('Mira si está bien.')]), 'Mis datos');
+    const nuevo = await hablar(id, new ModeloSimulado([resumen('negocio'), texto('¿Y así?')]), 'Cambia la calle');
+    const m = guardar();
+    await expect(pulsar(id, m, viejo.resumen!.id, 'guardar')).rejects.toBeInstanceOf(ResumenAntiguo);
+    expect(m.peticiones).toHaveLength(0);
+    expect((await leerNegocio(sql, id))!.direccion).toBeNull();
+    // El último sí vale.
+    expect((await pulsar(id, guardar(), nuevo.resumen!.id, 'guardar')).guardado).toEqual(['guardar_negocio']);
+  });
+});
 
 describe('el alta por chat (PC-03)', () => {
   it('guarda cada sección igual que el panel y termina con el aviso puesto', async () => {
@@ -278,6 +329,96 @@ describe('el alta por chat (PC-03)', () => {
     expect(prompt).not.toContain('Del alta falta: cargar los datos de tu negocio');
   });
 
+  it('PC-36: guarda las mismas casillas que Configuración, y lo que no se dice se queda como está', async () => {
+    const id = await negocioNuevo(`Casillas ${randomUUID().slice(0, 6)}`);
+    const confirmar = async (seccion: string, name: string, input: Record<string, unknown>) => {
+      await hablar(id, new ModeloSimulado([resumen(seccion), texto('¿Está todo bien?')]), 'Estos son');
+      const m = new ModeloSimulado([herramientas({ name, input }), texto('Hecho.')]);
+      await hablar(id, m, 'Sí');
+      return { ficha: (await leerNegocio(sql, id))!, contestado: JSON.stringify(m.peticiones[1]!.messages.at(-1)) };
+    };
+    const local = { sector: 'estética', direccion: 'Calle León y Castillo 1, 35003 Las Palmas', telefono: '928000000' };
+
+    // Datos del local: también el nombre y la zona horaria.
+    const mala = await confirmar('negocio', 'guardar_negocio', { ...local, nombre: 'Brisa Canarias', zona_horaria: 'Canarias' });
+    expect(mala.contestado).toContain('zona_no_valida');
+    expect(mala.ficha.direccion).toBeNull();
+    let n = (await confirmar('negocio', 'guardar_negocio', { ...local, nombre: 'Brisa Canarias', zona_horaria: 'Atlantic/Canary' })).ficha;
+    expect(n).toMatchObject({ nombre: 'Brisa Canarias', timezone: 'Atlantic/Canary', sector: 'estética' });
+    n = (await confirmar('negocio', 'guardar_negocio', { ...local, sector: 'peluquería' })).ficha;
+    expect(n).toMatchObject({ nombre: 'Brisa Canarias', timezone: 'Atlantic/Canary', sector: 'peluquería' });
+
+    // Servicios: si Tiqsi puede decir el precio. Cambiar otra cosa no lo vuelve a enseñar.
+    const peeling = { nombre: 'Peeling', duracion_min: 45, margen_min: 10, precio: 80, descripcion: 'Unifica el tono.' };
+    n = (await confirmar('servicios', 'guardar_servicios', { servicios: [{ ...peeling, precio_visible: false }] })).ficha;
+    expect(n.servicios[0]).toMatchObject({ precio: 80, precioVisible: false, bufferMin: 10, descripcion: 'Unifica el tono.' });
+    n = (await confirmar('servicios', 'guardar_servicios', { servicios: [{ ...peeling, duracion_min: 50 }] })).ficha;
+    expect(n.servicios[0]).toMatchObject({ duracionMin: 50, precioVisible: false });
+    n = (await confirmar('cambio', 'cambiar_servicio', { nombre: 'Peeling', precio: 85 })).ficha;
+    expect(n.servicios[0]).toMatchObject({ precio: 85, precioVisible: false });
+    n = (await confirmar('cambio', 'cambiar_servicio', { nombre: 'Peeling', precio_visible: true })).ficha;
+    expect(n.servicios[0]).toMatchObject({ precio: 85, precioVisible: true });
+
+    // Reservas: los dos ajustes que se enseñan en el resumen se pueden cambiar.
+    const reglas = { antelacion_min_horas: 2, cancelacion_plazo_horas: 24, quien_elige_profesional: 'preguntar', dentro_del_plazo: 'informar', politica_cancelacion: 'Avisa.' };
+    const antes = n.reglas.margenDentroHorario;
+    n = (await confirmar('reglas', 'guardar_reglas', { ...reglas, horas_cada_min: 15, margen_antes_de_cerrar: !antes })).ficha;
+    expect(n.reglas).toMatchObject({ intervaloHuecosMin: 15, margenDentroHorario: !antes });
+    n = (await confirmar('reglas', 'guardar_reglas', reglas)).ficha;
+    expect(n.reglas).toMatchObject({ intervaloHuecosMin: 15, margenDentroHorario: !antes });
+  });
+
+  it('PC-36: el guion pregunta cada casilla en el orden de Configuración y propone seguir', async () => {
+    const id = await negocioNuevo(`Guion ${randomUUID().slice(0, 6)}`);
+    const m = new ModeloSimulado([texto('Te damos la bienvenida.')]);
+    await hablar(id, m, 'Vamos con mi negocio');
+    const prompt = (m.peticiones[0]!.system as { text: string }[])[0]!.text;
+    const enOrden = (...trozos: string[]) => {
+      const donde = trozos.map((x) => prompt.indexOf(x));
+      expect(donde).not.toContain(-1);
+      expect(donde).toEqual([...donde].sort((a, b) => a - b));
+    };
+    enOrden('## 1 · El negocio', '1. El nombre: «Dime el nombre de tu empresa,', '¿Cuál es la dirección del local?', '¿Y el teléfono del local?', '¿De qué sector es tu negocio?', 'La zona horaria, con la que', '## 2 · Servicios');
+    enOrden('## 2 · Servicios', '¿Cuál es el servicio que quieres dar de alta?', '¿Qué precio tiene', '¿Cuántos minutos dura?', '¿Cuántos minutos de margen', '¿Cómo quieres que lo explique Tiqsi?', '## 3 · Profesionales');
+    expect(prompt).toContain('¿Quieres que continuemos con los servicios?');
+    expect(prompt).toContain('Zona horaria: Europe/Madrid.');
+    expect(prompt).not.toContain('Nunca le preguntes el nombre');
+  });
+
+  it('PC-36: con los botones, la bienvenida es un solo mensaje con el texto exacto, sin IA, y el chat sigue', async () => {
+    // Lo que mandan los botones del portal es lo que reconoce el servidor.
+    const abren = (['empezar', 'negocio', 'seguir', 'servicios', 'profesionales', 'horario', 'reglas'] as const).map((k) => PEDIDOS[k].mensaje);
+    expect([...ABREN_UN_PASO].sort()).toEqual([...abren].sort());
+    expect(ABREN_EL_ALTA).toEqual([PEDIDOS.empezar.mensaje, PEDIDOS.negocio.mensaje]);
+    for (const pedido of ABREN_EL_ALTA) {
+      const nombre = `Brisa ${randomUUID().slice(0, 6)}`;
+      const id = await negocioNuevo(nombre);
+      const m = new ModeloSimulado([texto('¿Cuál es la dirección del local?')]);
+      const r = await hablar(id, m, pedido);
+      expect(r.respuesta).toBe(`Te damos la bienvenida, comenzaremos configurando los datos del local. Dime el nombre de tu empresa, ahora mismo tengo «${nombre}»: ¿lo dejo así?`);
+      expect(r.aviso).toBeUndefined();
+      expect(m.peticiones).toHaveLength(0);
+      // El historial queda bien: el siguiente mensaje sí va a la IA, con la bienvenida como suya.
+      expect((await hablar(id, m, 'Sí')).respuesta).toBe('¿Cuál es la dirección del local?');
+      expect(m.peticiones[0]!.messages.map((x) => x.role)).toEqual(['user', 'system', 'assistant', 'user', 'system']);
+    }
+  });
+
+  it('PC-36: al abrir otro paso, la entrada y la pregunta van en un párrafo; las listas no se tocan', async () => {
+    const abrir = async (contesta: string, pedido: string) => {
+      const id = await negocioNuevo(`Paso ${randomUUID().slice(0, 6)}`);
+      return (await hablar(id, new ModeloSimulado([texto(contesta)]), pedido)).respuesta;
+    };
+    expect(await abrir('Comencemos con los servicios.\n\n¿Cuál es el primero?', PEDIDOS.servicios.mensaje)).toBe('Comencemos con los servicios. ¿Cuál es el primero?');
+    expect(await abrir('Falta:\n- El equipo\n- El horario', PEDIDOS.seguir.mensaje)).toBe('Falta:\n- El equipo\n- El horario');
+    // Lo que escribe la persona no se toca.
+    expect(await abrir('Una cosa.\n\nOtra.', 'Hola')).toBe('Una cosa.\n\nOtra.');
+    // Con algún paso hecho ya no hay bienvenida.
+    const id = await negocioNuevo(`Hecho ${randomUUID().slice(0, 6)}`);
+    await sql`insert into portal.alta (business_id, secciones_hechas) values (${id}, '{servicios}') on conflict (business_id) do update set secciones_hechas = '{servicios}'`;
+    expect((await hablar(id, new ModeloSimulado([texto('Vamos con los datos del local.')]), PEDIDOS.negocio.mensaje)).respuesta).toBe('Vamos con los datos del local.');
+  });
+
   it('PC-18: el alta va por temas, en cualquier orden y en chats distintos', async () => {
     const id = await negocioNuevo(`Por Temas ${randomUUID().slice(0, 6)}`);
     // Empieza por el horario del local, en su propio chat.
@@ -402,6 +543,54 @@ describe('una conversación del alta muy larga (alta:eval, 19/11/2026)', () => {
     // Y la nueva también va aparte del tope (PC-14).
     const [c] = await sql<{ alta: boolean }[]>`select alta from public.conversations where id = ${despues.conversationId}`;
     expect(c!.alta).toBe(true);
+  });
+
+  /** Un servicio contado y su resumen enseñado, sin contestar, en una conversación que ya gastó `tokens`. */
+  async function conResumen(tokens: number) {
+    const id = await negocioNuevo(`Alta Resumen ${randomUUID().slice(0, 6)}`);
+    await hablar(id, new ModeloSimulado([texto('¿Cuánto dura?')]), 'Limpieza facial, 55 euros');
+    await hablar(id, new ModeloSimulado([resumen('servicios'), texto('¿Está todo bien?')]), '60 minutos y 10 de margen');
+    const chatId = chatAbierto.get(id)!;
+    await sql`
+      update public.messages set tool_calls = jsonb_set(tool_calls, '{usage}', ${sql.json({ input_tokens: 0, output_tokens: 0, cache_read_input_tokens: tokens, cache_creation_input_tokens: 0 })})
+       where id = (select id from public.messages where conversation_id = ${chatId} and rol = 'assistant' order by created_at desc, id desc limit 1)`;
+    return { id, chatId };
+  }
+  const guardarLimpieza = herramientas({ name: 'guardar_servicios', input: { servicios: [{ nombre: 'Limpieza facial', duracion_min: 60, margen_min: 10, precio: 55, descripcion: null }] } });
+  const servicios = async (id: string) => (await sql<{ nombre: string }[]>`select nombre from public.services where business_id = ${id}`).map((s) => s.nombre);
+
+  it('con un resumen sin contestar no cambia de conversación: el «sí» guarda (30/12/2026)', async () => {
+    const { id, chatId } = await conResumen(460_000);
+    await hablar(id, new ModeloSimulado([guardarLimpieza, texto('Guardado.')]), 'Sí, está todo bien.');
+    const { cadenaDelChat } = await import('../src/db/portal.js');
+    expect(await cadenaDelChat(sql, id, chatId)).toHaveLength(1);
+    expect(await servicios(id)).toEqual(['Limpieza facial']);
+  });
+
+  it('si ya no cabe, la nueva lleva lo hablado sin guardar, y sin otro resumen no guarda (PC-03)', async () => {
+    const { id, chatId } = await conResumen(560_000);
+    const m = new ModeloSimulado([guardarLimpieza, texto('Te lo confirmo otra vez.')]);
+    await hablar(id, m, 'Sí, está todo bien.');
+    const { cadenaDelChat } = await import('../src/db/portal.js');
+    expect(await cadenaDelChat(sql, id, chatId)).toHaveLength(2);
+    const mio = JSON.stringify(m.peticiones[0]!.messages[0]);
+    for (const x of ['Limpieza facial, 55 euros', '60 minutos y 10 de margen', 'Resumen enseñado', 'Sí, está todo bien.']) expect(mio).toContain(x);
+    expect(await servicios(id)).toEqual([]);
+    // Lo que se ve en el chat es solo su mensaje, sin la copia.
+    const [u] = await sql<{ contenido: string }[]>`select contenido from public.messages where business_id = ${id} and rol = 'user' order by created_at desc, id desc limit 1`;
+    expect(u!.contenido).toBe('Sí, está todo bien.');
+  });
+
+  it('lo ya guardado no se copia a la nueva', async () => {
+    const { id, chatId } = await conResumen(0);
+    await hablar(id, new ModeloSimulado([guardarLimpieza, texto('Guardado. ¿Seguimos?')]), 'Sí');
+    await sql`update public.messages set tool_calls = jsonb_set(tool_calls, '{usage}', ${sql.json({ input_tokens: 0, output_tokens: 0, cache_read_input_tokens: 460_000, cache_creation_input_tokens: 0 })})
+       where id = (select id from public.messages where conversation_id = ${chatId} and rol = 'assistant' order by created_at desc, id desc limit 1)`;
+    const m = new ModeloSimulado([texto('¿Cómo se llama?')]);
+    await hablar(id, m, 'Vamos con el equipo');
+    const mio = JSON.stringify(m.peticiones[0]!.messages[0]);
+    expect(mio).toContain('Guardado. ¿Seguimos?');
+    expect(mio).not.toContain('55 euros');
   });
 });
 

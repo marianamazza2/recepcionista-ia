@@ -35,6 +35,7 @@ import {
   horaMadrid,
   rejilla,
   type TestBusiness,
+  zonaAMediodia,
 } from './helpers/fixtures.js';
 
 const sql = createSql();
@@ -440,6 +441,7 @@ describe('errores que necesitan un negocio propio', () => {
     // menos de las 2 h de antelación de serie.
     const media = 30 * 60_000;
     const start = new Date(Math.ceil(Date.now() / media) * media + media);
+    await sql`update public.businesses set timezone = ${zonaAMediodia()} where id = ${neg.businessId}`;
     await expect(
       adapter.createBooking({
         businessId: neg.businessId,
@@ -449,6 +451,15 @@ describe('errores que necesitan un negocio propio', () => {
         start,
       }),
     ).rejects.toBeInstanceOf(TooSoonError);
+    await sql`update public.businesses set timezone = 'Europe/Madrid' where id = ${neg.businessId}`;
+  });
+
+  it('una cita no cruza la medianoche del negocio, aunque abra las 24 h; a las 00:00 empieza el día siguiente', async () => {
+    const reservar = (hora: string) =>
+      adapter.createBooking({ businessId: neg.businessId, serviceId: neg.serviceId, staffId: neg.staffId, customerId: neg.customerId, start: new Date(hora) });
+    await expect(reservar('2030-11-12T23:30:00+01:00')).rejects.toBeInstanceOf(OutsideHoursError);
+    expect((await reservar('2030-11-12T22:30:00+01:00')).start).toEqual(new Date('2030-11-12T22:30:00+01:00'));
+    expect((await reservar('2030-11-13T00:00:00+01:00')).start).toEqual(new Date('2030-11-13T00:00:00+01:00'));
   });
 
   it('festivo → TimeOffError', async () => {

@@ -157,6 +157,11 @@ su negocio. De un email o SMS se borra el **contenido**, nunca la fila
 `app.borrado_nocturno()` es lo que correrá cada noche en la nube (pg_cron,
 `npm run borrado -- --programar`), solo con el visto bueno de Mariana.
 
+**El Inicio del portal (PC-24, test 23).** `app.ultimo_cierre`,
+`app.abierto_del_local` y `app.reservas_de_tiqsi` deciden qué cuenta: solo lo
+que reservó el agente y sigue en pie, nunca lo de prueba (`appointments.prueba`).
+La pausa del mediodía no es un cierre, y una cita movida cuenta una vez.
+
 ## Cómo se aplica (sin Docker)
 
 ```bash

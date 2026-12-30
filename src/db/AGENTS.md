@@ -15,6 +15,7 @@ Funciones pequeñas y explícitas sobre la librería `postgres`. Sin ORM, sin
 | `visor.ts` | Fase 4: lista y detalle de conversaciones con sus herramientas (PI-06), derivaciones pendientes y resolverlas (PI-07) |
 | `personas.ts` | Fase 4: quién entra al panel (`panel.personas`, PI-01) |
 | `portal.ts` | Fase 9: invitaciones (PC-02), el código que confirma el email, cuentas y sesiones del portal (PC-11), qué guía vio cada cuenta (PC-23) y el estado del alta (PC-03, PC-13). Todo en el esquema `portal`, no en `public`: ahí hay contraseñas y tokens |
+| `inicio.ts` | PC-24: lo que enseña el Inicio del portal: lo reservado desde el último cierre, las citas de hoy, quién espera una llamada (motivo, nunca el resumen) y la semana |
 | `accesos.ts` | RGPD (PL-05, PL-09, PL-14): quién leyó cada conversación. `apuntarAcceso` va en la MISMA transacción que la lectura: si falla, no se enseña (`AccesoNoApuntado`). Al leer la base, el motivo sale de `MOTIVOS_DE_ACCESO` (la misma lista que en la migración) |
 | `tapar.ts` | RGPD (PL-09): tapa nombre, email y teléfono en un chat leído en la base (`npm run conversacion`) |
 | `borrado.ts` | RGPD (PL-06): buscar clientas, todos sus datos (`datosDeClienta`) y la constancia de los borrados. Para borrar a alguien con citas por venir, `src/citas/clienta.ts`. PD-13 (13/11/2026): retención del texto del chat (6 meses de serie) y borrar a una clienta que lo pide. El borrado real lo hacen dos funciones de Postgres; acá solo se llaman. `buscarClienta` por email o teléfono, para el comando `npm run borrado` |

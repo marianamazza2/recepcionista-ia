@@ -212,7 +212,7 @@ describe('conectar (PG-04, PG-07, D-115)', () => {
 
     const e = await estado(n);
     expect(e).toMatchObject({ estado: 'conectada', calendario: 'Citas · Estética Conectar', bloquearOcupado: false });
-    expect(e.aviso).toContain('Si la borras, la cita se cancela');
+    expect(e.aviso).toContain('Si borras una cita en Google, se cancela');
     expect([...falso.calendarios.values()].map((c) => c.nombre)).toEqual(['Citas · Estética Conectar']);
     // Solo la futura confirmada.
     expect(falso.entradas().map((x) => x.id)).toEqual([idDeEntrada(futura)]);

@@ -20,6 +20,8 @@ export default defineConfig({
   base: '/portal/',
   plugins: [react(), tailwindcss()],
   build: {
+    // Las letras, siempre como archivos nuestros: la CSP no deja letras «data:».
+    assetsInlineLimit: 0,
     outDir: 'dist-portal',
     emptyOutDir: true,
     rollupOptions: { input: 'portal.html' },

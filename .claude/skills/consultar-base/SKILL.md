@@ -6,7 +6,7 @@ description: Mira qué pasó en la base del Recepcionista IA, solo leyendo — u
 # Consultar la base (solo lectura)
 
 Las consultas están en `consultas.sql`, al lado de este archivo, y se
-ejecutan con `consulta.sh`. La sesión se abre en **solo lectura**: no puede
+ejecutan con `consulta.sh`. Cada consulta va en una transacción de **solo lectura**: no puede
 modificar nada aunque se intente. **Esta skill nunca escribe en la base**
 (lo único que se escribe es el apunte de `npm run conversacion`, más abajo). Si
 hace falta corregir datos, se le pregunta a Mariana y se hace aparte.

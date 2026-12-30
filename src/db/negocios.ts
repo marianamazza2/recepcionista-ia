@@ -29,6 +29,7 @@ import { randomUUID } from 'node:crypto';
 import type { Sql, TransactionSql } from 'postgres';
 
 import type { AsignacionProfesional, CancelacionModo } from '../config/business.js';
+import { ordenDelEquipo } from './inicio.js';
 import { inTenant } from './tenant.js';
 
 export type EstadoNegocio = 'activo' | 'pausado' | 'trial';
@@ -142,7 +143,8 @@ export interface NegocioPanel extends DatosNegocio {
   chat: ChatNegocio;
   recordatorios: RecordatoriosNegocio;
   servicios: (ServicioPanel & { id: string; citasFuturas: number })[];
-  profesionales: (ProfesionalPanel & { id: string; citasFuturas: number })[];
+  /** `orden` (PC-27): su puesto por orden de alta, que decide su color. */
+  profesionales: (ProfesionalPanel & { id: string; citasFuturas: number; orden: number })[];
   horario: (TramoPanel & { staffId: string | null })[];
   /** PI-19: los días de la semana que cada profesional no trabaja. */
   diasLibres: { staffId: string; weekday: number }[];
@@ -328,6 +330,7 @@ export async function leerNegocio(sql: Sql, id: string): Promise<NegocioPanel | 
        where s.business_id = ${id}::uuid
        order by s.activo desc, s.nombre, s.id`;
 
+    const orden = await ordenDelEquipo(tx, id);
     const profesionales = await tx<{ id: string; nombre: string; activo: boolean; servicios: string[]; futuras: number }[]>`
       select st.id, st.nombre, st.activo,
              coalesce((select array_agg(ss.service_id::text order by ss.service_id) from public.staff_services ss
@@ -337,7 +340,7 @@ export async function leerNegocio(sql: Sql, id: string): Promise<NegocioPanel | 
                  and a.estado = 'confirmada' and a.start_at > now()) as futuras
         from public.staff st
        where st.business_id = ${id}::uuid
-       order by st.activo desc, st.nombre, st.id`;
+       order by st.activo desc, st.created_at, st.id`;
 
     const horario = await tx<{ staff_id: string | null; weekday: number; apertura: string; cierre: string }[]>`
       select staff_id, weekday, to_char(hora_apertura, 'HH24:MI') as apertura, to_char(hora_cierre, 'HH24:MI') as cierre
@@ -417,7 +420,7 @@ export async function leerNegocio(sql: Sql, id: string): Promise<NegocioPanel | 
         activo: s.activo,
         citasFuturas: s.futuras,
       })),
-      profesionales: profesionales.map((p) => ({ id: p.id, nombre: p.nombre, activo: p.activo, servicioIds: p.servicios, citasFuturas: p.futuras })),
+      profesionales: profesionales.map((p) => ({ id: p.id, nombre: p.nombre, activo: p.activo, servicioIds: p.servicios, citasFuturas: p.futuras, orden: orden.get(p.id) ?? 0 })),
       horario: horario.map((h) => ({ staffId: h.staff_id, weekday: h.weekday, apertura: h.apertura, cierre: h.cierre })),
       diasLibres: libres.map((l) => ({ staffId: l.staff_id, weekday: l.weekday })),
       festivos: festivos.map((f) => ({ id: f.id, staffId: f.staff_id, desde: f.desde, hasta: f.hasta, motivo: f.motivo })),

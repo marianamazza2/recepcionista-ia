@@ -54,6 +54,11 @@ export class Entrada {
     return v;
   }
 
+  enteroOpcional(k: string, etiqueta: string, min: number, max: number): number | null {
+    const v = this.b[k];
+    return v === undefined || v === null ? null : this.entero(k, etiqueta, min, max);
+  }
+
   numero(k: string, etiqueta: string, min: number, max: number): number {
     const v = this.b[k];
     if (typeof v !== 'number' || !Number.isFinite(v) || v < min || v > max) this.mal(`${mayuscula(etiqueta)} tiene que ser un número entre ${min} y ${max}.`);

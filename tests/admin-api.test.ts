@@ -21,6 +21,7 @@ import { createSql } from '../src/db/client.js';
 import { guardarPersonaPanel } from '../src/db/personas.js';
 import { informeConsumo } from '../src/db/usage.js';
 import { AuthFalsa } from './helpers/auth-falsa.js';
+import { zonaAMediodia } from './helpers/fixtures.js';
 import { herramientas, ModeloSimulado, texto, type Guion } from './helpers/modelo-simulado.js';
 
 // Cada test da de alta un negocio entero (una docena de peticiones): contra
@@ -541,13 +542,17 @@ describe('citas a mano (PR-04, PI-14)', () => {
     expect(email.enviados.at(-1)?.texto).toContain('Con: Nora');
 
     // Dentro de la antelación: la base mide contra su reloj (now()), así que
-    // se usa el día de hoy de verdad con un negocio que abre las 24 h.
+    // se usa el día de hoy de verdad con un negocio que abre las 24 h y donde
+    // ahora es mediodía (a cualquier hora que se corra el test).
+    const zona = zonaAMediodia();
+    await sql`update public.businesses set timezone = ${zona} where id = ${n.id}`;
     await pedir(h, 'PUT', `negocios/${n.id}/horario`, { staffId: null, tramos: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({ weekday, apertura: '00:00', cierre: '24:00' })) });
     const [fila] = await sql<{ hoy: string; hora: string }[]>`
       select to_char(t, 'YYYY-MM-DD') as hoy, to_char(t, 'HH24:MI') as hora
-        from (select (date_trunc('hour', now()) + interval '1 hour 15 minutes') at time zone 'Europe/Madrid' as t) x`;
+        from (select (date_trunc('hour', now()) + interval '1 hour 15 minutes') at time zone ${zona} as t) x`;
     const pronto = await cita(fila!.hoy, fila!.hora, '+34999000333');
     expect(pronto.status).toBe(201);
+    await sql`update public.businesses set timezone = 'Europe/Madrid' where id = ${n.id}`;
 
     // La cita de hoy queda fuera del horario normal: se deja (PI-21).
     await pedir(h, 'PUT', `negocios/${n.id}/horario`, { staffId: null, tramos: SEMANA, citas: 'dejar' });

@@ -1,12 +1,13 @@
 // =============================================================================
 // La guía de la primera vez: qué carteles, cuándo salen y dónde (PC-23)
 // =============================================================================
-// Dos recorridos cortos con texto fijo (no gastan IA): el de ENTRADA (4), al
-// entrar por primera vez, y el del PORTAL (5), al terminar el alta. Aquí solo
-// hay datos y funciones puras (tests/guia.test.ts); el cartel es CartelGuia.tsx.
+// Dos recorridos cortos con texto fijo (no gastan IA): el de ENTRADA (5), al
+// entrar por primera vez, y el del PORTAL (6), al terminar el alta. Los dos
+// empiezan en Inicio y pasan por las cuatro opciones del menú, en su orden.
+// Aquí solo hay datos y funciones puras (tests/guia.test.ts); el cartel es
+// CartelGuia.tsx. Ir al Asistente enseña un chat vacío: no crea ninguno.
 //
-// Cada paso dice en qué pantalla está y qué señala: un `data-guia` del marco o
-// el id de una sección de la ficha compartida, que no sabe nada de la guía.
+// Cada paso dice en qué pantalla está y qué señala: un `data-guia` del portal.
 //
 // Lo lee el cliente: español de España, de tú.
 // =============================================================================
@@ -24,8 +25,6 @@ export interface Paso {
   objetivo: string[];
   titulo: string;
   texto: string;
-  /** Si en el móvil hay que decirlo de otra forma. */
-  textoMovil?: string;
 }
 
 interface Alta {
@@ -33,68 +32,80 @@ interface Alta {
   hechas: string[];
 }
 
+/** El del Asistente con el alta ya hecha: el mismo en los dos recorridos. */
+const ASISTENTE: Paso = {
+  ruta: 'asistente',
+  objetivo: ['[data-guia="caja"]'],
+  titulo: 'Y aquí hablamos',
+  texto: 'Pídeme aquí cualquier cambio, como en cualquier chat. Antes de guardar, te enseño un resumen.',
+};
+
 export function pasosDe(recorrido: Recorrido, alta: Alta): Paso[] {
   if (recorrido === 'entrada') {
+    const agenda: Paso = { ruta: 'agenda', objetivo: ['[data-guia="agenda"]'], titulo: 'Aquí, tus citas', texto: 'En Agenda verás las que reserve yo y las que apuntes tú, día a día.' };
+    const configuracion: Paso = { ruta: 'configuracion', objetivo: ['[data-guia="config-negocio"]'], titulo: 'Y todo, a mano', texto: 'En Configuración está lo que sé de tu negocio. Puedes revisarlo y cambiarlo cuando quieras, sin pasar por el chat.' };
+    if (alta.terminada) {
+      return [
+        { ruta: 'inicio', objetivo: ['[data-guia="banda"]'], titulo: 'Hola, soy Tiqsi', texto: 'Esto es Inicio. Aquí ves cada día lo que he reservado, tus citas y quién espera una llamada.' },
+        agenda,
+        ASISTENTE,
+        configuracion,
+      ];
+    }
     return [
       {
-        ruta: '',
-        objetivo: ['[data-guia="caja"]'],
-        titulo: 'Habla con tu agente',
-        texto: 'Escribe aquí como en cualquier chat. Le cuentas cómo es tu negocio y él lo carga por ti, sin formularios. Antes de guardar nada, te enseña un resumen.',
+        ruta: 'inicio',
+        objetivo: ['[data-guia="banda"]'],
+        titulo: 'Hola, soy Tiqsi',
+        texto: 'Esto es Inicio. Aquí ves cuánto te falta para que empiece a atender a tus clientas.',
       },
       {
-        ruta: '',
-        objetivo: ['[data-guia="sugerencias"]'],
-        titulo: '¿No sabes por dónde empezar?',
-        texto: 'Toca una de estas sugerencias y el agente te va preguntando lo que necesita.',
-      },
-      {
-        ruta: '',
-        objetivo: ['[data-guia="selector"]', '[data-guia="menu"]'],
-        titulo: 'Agente y Portal',
-        texto: 'En Agente, hablas. En Portal, ves todo lo que vas cargando y lo cambias a mano cuando quieras.',
-        textoMovil: 'Abre este menú para pasar de Agente a Portal. En Agente, hablas. En Portal, ves todo lo que vas cargando y lo cambias a mano cuando quieras.',
-      },
-      {
-        ruta: 'portal',
+        ruta: 'inicio',
         objetivo: ['[data-guia="alta"]'],
-        titulo: alta.terminada ? 'Tu alta' : 'Lo que falta de tu alta',
-        texto: alta.terminada
-          ? 'Aquí ves cómo está tu alta. La tuya ya está completa.'
-          : 'Aquí ves lo que ya has cargado y lo que falta. Puedes hacerlo en el orden que quieras y parar cuando te venga bien.',
+        titulo: 'Son cinco pasos',
+        texto: 'Hazlos en el orden que quieras: pulsa «Completar» y te voy preguntando. Puedes parar y seguir otro día.',
       },
+      agenda,
+      {
+        ruta: 'asistente',
+        objetivo: ['[data-guia="caja"]'],
+        titulo: 'Y aquí hablamos',
+        texto: 'Cuéntame cómo es tu negocio, como en cualquier chat, y yo voy cargando la información en la sección de Configuración.',
+      },
+      configuracion,
     ];
   }
   return [
     {
+      ruta: 'inicio',
+      objetivo: ['[data-guia="banda"]'],
+      titulo: 'Tu día, en Inicio',
+      texto: 'Con el alta hecha, aquí ves cada día lo que he reservado, tus citas y quién espera una llamada.',
+    },
+    {
       ruta: 'agenda',
       objetivo: ['[data-guia="agenda"]'],
       titulo: 'Tu agenda',
-      texto: 'Aquí ves las citas del día y de la semana. Pincha un hueco libre para cargar una cita, o una cita para verla, moverla o cancelarla.',
+      texto: 'Cada persona tiene su color. Toca un hueco libre para apuntar una cita, o una cita para verla, moverla o cancelarla.',
     },
+    ASISTENTE,
     {
       ruta: 'configuracion',
-      objetivo: ['#festivos'],
+      objetivo: ['[data-guia="config-equipo"]'],
       titulo: 'Festivos y ausencias',
-      texto: 'Apunta aquí los días que cierras y las vacaciones de tu equipo. En esas fechas no se ofrecen citas.',
+      texto: 'En «Días especiales» apuntas cuándo cierras y las vacaciones de tu equipo. Esos días no doy hora.',
     },
     {
       ruta: 'configuracion',
-      objetivo: ['#documentos'],
-      titulo: 'Documentos y preguntas frecuentes',
-      texto: 'Sube tu carta de tratamientos o tus hojas de cuidados para que tu recepcionista sepa lo que dicen. Justo encima tienes las preguntas frecuentes, para las respuestas cortas.',
+      objetivo: ['[data-guia="config-sabe"]'],
+      titulo: 'Lo que sé de tu negocio',
+      texto: 'Sube tu carta o tus hojas de cuidados y escribe las preguntas de siempre. Con eso contesto a tus clientas.',
     },
     {
       ruta: 'configuracion',
-      objetivo: ['#chat'],
+      objetivo: ['[data-guia="config-web"]'],
       titulo: 'El chat en tu web',
-      texto: 'Elige el color y el logo del chat que verán tus clientas en tu web.',
-    },
-    {
-      ruta: 'configuracion',
-      objetivo: ['#google'],
-      titulo: 'Google Calendar',
-      texto: 'Si usas Google Calendar, conéctalo aquí y verás también allí las citas de tu agenda.',
+      texto: 'Elige su color y su logo. Si usas Google Calendar, conéctalo aquí también.',
     },
   ];
 }
@@ -131,9 +142,10 @@ const HUECO = 14;
 const BORDE = 16;
 
 /**
- * Dónde va el cartel. En el ordenador, junto a lo que señala (debajo, encima o
- * al lado) y, si no cabe, en la esquina de abajo. En el móvil, abajo; si lo que
- * señala está abajo, justo encima. Sin nada que señalar, en el centro.
+ * Dónde va el cartel, siempre pegado a lo que señala. En el ordenador, debajo si
+ * es algo bajo y ancho (la caja del chat) y, si no, a su lado; en el móvil,
+ * debajo o encima. Si no cabe en ningún sitio, en la esquina de abajo. Sin nada
+ * que señalar, en el centro.
  */
 export function colocar(r: Rect | null, cartel: { width: number; height: number }, v: { width: number; height: number }): { left: number; top: number } {
   const entre = (x: number, max: number) => Math.max(BORDE, Math.min(x, max));
@@ -141,17 +153,15 @@ export function colocar(r: Rect | null, cartel: { width: number; height: number 
   const maxTop = v.height - cartel.height - BORDE;
   const centro = entre((v.width - cartel.width) / 2, maxLeft);
   if (!r) return { left: centro, top: entre((v.height - cartel.height) / 2, maxTop) };
+  const movil = v.width < ANCHO_ORDENADOR;
   const encima = r.top - HUECO - cartel.height;
   const debajo = r.top + r.height + HUECO;
-  if (v.width < ANCHO_ORDENADOR) {
-    const tapa = r.top + r.height > maxTop - HUECO;
-    return { left: centro, top: tapa && encima >= BORDE ? encima : entre(maxTop, maxTop) };
-  }
-  const alineado = entre(r.left + r.width / 2 - cartel.width / 2, maxLeft);
-  if (debajo <= maxTop) return { left: alineado, top: debajo };
-  if (encima >= BORDE) return { left: alineado, top: encima };
+  const derecha = r.left + r.width + HUECO;
+  const izquierda = r.left - HUECO - cartel.width;
+  const alineado = movil ? centro : entre(r.left, maxLeft);
+  const vertical = debajo <= maxTop ? { left: alineado, top: debajo } : encima >= BORDE ? { left: alineado, top: encima } : null;
   const alto = entre(r.top, maxTop);
-  if (r.left + r.width + HUECO <= maxLeft) return { left: r.left + r.width + HUECO, top: alto };
-  if (r.left - HUECO - cartel.width >= BORDE) return { left: r.left - HUECO - cartel.width, top: alto };
-  return { left: maxLeft, top: entre(maxTop, maxTop) };
+  const lado = movil ? null : derecha <= maxLeft ? { left: derecha, top: alto } : izquierda >= BORDE ? { left: izquierda, top: alto } : null;
+  const bajoYAncho = r.width > r.height * 2.5;
+  return (bajoYAncho ? (vertical ?? lado) : (lado ?? vertical)) ?? { left: movil ? centro : maxLeft, top: Math.max(BORDE, maxTop) };
 }

@@ -71,6 +71,17 @@ su hash, D-117). Tras cada petición que cambia algo, `app.ts` vacía en
 segundo plano la cola hacia Google (`segundoPlano`, `waitUntil` en Vercel), y
 `/api/tareas/recordatorios` hace también la pasada de Google.
 
+**El Inicio del portal (PC-24)** sí es solo suyo, en `portal/rutas.ts`:
+`GET inicio` (`src/db/inicio.ts`; todo contado en la base, nunca en el
+navegador) y `POST esperan/:id/hecho`, que usa la misma `resolverDerivacion`
+que el panel. Devuelve el motivo, nunca el resumen (PL-12).
+
+**El alta a mano (PC-32)**, también en `portal/rutas.ts`: tras guardar bien en
+`negocio/datos|servicios|profesionales|horario|reglas`, ese paso cuenta como
+hecho si está lo mínimo (`seccionesSinLoMinimo`). `POST alta/terminar` la envía
+a revisión; qué falta lo dice `loQueFaltaParaCerrar` (`db/portal.ts`), **la
+misma** que usa `terminar_alta` en el chat. El panel no marca pasos.
+
 Una ruta nueva de configuración va **ahí**, no en `admin/rutas.ts` ni en
 `portal/rutas.ts`: así entra a la vez en los dos y el chat del alta sigue
 llamando a las mismas funciones de `db/negocios.ts`.
@@ -80,7 +91,8 @@ llamando a las mismas funciones de `db/negocios.ts`.
 16. **Sesión propia** (PC-11): un token del portal (`portal.sesiones`,
     guardado solo en hash) en `Authorization`. Ni la clave de un widget ni un
     token del panel valen aquí, y al revés tampoco. Sin sesión, 401 en todo
-    salvo entrar, abrir la invitación y crear la cuenta.
+    salvo entrar, abrir la invitación, crear la cuenta y recuperar la
+    contraseña (`recuperar` y `recuperar/cambiar`, PC-34).
 17. **El negocio es el de la sesión, siempre.** No hay ninguna ruta con un id
     de negocio: cambiar la dirección no lleva a ningún sitio.
 18. **Respuestas que no distinguen** (regla 8, aquí también): un enlace

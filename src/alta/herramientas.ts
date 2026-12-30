@@ -56,7 +56,7 @@ import {
   type NegocioPanel,
 } from '../db/negocios.js';
 import { momentoDelDia } from './prompt.js';
-import { cadenaDelChat, estadoDelAlta, guardarEstadoDelAlta, hayConfirmacion, marcarSeccionHecha, SECCIONES_DEL_ALTA, type SeccionDelAlta } from '../db/portal.js';
+import { cadenaDelChat, estadoDelAlta, guardarEstadoDelAlta, hayConfirmacion, loQueFaltaParaCerrar, marcarSeccionHecha, SECCIONES_DEL_ALTA, type SeccionDelAlta } from '../db/portal.js';
 
 export interface ContextoPortal {
   sql: Sql;
@@ -164,6 +164,15 @@ function citasAfectadasComoError(e: unknown): ResultadoHerramienta | null {
   );
 }
 
+/** Si Tiqsi puede decir el precio (PC-36): lo que diga el cliente; si no dice nada, como estaba. Sin precio no hay nada que decir. */
+function seDiceElPrecio(v: unknown, precio: number | null, antes?: { precio: number | null; precioVisible: boolean } | null): boolean {
+  if (precio === null) return false;
+  if (typeof v === 'boolean') return v;
+  return antes && antes.precio !== null ? antes.precioVisible : true;
+}
+
+const ZONAS = new Set(Intl.supportedValuesOf('timeZone'));
+
 function comoCitas(v: unknown): 'preguntar' | 'dejar' | 'cancelar' {
   return v === 'dejar' || v === 'cancelar' ? v : 'preguntar';
 }
@@ -188,9 +197,10 @@ const verConfiguracion: HerramientaPortal = {
       data: {
         nombre: n.nombre,
         sector: n.sector,
+        zona_horaria: n.timezone,
         direccion: n.direccion,
         telefono: n.telefonoHumano,
-        servicios: n.servicios.filter((s) => s.activo).map((s) => ({ nombre: s.nombre, duracion_min: s.duracionMin, margen_min: s.bufferMin, precio: s.precio, descripcion: s.descripcion })),
+        servicios: n.servicios.filter((s) => s.activo).map((s) => ({ nombre: s.nombre, duracion_min: s.duracionMin, margen_min: s.bufferMin, precio: s.precio, se_dice_el_precio: s.precioVisible, descripcion: s.descripcion })),
         profesionales: n.profesionales.filter((p) => p.activo).map((p) => ({ nombre: p.nombre, servicios: p.servicioIds.map((id) => n.servicios.find((s) => s.id === id)?.nombre).filter(Boolean) })),
         horario_local: n.horario.filter((t) => t.staffId === null),
         reglas: n.reglas,
@@ -264,10 +274,12 @@ const guardarNegocio: HerramientaPortal = {
   seccion: 'negocio',
   definicion: {
     name: 'guardar_negocio',
-    description: 'Guarda el sector, la dirección y el teléfono del local (sección 1). El nombre y la zona horaria no se tocan.',
+    description: 'Guarda los datos del local (sección 1): nombre, dirección, teléfono, sector y zona horaria. El nombre y la zona horaria que no mandes se quedan como están.',
     input_schema: {
       type: 'object',
       properties: {
+        nombre: { type: 'string', description: 'El nombre de la empresa, tal como lo ven las clientas. No lo mandes si no cambia.' },
+        zona_horaria: { type: 'string', description: 'En formato IANA: "Europe/Madrid", "Atlantic/Canary"… No la mandes si no cambia.' },
         sector: { type: 'string', description: 'Por ejemplo "medicina estética" o "peluquería".' },
         direccion: { type: 'string', description: 'Completa: calle, número, código postal y ciudad.' },
         telefono: { type: 'string', description: 'El teléfono del local, como lo diga el cliente.' },
@@ -285,17 +297,21 @@ const guardarNegocio: HerramientaPortal = {
     const direccion = texto(i.direccion);
     if (direccion.length < 8) return mal('direccion_incompleta', 'La dirección está incompleta: pídele lo que falte (calle, número, código postal y ciudad).');
     const n = ctx.ficha;
+    const zona = texto(i.zona_horaria) || n.timezone;
+    if (!ZONAS.has(zona)) return mal('zona_no_valida', 'Esa zona horaria no se entiende. Pregúntale en qué ciudad está el local.');
+    const nombre = texto(i.nombre) || n.nombre;
+    if (nombre.length > 120) return mal('nombre_largo', 'Ese nombre es demasiado largo: pídele uno de menos de 120 letras.');
     await guardarDatos(ctx.sql, ctx.businessId, {
-      nombre: n.nombre,
+      nombre,
       sector: texto(i.sector) || n.sector,
-      timezone: n.timezone,
+      timezone: zona,
       direccion,
       telefonoHumano: telefono,
       tonoDeVoz: n.tonoDeVoz,
       mensajeBienvenida: n.mensajeBienvenida,
     });
     await recargar(ctx);
-    return { ok: true, data: { guardado: true, direccion, telefono } };
+    return { ok: true, data: { guardado: true, nombre, direccion, telefono, zona_horaria: zona } };
   },
 };
 
@@ -318,6 +334,7 @@ const guardarServicios: HerramientaPortal = {
               duracion_min: { type: 'integer', description: 'Minutos enteros ("una hora y media" = 90).' },
               margen_min: { type: 'integer', description: 'Minutos que necesita la profesional después, 0 si ninguno.' },
               precio: { type: ['number', 'null'], description: 'En euros. null si "depende" o se dice en consulta.' },
+              precio_visible: { type: 'boolean', description: 'false si no quiere que se diga el precio a las clientas. No lo mandes si no lo ha dicho.' },
               descripcion: { type: ['string', 'null'] },
             },
             required: ['nombre', 'duracion_min', 'margen_min', 'precio', 'descripcion'],
@@ -345,16 +362,16 @@ const guardarServicios: HerramientaPortal = {
       }
       const margen = Number.isInteger(Number(s.margen_min)) ? Math.max(0, Math.min(240, Number(s.margen_min))) : 0;
       const precio = s.precio === null || s.precio === undefined || !Number.isFinite(Number(s.precio)) ? null : Number(s.precio);
+      const existe = porNombre(ctx.ficha.servicios, nombre);
       const datos = {
         nombre,
         descripcion: texto(s.descripcion) || null,
         duracionMin: duracion,
         bufferMin: margen,
         precio,
-        precioVisible: precio !== null,
+        precioVisible: seDiceElPrecio(s.precio_visible, precio, existe),
         activo: true,
       };
-      const existe = porNombre(ctx.ficha.servicios, nombre);
       if (existe) await guardarServicio(ctx.sql, ctx.businessId, existe.id, datos);
       else await crearServicio(ctx.sql, ctx.businessId, datos);
       guardados.push(nombre);
@@ -535,7 +552,7 @@ const guardarReglasTool: HerramientaPortal = {
   seccion: 'reglas',
   definicion: {
     name: 'guardar_reglas',
-    description: 'Guarda las reglas de reserva y cancelación (sección 6). Cada cuánto se ofrecen horarios no se pregunta: se queda como está.',
+    description: 'Guarda las reglas de reserva y cancelación (sección 6). Cada cuánto se ofrecen horas y el margen de la última cita no se preguntan: si no los mandas, se quedan como están.',
     input_schema: {
       type: 'object',
       properties: {
@@ -544,6 +561,8 @@ const guardarReglasTool: HerramientaPortal = {
         quien_elige_profesional: { type: 'string', enum: ['preguntar', 'automatica'], description: '"preguntar" = se le pregunta a la clienta; "automatica" = la asigna el sistema.' },
         dentro_del_plazo: { type: 'string', enum: ['informar', 'bloquear'], description: '"informar" = se cancela igual recordando la política; "bloquear" = se le dice que llame al local.' },
         politica_cancelacion: { type: 'string', description: 'El texto tal como quiere que se le explique a las clientas.' },
+        horas_cada_min: { type: 'integer', description: 'Cada cuántos minutos se ofrece una hora (1 a 240). Solo si el cliente lo cambia.' },
+        margen_antes_de_cerrar: { type: 'boolean', description: 'true si el margen de la última cita también tiene que caber antes de cerrar. Solo si el cliente lo cambia.' },
       },
       required: ['antelacion_min_horas', 'cancelacion_plazo_horas', 'quien_elige_profesional', 'dentro_del_plazo', 'politica_cancelacion'],
       additionalProperties: false,
@@ -557,10 +576,12 @@ const guardarReglasTool: HerramientaPortal = {
     const plazo = Number(i.cancelacion_plazo_horas);
     if (!Number.isInteger(antelacion) || antelacion < 0 || antelacion > 720) return mal('antelacion_no_valida', 'La antelación mínima tiene que ser un número de horas entre 0 y 720.');
     if (!Number.isInteger(plazo) || plazo < 0 || plazo > 720) return mal('plazo_no_valido', 'El plazo de cancelación tiene que ser un número de horas entre 0 y 720.');
+    const cada = i.horas_cada_min === null || i.horas_cada_min === undefined ? ctx.ficha.reglas.intervaloHuecosMin : Number(i.horas_cada_min);
+    if (!Number.isInteger(cada) || cada < 1 || cada > 240) return mal('intervalo_no_valido', 'Cada cuánto se ofrecen horas tiene que ser un número de minutos entre 1 y 240.');
     await guardarReglas(ctx.sql, ctx.businessId, {
       antelacionMinHoras: antelacion,
-      intervaloHuecosMin: ctx.ficha.reglas.intervaloHuecosMin,
-      margenDentroHorario: ctx.ficha.reglas.margenDentroHorario,
+      intervaloHuecosMin: cada,
+      margenDentroHorario: typeof i.margen_antes_de_cerrar === 'boolean' ? i.margen_antes_de_cerrar : ctx.ficha.reglas.margenDentroHorario,
       asignacionProfesional: i.quien_elige_profesional === 'automatica' ? 'automatica' : 'preguntar',
       politicaCancelacion: texto(i.politica_cancelacion) || null,
       cancelacionModo: i.dentro_del_plazo === 'bloquear' ? 'bloquear' : 'informar',
@@ -633,6 +654,7 @@ const cambiarServicio: HerramientaPortal = {
         margen_min: { type: ['integer', 'null'] },
         precio: { type: ['number', 'null'], description: 'El precio nuevo; no lo mandes si no cambia.' },
         quitar_precio: { type: ['boolean', 'null'], description: 'true si pasa a no tener precio ("depende").' },
+        precio_visible: { type: 'boolean', description: 'false para que no se diga el precio a las clientas, true para que se diga. No lo mandes si no cambia.' },
         descripcion: { type: ['string', 'null'] },
         activo: { type: ['boolean', 'null'], description: 'false para dejar de ofrecerlo.' },
       },
@@ -656,7 +678,7 @@ const cambiarServicio: HerramientaPortal = {
       duracionMin: duracion,
       bufferMin: Number.isInteger(margen) ? Math.max(0, Math.min(240, margen)) : s.bufferMin,
       precio,
-      precioVisible: precio !== null,
+      precioVisible: seDiceElPrecio(i.precio_visible, precio, s),
       activo: typeof i.activo === 'boolean' ? i.activo : s.activo,
     });
     await recargar(ctx);
@@ -831,17 +853,10 @@ const terminarAlta: HerramientaPortal = {
   },
   async run(_i, ctx) {
     await recargar(ctx);
-    const n = ctx.ficha;
-    // Lo que falta en los datos y, PC-18, cada sección que el chat no ha
-    // guardado todavía (las reglas tienen valores de serie: solo se sabe que
-    // se preguntaron por esta marca).
-    const falta = new Set<SeccionDelAlta>((await estadoDelAlta(ctx.sql, ctx.businessId)).faltan);
-    if (!n.direccion || !n.telefonoHumano) falta.add('negocio');
-    if (n.servicios.filter((s) => s.activo).length === 0) falta.add('servicios');
-    if (n.profesionales.filter((p) => p.activo).length === 0) falta.add('profesionales');
-    if (n.horario.filter((t) => t.staffId === null).length === 0) falta.add('horario');
-    if (falta.size > 0) {
-      const lista = SECCIONES_DEL_ALTA.filter((x) => falta.has(x)).map((x) => NOMBRE_DE_SECCION[x]);
+    // Lo mismo que mira el botón «Enviar a revisión» del Inicio (PC-32).
+    const falta = loQueFaltaParaCerrar(await estadoDelAlta(ctx.sql, ctx.businessId), ctx.ficha);
+    if (falta.length > 0) {
+      const lista = falta.map((x) => NOMBRE_DE_SECCION[x]);
       return mal('alta_incompleta', `Todavía falta ${lista.join(', ')}. Ofrécele seguir con eso antes de cerrar el alta.`);
     }
     await guardarEstadoDelAlta(ctx.sql, ctx.businessId, { seccion: 9, terminada: true }, ctx.now());
@@ -1123,6 +1138,12 @@ export interface EjecucionHerramienta {
  * Ejecuta una herramienta. Nunca lanza: lo inesperado vuelve como error para
  * que el agente lo explique con palabras y no se quede callado.
  */
+/** Las que guardan algo en su configuración: con una de estas, el portal dice «Guardado». */
+export const GUARDAN: ReadonlySet<string> = new Set([
+  'guardar_negocio', 'guardar_servicios', 'guardar_profesionales', 'guardar_horarios', 'guardar_reglas', 'cambiar_recordatorios', 'cambiar_servicio',
+  'cerrar_dia', 'quitar_dia_de_la_semana', 'turno_suelto', 'guardar_documento', 'resolver_dato_documento', 'borrar_documento',
+]);
+
 export async function ejecutar(
   nombre: string,
   input: unknown,

@@ -7,6 +7,7 @@
 // los chats leídos en la base. Sin coste de API.
 
 import { spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -423,6 +424,14 @@ describe('PL-09: leer un chat en la base, sin saber quién es', () => {
     } finally {
       await sql`update public.businesses set contrato_firmado_el = ${n.firma} where id = ${A.businessId}`;
     }
+  });
+
+  it('la skill consultar-base lee sin poder escribir y sin dejar la conexión en solo lectura', () => {
+    // Con `set` en la sesión, el pooler de la nube le pasaba «solo lectura» a la web (23/12/2026).
+    const s = readFileSync('.claude/skills/consultar-base/consulta.sh', 'utf8').replace(/^\s*#.*$/gm, '');
+    expect(s).not.toMatch(/\bset\s+(session|default_transaction)/i);
+    expect(s.match(/begin transaction read only;/g)).toHaveLength(2);
+    expect(s.match(/^rollback;/gm)).toHaveLength(2);
   });
 
   it('el motivo es uno de la lista, y la base tiene la misma (PL-14)', async () => {

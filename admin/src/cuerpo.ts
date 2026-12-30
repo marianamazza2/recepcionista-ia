@@ -6,7 +6,7 @@
 // chat (PC-21), con su nombre en la cabecera x-nombre; todo lo demás, en JSON.
 // =============================================================================
 
-export function cuerpoDe(body: unknown): { headers: Record<string, string>; body?: BodyInit } {
+export function cuerpoDe(body: unknown): { headers: Record<string, string>; body?: NonNullable<RequestInit['body']> } {
   if (body === undefined) return { headers: {} };
   if (body instanceof Blob) {
     const nombre = body instanceof File ? body.name : 'documento';

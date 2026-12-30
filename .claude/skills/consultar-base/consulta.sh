@@ -15,9 +15,12 @@ SQL="$(awk -v n="-- @$NOMBRE " 'index($0,n)==1{p=1;next} /^-- @/{p=0} p' "$DIR/c
 VARS=(-v negocio=estetica-aurora)
 for a in "$@"; do VARS+=(-v "$a"); done
 # psql solo sustituye :variables leyendo de un archivo o de stdin, no con -c.
-# Solo lectura: la sesión no puede escribir aunque la consulta lo intentara.
-SQL="set default_transaction_read_only = on;
-$SQL"
+# Solo lectura: no puede escribir aunque la consulta lo intentara. Va en la
+# TRANSACCIÓN, nunca con `set` en la sesión: el pooler de la nube reutiliza la
+# conexión y el siguiente cliente (la web publicada) no podría escribir (23/12/2026).
+SQL="begin transaction read only;
+$SQL
+rollback;"
 correr() {
   if [ "${NUBE:-}" = "1" ]; then
     "$RAIZ/scripts/con-supabase.sh" psql -X -q -v ON_ERROR_STOP=1 "${VARS[@]}" "$@" -f -
@@ -29,9 +32,10 @@ correr() {
 # PL-09: el chat de una clínica solo se lee con el comando que lo apunta y lo
 # tapa. to_jsonb: vale también en una base sin esa columna todavía.
 if [ "$NOMBRE" = conversacion ] || [ "$NOMBRE" = resultados ]; then
-  CLINICA="$(printf "%s\n" "set default_transaction_read_only = on;
+  CLINICA="$(printf "%s\n" "begin transaction read only;
 select 'si' from public.conversations v join public.businesses b on b.id = v.business_id
- where v.id = :'conv' and to_jsonb(b)->>'contrato_firmado_el' is not null;" | correr -At)"
+ where v.id = :'conv' and to_jsonb(b)->>'contrato_firmado_el' is not null;
+rollback;" | correr -At)"
   if [ -n "$CLINICA" ]; then
     COMANDO='npm run conversacion -- --conv <id> --motivo "<motivo>"'
     [ "${NUBE:-}" = "1" ] && COMANDO="./scripts/con-supabase.sh $COMANDO"

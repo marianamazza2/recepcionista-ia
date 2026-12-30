@@ -1491,7 +1491,7 @@ escribe el spec de la fase, ella lo aprueba y entonces se construye.
 | PC-05 | La vista de Mariana | Desde el panel interno ve el portal de cada cliente **tal como lo ve él** y lo puede editar. Los datos están en un solo sitio; las tres formas de cambiarlos muestran lo mismo | — | ✅ decidida 05/11/2026 |
 | PC-06 | Turnos sueltos | Una profesional puede trabajar **un día concreto** fuera de su horario. En un festivo del local, abre la agenda **solo para ella y solo esas horas**. Se carga desde el portal y desde el panel interno | Sí | ✅ decidida 05/11/2026 |
 | PC-07 | Leer la web del negocio | El chat **no** lee la web de la clínica para proponer servicios. Más adelante | — | ✅ decidida 05/11/2026 |
-| PC-08 | Zona horaria | No se pregunta: Europe/Madrid de serie; si un negocio está en otra, la cambia Mariana desde el panel interno | — | ✅ decidida 05/11/2026 |
+| PC-08 | Zona horaria | Europe/Madrid de serie. **Desde PC-36 el Asistente la pregunta** al completar los datos del local; antes, solo la cambiaba Mariana | — | ✅ decidida 05/11/2026 (cambiada 23/12/2026) |
 | PC-09 | El tope mensual de la IA | El cliente no lo ve ni lo pregunta el chat: lo pone Mariana según el plan | — | ✅ decidida 05/11/2026 |
 | PC-10 | Un festivo encima de citas, por el chat del portal | El chat avisa de las citas de ese día y pregunta si se dejan o se cancelan, como el panel (PI-21) | — | ✅ decidida 05/11/2026 |
 | PC-11 | Qué ve el cliente al entrar por primera vez | **Solo el chat.** El portal (las secciones que se ven y se editan a mano) **aparece al terminar el chat**, ya con los datos que cargó | — | ✅ decidida 13/11/2026 (cuándo aparece: al terminar, Mariana 18/11/2026) |
@@ -1501,7 +1501,18 @@ escribe el spec de la fase, ella lo aprueba y entonces se construye.
 | PC-22 | Tope del chat del portal | El chat del portal (el alta y los cambios de después) tiene **su propio tope al mes**, aparte del de las clientas. De serie, **5 US$** (unos 100 mensajes). Al 80 %, aviso a Mariana; al llegar, el chat se pausa hasta el mes siguiente y **Configuración a mano sigue funcionando** | Sí (lo cambia Mariana) | ✅ decidida 23/11/2026 |
 | PC-15 | Proveedor de email antes del primer cliente | Se elige y se conecta **antes de mandar el primer enlace a un cliente real** (la cuenta se confirma con un código al email) | — | ✅ decidida 18/11/2026 |
 | PC-16 | Dónde ve el negocio sus citas | Una **agenda visual en su portal**, en esta fase: el día con una columna por profesional y la semana; pinchar un hueco para cargar una cita y una cita para verla o cancelarla. La agenda del panel interno pasa a ser igual de visual. Su Google Calendar, en la Fase 7; su programa de gestión, cuando un cliente lo traiga | — | ✅ decidida 18/11/2026 |
-| PC-23 | Guía para quien entra por primera vez | Carteles cortos en dos momentos: al entrar por primera vez (4) y al terminar el alta (5). Se pueden saltar y volver a ver desde el círculo | — | ✅ decidida 23/12/2026 |
+| PC-23 | Guía para quien entra por primera vez | Carteles cortos en dos momentos: al entrar por primera vez (4) y al terminar el alta (5). Se pueden saltar y volver a ver desde el nombre del negocio. Con el diseño nuevo, 4 y 5, y las dos empiezan en Inicio | — | ✅ decidida 23/12/2026 (construida y probada; falta mergear) |
+| PC-24 | El Inicio del portal | Con el alta terminada, el Inicio cuenta **qué ha hecho Tiqsi**: lo reservado desde el último cierre, las citas de hoy, quién espera una llamada y la semana en tres cifras. Durante el alta, los pasos que faltan | — | ✅ decidida 23/12/2026 (construida y probada; falta mergear) |
+| PC-25 | Un solo menú | Desaparece «Agente \| Portal». Menú fijo: **Inicio, Agenda, Asistente y Configuración**. Durante el alta se entra por el Asistente; después, por el Inicio | — | ✅ decidida 23/12/2026 (construida y probada; falta mergear) |
+| PC-26 | Configuración en cuatro grupos | Las 13 secciones seguidas pasan a **Tu negocio, Equipo y horarios, Lo que sabe Tiqsi, y Web y conexiones**, cada grupo en su pantalla. No se quita ningún ajuste | — | ✅ decidida 23/12/2026 (construida y probada; falta mergear) |
+| PC-27 | Cómo se ve la Agenda | Un color por persona; el detalle de la cita y «Nueva cita» se abren en una **ventana sobre el calendario**, como en Google Calendar. La cita se **mueve arrastrándola** y se alarga o se acorta desde su borde de abajo; al pincharla se editan su día y sus horas. Un **botón de filtro** elige de quién se ven las citas: una persona o varias. Se apunta pinchando un hueco. En el móvil, igual | — | ✅ decidida 23/12/2026 (construida y probada; falta mergear) |
+| PC-28 | El aspecto de Tiqsi | **«El negro es Tiqsi; el color es tu agenda.»** Blanco y negro de MAZZMKT; color solo para las personas del equipo y para avisar de algo. **Igual para todos los clientes:** solo personalizan el chat de su web | — | ✅ decidida 23/12/2026 (construida y probada; falta mergear) |
+| PC-29 | La mascota de Tiqsi | Un **timbre de recepción con pantalla de robot**, en blanco y negro. Sustituye al molinillo en el portal. Como personaje, como mucho una por pantalla. No sale en la web de las clínicas. **Logo con el nombre:** «Tiqsi» con la q hecha timbre y sin puntos en las íes | — | ✅ decidida 23/12/2026 (construida y probada; falta mergear). Logo con el nombre: ✅ 29/12/2026 (construido en local) |
+| PC-30 | El Inicio del alta, más claro | El recuadro negro dice qué hay que hacer («Configura tu negocio en 5 pasos») y ofrece **dos caminos: con el asistente o a mano**. Debajo, una sola tarjeta: cada paso, qué hay que completar y su botón | Mariana, sobre el diseño A | ✅ 23/12/2026 |
+| PC-31 | Ayuda del menú | Cada opción del menú dice para qué es: al pasar el ratón o con el teclado; en tableta y móvil, escrito debajo del nombre | Aprobado por Mariana | ✅ 23/12/2026 |
+| PC-32 | El alta también se puede hacer a mano | Un paso rellenado en Configuración **cuenta igual** que con el asistente, y el alta se cierra con un botón en Inicio | Aprobado por Mariana | ✅ 23/12/2026 |
+| PC-36 | «Completar» un paso con el Asistente | Pregunta **las mismas casillas que Configuración, una a una**, y al terminar propone seguir con el paso siguiente | Idea de Mariana | ✅ 23/12/2026 |
+| PC-37 | Dictar al Asistente del portal | Un **micrófono en la caja** para dictar; el texto se revisa y se envía como siempre. La conversación hablada en directo queda aplazada | Mariana: «iremos con la opcion A · Dictar» | ✅ decidida 29/12/2026 (sin construir) |
 
 ### PC-01 · Dos altas distintas · ✅ decidida el 05/11/2026
 
@@ -1599,6 +1610,8 @@ más adelante.
 
 ### PC-08 · Zona horaria · ✅ decidida el 05/11/2026
 
+> **Cambiada el 23/12/2026 (PC-36):** el Asistente la pregunta con los datos del local.
+
 No se pregunta: todos los negocios, Europe/Madrid de serie. Si un negocio
 está en otra zona (por ejemplo, Canarias), la cambia Mariana desde el panel
 interno.
@@ -1684,7 +1697,7 @@ no dictó):
 - **El tono y el mensaje de bienvenida del agente** van de serie (la
   bienvenida de PW-02) y se cambian en el portal.
 - **Cada cuánto se ofrecen horarios**: 30 minutos de serie; Mariana lo cambia
-  en su panel si hace falta.
+  en su panel si hace falta. Desde PC-36 sale en el resumen y se puede cambiar ahí.
 
 Lo que el chat **sí** pregunta, además de lo que dictó Mariana: qué servicios
 hace cada profesional (sin eso el negocio no se puede activar, PI-03), si
@@ -1940,6 +1953,561 @@ tiene una foto, lo que sea, lo tira ahí.»* Aceptó las seis propuestas:
    el agente ve datos de personas que no son del negocio (una lista de
    clientas, un historial), no los usa y lo avisa.
 
+### PC-37 · Dictar al Asistente del portal · ✅ decidida el 29/12/2026 · sin construir
+
+**Problema.** Escribir todo el alta (servicios, precios, horarios) es pesado, sobre todo en el móvil.
+*Ejemplo:* Estética Aurora tiene 14 servicios. En el móvil, entre cita y cita, son 14 nombres, precios y duraciones a dedo.
+
+**Decidido (Mariana, 29/12/2026: «iremos con la opcion A · Dictar»): dictado.** Un micrófono en la caja de escribir. Habla, el texto aparece en la caja, lo revisa y lo envía.
+- El Asistente, sus reglas y el resumen antes de guardar (PC-03) no cambian: recibe texto, como ahora.
+- **El audio no se guarda.** Lo que cuesta cuenta en el tope del chat del portal (PC-22).
+- *Ejemplo:* Aurora dice «limpieza facial, sesenta euros, una hora», lee el texto en la caja, corrige y lo envía.
+
+**Aplazado: la conversación hablada en directo,** como una llamada con el Asistente. Es más cara y más compleja. Se
+valorará después, viendo cuánto se usa el dictado.
+
+**Fuera:** el chat de las clientas y la voz telefónica (excluida en el maestro).
+
+**Precios oficiales de OpenAI** (consultados el 29/12/2026 en developers.openai.com/api/docs/pricing):
+
+| | Modelo | Precio | 10 minutos |
+|---|---|---|---|
+| Dictado | `gpt-transcribe` | 0,0045 US$ por minuto | ≈ 0,05 US$ |
+| En directo | `gpt-live-1.2` | 0,05 US$ por minuto de audio activo y 0,02 en espera | ≈ 0,50 US$ si todo es audio activo |
+
+En los dos casos se suma lo que ya cuesta el Asistente que piensa detrás. GPT-Live admite que detrás siga nuestro agente con
+Claude (*client delegation*).
+
+**Antes de publicarlo:**
+- OpenAI sería un **subencargado nuevo**: hay que añadirlo al contrato y al texto de privacidad.
+- **Procesar en Europa** existe para los dos, pero hay que solicitarlo a OpenAI. Suma un 10 % en los modelos publicados desde el
+  5 de marzo de 2026.
+- **Lo que guardan:** no entrenan con los datos de la API. Por defecto tienen registros de abuso de hasta 30 días. Su tabla
+  dice que la transcripción no deja ninguno y que la voz en directo sí, 30 días.
+
+### PC-36 · «Completar» un paso con el Asistente, dato a dato · ✅ decidida, construida y probada el 23/12/2026 (falta mergear)
+
+**Problema.** Al pulsar «Completar», el Asistente se saltaba casillas que sí están en Configuración.
+*Ejemplo:* Estética Aurora completaba «Tu negocio» y nadie le preguntaba el nombre ni la zona horaria.
+**Regla (Mariana, 23/12/2026: «como si la persona iría a completar manualmente su configuración»):** el
+Asistente empieza ese paso sin rodeos y pregunta **las mismas casillas que Configuración, una a una**:
+- **Tu negocio:** da la bienvenida con el nombre (si es el primer paso) y pregunta nombre, dirección,
+  teléfono, sector y zona horaria.
+- **Servicios:** nombre, precio, duración, **margen después** (explicando qué es) y cómo lo explica Tiqsi:
+  qué es y para quién va bien. Así con cada servicio.
+- **Tu equipo:** nombre y qué servicios hace. **Horarios:** los días y horas, la pausa del mediodía y
+  quién tiene otro horario. **Reservas y cancelación:** como hasta ahora.
+- **Al terminar un paso,** lo guarda con su resumen (PC-03) y pregunta: «¿Quieres que continuemos con los
+  servicios?». Si dice que no, puede seguir otro día desde el Inicio.
+
+Cambia PC-08 (la zona horaria sí se pregunta) y lo del nombre en el guion del alta.
+
+**Detalles de construcción** (23/12/2026):
+- **Lo que ya está cargado se confirma,** no se pregunta de cero: «ahora mismo tengo «Estética Aurora»: ¿lo dejo así?».
+- **Que Tiqsi pueda decir el precio** no es otra pregunta: se avisa al pedir el precio y puede decir que no.
+  Cambiar después otra cosa del servicio ya no lo vuelve a enseñar.
+- **La bienvenida, en un solo mensaje** (Mariana, 23/12/2026), tal cual: «Te damos la bienvenida, comenzaremos configurando los
+  datos del local. Dime el nombre de tu empresa, ahora mismo tengo «Clínica Brisa»: ¿lo dejo así?». Al entrar con «Completar» o
+  «Empezar el alta» la pone el código, sin IA. Si lo pide escribiendo, la dice la IA con el mismo guion.
+- **Al abrir los demás pasos,** la entrada y la primera pregunta también van en un párrafo. Las listas y los resúmenes, no.
+- **Dos ajustes de reservas** (cada cuánto se ofrecen horas y si el margen de la última cita cabe antes de
+  cerrar) ya vienen puestos (PC-12): salen en el resumen, y se cambian si lo pide.
+
+### PC-34 · Recuperar la contraseña del portal · ✅ decidida, construida y probada el 23/12/2026 (falta mergear)
+
+**Problema.** El portal no tenía «He olvidado mi contraseña». *Ejemplo:* Estética Aurora la olvida
+un lunes a las 9 y no podía ver su agenda hasta que MAZZMKT se lo arreglara a mano.
+**Regla (Mariana, 23/12/2026: «tiene que haber una opción de olvidé mi contraseña, y que se reenvíe un
+email»):** debajo de «Entrar», **«¿Has olvidado tu contraseña?»**. Escribe su email, le llega un código de
+seis cifras, elige una contraseña nueva y entra.
+- El código caduca a los 10 minutos, tiene tres intentos y vale una vez; como mucho, cinco por hora.
+- **Nunca se dice si ese email tiene cuenta:** la pantalla y la respuesta son iguales.
+- Al cambiarla **se cierran las sesiones abiertas** de esa cuenta en otros dispositivos.
+**Descartado:** que Mariana mande el enlace desde su panel (depende de que esté disponible).
+
+### PC-35 · El primer acceso, paso a paso · ✅ decidida, construida y probada el 23/12/2026 (falta mergear)
+
+**Lo que dijo Mariana (23/12/2026):** la primera vez se entra siempre con un enlace personal. El email
+ya lo ha puesto ella, sale **autocompletado**, y la persona elige su contraseña.
+**Cómo queda** (concreta PC-02): Mariana escribe el email en su panel y se genera el enlace, que también
+se manda por email → al abrirlo sale el email puesto y **no se puede cambiar**, y llega un código de seis
+cifras a ese correo → escribe el código, elige su contraseña y entra. Después, siempre email y contraseña.
+- El email se ve entero (antes salía medio tapado).
+- **«Enviar otro código»** manda uno nuevo y anula el anterior; como mucho, cinco por hora.
+- Si el enlace no se puede abrir por la conexión o por pedir demasiados códigos, se dice y se puede
+  volver a intentar: no se confunde con un enlace que ya no sirve.
+
+**El código se mantiene** (Mariana, 23/12/2026: «de acuerdo al flujo establecido»). *Ejemplo:* Mariana pasa el enlace por WhatsApp y Aurora lo
+reenvía a un grupo: sin el código, cualquiera del grupo podría crear la cuenta y ver la agenda.
+
+### PC-33 · El acceso al portal con la cara de Tiqsi · ✅ decidida, construida y probada el 23/12/2026 (falta mergear)
+
+**Problema (Mariana, 23/12/2026).** La pantalla para entrar es una tarjeta sola en una página vacía:
+no se ve que es Tiqsi. *Ejemplo:* Clínica Brisa abre el enlace por primera vez y no reconoce la marca.
+**Regla (Mariana eligió «1 · La recepción», 23/12/2026):** a la izquierda, un panel negro con el logo (PC-29; hasta el 29/12, la mascota) y «Mientras tú atiendes,
+Tiqsi da las citas»; a la derecha, el formulario. En el móvil y la tableta, lo negro va arriba. Vale igual para
+crear la cuenta con el enlace, el error y la sesión caducada.
+**Rediseñada (Mariana, 29/12/2026: «El timbre en grande me gusta […] como que se asoma de la derecha»; construida
+en local).** El logo nuevo salió gigante y la derecha se veía «chata». Ahora:
+- En lo negro, el logo pequeño arriba a la izquierda, «by mazzmkt» arriba a la derecha, la frase, y **el timbre en
+  grande, asomado por abajo a la derecha, con la cara entera** («no quiero que se corte»). En el móvil, igual y más pequeño.
+- El formulario, sobre blanco: **«Hola de nuevo»** y «Entra para ver tu agenda y lo que Tiqsi ha reservado»;
+  las demás pantallas del acceso llevan el mismo marco, con su título.
+- **Una sola escala de letras en el formulario** (Mariana, 29/12/2026: «no hay una armonía de tipografías»; OK a la
+  propuesta el mismo día): el título como los del resto del portal, un tamaño para leer y escribir y otro menor para
+  etiquetas, ayudas y enlaces. «¿Has olvidado tu contraseña?» va **debajo de «Entrar»**, centrado; ver la contraseña es
+  un **ojo** dentro del campo, y «¿Es tu primera vez?» va aparte, bajo una línea.
+- **La marca se escribe «mazzmkt», en minúsculas** (Mariana, 29/12/2026: «siempre en minúsculas»). Hecho en el acceso.
+  ⚠️ **Por confirmar:** hacerlo también en el resto del portal, el panel y los emails (propuesta: sí), y dejar como
+  esté el nombre legal en contratos y privacidad. Alternativa: solo en la firma y el acceso.
+- **Tiqsi sube y suena al abrir** (Mariana, 30/12/2026: «que aparezca desde abajo, y una vez que se pone en la posición
+  definitiva suene»; construido en local): aparece desde abajo, llega a su sitio y vibra **igual que en el Inicio** (PC-29),
+  una vez y sin sonido de verdad; acaba quieta y recta. Dura unos dos segundos y el formulario se puede usar desde el
+  primer momento. *Ejemplo:* Aurora abre el portal y, mientras escribe su email, Tiqsi se asoma y da dos toques. Quien
+  tiene pedido «menos movimiento» la ve ya en su sitio. No se repite al escribir ni al equivocarse.
+  ✅ **Al pasar a «¿Has olvidado tu contraseña?» y volver, tampoco se repite** (Mariana, 30/12/2026: «lo dejamos así»): solo
+  sube al abrir o recargar la página, porque verla cada vez cansa. *Descartado:* que suba en cada pantalla del acceso.
+- *Descartadas ese día (29/12):* el timbre pequeño encima de la frase con el formulario en una tarjeta, y una conversación de
+  ejemplo en lo negro.
+
+**Descartadas (23/12):** 2 · El mostrador (todo negro, con el timbre apoyado en la tarjeta) y 3 · En claro
+(sin tarjeta, con la marca arriba).
+**Además:** un botón (un ojo) para ver la contraseña. No cambia quién puede entrar ni cómo (PC-02).
+**Diseño:** `https://claude.ai/artifact/2PpxE4suezSMki8ms9PXBK`, páginas «Acceso 1», «Acceso 2» y «Acceso 3».
+
+### PC-32 · El alta también se puede hacer a mano · ✅ decidida 23/12/2026 · construida y probada el 23/12/2026 (falta mergear)
+
+**Problema.** Mariana pide que el Inicio ofrezca hacer el alta «a mano» (PC-30). Hoy un paso solo
+se marca como hecho si lo guarda el asistente, y el alta solo se cierra diciéndoselo a él.
+*Ejemplo:* Clínica Brisa carga sus horarios en Configuración, vuelve a Inicio y sigue leyendo que
+le faltan los horarios.
+**Regla (Mariana, 23/12/2026):**
+- **Un paso guardado en Configuración cuenta igual** que con el asistente, si está lo mínimo:
+  dirección y teléfono, un servicio, una persona o el horario del local.
+- **Reservas y cancelación** ya viene con valores puestos, así que cuenta al pulsar «Guardar» en
+  esa sección, aunque no se cambie nada.
+- **Con los cinco hechos,** el Inicio dice «Envía tu configuración a revisión» y enseña **«Enviar
+  a revisión»**. Si a un paso le quitaron los datos después, no se envía y dice cuál falta. Hace lo mismo
+  que decírselo al asistente: a MAZZMKT le llega el aviso (PC-13).
+
+- **Lo que carga Mariana desde su panel no marca pasos:** el cliente los revisa y guarda.
+
+**Alternativa descartada:** que a mano se rellene todo, pero el alta se cierre siempre con el asistente. Es
+menos trabajo, pero obliga a pasar por el chat a quien eligió no usarlo.
+
+### PC-31 · Ayuda del menú · ✅ decidida 23/12/2026 · construida y probada el 23/12/2026 (falta mergear)
+
+**Problema (Mariana, 23/12/2026).** El menú dice «Agenda, Asistente, Configuración», pero no
+para qué es cada una. *Ejemplo:* Clínica Brisa entra por primera vez y no sabe si el Asistente
+es su chat o el que verán sus clientas.
+**Regla (idea de Mariana: que se explique al pasar el ratón):** una frase fija por opción.
+- **Inicio:** «Lo que te falta para empezar. Después, tu día de un vistazo.»
+- **Agenda:** «Las citas de tu equipo, día a día: verlas, moverlas o apuntar una.»
+- **Asistente:** «El chat donde preparas y cambias tu negocio hablando. Tus clientas no lo ven.»
+- **Configuración:** «Lo que Tiqsi sabe de tu negocio, para revisarlo o cambiarlo a mano.»
+
+**Dónde sale:**
+- **Ordenador:** en un recuadro al lado, al pasar el ratón o al llegar con el teclado. Se puede
+  pasar el ratón por encima sin que se cierre, y Esc lo cierra. El lector de pantalla la lee.
+- **Tableta y móvil:** no hay ratón, así que la frase va escrita debajo del nombre.
+- **Con la guía abierta (PC-23) no sale.** La guía cuenta una vez cómo empezar; la ayuda dice
+  para qué es cada sitio y está siempre.
+
+**El icono de Configuración es un engranaje** (Mariana, 23/12/2026).
+**Alternativa descartada:** la frase siempre escrita, también en el ordenador. Se ve sin hacer nada, pero
+el menú queda cargado para quien entra todos los días.
+**Diseño:** página «La ayuda del menú» del documento de propuestas (ver PC-30). La pieza falta
+en el design system «Tiqsi», igual que el engranaje: se añaden desde la cuenta de Claude que lo tiene.
+
+### PC-30 · El Inicio del alta, más claro · ✅ decidida 23/12/2026 · construida y probada el 23/12/2026 (falta mergear)
+
+**Problema (Mariana, 23/12/2026).** Con el alta a medias no se entiende el recorrido, los pasos
+explican poco y las dos tarjetas tienen tamaños distintos, con un hueco debajo de «Y después».
+*Ejemplo:* Clínica Brisa lee «Te faltan 5 pasos» y no sabe qué son ni por dónde empezar.
+**Regla (Mariana, 23/12/2026: la A, con sus cambios).** Cambia solo el Inicio del alta de PC-24:
+- **El recuadro negro explica qué hay que hacer.** Al empezar: «Configura tu negocio en 5 pasos.
+  Tiqsi los necesita para atender a tus clientas. Puedes completarlos hablando con el asistente o
+  rellenarlos a mano en Configuración». A medias: «Te quedan 2 de los 5 pasos». La barra de
+  progreso sigue como estaba.
+- **Dos botones juntos:** «Asistente» (blanco, el principal) y «Configuración» (con borde), para
+  hacerlo a mano. En el móvil, uno debajo del otro.
+- **Una sola tarjeta, a todo el ancho,** «Lo que necesitas completar en Tiqsi», con cada paso en una línea: el nombre, qué hay que
+  completar y el botón. *Ejemplo:* Tu negocio · «El sector, la dirección completa y el teléfono
+  del local» · Completar. Sin la frase de para qué sirve: cargaba demasiado.
+- **El siguiente paso** lleva el botón negro. Se puede empezar por otro. **Un paso hecho** enseña
+  lo que hay cargado y «Cambiar», como hasta ahora.
+- **En el móvil,** los pasos se pliegan y sale abierto el siguiente. Se abre uno y se cierra el anterior.
+
+**✅ La línea de tiempo (idea de Mariana, decidida y construida en local el 23/12/2026).** En el sitio de la barra de
+progreso, una línea con tres puntos: **1 · Completas los 5 pasos** (el tramo se llena con cada paso),
+**2 · Lo envías a revisión** y **3 · Publicamos el chat en tu web**. Lo hecho lleva un check y lo de
+ahora va resaltado. En tableta y móvil, nombres cortos: «5 pasos», «Revisión», «En tu web».
+*Ejemplo:* Estética Aurora lo envía, ve el 1 y el 2 con check y sabe que solo falta publicar. Por eso
+sigue a la vista después de enviarlo, en «Por tu parte está todo listo», hasta que se publica.
+Si antes de publicar ya hay citas reservadas por Tiqsi, el recuadro pasa a enseñarlas, como el día a día (PC-24).
+*Alternativa descartada:* que desaparezca al enviarlo; ocupa menos, pero no se sabe en qué punto está.
+
+**Con los cinco hechos, el texto lo pidió Mariana (23/12/2026; construido en local):** el título
+es «Envía tu configuración a revisión» y debajo: «Ya has completado los 5 pasos. Ahora solo te
+queda enviar la información a revisión: MAZZMKT repasa contigo la configuración y el contrato de
+protección de datos y, por último, publica el chat en tu web».
+
+**Descartado por Mariana (23/12/2026):** las tres etapas dentro del recuadro negro (tú, MAZZMKT,
+Tiqsi), porque ocupaban mucho. «Y después» también desaparece: que MAZZMKT revisa y publica se
+cuenta al cerrar el alta.
+**Alternativas descartadas, que siguen en el documento:** **B · Dos tarjetas iguales** y **C · Un paso cada vez**.
+**Diseño:** «Tiqsi · Portal · Propuestas del Inicio en el alta», en Design:
+`https://claude.ai/artifact/2PpxE4suezSMki8ms9PXBK`. Las pantallas aprobadas no se han tocado.
+
+### PC-29 · La mascota de Tiqsi · ✅ decidida 23/12/2026 · construida y probada el 23/12/2026 (falta mergear)
+
+**Problema.** Tiqsi no tenía cara propia: lo acompañaba el molinillo, que es de MAZZMKT.
+**Regla (Mariana, 23/12/2026):** la mascota de Tiqsi es un **timbre de recepción con
+pantalla de robot**. El molinillo se elimina del portal y ella lo reemplaza:
+- **Es parte del logo** (Mariana, 29/12/2026): va dentro de la q de «Tiqsi» (abajo, «El logo con el nombre»).
+  Hasta entonces, el logo del menú era el timbre solo, con «Tiqsi by MAZZMKT» debajo.
+- **Como personaje:** la banda del Inicio (también durante el alta; es la que señala el primer
+  cartel de la guía, PC-23) y «Guardando».
+- **No se reparte por las pantallas.** Como mucho una por pantalla, sin contar el logo del
+  menú ni «Guardando». No va en el chat nuevo, la franja de Configuración, la Agenda, los
+  botones ni junto a cada mensaje. Tampoco al marcar la última llamada: la celebración es solo confeti (PC-24).
+- **Al entrar en el Inicio, suena** (Mariana, 23/12/2026; construida en local): con el alta terminada, el
+  timbre del recuadro negro da dos toques, como quien avisa, y se queda **recta, idéntica al icono**. La sonrisa que se le
+  dibujaba al final se quitó el mismo día (Mariana: «borrar la sonrisa del tiqsi […] así queda tal cual es el logo»). *Ejemplo:* Aurora abre el portal y Tiqsi
+  «suena» para contarle que ha reservado 22 citas. Es una vez por entrada, sin sonido de verdad. Quien tiene
+  pedido «menos movimiento» en su ordenador o móvil la ve quieta.
+- En la web de MAZZMKT, el molinillo sigue igual.
+
+**En la web de las clínicas no sale:** en su chat manda la marca de la clínica (Mariana,
+«el resto todo ok», 23/12/2026).
+
+**El logo con el nombre** (Mariana, 29/12/2026: «con el botón sin los 2 puntos de la i»; ✅ construido
+en local): el timbre solo, con el nombre pequeño debajo, le resultaba «chato». El nombre
+pasa a ser el logo: «Tiqsi», con la **q convertida en el timbre** (redonda, su hueco es la pantalla con los
+ojos y lleva encima el botón, con la misma proporción que en el timbre) y **sin los puntos de las dos íes**,
+para que arriba solo sobresalga el botón. *Ejemplo:* Aurora abre el portal y arriba del menú lee «Tiqsi», con
+la carita en la q. El timbre no cambia: sigue como personaje y como icono donde el nombre no quepa.
+- **Dónde va** (Mariana, 29/12/2026: «Sí, ponlo»): en el **menú**, en lugar del timbre y sin «by MAZZMKT»; en la
+  **entrada**, **pequeño** («tiene que ser algo sutil»), con «by mazzmkt» en gris, que solo sale ahí (PC-33).
+  *Descartado:* dejar la firma también en el menú, que le quita sitio al nombre.
+
+**Pendiente antes de usar el timbre o el logo como marca oficial:** comprobar que no se parezcan a una marca
+registrada.
+**Diseño:** «Tiqsi · Portal», en Design, página «5 · Mascota»; y `Mascota` en el design system.
+
+### PC-28 · El aspecto de Tiqsi · ✅ decidida 23/12/2026 · construida y probada el 23/12/2026 (falta mergear)
+
+**Problema.** El portal no se parece a MAZZMKT y cada pantalla resuelve a su manera los
+botones, los campos y los colores. *Ejemplo:* el violeta sale en el círculo de la cuenta
+sin significar nada.
+**Regla (Mariana, 23/12/2026):** Tiqsi se relaciona con la marca MAZZMKT (blanco y negro)
+sin ser idéntica, y todas las pantallas del portal salen de **un solo design system**:
+- **El negro es Tiqsi; el color es tu agenda.** El color solo aparece si significa algo:
+  de quién es una cita, o que algo se cancela o está mal.
+- El color nunca va solo: el nombre o el aviso está siempre escrito.
+- Letras: Inter Tight (títulos), DM Sans (textos) e IBM Plex Mono (horas).
+- La mascota sustituye al molinillo de MAZZMKT (PC-29).
+- Hay seis colores de persona; desde la séptima se repiten.
+
+**Un solo aspecto para todos (Mariana, 23/12/2026: «es mi producto… ellos pueden cambiar el
+color y estética de su widget, no de mi producto»).** El portal se ve igual para todos los
+clientes: no hay temas, ni colores ni logo del cliente dentro de Tiqsi. Lo único que
+personalizan es el chat de su web (color y logo). *Ejemplo:* Aurora pone su verde en el chat
+de su web; su Agenda y su menú siguen en blanco y negro.
+- El **panel de Mariana** toma el mismo aspecto, después del portal: comparten pantallas.
+
+**Diseño:** «Tiqsi», en Design (design system). Al construir una pantalla del portal se
+parte de ahí; si falta una pieza, se añade allí primero.
+
+### PC-27 · Cómo se ve la Agenda · ✅ decidida 23/12/2026 · construida y probada el 23/12/2026 (falta mergear)
+
+**Problema.** Todas las citas son iguales, el detalle sale debajo de la rejilla y para
+apuntar una cita hay que saber que se pincha un hueco. *Ejemplo:* llama una clienta y
+Aurora no encuentra dónde darle hora.
+**Regla (Mariana, 23/12/2026: «me parecen bien todas las propuestas»).** Cambia el aspecto
+de PC-16, no lo que se puede hacer:
+- **Un color por persona**, el mismo en el Inicio, la Agenda y Configuración.
+- **Ventana sobre el calendario** (en el móvil, desde abajo): ver la cita, llamar o cancelarla. Ver abajo.
+- **Para apuntar se pincha un hueco libre,** que trae puestas la persona y la hora (desde el 23/12/2026 no hay botón
+  «Nueva cita» en la Agenda, ver abajo).
+- Una línea marca la hora que es. Lo que está fuera de horario, en gris.
+- La cita cancelada sigue tachada en su sitio y el hueco queda libre. Lo ocupado en
+  Google sigue rayado (PG-05); no está en el dibujo porque el ejemplo no lo tiene conectado.
+
+**La ventana, como en Google Calendar** (Mariana, 23/12/2026; construida en local ese día). Sustituye al
+panel de la derecha, que achicaba el calendario:
+- **«Nueva cita» flota al lado del hueco pinchado** y el calendario no se mueve. Desde el botón del
+  Inicio, se abre junto al primer hueco libre del día.
+- **La cita se ve en su sitio mientras se escribe,** con su hora, lo que dura y el nombre. *Ejemplo:* Aurora
+  pincha las 12:30 de Lucía, escribe «Berta Soler», y ya la ve ahí.
+- **Al guardar,** la ventana se cierra, la cita queda en el calendario y un aviso dice «Cita guardada. Ya
+  tiene su email».
+- **Pinchar fuera o Esc la cierra.** Si hay algo escrito, antes pregunta «¿Descartar esta cita?». Pinchar otro
+  hueco la lleva allí sin perder lo escrito.
+- **Ver una cita** usa la misma ventana (detalle de construcción, para que el calendario no se achique nunca).
+
+**Mover y cambiar la duración, como en Google Calendar** (Mariana, 23/12/2026; construida en local ese día).
+Sustituye al botón «Mover»; en la ventana de la cita quedan «Llamar» y «Cancelar cita»:
+- **Arrastrar la cita la mueve**, de cuarto en cuarto de hora. En la semana, también a otro día.
+- **Arrastrar su borde de abajo la alarga o la acorta** (mínimo, un cuarto de hora). Solo cambia esa cita, no
+  la duración del servicio (igual que PG-10).
+- **No cambia de persona** al arrastrarla (PR-05). Las canceladas, las completadas y las que ya han terminado
+  no se arrastran.
+- **Si no cabe**, dice por qué y la cita se queda como estaba.
+- **La que se mueve no deja una «cancelada»** en su sitio de antes: ya no se enseña ahí.
+
+✅ **Preguntar al soltarla** (Mariana, 23/12/2026: «Sí, que pregunte»). Cada cambio le manda un email a la clienta
+(PW-09, PG-10) y soltar una cita sin querer es fácil. Al soltarla se ve ya en su sitio nuevo y una ventana pregunta
+«¿Mover la cita?» (o «¿Cambiar la duración?»); hasta que se dice que sí, no cambia nada ni sale ningún email.
+*Ejemplo:* Aurora roza la cita de Berta, pulsa «Dejarla como estaba» y Berta no recibe nada.
+
+✅ **En el móvil, igual que en el ordenador** (Mariana, 23/12/2026: «Tiene que funcionar igual»; sustituye a «en el móvil
+no se mueven citas», decidido unas horas antes). El día deja de ser una lista y es el mismo calendario con horas, con
+una columna por persona o solo la que se elija. La cita se coge **manteniendo el dedo encima**, para no moverla al
+desplazarse; así se mueve y, desde su borde de abajo, se alarga o se acorta.
+
+✅ **Al pinchar una cita se edita** (Mariana, 23/12/2026), en el móvil y en el ordenador: el día, cuándo empieza y cuándo
+termina. Cambiar cuándo empieza la mueve entera, con lo que dura. Se ve ya en su sitio mientras se cambia, y no se guarda
+hasta «Guardar y avisar», que avisa de que a la clienta le llega un email. Si se cierra sin guardar, pregunta. La
+profesional y el servicio no se cambian ahí (PR-05). *Ejemplo:* Berta pide pasar de las 10 a las 12 y Aurora, desde el
+móvil, pincha su cita y pone las 12:00.
+
+✅ **Un botón de filtro, y sin «Nueva cita»** (Mariana, 23/12/2026: «las personas se verían así, con un check delante para
+filtrar» y «nueva cita se elimina, ya se entiende que se agrega haciendo click en el calendario»; construido en local ese
+día). Sustituye a la fila de nombres con «Todas», de unas horas antes. En el día, en la semana y en el móvil.
+- **El botón** está arriba a la derecha, donde estaba «Nueva cita». Abre las casillas del equipo: «Todo el equipo» y una por
+  persona, con su color. Se marcan una, dos o las que se quieran.
+- **Nada cambia hasta «Aplicar».** «Limpiar» vuelve a todo el equipo. Cerrar sin aplicar lo deja como estaba.
+- **Con alguien elegido,** el botón se pone negro con el número de personas. *Ejemplo:* Aurora marca a Marta y a Lucía, pulsa
+  «Aplicar» y desaparecen las citas de Inés; el botón dice «2» y arriba lee «14 de 22 citas».
+- **Una cita se apunta pinchando un hueco libre,** en cualquier vista y también con el teclado. Con el ratón encima, el hueco
+  se resalta con la hora que quedaría. El botón «Nueva cita» del Inicio sigue.
+- *Detalles de construcción (Mariana los puede cambiar):* con una sola persona, o sin equipo, el botón de filtro no sale. En la
+  semana, cada cita dice de quién es junto a la hora; en las muy cortas no cabe y sale al pasar el ratón o al abrirla.
+- Lo elegido sigue al cambiar de día o de vista. Al volver a entrar en la Agenda, sale todo el equipo.
+- En la semana, el gris de fuera de horario es el de quien se ve.
+- Al apuntar pinchando la semana, la cita sale con alguien de lo elegido que esté libre a esa hora.
+- Si se apunta una cita a alguien que no está elegido, se añade al filtro para que la cita nueva no quede escondida.
+
+✅ **El aviso a la clienta, destacado** (Mariana, 23/12/2026: «que diga IMPORTANTE con rojo»). Al mover una cita, cambiar lo
+que dura, editarla o cancelarla, antes de confirmar sale un recuadro en rojo suave: «IMPORTANTE. Paula recibirá un email
+con el cambio». Si no tiene email: «tendrás que avisarle tú». El botón también lo dice: «Confirmar y avisar», «Guardar y
+avisar» o «Cancelarla y avisar»; al lado, «No cambiar». Al mover o estirar una cita, el recuadro va lo primero, antes
+del horario.
+
+✅ **La vista la elige quien mira** (Mariana, 23/12/2026). En la semana también se apunta una cita pinchando el calendario, y
+abrir, apuntar o cambiar una cita no pasa al día: solo se cambia de vista con «Día | Semana» o pinchando el nombre del
+día. Al pinchar en la semana, la cita sale con alguien que esté libre a esa hora, y se puede cambiar. *Ejemplo:* Aurora
+mira la semana, pincha el jueves a las 14:15, apunta a Berta con Inés y sigue viendo la semana.
+
+✅ **La ficha de la cita, más limpia** (Mariana, 23/12/2026). A la vista, lo que se toca: el nombre, el servicio, el día y las
+horas, «Llamar» y «Cancelar cita». El teléfono, el email y quién la reservó van plegados en «Ver más información». Las
+notas y el estado (completada, no se presentó) siguen a la vista si los hay: plegados, nadie los leería a tiempo.
+
+✅ **El calendario se ve desde el primer día** (Mariana, 23/12/2026: «el calendario tiene que estar cargado de todos modos, es
+la vista de esta pantalla»; construido en local ese día), en el día, en la semana y en el móvil. Antes, sin equipo, había
+solo una tarjeta y ponía «Cerrado».
+- **Un solo aviso encima** (✅ aprobado por Mariana el 23/12/2026: «me gusta lo del calendario»), con todo lo que falta para apuntar citas (servicios, equipo y horarios) y un botón que abre el
+  Asistente en lo siguiente que toca, en el orden del alta. *Ejemplo:* «Para apuntar citas faltan tus servicios, tu equipo y
+  tus horarios. Empieza por tus servicios.» Si falta una cosa: «Todavía no has cargado los horarios.».
+- **Pinchar el calendario, o «Nueva cita» en el Inicio,** mientras falte algo no abre el formulario: resalta el aviso.
+- **Sin horario** se dibuja una franja neutra de 9 a 20. Es solo un dibujo: no se guarda ni es el horario del negocio. Si ya
+  está el horario y falta el equipo, se dibuja el del local.
+- **«Cerrado»** solo sale cuando el horario ya está y ese día no se abre, o es festivo.
+
+✅ **En la vista Día, el día dentro del calendario** (Mariana, 23/12/2026: «que si está en día se vea arriba a la izquierda como
+en Google Calendar»; construido en local ese día): «MIÉ» pequeño y debajo el número, en la esquina de arriba a la izquierda.
+También en el móvil. El título grande se queda.
+- *Detalle de construcción (Mariana lo puede cambiar):* el círculo negro sale solo si es hoy, como en la semana; en otro día,
+  el mismo sitio y tamaño, sin círculo.
+
+Las reglas de siempre no cambian: nada fuera de horario, en festivo ni encima de otra cita
+(PI-14), y lo decide la base.
+
+**Detalles confirmados** («el resto todo ok», 23/12/2026):
+- **En la semana,** pinchar una cita llevaba a su día. Desde el 23/12/2026 se abre ahí mismo (ver arriba).
+- **En el móvil**, el día era una lista por horas. Desde el 23/12/2026 es el mismo calendario (ver arriba).
+- **Los días cerrados** no salen en la semana, salvo que alguien trabaje ese día.
+
+**El color va por orden de alta**, contando también a quien ya no trabaja: si alguien se va,
+nadie cambia de color.
+
+**Diseño:** «Tiqsi · Portal», página «4 · Agenda», en Design.
+
+### PC-26 · Configuración en cuatro grupos · ✅ decidida 23/12/2026 · construida y probada el 23/12/2026 (falta mergear)
+
+**Problema.** Configuración son 13 secciones seguidas: más de ocho pantallas de móvil.
+*Ejemplo:* para decir que Núria no viene el jueves, Aurora baja por servicios, equipo,
+horarios y turnos hasta encontrar las ausencias.
+**Regla (Mariana, 23/12/2026: «me parecen bien todas las propuestas»).** La portada enseña
+cuatro grupos, y cada línea dice lo que hay puesto ahora. Cada grupo abre su pantalla:
+- **Tu negocio:** datos del local, servicios, reservas y cancelación.
+- **Equipo y horarios:** equipo y qué hace cada una, horario del local y de cada persona, y
+  **días especiales**: festivos, ausencias y turnos sueltos en una sola lista.
+- **Lo que sabe Tiqsi:** preguntas frecuentes, documentos y cómo habla (tono y bienvenida).
+- **Web y conexiones:** el chat en tu web, recordatorios y Google Calendar.
+- «Lo que falta» deja de ser una sección: está en el Inicio (PC-24).
+- **La portada son solo los cuatro grupos y Privacidad** (Mariana, 23/12/2026: «lo negro no»). Se quita el recuadro
+  negro «También puedes pedirlo», que llevaba al Asistente: para eso ya está en el menú.
+
+**La zona horaria** se elige de una lista de ciudades, en vez de escribir «Europe/Madrid».
+**Las listas largas** enseñan las primeras filas y «Ver los 12 servicios»; al tocar una, se
+edita ahí mismo. (Aprobadas con sus pantallas, 23/12/2026.)
+
+Es solo la forma de enseñarlo: ajustes, permisos (PC-09) y reglas son los mismos, y nada
+cambia en el panel de Mariana.
+
+**Detalles confirmados** («el resto todo ok», 23/12/2026):
+- **La pausa del mediodía** se pone una vez y vale para todos los días con mañana y tarde.
+  Una pausa distinta un día concreto se le pide al Asistente.
+- **El color de cada persona** lo pone Tiqsi solo; el negocio no lo elige.
+
+**Detalles de construcción** (23/12/2026):
+- **Pausas distintas según el día:** se avisa y no se iguala ninguna. En el portal se cambian
+  con el Asistente; en el panel de Mariana, día por día.
+- **Lo que hace cada persona** se guarda al tocarlo, sin botón.
+- Las preguntas de «¿seguro?» salen en la propia página, no en una ventana del navegador.
+
+**En el móvil, las secciones se pliegan** (Mariana, 23/12/2026: «es todo muy largo… que se
+colapsen»):
+- **La portada** son los cuatro grupos y Privacidad, uno por fila: cabe en una pantalla.
+- **Dentro de cada grupo**, cada sección va plegada y dice lo que hay puesto ahora («12
+  servicios, de 25 a 120 €»). Se abre una y se cierra la anterior.
+- **Si algo pide atención**, se ve sin abrir: «3 documentos. Hay un precio que revisar».
+- **Plegar no borra lo escrito:** si falta guardar, la sección dice «Sin guardar».
+- En el ordenador siguen abiertas: ahí hay sitio.
+
+**Diseño:** «Tiqsi · Portal», página «3 · Configuración», en Design. Las cinco pantallas
+están aprobadas por Mariana (23/12/2026: «sí, las tres», por las tres últimas).
+
+### PC-25 · Un solo menú · ✅ decidida 23/12/2026 · construida y probada el 23/12/2026 (falta mergear)
+
+**Problema.** «Agente | Portal» partía el producto en dos: en el día a día se entraba a
+un chat vacío, y «Agente» se confundía con la recepcionista que atiende a las clientas.
+*Ejemplo:* para ver la cita de las 12, Aurora pasaba por el chat, Portal y Agenda.
+**Regla (Mariana, 23/12/2026: «me parecen bien todas las propuestas»).** Cambia el
+selector de PC-19 y el sitio del historial de PC-17:
+- **Menú fijo**, igual en todas las pantallas: Inicio, Agenda, Asistente y
+  Configuración. En el ordenador, a la izquierda; en el móvil, detrás de una hamburguesa.
+- El chat del portal se llama **«Asistente»**, nunca «Agente».
+- **Al entrar:** durante el alta, el Asistente (la primera vez, el Inicio, donde empieza la guía: PC-23); con el alta
+  terminada, el Inicio.
+- **Los chats** (historial, búsqueda y «Nuevo chat») cuelgan de «Asistente» en el menú: ver abajo.
+- **La cuenta** (email, ver la guía otra vez, cerrar sesión) se abre pinchando el nombre
+  del negocio, abajo a la izquierda. Desaparecen el círculo y «Ajustes», que no abría
+  nada.
+
+**Detalles confirmados** («el resto todo ok», 23/12/2026):
+- **El resumen lleva botones** «Sí, guardar» y «Cambiar algo». Escribir que sí sigue
+  valiendo (PC-03 no cambia).
+- **En el móvil, la cuenta** (email, guía, cerrar sesión) va abajo en el menú, como en el
+  ordenador.
+- **Privacidad** está dentro de Configuración.
+
+**Los chats, dentro del menú negro · ✅ pedido por Mariana el 23/12/2026** («tenemos que aplicar lo mismo que hace
+ChatGPT»; construido en local ese día). Cambia el sitio que tenían en PC-17:
+- **Problema.** En el Asistente había dos columnas seguidas, el menú y la lista de chats. *Ejemplo:* con dos chats, Aurora
+  tenía una columna casi vacía al lado de la conversación.
+- **Regla.** La columna desaparece y el chat ocupa ese ancho. Junto a «Asistente», una flecha abre y cierra la lista, solo si
+  ya hay chats; salen debajo, sin iconos. A la derecha de esa fila, el icono de chat nuevo, con la etiqueta «Nuevo chat».
+- **Detalles de construcción** (Mariana los puede cambiar):
+  - **Un chat nuevo se abre con el icono** (Mariana, 23/12/2026: «para abrir un nuevo chat se hace click en el icono»). Pulsar
+    «Asistente» abre el último chat y despliega la lista; con un chat ya abierto, se queda en él; sin ninguno, la pantalla de
+    empezar.
+  - La flecha solo abre y cierra. En el Asistente la lista sale abierta y fuera, cerrada; si se cambia con la flecha, ese
+    navegador lo recuerda hasta que se pulsa «Asistente».
+  - El icono de chat nuevo se ve siempre, no solo al pasar el ratón.
+  - El más reciente arriba, sin «Hoy» ni «Esta semana». Si no caben, la lista se desplaza sola.
+  - Buscar por el título sale desde seis chats. Renombrar y borrar siguen en «…».
+  - En el móvil, lo mismo dentro del menú. Se quita el reloj de arriba; el icono de chat nuevo se queda también ahí.
+
+**En el móvil, hamburguesa y no barra abajo** (Mariana, 23/12/2026: «como es una web y no una
+app, le quitará espacio al alto»):
+- **Problema.** La barra de abajo ocupaba 80 px fijos, además de los del navegador.
+  *Ejemplo:* con el teclado abierto, en el Asistente queda muy poco sitio para leer el chat.
+- **Regla.** Una sola fila arriba: el título, sus botones y la hamburguesa a la derecha. Se
+  esconde al bajar y vuelve al subir. El menú se abre a pantalla completa.
+
+**El resumen antiguo:** si se pulsa el botón de un resumen que ya cambió o ya se contestó, no
+se guarda nada y se dice.
+
+La guía (PC-23) ya señala el menú nuevo.
+
+**Diseño:** «Tiqsi · Portal», página «2 · Menú y Asistente», en Design.
+
+### PC-24 · El Inicio del portal · ✅ decidida 23/12/2026 · construida y probada el 23/12/2026 (falta mergear)
+
+**Problema.** Con el alta terminada, el Inicio seguía enseñando cinco checks verdes y
+no contaba nada del día a día.
+*Ejemplo:* Aurora abre el lunes y no sabe si alguien reservó el domingo.
+**Regla (Mariana, 23/12/2026: «me parecen bien todas las propuestas»).** Cambia el
+Inicio de PC-19. Con el alta terminada enseña, en este orden:
+- **Lo que ha reservado Tiqsi** desde el último cierre del local: clienta, día y hora.
+- **Las citas de hoy**, con la siguiente marcada y el color de cada profesional.
+- **Quién espera una llamada:** nombre, teléfono y motivo de la lista fija, como en
+  PN-11. **Nunca** lo que escribió ni el resumen (PL-12). Con «Hecho» sale de la lista.
+- **Esta semana:** citas reservadas por Tiqsi, cuántas con el local cerrado y
+  conversaciones atendidas.
+
+Durante el alta enseña los pasos que faltan: ver PC-30.
+
+**Detalles confirmados** («el resto todo ok», 23/12/2026):
+- **Sin reservas desde el cierre**, el recuadro negro cuenta lo de la semana.
+- **Quien no dejó teléfono** no sale en la lista: solo lo ve Mariana en su panel.
+- **«Hecho» vale para los dos:** también queda resuelta en el panel de Mariana (PI-07).
+
+**En el ordenador, una sola fila** (Mariana, 23/12/2026): del recuadro negro se ve solo la primera
+fila de reservas (cuatro en una pantalla ancha, menos si es más estrecha) y el botón **«Ver todas»**, que
+abre el resto; «Ver menos» lo recoge. *Ejemplo:* con 22 reservas, Aurora ve cuatro y llega a sus citas de
+hoy sin bajar tanto. Antes salían seis, en dos filas, y el botón decía «Ver las 22».
+
+**Las tres tarjetas del ordenador · ✅ decidida por Mariana (la B) y construida en local el 23/12/2026.**
+- **Problema.** «Hoy» enseñaba todas las citas y se alargaba; a la derecha quedaba un hueco vacío. *Ejemplo:*
+  con 12 citas, Aurora bajaba por 11 que ya habían pasado hasta llegar a la siguiente.
+- **Regla:** las tres cifras de la semana van en una franja a todo el ancho, debajo del recuadro negro. Después,
+  «Hoy» y «Esperan tu llamada», iguales de ancho y de alto (una debajo de otra si la pantalla es estrecha).
+- **«Hoy» enseña cuatro citas** alrededor de la siguiente (una de antes y las que vienen; al acabar el día, las
+  últimas) y «Ver las 12 en la agenda». **«Esperan tu llamada» enseña dos** y «Ver todas» si hay más; el
+  número de arriba siempre es el total.
+- **Pulsar una cita de «Hoy» la abre en la Agenda** (Mariana, 23/12/2026: «se tiene que poder hacer click en cada
+  una de ellas»), con su ventana ya abierta (PC-27), también en el móvil. *Ejemplo:* Aurora ve a Berta a las 18:00,
+  la pulsa y desde ahí la llama o le cambia la hora. Al cerrarla, se queda en la Agenda. Si ya no está en esta
+  semana, la Agenda lo dice.
+- **Sin información, ninguna tarjeta desaparece** (también en el móvil): cada una dice qué saldrá ahí. La
+  semana, en vez de tres ceros, dice «Esta semana, sin actividad todavía».
+- **Al marcar la última llamada, confeti** (idea de Mariana, 23/12/2026): cuando «Hecho» deja la lista vacía, cae
+  confeti en negro y grises, una vez, y desaparece. *Ejemplo:* Aurora llama a Carmen, la última, pulsa «Hecho» y
+  sale la fiesta; si marca una y aún queda otra, no. Quien tiene quitadas las animaciones no lo ve. Sin
+  mascota: ver «El Inicio, más ligero».
+- **Descartadas:** **A · Lo que toca ahora** (sin citas quedaba una tarjeta grande vacía) y **C · Tres
+  tarjetas iguales** (nombres y botones apretados).
+
+**El Inicio, más ligero · ✅ decidido por Mariana el 23/12/2026** («Sí, me gusta», al verlo) y construido en local.
+- **Problema.** «Queda demasiado cargado»: Tiqsi salía dos veces y cada reserva del recuadro negro llevaba cuatro
+  datos. *Ejemplo:* con cuatro reservas, Aurora tenía dieciséis datos antes de llegar a sus citas de hoy.
+- **Regla.**
+  - **Recuadro negro:** de cada reserva, solo el nombre y el día con la hora («Ana Torres · Hoy, 12:00»), con una sola
+    línea para toda la fila. **Pulsarla la abre en la Agenda**, con su ventana ya abierta y en su día, aunque sea de
+    otra semana (Mariana, 23/12/2026: «acá las citas también tienen que poder clickearse»); ahí se ve el servicio. **A qué hora se hizo la reserva deja de verse en el
+    portal:** solo salía aquí.
+  - **Tiqsi**, algo más pequeña en ese recuadro y centrada con el titular.
+  - **«Nadie espera tu llamada»:** sin Tiqsi. El teléfono, el título y la frase de siempre, centrados. Al marcar la
+    última cae el confeti por detrás y la tarjeta no cambia; se quita «¡Buen trabajo!».
+- **Descartada:** enseñar el servicio, o la hora en que se reservó, solo al abrir «Ver todas».
+
+**En el móvil, más corto** (23/12/2026, por el mismo motivo): las reservas de Tiqsi se
+despliegan con «Ver cuáles», «Hoy» enseña las tres próximas citas con el enlace a la Agenda, y
+la semana va en una fila. «Esperan tu llamada» no se pliega: es lo urgente.
+
+**Cómo se cuenta** (detalle de construcción, 23/12/2026):
+- **La pausa del mediodía no es un cierre.** *Ejemplo:* a las 17:00, «desde que cerraste»
+  sigue siendo desde ayer por la noche.
+- **Mover una cita no la cuenta otra vez.** Vale el momento en que se reservó.
+- **Lo reservado desde «Probar el chat» no cuenta** (PI-13): no lo pidió una clienta.
+- **Cada petición de llamada sale por separado**, aunque sean de la misma persona.
+
+**Diseño:** «Tiqsi · Portal», página «1 · Inicio», en Design. El menú es el de PC-25.
+
 ### PC-23 · Guía para quien entra por primera vez · ✅ decidida el 23/12/2026
 
 **Problema.** Quien entra por primera vez ve un chat vacío con sugerencias. Nadie le
@@ -1970,6 +2538,43 @@ recorridos cortos, cada uno en el momento en que sirve:
 - **Si lo que señala no está en pantalla,** el cartel sale igual, en el centro.
 - **Que Mariana mire el negocio en su panel** no la marca: el panel no usa la cuenta
   del cliente.
+
+**La guía con el diseño nuevo · ✅ aprobada por Mariana el 23/12/2026** («si todo ok»;
+construida en local ese día). Toma el aspecto de PC-28 y los carteles se adaptan al menú de PC-25:
+- **Al entrar (4):** el chat, donde Tiqsi se presenta · las sugerencias · el menú (en lugar de
+  «Agente | Portal») · lo que falta del alta.
+- **Al terminar el alta (4 en vez de 5):** Agenda · Festivos y ausencias · Lo que sabe Tiqsi ·
+  El chat en tu web y Google Calendar. *Ejemplo:* en la Configuración de PC-26 el chat y
+  Google están en la misma tarjeta, y serían dos carteles señalando lo mismo.
+- **Habla Tiqsi**, en primera persona. *Ejemplo:* «Hola, soy Tiqsi. Cuéntame aquí cómo es tu
+  negocio».
+- Se repite desde el nombre del negocio, abajo a la izquierda (en el móvil, desde el menú).
+  En el móvil, el cartel del menú señala la hamburguesa (PC-25). Lo demás no cambia.
+- **Diseño:** «Tiqsi · Portal», en Design, página «6 · Guía».
+
+**La guía empieza en Inicio · ✅ pedido por Mariana el 23/12/2026** («he visto que la guía no sé por qué
+comienza en el menú desde asistente en vez desde el inicio»; construido en local ese día). Cambia el orden de arriba:
+- **Problema.** La primera vez se abría el Asistente y los tres primeros carteles estaban ahí. *Ejemplo:* Aurora
+  entraba y lo primero encendido en el menú era la tercera opción.
+- **Al entrar (4):** se abre Inicio, con Inicio marcado · los cinco pasos y «Completar» · el menú · el Asistente, donde
+  termina con «Empezar el alta». Se quita el de las sugerencias: «Completar» ya hace eso.
+- **Al terminar el alta (5):** se añade delante el de **Inicio**, que en ese momento cambia por completo; luego, Agenda y
+  los tres de Configuración.
+- **Dónde deja:** saltarla o terminarla deja en la pantalla que se estaba viendo; «Empezar el alta» abre la
+  conversación. Recargar a mitad la vuelve a empezar, en Inicio.
+- **Pasa por todo el menú** (Mariana, 23/12/2026: «no entiendo por qué de inicio pasa a asistente en vez de pasar por agenda
+  y no pasa por la configuración»; construido en local). La de entrada son ahora **5**: Inicio · los cinco pasos · Agenda ·
+  Asistente · Configuración, donde termina con «Empezar el alta». Cada cartel abre su pantalla, y se quita el que señalaba el
+  menú.
+- **El cartel del Asistente, con el alta sin terminar,** dice (texto de Mariana, 29/12/2026): «Cuéntame cómo es tu negocio, como
+  en cualquier chat, y yo voy cargando la información en la sección de Configuración.» El resumen antes de guardar (PC-03) sigue.
+- **La del final también pasa por el Asistente** (Mariana, 29/12/2026: «la guía no pasa por asistente y debería pasar por
+  asistente»; construido en local ese día). Son **6**: Inicio · Agenda · Asistente · los tres de Configuración. Así, la
+  primera vez, con el alta a medias y recién terminada se pasa por las cuatro opciones del menú. *Ejemplo:* Aurora termina el
+  alta y el tercer cartel le señala la caja del Asistente: «Pídeme aquí cualquier cambio». El texto lo propuso Claude Code;
+  Mariana lo puede cambiar. Pasar por ahí no crea un chat ni gasta IA. Cuándo sale cada guía no cambia.
+- **Tiqsi** no va dibujada en el cartel: ya sale en el recuadro negro que señala (PC-29, una por pantalla).
+- **Las demás veces no cambia PC-25:** durante el alta se entra por el Asistente.
 
 ### PC-22 · Tope del chat del portal · ✅ decidida el 23/11/2026
 
@@ -2802,7 +3407,7 @@ después), así que no hubo que cambiar código.
 
 | # | Tema | Propuesta | ¿Ajuste por negocio? | Estado |
 |---|---|---|---|---|
-| PG-12 | Mover una cita desde la agenda | **«Mover la cita»** en la agenda del portal y del panel: otro día u otra hora, con la misma profesional y el mismo servicio. Igual que una cita a mano (sin rejilla ni antelación, pero nunca fuera de horario, en festivo ni pisando otra). La clienta recibe el email «Tu cita ha cambiado: ahora es el … a las …» | No | ✅ Decidida (21/12/2026) |
+| PG-12 | Mover una cita desde la agenda | **Arrastrándola** (PC-27, 23/12/2026; antes, con «Mover la cita») en la agenda del portal y del panel: otro día u otra hora, con la misma profesional y el mismo servicio. Igual que una cita a mano (sin rejilla ni antelación, pero nunca fuera de horario, en festivo ni pisando otra). La clienta recibe el email «Tu cita ha cambiado: ahora es el … a las …» | No | ✅ Decidida (21/12/2026) |
 | PG-13 | Los borrados en masa, en detalle | «Pocos minutos» son **10 minutos**. Si el negocio contesta **«No»**, las entradas **vuelven a aparecer en Google** y las citas siguen en pie | Hoy no: igual para todos. Si un negocio lo pide, se vuelve ajuste por negocio | ✅ Decidida (21/12/2026) |
 | PG-14 | Qué bloquea lo ocupado en Google (PG-05) | Solo lo que **reserva la clienta** (el chat). El negocio puede cargar o mover una cita a mano encima, desde la agenda o desde Google: es su agenda y sabe lo que hace | No | ✅ Decidida (21/12/2026) |
 | PG-15 | Qué cuenta como «de todo el día» (PG-05) | Lo que en Google va de las 00:00 a las 00:00 (uno o varios días enteros) no bloquea. Si la dueña apunta «Vacaciones» de 00:00 a 23:59 a mano, sí bloquea | No | ✅ Decidida (21/12/2026) |
@@ -2821,6 +3426,9 @@ reglas que una cita a mano (PI-14).
 *Ejemplo:* la dueña pincha la cita de las 12:30 del martes, «Mover la cita»,
 elige las 13:00 y «Moverla aquí». La clienta recibe «Tu cita ha cambiado» y la
 entrada de Google se mueve sola.
+
+**Desde el 23/12/2026 (PC-27)** se mueve arrastrándola en el calendario, y estirando su borde de abajo cambia
+lo que dura. Las reglas y el email son los mismos. También se edita al pincharla.
 
 ### PG-13 a PG-18 · los detalles · ✅ decididas (21/12/2026)
 
