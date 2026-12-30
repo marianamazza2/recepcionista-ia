@@ -174,6 +174,8 @@ describe('los chats en el menú (PC-25)', () => {
     await flecha(p).waitFor(ESPERA);
     expect(await lista(p).count()).toBe(0);
     // Con teclado.
+    // Al cargar, la caja se lleva el foco: sin esperarla, podría quitárselo a la flecha a medio probar.
+    await expect.poll(() => p.evaluate(`document.activeElement?.tagName`), ESPERA).toBe('TEXTAREA');
     await flecha(p).focus();
     await p.keyboard.press('Enter');
     await lista(p).waitFor(ESPERA);
@@ -307,6 +309,8 @@ describe('los chats en el menú (PC-25)', () => {
     const c = await conChats('test-chats-caja', ['Datos del negocio']);
     for (const [nombre, tamano] of [['pc', PC], ['movil', MOVIL]] as const) {
       const p = await entrar(c, tamano);
+      // macOS esconde las barras si no hay un ratón conectado: aquí se ven siempre, sea cual sea el ordenador.
+      await p.addStyleTag({ content: '*::-webkit-scrollbar{width:15px;height:15px}' });
       // Testigo: en este navegador las barras ocupan sitio. Si no, la prueba no vería nada.
       expect(await p.evaluate(`(() => { const d = document.createElement('div'); d.style.cssText = 'overflow-y:scroll;width:100px;height:50px'; document.body.append(d); const w = d.offsetWidth - d.clientWidth; d.remove(); return w; })()`)).toBeGreaterThan(0);
       for (const donde of ['nuevo', 'chat'] as const) {

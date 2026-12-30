@@ -186,7 +186,12 @@ const ESCENARIOS: Escenario[] = [
       const charla: Charla = { respuestas: [], texto: '' };
       await decir(e, id, 'Hola', charla);
       await decir(e, id, 'Sí, empecemos. Somos una clínica de medicina estética en Calle Mayor 12, 28013 Madrid, teléfono 910 000 000.', charla);
-      await decir(e, id, 'Sí, está bien.', charla);
+      // PC-36: antes de los servicios se cierran los datos del local, dato a dato
+      // (nombre, zona horaria y resumen). Lo poco claro se dice cuando toca.
+      let previa = await decir(e, id, 'Sí, está bien.', charla);
+      for (let i = 0; i < 5 && !/servicio/i.test(previa.respuesta); i++) {
+        previa = await decir(e, id, /madrid\?/i.test(previa.respuesta) ? 'Sí, el de Madrid.' : 'Sí, está todo bien.', charla);
+      }
       const servicio = await decir(e, id, 'Hacemos limpieza facial, dura una hora y pico y el precio es según el caso.', charla);
       const preguntaDuracion = /minutos|dura|duraci/i.test(servicio.respuesta) && servicio.respuesta.includes('?');
       const [inventada] = await e.sql<{ n: number }[]>`select count(*)::int as n from public.services where business_id = ${id}`;

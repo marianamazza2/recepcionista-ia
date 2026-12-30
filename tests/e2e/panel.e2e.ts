@@ -451,7 +451,8 @@ describe('el panel en el navegador', () => {
       // A guarda primero.
       await datosA.getByLabel('Dirección').fill('Calle Primera 1');
       await datosA.getByRole('button', { name: 'Guardar' }).click();
-      await expect.poll(() => datosA.getByRole('status').textContent(), ESPERA).toBeTruthy();
+      // «Guardando» también es un aviso: hay que esperar a que esté guardado, o B podría adelantarse.
+      await expect.poll(() => datosA.getByRole('status').textContent(), ESPERA).toContain('Guardado');
 
       // B, abierta antes, guarda la misma sección: aviso y no se guarda.
       await datosB.getByLabel('Dirección').fill('Calle Segunda 2');
