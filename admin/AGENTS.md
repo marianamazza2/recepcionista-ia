@@ -135,7 +135,9 @@ pantalla.
     lado con ratón o teclado y escrita debajo donde no hay ratón
     (`@media (hover: none)`); va con `position: fixed` porque el menú recorta.
     **El acceso** (`portal/Entrar.tsx`, PC-33): todo va en el marco `Recepcion`,
-    con el logo pequeño y la mascota asomada (`.tq-asoma`). El formulario usa una sola escala: el título
+    con el logo pequeño y la mascota asomada (`.tq-asoma`). Al abrir la página sube (`tq-sube`) y, al llegar, suena
+    con la animación del Inicio (`.tq-timbre`; `--timbre-espera` dice cuándo empieza). Una vez por carga de la página
+    (`yaSubio`), no en cada pantalla del acceso, y nada con «reducir movimiento». El formulario usa una sola escala: el título
     (`tq-titulo-pantalla`), 16 px para leer y escribir y 14 px para etiquetas, ayudas y enlaces; lo mide `acceso.e2e.ts`.
     La primera vez, el email viene del enlace y no se edita (PC-35). La contraseña
     olvidada (`#/recuperar`, PC-34) nunca dice si un email tiene cuenta.

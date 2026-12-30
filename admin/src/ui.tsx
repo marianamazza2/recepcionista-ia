@@ -132,8 +132,8 @@ export function useAncho(minimo: number): boolean {
 
 /**
  * La mascota: un timbre de recepción con pantalla de robot (PC-29). «noche» es
- * la de la banda del Inicio: al aparecer suena dos veces, como un timbre que
- * avisa, y queda recta, como en el icono; «cargando» se balancea junto a «Guardando».
+ * la de la banda del Inicio y la del acceso al abrirse (PC-33): suena dos veces, como un
+ * timbre que avisa, y queda recta, como en el icono; «cargando» se balancea junto a «Guardando».
  */
 export function Mascota({ tam, tipo = 'normal' }: { tam: number; tipo?: 'normal' | 'noche' | 'cargando' }) {
   const campana = (

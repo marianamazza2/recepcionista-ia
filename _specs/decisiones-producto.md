@@ -2060,7 +2060,14 @@ en local).** El logo nuevo salió gigante y la derecha se veía «chata». Ahora
 - **La marca se escribe «mazzmkt», en minúsculas** (Mariana, 29/12/2026: «siempre en minúsculas»). Hecho en el acceso.
   ⚠️ **Por confirmar:** hacerlo también en el resto del portal, el panel y los emails (propuesta: sí), y dejar como
   esté el nombre legal en contratos y privacidad. Alternativa: solo en la firma y el acceso.
-- *Descartadas ese día:* el timbre pequeño encima de la frase con el formulario en una tarjeta, y una conversación de
+- **Tiqsi sube y suena al abrir** (Mariana, 30/12/2026: «que aparezca desde abajo, y una vez que se pone en la posición
+  definitiva suene»; construido en local): aparece desde abajo, llega a su sitio y vibra **igual que en el Inicio** (PC-29),
+  una vez y sin sonido de verdad; acaba quieta y recta. Dura unos dos segundos y el formulario se puede usar desde el
+  primer momento. *Ejemplo:* Aurora abre el portal y, mientras escribe su email, Tiqsi se asoma y da dos toques. Quien
+  tiene pedido «menos movimiento» la ve ya en su sitio. No se repite al escribir ni al equivocarse.
+  ✅ **Al pasar a «¿Has olvidado tu contraseña?» y volver, tampoco se repite** (Mariana, 30/12/2026: «lo dejamos así»): solo
+  sube al abrir o recargar la página, porque verla cada vez cansa. *Descartado:* que suba en cada pantalla del acceso.
+- *Descartadas ese día (29/12):* el timbre pequeño encima de la frase con el formulario en una tarjeta, y una conversación de
   ejemplo en lo negro.
 
 **Descartadas (23/12):** 2 · El mostrador (todo negro, con el timbre apoyado en la tarjeta) y 3 · En claro

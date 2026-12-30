@@ -3,7 +3,7 @@
 // =============================================================================
 // Entrar (contraseña mal, verla, sesión caducada) y la primera vez con el
 // enlace: el email fijo, pedir otro código y lo que pasa si algo falla; y la
-// contraseña olvidada. En
+// contraseña olvidada. Al abrir, Tiqsi sube y suena una vez (PC-33). En
 // todos los anchos. Negocio inventado y emails de prueba: sin coste.
 // =============================================================================
 
@@ -248,6 +248,76 @@ it('si no se puede abrir o hay demasiados códigos, no dice que el enlace no sir
   await p.evaluate(`void (window.location.hash = '#/')`);
   await p.getByRole('heading', { name: 'Hola de nuevo' }).waitFor(ESPERA);
   await foto(p, 'movil-entrar');
+  await p.context().close();
+  expect(errores).toEqual([]);
+}, 60_000);
+
+it('al abrir, Tiqsi sube, suena al llegar y no se repite; con «menos movimiento», ya está en su sitio (PC-33)', async () => {
+  const MASCOTA = `document.querySelector('header .tq-mascota')`;
+  /** Dónde está la campana y cuánto se puede desplazar la página. */
+  const medir = (p: Page) => p.evaluate(`(() => {
+    const [c, h, d] = [${MASCOTA}.querySelector('path').getBoundingClientRect(), document.querySelector('header').getBoundingClientRect(), document.documentElement];
+    const boton = ${MASCOTA}.querySelector('.tq-timbre__boton').getBoundingClientRect();
+    const f = document.querySelector('main form').getBoundingClientRect();
+    return { campana: [c.x, c.y, c.width, c.height].map(Math.round), fuera: boton.top >= h.bottom, pagina: [d.scrollWidth, d.scrollHeight, h.height, f.x, f.y].map(Math.round) };
+  })()`) as Promise<{ campana: number[]; fuera: boolean; pagina: number[] }>;
+
+  for (const [nombre, opciones] of [
+    ['ordenador', { viewport: { width: 1360, height: 900 } }],
+    ['tableta', { viewport: { width: 768, height: 1024 } }],
+    ['movil', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }],
+  ] as [string, BrowserContextOptions][]) {
+    const quieta = await abrir('', opciones);
+    await quieta.getByRole('heading', { name: 'Hola de nuevo' }).waitFor(ESPERA);
+    expect(await quieta.evaluate(`${MASCOTA}.getAnimations({ subtree: true }).length`), nombre).toBe(0);
+    const enSuSitio = await medir(quieta);
+    expect(enSuSitio.fuera, nombre).toBe(false);
+    await quieta.context().close();
+
+    const p = await abrir('', { ...opciones, reducedMotion: 'no-preference' });
+    await p.getByRole('heading', { name: 'Hola de nuevo' }).waitFor(ESPERA);
+    // Primero sube y, cuando ha llegado, suena con la animación del Inicio.
+    const tiempos = await p.evaluate(`Object.fromEntries((window.pasos = ${MASCOTA}.getAnimations({ subtree: true })).map((a) => [a.animationName, [a.effect.getTiming().delay, a.effect.getComputedTiming().endTime]]))`) as Record<string, [number, number]>;
+    expect(Object.keys(tiempos).sort(), nombre).toEqual(['tq-sube', 'tq-timbre', 'tq-timbre-boton']);
+    expect(tiempos['tq-timbre']![0], nombre).toBe(tiempos['tq-sube']![1]);
+    expect(tiempos['tq-timbre-boton']![0], nombre).toBe(tiempos['tq-sube']![1]);
+    // Se para y se recorre a mano: así no depende de lo rápido que vaya la máquina.
+    for (const ms of [0, 200, 350, 850, 910, 1000, 1660, 2350]) {
+      await p.evaluate(`for (const a of window.pasos) { a.pause(); a.currentTime = ${ms}; }`);
+      const ahora = await medir(p);
+      expect(ahora.pagina, `${nombre} ${ms}`).toEqual(enSuSitio.pagina);
+      expect(ahora.fuera, `${nombre} ${ms}`).toBe(ms === 0);
+      if (ms === 850 || ms === 2350) expect(ahora.campana, `${nombre} ${ms}`).toEqual(enSuSitio.campana);
+      if (ms === 910) expect(ahora.campana, `${nombre} ${ms}`).not.toEqual(enSuSitio.campana);
+      await p.screenshot({ path: join(CAPTURAS, `acceso-sube-${nombre}-${String(ms).padStart(4, '0')}.png`) });
+    }
+    await p.context().close();
+  }
+
+  // A su ritmo: el formulario se usa mientras sube, y nada de lo que se hace después la repite.
+  const p = await (await navegador.newContext({ viewport: { width: 1360, height: 900 }, reducedMotion: 'no-preference' })).newPage();
+  p.on('pageerror', (e) => errores.push(e.message));
+  await p.addInitScript(`window.empezadas = []; document.addEventListener('animationstart', (e) => { if (e.target.closest('.tq-mascota')) window.empezadas.push(e.animationName); }, true);`);
+  await p.goto(`${servidores.panelUrl}/portal/`);
+  const empezadas = async () => ((await p.evaluate('window.empezadas')) as string[]).sort();
+  const UNA_VEZ = ['tq-sube', 'tq-timbre', 'tq-timbre-boton'];
+  await p.getByLabel('Email').fill('nadie@ejemplo.test');
+  await expect.poll(empezadas, ESPERA).toEqual(UNA_VEZ);
+  const clave = p.getByLabel('Contraseña', { exact: true });
+  await clave.fill('no-es-esta-clave');
+  await p.getByRole('button', { name: 'Ver la contraseña' }).click();
+  await clave.press('Enter');
+  await p.getByRole('alert').waitFor(ESPERA);
+  await p.getByRole('link', { name: '¿Has olvidado tu contraseña?' }).click();
+  await p.getByRole('heading', { name: 'Recupera tu contraseña' }).waitFor(ESPERA);
+  expect(await p.evaluate(`${MASCOTA}.getAnimations({ subtree: true }).length`)).toBe(0);
+  await p.getByRole('link', { name: 'Volver a entrar' }).click();
+  await p.getByRole('heading', { name: 'Hola de nuevo' }).waitFor(ESPERA);
+  expect(await p.evaluate(`${MASCOTA}.getAnimations({ subtree: true }).length`)).toBe(0);
+  expect(await empezadas()).toEqual(UNA_VEZ);
+  // Al recargar, otra vez.
+  await p.reload();
+  await expect.poll(empezadas, ESPERA).toEqual(UNA_VEZ);
   await p.context().close();
   expect(errores).toEqual([]);
 }, 60_000);
